@@ -61,6 +61,8 @@
   "shared_tape.py": "30-track/05_deflutter/shared_tape.py",
   "shared_render.py": "30-track/05_deflutter/shared_render.py",
   "inspect_tone.py": "30-track/05_deflutter/inspect_tone.py",
+  "final_cleanup.py": "30-track/08_normalize/final_cleanup.py",
+  "final_delivery.py": "30-track/08_normalize/final_delivery.py",
   "speech_normalization.py": "30-track/08_normalize/speech_normalization.py",
   "fast_kernels.py": "30-track/03_denoise/runtime/scripts/fast_kernels.py",
   "fast_sincos.py": "30-track/03_denoise/runtime/scripts/fast_sincos.py",
@@ -121,6 +123,7 @@
   "sg_transcribe.py": "sg-audio/01_sg-internetarchive/sg_transcribe.py",
   "sg_drift_fit.py": "sg-audio/03_sg-internetarchive-respeed/sg_drift_fit.py",
   "sg_respeed.py": "sg-audio/03_sg-internetarchive-respeed/sg_respeed.py",
+  "sg_retimed_manifest.py": "sg-audio/04_sg-retimed-delivery/sg_retimed_manifest.py",
   "dvd_sources.py": "video/dvds/dvd_sources.py",
   "dvd_transcribe.py": "video/dvds/dvd_transcribe.py",
   "audio_inventory.py": "audio_inventory/audio_inventory.py",
@@ -154,6 +157,7 @@
   "head_rows.py": "30-track/07_retime/head_rows.py",
   "staged_io.py": "30-track/07_retime/staged_io.py",
   "channelid_rows.py": "30-track/10_channelid/channelid_rows.py",
+  "final_channel_key.py": "30-track/10_channelid/final_channel_key.py",
   "retime_cluster.py": "30-track/07_retime/retime_cluster.py",
   "retime_dashboard.py": "30-track/07_retime/retime_dashboard.py"
 }
