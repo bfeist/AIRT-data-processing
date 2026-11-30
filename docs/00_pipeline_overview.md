@@ -23,7 +23,7 @@ Independent: video/dvds (dvd_transcribe.py); 09_irig (standalone search); 10_cha
 ```
 
 **07a is the link between the pipelines.** It uses the retimed SG set as its
-timing basis: the IA reels placed on GET by `catalog/sg_drift`, the NARA tapes
+timing basis: the IA reels placed on GET by `MISSION_DATA/15/catalog/sg_drift`, the NARA tapes
 respeeded from IRIG-B, and the transcripts of both. 07a checks that set first
 and stops, naming the missing inputs, if it is absent.
 
@@ -55,14 +55,14 @@ ceiling, and dithers to 16 bits.
 | ----- | -------------- | --------- | ------------ |
 | 01_sg-internetarchive | IA reels → reel inventory, timing transcript | `P:sg/timing_transcripts` | input 48 kHz, 24-bit stereo |
 | 01_sg-nara ([guide](19_2026-11-24_nara_flight_tapes.md)) | NARA MP3s → IRIG maps, respeed to GET, transcript | `P:sg_nara/{irig,maps,align,respeed,retimed_transcripts}` | MP3 44.1 kHz → 44.1 kHz, 24-bit |
-| 02_sg-transcript ([guide](16_2026-11-23_mission_data_ingestion.md)) | journals, 1971 transcripts, IA transcript → mission transcripts, SG anchors | `MISSION_DATA/`, `.local/mission_data/` | (text) |
-| 03_sg-internetarchive-respeed | 02 anchors → drift maps, respeeded reels | `catalog/sg_drift/`, `P:sg/respeed` | 48 kHz, 24-bit stereo |
+| 02_sg-transcript ([guide](16_2026-11-23_mission_data_ingestion.md)) | journals, 1971 transcripts, IA transcript → mission transcripts, SG anchors | `MISSION_DATA/15/`, `.local/mission_data/` | (text) |
+| 03_sg-internetarchive-respeed | 02 anchors → drift maps, respeeded reels | `MISSION_DATA/15/catalog/sg_drift/`, `P:sg/respeed` | 48 kHz, 24-bit stereo |
 
 ## Documents, video and inventory
 
 | Pipeline | Input → output | Stored in | Audio format |
 | -------- | -------------- | --------- | ------------ |
-| flight_plan ([guide](17_2026-11-23_flight_plan_ingestion.md)) | 02_sg-transcript snapshots, flight-plan PDFs → flight plan, TOC, indexes | `MISSION_DATA/{flight_plan,indexes}`, `MISSION_DATA/A15_TOC.*` | (documents) |
+| flight_plan ([guide](17_2026-11-23_flight_plan_ingestion.md)) | 02_sg-transcript snapshots, flight-plan PDFs → flight plan, TOC, indexes | `MISSION_DATA/15/{flight_plan,indexes}`, `MISSION_DATA/15/A15_TOC.*` | (documents) |
 | video/dvds | Spacecraft Films MP4s → timing transcript | `P:dvd` | MP4 audio streams; ASR at 16 kHz |
 | audio_inventory ([guide](18_2026-11-24_audio_inventory.md)) | JSC index, IA and NARA catalogs → which audio is held where; NARA downloads | `.local/mission_data/audio_inventory/` | (catalogs) |
 

@@ -7,7 +7,7 @@ Three checks, each printed with a verdict and the action to take:
 
 1. NARA voice-row switches. Residuals (GET - curve) of NARA events, pooled in 30-minute GET bins.
    A bin whose median is beyond 0.25 s (a voice-row step is 0.683 s) means a NARA tape changes
-   head row there: add an interval to catalog/nara_voice/nara_voice_offsets.json, rerun from step 2.
+   head row there: add an interval to MISSION_DATA/15/catalog/nara_voice/nara_voice_offsets.json, rerun from step 2.
 2. NARA tapes of unknown voice row (655-AAA). Their free offset should land on 0 (voice on the
    time-code row) or on the row gap 0.683 s (voice on the other row). Between the two means the tape
    switches row inside the fitted span: find the switch with check 1.
@@ -26,7 +26,9 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / 'scripts/30-track/07_retime'), str(ROOT / 'scripts/00_common')]
+sys.path.insert(0, str(ROOT / 'scripts'))
+from _bootstrap import install  # noqa: E402
+install()
 from sg_inputs import IA_OFFSET_PRIOR_MEAN_S, NARA_VOICE_OFFSETS, RETIMING_ROOT, read_json  # noqa: E402
 
 BIN_S = 1800
@@ -171,7 +173,7 @@ def check_ia(rows, issues):
         print(f'   REVIEW {r["key"]}: {r["offset_s"]:+.3f}{se} s from {r["events"]} events ({r["tapes"]})')
     if bad:
         issues.append(f'{len(bad)} IA segment(s) more than {IA_LIMIT_S} s from {IA_OFFSET_PRIOR_MEAN_S:+.2f} s. '
-                      'Check those reels in catalog/sg_drift; they matter most for tapes with little NARA evidence.')
+                      'Check those reels in MISSION_DATA/15/catalog/sg_drift; they matter most for tapes with little NARA evidence.')
     else:
         print('   OK')
 

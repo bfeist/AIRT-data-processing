@@ -71,7 +71,7 @@ uv run python scripts/run.py 07a_sg_retime.py anchors --tape A15_T510104 # or an
 ```
 
 Every step except `status` first checks the SG inputs: the IA drift maps
-(`catalog/sg_drift`, from `sg-audio/03_sg-internetarchive-respeed`), the IA reel
+(`MISSION_DATA/15/catalog/sg_drift`, from `sg-audio/03_sg-internetarchive-respeed`), the IA reel
 transcripts (`01_sg-internetarchive`), the NARA respeed records and their transcripts
 (`01_sg-nara`). If any is missing, the step stops with exit status 2 and names each missing
 input with the command that makes it. `status` prints the same check.
@@ -238,7 +238,7 @@ the 30-track alignment session was still running. Reference: all IA and NARA ree
   (median 0.12–0.96 s) are much larger than the word-time error. They come from the IA reels'
   own clocks: recorder wow that a polynomial drift map cannot follow, and the whole-second
   printed GETs the map is fitted to.
-- **Drift map refitted (2026-11-25).** `catalog/sg_drift` (`sg-drift-v2`) was refitted from the
+- **Drift map refitted (2026-11-25).** `MISSION_DATA/15/catalog/sg_drift` (`sg-drift-v2`) was refitted from the
   aligned IA transcripts
   ([mission data, step 5](16_2026-11-23_mission_data_ingestion.md#space-to-ground-reels)). The
   numbers above are with the refit, which left this pilot equal or better:
@@ -276,7 +276,7 @@ the 30-track alignment session was still running. Reference: all IA and NARA ree
 | 30-track ASR (06) | `D:/Apollo_15_30-Track/timing_transcripts/asr-c1198b48a6d3/sources/tape/<tape>/CHnn/`        | canonical post-05b tape s = `canonical_origin_s + sf/rate` |
 | 30-track audio     | `D:/Apollo_15_30-Track/defluttered_shared/<tape>/CHnn/deflutter.wav` + `review.json`         | local 05b s; add `start_seconds` once                      |
 | IA SG ASR          | `F:/Apollo_15_data/processing/sg/timing_transcripts/asr-c1198b48a6d3/sources/sg/<reel>/`     | reel source s                                              |
-| IA GET map         | `catalog/sg_drift/sg_drift_maps.json`                                                        | `GET = t + D(t) + c_segment`                               |
+| IA GET map         | `MISSION_DATA/15/catalog/sg_drift/sg_drift_maps.json`                                                        | `GET = t + D(t) + c_segment`                               |
 | NARA ASR (mix)     | `F:/Apollo_15_data/processing/sg_nara/retimed_transcripts/asr-08ce474a85b7/sources/sg_nara/` | respeed output s                                           |
 | NARA GET           | `F:/Apollo_15_data/processing/sg_nara/respeed/255-PAOa-<tape>/<tape>.json` `segments`        | `GET = u + get_equals_output_plus_s`                       |
 | Coarse prior       | filename start stamp and per-tape hum (`research/readme_figures/inventory.json`)             | `GET ≈ start − launch + t·hum/60` (minutes off)            |
@@ -535,7 +535,7 @@ without a curve (T510111, T510112) gets no SG plan and is bypassed.
 - **Joint fit.** One fit across all tapes, because the IA nuisance offsets are shared. It writes
   one frozen plan per tape in the existing `shared_plan` layout. Each plan holds `Φ_tape`, its
   support intervals, its held-out errors and the `b_k` used. The IA segment corrections are
-  written separately, as a proposed revision of `catalog/sg_drift`, for review. They never
+  written separately, as a proposed revision of `MISSION_DATA/15/catalog/sg_drift`, for review. They never
   silently replace the accepted map.
 - **07b application.** `07b_retime.py` applies the same inverse map to every channel and keeps the
   existing offsets (AGENTS.md shared-tape rule). This includes channels that contributed no anchor.
@@ -565,7 +565,7 @@ All steps run on saved transcripts and audio.
    timestamps? Which group is "on time" is a convention unless the head geometry is established.
    The Quindar/bleed pattern suggests the groups are the two head stacks.
 2. **IA map feedback.** Should the joint fit be allowed to propose revised IA segment constants
-   (`b_k`) back to `catalog/sg_drift` as a reviewed revision?
+   (`b_k`) back to `MISSION_DATA/15/catalog/sg_drift` as a reviewed revision?
 3. **Within-reel speed changes.** The size of the change on T510104 hours 11–16 (up to 2.5 % in an
    hour) should be confirmed by listening or by the census hum before rate bounds are fixed. It
    looks physical, because the hum fundamental follows it.

@@ -59,12 +59,22 @@ class ScriptLayoutTests(unittest.TestCase):
                          {'path': str(layout.STAGES/'04_crosstalk/repeat_catalog.py')})
 
     def test_sg_pipeline_finds_the_same_repository_artifacts(self):
+        import md_common
         import nara_sources
+        import sg_inputs
         import sg_drift_fit
         import sg_respeed
-        self.assertEqual(sg_respeed.MAPS, layout.REPO/'catalog/sg_drift/sg_drift_maps.json')
-        self.assertEqual(sg_drift_fit.CATALOG, layout.REPO/'catalog/sg_drift')
-        self.assertEqual(sg_drift_fit.REELS, layout.REPO/'MISSION_DATA/sg_reels.tsv')
+        self.assertEqual(sg_respeed.MAPS, layout.REPO/'MISSION_DATA/15/catalog/sg_drift/sg_drift_maps.json')
+        self.assertEqual(sg_drift_fit.CATALOG, layout.REPO/'MISSION_DATA/15/catalog/sg_drift')
+        self.assertEqual(sg_drift_fit.REELS, layout.REPO/'MISSION_DATA/15/sg_reels.tsv')
+        self.assertEqual(sg_drift_fit.REELS, md_common.MISSION_DATA/'sg_reels.tsv')
+        self.assertEqual(sg_inputs.DRIFT_MAPS, sg_respeed.MAPS)
+        self.assertEqual(sg_inputs.ia_sources.__defaults__[0], sg_respeed.MAPS)
+        offsets = md_common.MISSION_DATA/'catalog/nara_voice/nara_voice_offsets.json'
+        self.assertEqual(sg_inputs.nara_sources.__defaults__[-1], offsets)
+        self.assertEqual(sg_inputs.load_voice_offsets()['sha256'], hashlib.sha256(offsets.read_bytes()).hexdigest())
+        self.assertTrue(sg_drift_fit.REELS.is_file())
+        self.assertTrue(sg_respeed.MAPS.is_file())
         self.assertEqual(nara_sources.DOWNLOADS, layout.REPO/'.local/mission_data/audio_inventory/a15_nara_downloads.tsv')
         for folder in ('01_sg-internetarchive', '01_sg-nara', '02_sg-transcript', '03_sg-internetarchive-respeed'):
             self.assertTrue((layout.SCRIPTS/'sg-audio'/folder).is_dir(), folder)

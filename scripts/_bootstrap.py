@@ -75,7 +75,7 @@ class _ArtifactFinder:
                             'recover_capture_alignment', '05b_render_archive',
                             # Hash-bound sources that locate the repo from their own folder depth.
                             'crosstalk_stage', 'repeat_qualification', 'flutter_detection',
-                            'flutter_qualification'}:
+                            'flutter_qualification', 'sg_inputs'}:
             return None
         filename = source_path(fullname+'.py')
         loader = _ArtifactLoader(fullname, str(filename))

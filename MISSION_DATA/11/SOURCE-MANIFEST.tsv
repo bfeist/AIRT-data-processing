@@ -1,0 +1,231 @@
+mission	snapshot	source_commit	source_path	source_blob	destination	content_status
+11	master	09356a2	MISSION_DATA/A11_merged_commentary.csv	36108b46b5e3ca3d5320bac9b63ea6e1e0b5eebb	MISSION_DATA/11/A11_merged_commentary.csv	exact
+11	master	09356a2	MISSION_DATA/A11_merged_utterances.csv	a83a7eb4bfc3fdbc58f15bbe5d83b7f77c907697	MISSION_DATA/11/A11_merged_utterances.csv	exact
+11	master	09356a2	MISSION_DATA/A11_photos.csv	b56f12c79782e6c4eae9db9e15e5b7f3c98b5504	MISSION_DATA/11/A11_photos.csv	exact
+11	master	09356a2	MISSION_DATA/A11_photos.xlsx	a2de26eb0f48c19cf43aeffcc43eb9f6f0c1f7ee	MISSION_DATA/11/A11_photos.xlsx	exact
+11	master	09356a2	MISSION_DATA/A11_photos_wheeler.xlsx	9bde16d9919fa4bdb70b9c41297c404954f69728	MISSION_DATA/11/A11_photos_wheeler.xlsx	exact
+11	master	09356a2	MISSION_DATA/A11_TOC.csv	950ec3af123b835ee74ca3e530ded964e5ca4d93	MISSION_DATA/11/A11_TOC.csv	exact
+11	master	09356a2	MISSION_DATA/Apollo 11 photo index GET.xlsx	95c94f97eac37eb9f68d2a0f3ec7668d9db63b42	MISSION_DATA/11/Apollo 11 photo index GET.xlsx	exact
+11	master	09356a2	MISSION_DATA/notes.txt	75fa6dd0c74eb374d7f906d1b9f34be398f29295	MISSION_DATA/11/notes.txt	exact
+11	master	09356a2	MISSION_DATA/previous steps/A11_onboard_cleaned.csv	83d121cee86cea53c5794fc6f9b11dcdda9af80e	MISSION_DATA/11/previous steps/A11_onboard_cleaned.csv	exact
+11	master	09356a2	MISSION_DATA/previous steps/A11_PAO_cleaned.csv	a31e2ce08f8f591582a0be8ce4be6aa31b9154e8	MISSION_DATA/11/previous steps/A11_PAO_cleaned.csv	exact
+11	master	09356a2	MISSION_DATA/previous steps/A11_TEC_cleaned.csv	767dd0bc318738af59ff37b644a988d115ef3eb6	MISSION_DATA/11/previous steps/A11_TEC_cleaned.csv	exact
+11	master	09356a2	MISSION_DATA/previous steps/A11_TEC_cleaned_phase2.csv	0b94c2a2a17b4198f82040e4c4fe416b85eac07d	MISSION_DATA/11/previous steps/A11_TEC_cleaned_phase2.csv	exact
+11	master	09356a2	MISSION_DATA/previous steps/onboard.csv	7369a44a99f6a7343213b9955c3dceaaa8104d63	MISSION_DATA/11/previous steps/onboard.csv	exact
+11	master	09356a2	MISSION_DATA/previous steps/PAO.txt	7e27b3f5a94709120a3cc00d775aa565bfe0e894	MISSION_DATA/11/previous steps/PAO.txt	exact
+11	master	09356a2	MISSION_DATA/previous steps/tec.csv	68812d2e8d13beb6f19a277a5b08086d04462e10	MISSION_DATA/11/previous steps/tec.csv	exact
+11	master	09356a2	MISSION_DATA/scraped_data/scraped_commentary_AFJ_fromnewstyle.csv	dacfdbdff4ccd3c853c633ff557866ceeba2fafe	MISSION_DATA/11/scraped_data/scraped_commentary_AFJ_fromnewstyle.csv	exact
+11	master	09356a2	MISSION_DATA/scraped_data/scraped_commentary_AFJ_fromoldstyle.csv	31d17372350528a1dcfd9206783b6f5a56c91ac2	MISSION_DATA/11/scraped_data/scraped_commentary_AFJ_fromoldstyle.csv	exact
+11	master	09356a2	MISSION_DATA/scraped_data/scraped_commentary_ALSJ.csv	8fa11642ecb31872091bae15afd39a96b3810355	MISSION_DATA/11/scraped_data/scraped_commentary_ALSJ.csv	exact
+11	master	09356a2	MISSION_DATA/scraped_data/scraped_photoindex_AFJ.csv	5bda0ad1173eed8e4208af26cff9e6ef40c87326	MISSION_DATA/11/scraped_data/scraped_photoindex_AFJ.csv	exact
+11	master	09356a2	MISSION_DATA/scraped_data/scraped_photoinfo_AFJ_newstyle.csv	0091a2d2809518fe9420a592e96b3b19603694e1	MISSION_DATA/11/scraped_data/scraped_photoinfo_AFJ_newstyle.csv	exact
+11	master	09356a2	MISSION_DATA/scraped_data/scraped_photoinfo_ALSJ.csv	f065b026431812a0904e5a714fbc03eedb34b80d	MISSION_DATA/11/scraped_data/scraped_photoinfo_ALSJ.csv	exact
+11	master	09356a2	MISSION_DATA/unused.txt	5c37eb7c4c2b8a10cd8cc0b817aa93892d5b7df0	MISSION_DATA/11/unused.txt	exact
+11	master	09356a2	Premiere Pro/_128 - 136_2.gif	198d62c767f8c16c122491b5751124b9d704b469	MISSION_DATA/11/Premiere Pro/_128 - 136_2.gif	exact
+11	master	09356a2	Premiere Pro/A11 Timeline Reconstruction.prproj	f6ae11ba9606c2ace95f50e92e60d5134855cd34	MISSION_DATA/11/Premiere Pro/A11 Timeline Reconstruction.prproj	exact
+11	master	09356a2	Premiere Pro/A11 Timeline Reconstruction_retimed.prproj	046d0f02fcb263b4814333670ba6544577f44746	MISSION_DATA/11/Premiere Pro/A11 Timeline Reconstruction_retimed.prproj	exact
+11	master	09356a2	Premiere Pro/A11 Timeline Reconstruction_retimed_1.prproj	6553c65beed439ef93c0e1d7455208de5a0ec519	MISSION_DATA/11/Premiere Pro/A11 Timeline Reconstruction_retimed_1.prproj	exact
+11	master	09356a2	Premiere Pro/A11 Timeline Reconstruction_retimed_2.prproj	73bcadd174101fe61aaba20b7096caaad539371d	MISSION_DATA/11/Premiere Pro/A11 Timeline Reconstruction_retimed_2.prproj	exact
+11	master	09356a2	Premiere Pro/A11 Timeline Reconstruction_retimed_3.prproj	687b972dfb539512f96d18aaca813fa292a653f7	MISSION_DATA/11/Premiere Pro/A11 Timeline Reconstruction_retimed_3.prproj	exact
+11	master	09356a2	Premiere Pro/A11 Timeline Reconstruction_retimed_3_1.prproj	d20c77990bd431ec8a058baabb6f53868dd20c61	MISSION_DATA/11/Premiere Pro/A11 Timeline Reconstruction_retimed_3_1.prproj	exact
+11	master	09356a2	Premiere Pro/A11 Timeline Reconstruction_retimed_3_1_1.prproj	c332fde8edc352c3d9e9aa42328bccd50f5bb720	MISSION_DATA/11/Premiere Pro/A11 Timeline Reconstruction_retimed_3_1_1.prproj	exact
+11	master	09356a2	Premiere Pro/A11 Timeline Reconstruction_retimed_3_1_1_1.prin	1223deee5dc763ddad5a494ae2673c4982bc67ea	MISSION_DATA/11/Premiere Pro/A11 Timeline Reconstruction_retimed_3_1_1_1.prin	exact
+11	master	09356a2	Premiere Pro/A11 Timeline Reconstruction_retimed_3_1_1_1.prproj	d87a755671ee2eb22d0c067a61d3c772c9ddec6a	MISSION_DATA/11/Premiere Pro/A11 Timeline Reconstruction_retimed_3_1_1_1.prproj	exact
+11	master	09356a2	Premiere Pro/A11 Timeline Reconstruction_retimed_frommac.prproj	4104cf0232fe88d932de39760cc644ccd5f39bb7	MISSION_DATA/11/Premiere Pro/A11 Timeline Reconstruction_retimed_frommac.prproj	exact
+11	master	09356a2	Premiere Pro/A11 Timeline Reconstruction_retimed_frommac~recover.prproj	934da0ef5bf3d43f92bbb5727374c0ca866cea23	MISSION_DATA/11/Premiere Pro/A11 Timeline Reconstruction_retimed_frommac~recover.prproj	exact
+11	master	09356a2	Premiere Pro/A11 Timeline Reconstruction_retimed~263c5698-7669-426d-a756-8bcb411c9622.prproj	0c2548e6f35c7b90b951d1ece03e70d3448e25a5	MISSION_DATA/11/Premiere Pro/A11 Timeline Reconstruction_retimed~263c5698-7669-426d-a756-8bcb411c9622.prproj	exact
+11	master	09356a2	Premiere Pro/disposable.prproj	ceae712e1a1c65fa61b0a2f7674935ba6e0c9d98	MISSION_DATA/11/Premiere Pro/disposable.prproj	exact
+11	master	09356a2	Premiere Pro/MOCR_Recovery.prproj	33a78533513cf8cf9067641e20fa871e70e66b31	MISSION_DATA/11/Premiere Pro/MOCR_Recovery.prproj	exact
+11	master	09356a2	Premiere Pro/Untitled.prproj	afebe6b1ddaefafd8cdb871c3bd666877a07385e	MISSION_DATA/11/Premiere Pro/Untitled.prproj	exact
+11	master	09356a2	scripts/data/scrape_alsj_image_page_cleaned_page_data.html	7b2b0c76dbcd27ee12e47af6dc11c32bdbac9dda	MISSION_DATA/11/scripts/data/scrape_alsj_image_page_cleaned_page_data.html	exact
+11	master	09356a2	scripts/filelist.txt	80a21231e20b807c357a0c397132dd41e243da0f	MISSION_DATA/11/scripts/filelist.txt	exact
+11	master	09356a2	scripts/flickr_photo_urls.csv	bf8e1ff14bd8bbda5891609065638dc61f9f2ec6	MISSION_DATA/11/scripts/flickr_photo_urls.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10001.csv	bf742f6d336e46c70a2758cbac31f492631cbb36	MISSION_DATA/11/scripts/papers/ads_papers/10001.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10002.csv	824e41a921b0f5d27447c0f83596439d62a98b46	MISSION_DATA/11/scripts/papers/ads_papers/10002.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10003.csv	bbfd51c836f65236996cab66e574283512a64f3c	MISSION_DATA/11/scripts/papers/ads_papers/10003.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10004.csv	af976c4356850463d23b07335bf7667c026a5b18	MISSION_DATA/11/scripts/papers/ads_papers/10004.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10005.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10005.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10008.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10008.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10009.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10009.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10010.csv	199dcb8fc3d92e1e35fde2907499bffcd9866c52	MISSION_DATA/11/scripts/papers/ads_papers/10010.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10011.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10011.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10014.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10014.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10015.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10015.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10017.csv	24e020758e2fc684003056a5e43aca1dcf35577b	MISSION_DATA/11/scripts/papers/ads_papers/10017.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10018.csv	6dbdbe269ed6ef6feb360dd04fa5dac8139c0e1f	MISSION_DATA/11/scripts/papers/ads_papers/10018.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10019.csv	97fd5288822040f9c3c49e63484555262a7304cc	MISSION_DATA/11/scripts/papers/ads_papers/10019.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10020.csv	f011f9665977b2a7c85a4c587fb98dda0ba30c7c	MISSION_DATA/11/scripts/papers/ads_papers/10020.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10021.csv	859c133326c94d222fe669a55374638b5021505a	MISSION_DATA/11/scripts/papers/ads_papers/10021.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10022.csv	16d06a4b929f83f9c6fdb7e53cbba8b46a10349d	MISSION_DATA/11/scripts/papers/ads_papers/10022.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10023.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10023.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10024.csv	67263fb546df12a60749749884602dfa356af7a0	MISSION_DATA/11/scripts/papers/ads_papers/10024.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10025.csv	b83991ba2c4c1aae60159cd4683ace6d1960f4d1	MISSION_DATA/11/scripts/papers/ads_papers/10025.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10026.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10026.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10027.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10027.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10028.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10028.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10029.csv	4ed7492ead4efb42839cd562d1077602f691d369	MISSION_DATA/11/scripts/papers/ads_papers/10029.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10030.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10030.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10031.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10031.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10032.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10032.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10033.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10033.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10044.csv	45b81f379135e3c86bbceaadc02bdfb5b93f5812	MISSION_DATA/11/scripts/papers/ads_papers/10044.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10045.csv	fd72549bac7780a9e38f18f00f0844bcf9d53618	MISSION_DATA/11/scripts/papers/ads_papers/10045.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10046.csv	3095d1335708367ad25f445ccefa615fc75e5e89	MISSION_DATA/11/scripts/papers/ads_papers/10046.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10047.csv	2d30501f1dc4f3914ec0a1eb5fccfe678771def0	MISSION_DATA/11/scripts/papers/ads_papers/10047.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10048.csv	6e1d420aaa24882e0b3c78156e688891c4ccaaa3	MISSION_DATA/11/scripts/papers/ads_papers/10048.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10049.csv	7b179355a5248d6cc039af8e1e76fead4aec0d1a	MISSION_DATA/11/scripts/papers/ads_papers/10049.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10050.csv	300e5eca18153d2bbd6debc3019b393e44f7eb0a	MISSION_DATA/11/scripts/papers/ads_papers/10050.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10054.csv	1d87b7750c59ebc7ea7b918163216f9661b44e1d	MISSION_DATA/11/scripts/papers/ads_papers/10054.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10056.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10056.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10057.csv	e79ccd01c849745da8f9d96f78eb9446476ff30a	MISSION_DATA/11/scripts/papers/ads_papers/10057.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10058.csv	2f2a192e2265130578f9c4ff901f6037542fc72b	MISSION_DATA/11/scripts/papers/ads_papers/10058.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10059.csv	503ad58c8a21ce76054089a14254c1da377ad0f4	MISSION_DATA/11/scripts/papers/ads_papers/10059.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10060.csv	0cfedd172a3c9159e0c6f2d6ecc5cd5ed4e62985	MISSION_DATA/11/scripts/papers/ads_papers/10060.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10061.csv	503ad58c8a21ce76054089a14254c1da377ad0f4	MISSION_DATA/11/scripts/papers/ads_papers/10061.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10062.csv	fa6e6272f86db11801ccf422850c6491502bc94c	MISSION_DATA/11/scripts/papers/ads_papers/10062.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10063.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10063.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10064.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10064.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10065.csv	333f84d5a42e1834d14407024e7a78c61063d77f	MISSION_DATA/11/scripts/papers/ads_papers/10065.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10066.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10066.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10067.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10067.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10068.csv	05f7d8a715fa8eab97d2f2c8528fada21a99e928	MISSION_DATA/11/scripts/papers/ads_papers/10068.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10069.csv	9f9fca5f649b61db0fe66ef8ed598c3745d5da55	MISSION_DATA/11/scripts/papers/ads_papers/10069.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10070.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10070.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10071.csv	b04429d71faddccd7dd5e822c3dfc8e98c9330c5	MISSION_DATA/11/scripts/papers/ads_papers/10071.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10072.csv	229824d2f133b7a2106c4ff1c45f77876e60f8f0	MISSION_DATA/11/scripts/papers/ads_papers/10072.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10073.csv	9e7f7af32a9987c01df14eb33fef8672f88ddba4	MISSION_DATA/11/scripts/papers/ads_papers/10073.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10074.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10074.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10075.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10075.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10082.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10082.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10084.csv	1a7d1c2bf1fd7a065ea375049fe676f153897bfe	MISSION_DATA/11/scripts/papers/ads_papers/10084.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10085.csv	723eebc664adc7f2977c71d812aee121f94ae091	MISSION_DATA/11/scripts/papers/ads_papers/10085.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10086.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10086.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10087.csv	8026ba1fb5b74cf38f21efaf53343dde98fdba78	MISSION_DATA/11/scripts/papers/ads_papers/10087.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10089.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10089.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10090.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10090.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10091.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10091.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10092.csv	363e1e81d6242ffa1ae167cc0e1c459d1464a895	MISSION_DATA/11/scripts/papers/ads_papers/10092.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10093.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10093.csv	exact
+11	master	09356a2	scripts/papers/ads_papers/10094.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/ads_papers/10094.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10001.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/curation_papers/10001.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10002.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/curation_papers/10002.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10003.csv	2b1423fb6e99d34ed5bd25bc56a237d6f0eccd8b	MISSION_DATA/11/scripts/papers/curation_papers/10003.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10004.csv	439d3ad69bd85875cf0abb5572c6aa7a5677bb5e	MISSION_DATA/11/scripts/papers/curation_papers/10004.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10005.csv	439d3ad69bd85875cf0abb5572c6aa7a5677bb5e	MISSION_DATA/11/scripts/papers/curation_papers/10005.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10008.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/curation_papers/10008.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10009.csv	79e6491b0816a52d72cd0fed4ac17bfb9be090c8	MISSION_DATA/11/scripts/papers/curation_papers/10009.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10010.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/curation_papers/10010.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10011.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/curation_papers/10011.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10014.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/curation_papers/10014.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10015.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/curation_papers/10015.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10017.csv	179c787358f9869d3b50ee5d8f015b3795d10005	MISSION_DATA/11/scripts/papers/curation_papers/10017.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10018.csv	75327c25ec918733af545dd668b8be42a8982144	MISSION_DATA/11/scripts/papers/curation_papers/10018.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10019.csv	d7882334cc7932a2db2324bf8793e723c65e2322	MISSION_DATA/11/scripts/papers/curation_papers/10019.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10020.csv	f188105ccb969d24aa4fb68910ae35e5a5f6724e	MISSION_DATA/11/scripts/papers/curation_papers/10020.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10021.csv	01413cfa6095bc6562495ec83ac6245eb6144f4c	MISSION_DATA/11/scripts/papers/curation_papers/10021.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10022.csv	cf21007aa9a70954bca56e83ac4f9f462bd027b2	MISSION_DATA/11/scripts/papers/curation_papers/10022.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10023.csv	79e6491b0816a52d72cd0fed4ac17bfb9be090c8	MISSION_DATA/11/scripts/papers/curation_papers/10023.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10024.csv	cd45d98e25559a8c12b6aa15c8131432d875e29c	MISSION_DATA/11/scripts/papers/curation_papers/10024.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10025.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/curation_papers/10025.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10026.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/curation_papers/10026.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10027.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/curation_papers/10027.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10028.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/curation_papers/10028.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10029.csv	d1fbb12a0a8672a9c42d2abf0f98f0809536d490	MISSION_DATA/11/scripts/papers/curation_papers/10029.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10030.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/curation_papers/10030.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10031.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/curation_papers/10031.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10032.csv	8e56d307e905e22ab3e769346ff12d74b95f7613	MISSION_DATA/11/scripts/papers/curation_papers/10032.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10033.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/curation_papers/10033.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10044.csv	f502c395b1d00bdcfbc0bb75e8e01b7717810ffc	MISSION_DATA/11/scripts/papers/curation_papers/10044.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10045.csv	b99039b761f00474c64b1083e707b83a2886369a	MISSION_DATA/11/scripts/papers/curation_papers/10045.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10046.csv	e7a42f95b0f31bb67e0422341fdcb91b5ffd6860	MISSION_DATA/11/scripts/papers/curation_papers/10046.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10047.csv	156f53badef81651bc1f55ebc036876a763c9eab	MISSION_DATA/11/scripts/papers/curation_papers/10047.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10048.csv	31eddc5509a86ceba85d501dc3e424ea09092fce	MISSION_DATA/11/scripts/papers/curation_papers/10048.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10049.csv	a88ac5fa14d949dbccca3b523ce1449e2a9f8a16	MISSION_DATA/11/scripts/papers/curation_papers/10049.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10050.csv	c393a4b76007cea6fb184156920b7cf87e103698	MISSION_DATA/11/scripts/papers/curation_papers/10050.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10054.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/curation_papers/10054.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10056.csv	65d50567997d8d85f52acf6d38ba7268ab513c04	MISSION_DATA/11/scripts/papers/curation_papers/10056.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10057.csv	1f64a5a647e3c59293fd8ed3476640c9e818c51f	MISSION_DATA/11/scripts/papers/curation_papers/10057.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10058.csv	06664bc641b46db30ad1c20bd53718a0079d40a6	MISSION_DATA/11/scripts/papers/curation_papers/10058.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10059.csv	79e6491b0816a52d72cd0fed4ac17bfb9be090c8	MISSION_DATA/11/scripts/papers/curation_papers/10059.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10060.csv	d4b5c44b75dc4f2db5c5deee4c484fdd759d7d9e	MISSION_DATA/11/scripts/papers/curation_papers/10060.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10061.csv	a91b27d7483f15787b784df6a6f61cfec8c1373b	MISSION_DATA/11/scripts/papers/curation_papers/10061.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10062.csv	593d22e864b7107579e8e2e19790b763bf9eb084	MISSION_DATA/11/scripts/papers/curation_papers/10062.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10063.csv	79e6491b0816a52d72cd0fed4ac17bfb9be090c8	MISSION_DATA/11/scripts/papers/curation_papers/10063.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10064.csv	79e6491b0816a52d72cd0fed4ac17bfb9be090c8	MISSION_DATA/11/scripts/papers/curation_papers/10064.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10065.csv	37d9ed61f3d9dbb9a2816fd3a6d816ef8d6b933e	MISSION_DATA/11/scripts/papers/curation_papers/10065.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10066.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/curation_papers/10066.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10067.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/curation_papers/10067.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10068.csv	d588cb2fd951236c25f41a21ae3465ac9e0f1345	MISSION_DATA/11/scripts/papers/curation_papers/10068.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10069.csv	ef431c5ca5743a12156cc8fcb0130274c39763dc	MISSION_DATA/11/scripts/papers/curation_papers/10069.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10070.csv	ca017586d80246f284f7c02c218a5fbe4bb9f8ff	MISSION_DATA/11/scripts/papers/curation_papers/10070.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10071.csv	48167ce3f2a0752ec3e400f1188ab8b29dc2c124	MISSION_DATA/11/scripts/papers/curation_papers/10071.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10072.csv	c174f18eb99e5fcbdeea19c331f4cc48c03b2572	MISSION_DATA/11/scripts/papers/curation_papers/10072.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10073.csv	208b4dc30f6e2b852a06482ee319a4989da9863e	MISSION_DATA/11/scripts/papers/curation_papers/10073.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10074.csv	79e6491b0816a52d72cd0fed4ac17bfb9be090c8	MISSION_DATA/11/scripts/papers/curation_papers/10074.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10075.csv	79e6491b0816a52d72cd0fed4ac17bfb9be090c8	MISSION_DATA/11/scripts/papers/curation_papers/10075.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10082.csv	79e6491b0816a52d72cd0fed4ac17bfb9be090c8	MISSION_DATA/11/scripts/papers/curation_papers/10082.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10084.csv	1316683aa236701495c05018b3b2a14dc77865a2	MISSION_DATA/11/scripts/papers/curation_papers/10084.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10085.csv	519a2722e1e50366c2ac1b452972388ec4d6c3ea	MISSION_DATA/11/scripts/papers/curation_papers/10085.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10086.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/curation_papers/10086.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10087.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/curation_papers/10087.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10089.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/curation_papers/10089.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10090.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/curation_papers/10090.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10091.csv	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	MISSION_DATA/11/scripts/papers/curation_papers/10091.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10092.csv	fbb1527509ae97dd8121248daa6e5722304b0d87	MISSION_DATA/11/scripts/papers/curation_papers/10092.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10093.csv	79e6491b0816a52d72cd0fed4ac17bfb9be090c8	MISSION_DATA/11/scripts/papers/curation_papers/10093.csv	exact
+11	master	09356a2	scripts/papers/curation_papers/10094.csv	79e6491b0816a52d72cd0fed4ac17bfb9be090c8	MISSION_DATA/11/scripts/papers/curation_papers/10094.csv	exact
+11	master	09356a2	support/Video sources.txt	5e608c66f1a9e96bfb530ea5976e56d738a82a3d	MISSION_DATA/11/support/Video sources.txt	exact
+11	mocr_transcript	94c1f2c	scripts/whisper_transcription/5_consolidate_transcripts.py	12894a56be71b33081e7204f9cdb679fbf35304e	legacy/11/legacy-variants/mocr_transcript/scripts/whisper_transcription/5_consolidate_transcripts.py	exact
+11	mocr_transcript	94c1f2c	scripts/whisper_transcription/mod_scrub_content.py	d5722835cc414429d2888c8c57c3693677cece79	legacy/11/legacy-variants/mocr_transcript/scripts/whisper_transcription/mod_scrub_content.py	exact
+11	master	09356a2	scripts/bulk_adjust_utterance_times.py	89296b644cfd3c3da5c3c713c1d0e62355929f82	legacy/11/scripts/bulk_adjust_utterance_times.py	exact
+11	master	09356a2	scripts/clean_PAO.py	ddffd641f3bedd4ba31611af4fd3149fca10aae8	legacy/11/scripts/clean_PAO.py	exact
+11	master	09356a2	scripts/cleanOnboardcsv.py	029c767fc41f35de1b5ec62d1448efff70e19aa2	legacy/11/scripts/cleanOnboardcsv.py	exact
+11	master	09356a2	scripts/cleanTECcsv.py	7730e848605651687d9f869cd7010d12db6d17de	legacy/11/scripts/cleanTECcsv.py	exact
+11	master	09356a2	scripts/cleanTECPhase2csv.py	04c084d0c22de916685b5a82645027d2e6b2a0ba	legacy/11/scripts/cleanTECPhase2csv.py	exact
+11	master	09356a2	scripts/concat_apollo_11_track_wav_files.py	0cca30f0e6788b5ae6e26f7b115433e942ee4a82	legacy/11/scripts/concat_apollo_11_track_wav_files.py	exact
+11	master	09356a2	scripts/concat_apollo_13_track_wav_files.py	3170395333f2bfd24ec8e1da2e0c75996e6ce96a	legacy/11/scripts/concat_apollo_13_track_wav_files.py	exact
+11	master	09356a2	scripts/convert_zulu_to_get.py	de5c08374fe9ffbe9c840f67022f5ee5f3cdeb20	legacy/11/scripts/convert_zulu_to_get.py	exact
+11	master	09356a2	scripts/CreateAllHTML.py	d0abd11086203941f53a07606f5d0903dca0fb81	legacy/11/scripts/CreateAllHTML.py	exact
+11	master	09356a2	scripts/errorcheckUtterancesDatafile.py	36fb9a0afbc76edebb298cd3c1520f7a89fc280c	legacy/11/scripts/errorcheckUtterancesDatafile.py	exact
+11	master	09356a2	scripts/gen_photo_time_range.html	4003e9f16babe7f6cf6d6da4605a95bbf4634310	legacy/11/scripts/gen_photo_time_range.html	exact
+11	master	09356a2	scripts/google-speech-to-text.py	65f1e6765629e570679651837323c22374a04984	legacy/11/scripts/google-speech-to-text.py	exact
+11	master	09356a2	scripts/merge_scraped_commentary.py	7a7da7d7f3cf0f954e57b208313ace6f169dc18a	legacy/11/scripts/merge_scraped_commentary.py	exact
+11	master	09356a2	scripts/mergeTECPAOOnboard.py	7bd5e724a37ab67e1a5048cd841d9e495829e3a5	legacy/11/scripts/mergeTECPAOOnboard.py	exact
+11	master	09356a2	scripts/move_used_images.py	b6834204f038faa7eaa555dd719227c8d6c9b5cc	legacy/11/scripts/move_used_images.py	exact
+11	master	09356a2	scripts/papers/create_papers_datafile.py	99e5a1b42be7de826f6ec05922df4b5bb4e7b5f8	legacy/11/scripts/papers/create_papers_datafile.py	exact
+11	master	09356a2	scripts/papers/scrape_sample_papers_from_ads.py	745c42570ff3d3d8e5474a149f76392c656e67cd	legacy/11/scripts/papers/scrape_sample_papers_from_ads.py	credential-redacted
+11	master	09356a2	scripts/papers/scrape_sample_papers_from_curation.py	3d5f4ec27cf05eda4019e9a3335d5a47a294a85a	legacy/11/scripts/papers/scrape_sample_papers_from_curation.py	exact
+11	master	09356a2	scripts/scrape_afj_commentary_newstyle.py	7b9efae63a1c2e064174f0875362589fb7577033	legacy/11/scripts/scrape_afj_commentary_newstyle.py	exact
+11	master	09356a2	scripts/scrape_afj_commentary_oldstyle.py	598a371e4579a1209e84b0e330a86976cc331652	legacy/11/scripts/scrape_afj_commentary_oldstyle.py	exact
+11	master	09356a2	scripts/scrape_afj_photo_index.py	867115687595d338ff08feaff5c7f94ed9c54b35	legacy/11/scripts/scrape_afj_photo_index.py	exact
+11	master	09356a2	scripts/scrape_afj_photos_newstyle.py	32ae9c7f5709aadf22906acb8778e57fdf1e0f64	legacy/11/scripts/scrape_afj_photos_newstyle.py	exact
+11	master	09356a2	scripts/scrape_alsj_commentary.py	b8e2a60f00521f3e5c12d506752b217bea2fe98e	legacy/11/scripts/scrape_alsj_commentary.py	exact
+11	master	09356a2	scripts/scrape_alsj_photoindex.py	67d37260b46014a66c304437e7738f547bd70d1a	legacy/11/scripts/scrape_alsj_photoindex.py	exact
+11	master	09356a2	scripts/scrape_as10_nara.py	bd733b40bd06a2a87f8b082023772c77d03b9cd4	legacy/11/scripts/scrape_as10_nara.py	exact
+11	master	09356a2	scripts/scrape_geo.py	39accb3439f6ba87c0b39ec82154da6c8884ad83	legacy/11/scripts/scrape_geo.py	exact
+11	master	09356a2	scripts/templates/template_TOC_footer.html	92f65329d5a153aa99cfeeb8fe767534ad255916	legacy/11/scripts/templates/template_TOC_footer.html	exact
+11	master	09356a2	scripts/templates/template_TOC_header.html	13673de4e3c6e81aa53bb7ca27025873e7c63839	legacy/11/scripts/templates/template_TOC_header.html	exact
+11	master	09356a2	scripts/templates/template_TOC_index.html	1c1276a51040a56be180f660448615350ad9f20e	legacy/11/scripts/templates/template_TOC_index.html	exact
+11	master	09356a2	scripts/templates/template_TOC_item.html	42185b417a725e7ed2b8631bb7ed13888cf921cf	legacy/11/scripts/templates/template_TOC_item.html	exact
+11	master	09356a2	scripts/templates/tests/jinja2Testtemplate.html	814138bb19f58a4464fd354f35687627ce91a83e	legacy/11/scripts/templates/tests/jinja2Testtemplate.html	exact
+11	master	09356a2	scripts/templates/tests/quikTemplate.html	e463f2fd2d26a21e486f4077c39b734317300715	legacy/11/scripts/templates/tests/quikTemplate.html	exact
+11	master	09356a2	scripts/templates/tests/transcriptTemplate_singlepage.html	f2e7405aef63ef0845b54c97a1ac24fb41e39f12	legacy/11/scripts/templates/tests/transcriptTemplate_singlepage.html	exact
+11	master	09356a2	scripts/whisper_transcription/1_extract_30track_tapes.py	6bfaea1ab6c46521bcde582641bfc98c34367bc1	legacy/11/scripts/whisper_transcription/1_extract_30track_tapes.py	exact
+11	master	09356a2	scripts/whisper_transcription/2_transcribe_audio_segments.py	957ea1d6d277ad899f1b07dec388902d00af1045	legacy/11/scripts/whisper_transcription/2_transcribe_audio_segments.py	exact
+11	master	09356a2	scripts/whisper_transcription/3_convert_vtt_2_transcript.py	bd2fd827e66c2b256c519b3d6d32445e461cf218	legacy/11/scripts/whisper_transcription/3_convert_vtt_2_transcript.py	exact
+11	master	09356a2	scripts/whisper_transcription/4_clean_transcripts.py	60ec38e74f68a8991884a7ce872964406f1a74e6	legacy/11/scripts/whisper_transcription/4_clean_transcripts.py	exact
+11	master	09356a2	scripts/whisper_transcription/5_consolidate_transcripts.py	88e11ab63e04923629b05ffd071da6f7de474998	legacy/11/scripts/whisper_transcription/5_consolidate_transcripts.py	exact
+11	master	09356a2	scripts/whisper_transcription/count_wav_files.py	656ccb2e8fa2114ef3591853c0262163a87f5411	legacy/11/scripts/whisper_transcription/count_wav_files.py	exact
+11	master	09356a2	scripts/whisper_transcription/mod_scrub_content.py	7a57552fdc57393babc4daa72c00cb17b4ad8605	legacy/11/scripts/whisper_transcription/mod_scrub_content.py	exact
+11	master	09356a2	scripts/whisper_transcription/move_wavs.py	cc00b425b2562e6960118e579ec0368190d9d6c7	legacy/11/scripts/whisper_transcription/move_wavs.py	exact
+11	master	09356a2	scripts/whisper_transcription/tape_info.py	2d79e50dc5ea77a528b647ba79beaa7528af8027	legacy/11/scripts/whisper_transcription/tape_info.py	exact
+11	master	09356a2	scripts/whisper_transcription/utils.py	b2033f96bcf7c5d3f0288a7ff1bc872746c7a6f0	legacy/11/scripts/whisper_transcription/utils.py	exact
+11	master	09356a2	scripts/whisperx_transcription/_unused/1_transcribe_tapes.py	7306c1113deaa317f0e8e3783a4620ed8b54542c	legacy/11/scripts/whisperx_transcription/_unused/1_transcribe_tapes.py	credential-redacted
+11	master	09356a2	scripts/whisperx_transcription/1_transcribe_tapes_ai.py	58418a03b5abbfb5b7f3a429207ff40ebee93a37	legacy/11/scripts/whisperx_transcription/1_transcribe_tapes_ai.py	credential-redacted
+11	master	09356a2	scripts/whisperx_transcription/2_json_to_transcript_ai.py	9081ba3536151b1935b053218dbdef2a33b3b05b	legacy/11/scripts/whisperx_transcription/2_json_to_transcript_ai.py	exact
+11	master	09356a2	scripts/whisperx_transcription/3_assemble_channels_ai.py	f6f91dedcfbd5a88ecb964df8dd845569da0ffd4	legacy/11/scripts/whisperx_transcription/3_assemble_channels_ai.py	exact
+11	master	09356a2	scripts/whisperx_transcription/mod_scrub_content.py	4e980a321e5918ebf1e1ecca097beb38ce93a049	legacy/11/scripts/whisperx_transcription/mod_scrub_content.py	exact
+11	master	09356a2	scripts/whisperx_transcription/utils.py	55050a49156928d2633e541fe3e7ea47f4b8598a	legacy/11/scripts/whisperx_transcription/utils.py	exact
+11	master	09356a2	scripts/write_audiowaveform_get_activity_json.py	0d9ae4feb52152feae2098552346a115ec89155d	legacy/11/scripts/write_audiowaveform_get_activity_json.py	exact
+11	master	09356a2	scripts/write_audiowaveform_noiserange_data.py	1e20e3850579ed2eff52dd3f29d332409c0e2458	legacy/11/scripts/write_audiowaveform_noiserange_data.py	exact
+11	master	09356a2	scripts/write_audiowaveform_tape_json.py	3e58ebdf723cc48db56d6aaf6d89c549c21f2278	legacy/11/scripts/write_audiowaveform_tape_json.py	exact

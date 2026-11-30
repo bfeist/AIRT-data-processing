@@ -28,7 +28,7 @@ The audio placed on GET by IRIG-B time code answers this independently of the tr
 - **Where the heard GET comes from.**
   - 30-track: the 07i plan, or the time-code curve inside its coverage (the two agree to 1 ms on
     T510075), with the 07b head-row shift.
-  - NARA: the respeed map, less the voice-row lag of `catalog/nara_voice`.
+  - NARA: the respeed map, less the voice-row lag of `MISSION_DATA/15/catalog/nara_voice`.
 
 ## Results
 

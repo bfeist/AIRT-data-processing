@@ -1,4 +1,8 @@
-# Apollo 15 working rules
+# AiRT data processing
+
+Put each mission’s source data, editorial records, and catalogs in `MISSION_DATA/<mission>/`. Keep historical processing code and its templates in `legacy/<mission>/`.
+
+## Apollo 15 working rules
 
 ## Tape-level flutter correction
 
@@ -71,5 +75,5 @@ Write every new or edited text file with LF line endings, never CRLF. This
 includes code, docs, JSON and TSV. Git does not normalize the `-text` paths in
 `.gitattributes`, so write LF there yourself. Exception: hash-bound sources keep
 their exact bytes. These are the frozen denoise runtime, self-hashing `sg_*.py`
-modules, qualification reports and `catalog/sg_drift/`. Do not convert their
+modules, qualification reports and `MISSION_DATA/15/catalog/sg_drift/`. Do not convert their
 line endings unless the dependent hashes are deliberately re-bound.

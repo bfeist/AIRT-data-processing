@@ -256,19 +256,19 @@ there under `mission-data/` and `pipeline/`.
 
 ## 3. Repository and media layout
 
-Mission text follows the earlier repos' `MISSION_DATA/` convention. The existing timing catalog
+Apollo 15 mission text lives under `MISSION_DATA/15/`. The existing timing catalog
 stays in `catalog/`.
 
 | Location                                                                                 | Contents                                                                                                                                                                              |
 | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MISSION_DATA/journals/ap15fj/`                                                          | AFJ chapter and index HTML as fetched. `manifest.tsv` holds the URL, final URL, fetch date and SHA-256                                                                                |
-| `MISSION_DATA/journals/alsj15/`                                                          | ALSJ chapter and index HTML, with the same manifest                                                                                                                                   |
-| `MISSION_DATA/raw_manifest.tsv`                                                          | One row per file in the raw folder (PDFs, IM-LDI scans, SIM-bay PNGs): relative path, source URL, fetch date, size, SHA-256, page or pixel count. The files themselves are not in Git |
-| `MISSION_DATA/scraped_data/`                                                             | Machine extractions, one row per source block: `transcript_{tec,pao,cm,lm}.tsv`, `journal_{afj,alsj}.tsv`, `photos_{hasselblad,metric,panoramic}_source.tsv`                          |
-| `MISSION_DATA/review/`                                                                   | Recorded decisions: `editorial_spans.tsv`, `wording.tsv`, `speakers.tsv` and `photo_times.tsv` (§4, §5)                                                                               |
-| `MISSION_DATA/A15_utterances.csv`, `A15_commentary.csv`, `A15_photos.csv`, `A15_TOC.csv` | Generated master files in the legacy pipe format                                                                                                                                      |
-| `MISSION_DATA/indexes/`                                                                  | Generated AiRT2 index files (`utteranceData.csv`, `commentaryData.csv`, `photoData.csv`, `TOCData.csv` and others), ready to copy into `../AiRT2/public/15/indexes/`                  |
-| `MISSION_DATA/A15_*.tsv` beside each master                                              | The same rows with provenance columns: event ID, GET basis and contributing source rows                                                                                               |
+| `MISSION_DATA/15/journals/ap15fj/`                                                          | AFJ chapter and index HTML as fetched. `manifest.tsv` holds the URL, final URL, fetch date and SHA-256                                                                                |
+| `MISSION_DATA/15/journals/alsj15/`                                                          | ALSJ chapter and index HTML, with the same manifest                                                                                                                                   |
+| `MISSION_DATA/15/raw_manifest.tsv`                                                          | One row per file in the raw folder (PDFs, IM-LDI scans, SIM-bay PNGs): relative path, source URL, fetch date, size, SHA-256, page or pixel count. The files themselves are not in Git |
+| `MISSION_DATA/15/scraped_data/`                                                             | Machine extractions, one row per source block: `transcript_{tec,pao,cm,lm}.tsv`, `journal_{afj,alsj}.tsv`, `photos_{hasselblad,metric,panoramic}_source.tsv`                          |
+| `MISSION_DATA/15/review/`                                                                   | Recorded decisions: `editorial_spans.tsv`, `wording.tsv`, `speakers.tsv` and `photo_times.tsv` (§4, §5)                                                                               |
+| `MISSION_DATA/15/A15_utterances.csv`, `A15_commentary.csv`, `A15_photos.csv`, `A15_TOC.csv` | Generated master files in the legacy pipe format                                                                                                                                      |
+| `MISSION_DATA/15/indexes/`                                                                  | Generated AiRT2 index files (`utteranceData.csv`, `commentaryData.csv`, `photoData.csv`, `TOCData.csv` and others), ready to copy into `../AiRT2/public/15/indexes/`                  |
+| `MISSION_DATA/15/A15_*.tsv` beside each master                                              | The same rows with provenance columns: event ID, GET basis and contributing source rows                                                                                               |
 
 `.gitignore` already excludes WAV, MP3 and ZIP files. Add no image or PDF files to the
 repository.
@@ -283,7 +283,7 @@ images/sim/metric/   AS15-M-nnnn_{MED,SML}.png
 images/sim/pan/      AS15-P-nnnn_FULL_{MED,SML}.png
 ```
 
-The extraction code reads these files through `MISSION_DATA/raw_manifest.tsv` and checks their
+The extraction code reads these files through `MISSION_DATA/15/raw_manifest.tsv` and checks their
 checksums. A missing or changed raw file stops the build.
 
 **Hosted assets** in `N:\Projects\Apollo\media.apolloinrealtime.org\A15\` use Apollo 16's
@@ -299,7 +299,7 @@ A15/MOCR_audio/<tape>_…_mp3_16/{*.mp3, audiowaveform_512/*.dat}      later, fr
 
 Sizes are long-side pixels. The IM-LDI Hasselblad masters are resized to 4175 px on the long
 side for `full`, matching the Flickr scans. Conversion skips outputs that already exist with a
-recorded source checksum. `MISSION_DATA/A15_photos.tsv` lists, for every hosted file, its media path, the source
+recorded source checksum. `MISSION_DATA/15/A15_photos.tsv` lists, for every hosted file, its media path, the source
 path or URL, and the checksum.
 
 ## 4. Keeping only what was said
@@ -454,7 +454,7 @@ source.
    goes to the review queue. Once stage 06 has run, the ASR words are a fourth witness, but
    never the authority (§6 step 7). A span that all text methods would remove but the ASR
    contains goes to the review queue, where a reviewer decides by listening.
-6. **Record each decision once.** Store decisions in `MISSION_DATA/review/editorial_spans.tsv`,
+6. **Record each decision once.** Store decisions in `MISSION_DATA/15/review/editorial_spans.tsv`,
    keyed by the stable span key. Columns: class, action (`remove`, `garble`, `annotate`,
    `to_commentary`, `keep`), reviewer and date, and a note. On a re-scrape, unchanged spans reuse
    their decisions. Only new or edited spans return to the queue. A review report lists the
@@ -492,10 +492,10 @@ Each step reads its predecessors' outputs. Rerunning a step on unchanged inputs 
 byte-identical files, so Git diffs stay reviewable.
 
 1. **Snapshot the sources.** Download the AFJ and ALSJ indexes, deriving chapter lists from their
-   links. Download every chapter into `MISSION_DATA/journals/`, update its manifest, and commit
+   links. Download every chapter into `MISSION_DATA/15/journals/`, update its manifest, and commit
    each snapshot. A later fetch updates the files, and Git keeps the history of journal edits.
    Download the transcript PDFs and photo indexes into the raw folder's `original_docs/` and
-   record them in `MISSION_DATA/raw_manifest.tsv`. A changed upstream PDF is saved alongside the
+   record them in `MISSION_DATA/15/raw_manifest.tsv`. A changed upstream PDF is saved alongside the
    old one under a dated name, never over it. Throttle requests.
 2. **Extract the original transcripts.**
    - TEC: run the existing extractor over all 1,478 pages. First, change it to detect the
@@ -584,7 +584,7 @@ review:`) to the crew member, with the review as the source.
      Such a row stays in review with the pick shown.
    - **Caching.** Judgements are cached by wording key, model and prompt hash in
      `.local/mission_data/ai/wording_<backend>.jsonl`. They are never written to
-     `MISSION_DATA/review`. The UI shows every judgement and filters the AI-decided rows.
+     `MISSION_DATA/15/review`. The UI shows every judgement and filters the AI-decided rows.
    The reviewer's choice, made by listening, overrides the AI. It is recorded there and reused on later builds.
    - **No row waits for review.** The wording is checked later, by listening through the whole
      mission. Each row's `resolved` column names the reading used, in this order: a human
@@ -770,7 +770,7 @@ minute-resolution PAO header times are never fitted.
 
 **Process.**
 
-1. **Reel catalogue.** Record each reel in `MISSION_DATA/sg_reels.tsv`, which is committed. Each
+1. **Reel catalogue.** Record each reel in `MISSION_DATA/15/sg_reels.tsv`, which is committed. Each
    row holds:
    - the file, SHA-256, duration, rate and channels
    - the index's number range and MET
@@ -808,7 +808,7 @@ minute-resolution PAO header times are never fitted.
      The respeed applies `D` alone.
    - **Segments.** `c_k` is one constant per continuous segment. Segments split only where the
      offset steps by more than 20 s between neighbouring anchors (the recorder stopped) and at
-     the known edits in `catalog/sg_drift/known_edits.tsv` (the 4.279 s repeat on 572-AAA).
+     the known edits in `MISSION_DATA/15/catalog/sg_drift/known_edits.tsv` (the 4.279 s repeat on 572-AAA).
      A segment entered by a *backward* step of more than 20 s with at most four anchors is a
      replay or a wrong match, since a recorder stop only moves GET forward. Its anchors are dropped
      and listed (`replay_anchors_dropped_s`; three on 561-AAA).
@@ -822,7 +822,7 @@ minute-resolution PAO header times are never fitted.
      the printed GETs, which the journals copied. They are listed per reel
      (`residual_steps_s`) as leads for transcript timing, and split segments only with
      `--apply-steps`.
-   - **Outputs.** `catalog/sg_drift/sg_drift_maps.json` (model, segments, errors, input
+   - **Outputs.** `MISSION_DATA/15/catalog/sg_drift/sg_drift_maps.json` (model, segments, errors, input
      checksums) and `sg_drift_summary.tsv`. Every anchor's fitted and held-out residual is in
      `.local/mission_data/sg/sg_drift_residuals.tsv`, and the plots are in `reports/sg_drift/`.
    - **Result (2026-11-24).** The median rate error of the 42 well-measured reels is 5,225 ppm,
@@ -891,7 +891,7 @@ The matching is part of the transcript pipeline, `scripts/sg-audio/02_sg-transcr
 Retiming the audio from the anchors (step 5) is separate work in `scripts/sg-audio/`. Reruns on
 unchanged inputs are byte-identical (checked).
 
-- **Reel catalogue** (`MISSION_DATA/sg_reels.tsv`, committed). It holds 44 reels with their
+- **Reel catalogue** (`MISSION_DATA/15/sg_reels.tsv`, committed). It holds 44 reels with their
   checksums from the transcript store and the index PDF's segment range and MET. Its GET span
   runs from the reel's first PAO segment header to the next reel's. Misread headers are dropped
   by keeping the longest GET-increasing chain of segment headers. The index PDF is in
@@ -931,7 +931,7 @@ unchanged inputs are byte-identical (checked).
     - The ASR never supplies wording. A correction always takes one of the two printed readings.
   - **Result.** 12,342 slots. 960 rows are corrected in
     `scraped_data/transcript_pao_corrected.tsv`. 1,150 undecided slots are queued in
-    `review/pao_words.tsv`. Choices are saved to `MISSION_DATA/review/pao_word_choices.tsv` and
+    `review/pao_words.tsv`. Choices are saved to `MISSION_DATA/15/review/pao_word_choices.tsv` and
     reused.
   - **OXR as an optional third reading.** `flight_plan.py ocr` writes the readings, with the PAO
     pages first (`.local/mission_data/ocr/pao/oxr_180/`). When they exist, `sg pao` uses them:

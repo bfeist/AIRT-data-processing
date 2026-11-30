@@ -103,6 +103,15 @@ def configure(module):
         # Saved catalog bindings name the former repeat_catalog.py location. The
         # frozen-compiler substitution compares that path with this module's folder.
         module.json = _RelocatedJson()
+    elif name == 'sg_inputs':
+        # sg_stage hashes the original module to identify its retiming editions.
+        catalog = REPO / 'MISSION_DATA' / '15' / 'catalog'
+        module.DRIFT_MAPS = catalog / 'sg_drift' / 'sg_drift_maps.json'
+        module.NARA_VOICE_OFFSETS = catalog / 'nara_voice' / 'nara_voice_offsets.json'
+        # Each function binds its path default when the frozen source is imported.
+        module.ia_sources.__defaults__ = (module.DRIFT_MAPS, module.STORES['ia'])
+        module.nara_sources.__defaults__ = (module.NARA_RESPEED_ROOT, module.STORES['nara'], module.NARA_VOICE_OFFSETS)
+        module.load_voice_offsets.__defaults__ = (module.NARA_VOICE_OFFSETS,)
     elif name == 'repeat_qualification':
         # Used only as HERE.parents[1] to find REPO/research/crosstalk_probe.py.
         module.HERE = REPO/'scripts'/module.HERE.name

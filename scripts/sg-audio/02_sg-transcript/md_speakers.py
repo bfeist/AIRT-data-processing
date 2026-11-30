@@ -162,6 +162,6 @@ def main(args=None) -> int:
     for source, label, n in unmapped:
         print(f'  UNMAPPED {source}: {label!r} ({n}x)')
     if unmapped or proposed:
-        print('Edit MISSION_DATA/review/speakers.tsv (status=mapped) and rerun.')
+        print('Edit MISSION_DATA/15/review/speakers.tsv (status=mapped) and rerun.')
         return 3
     return 0

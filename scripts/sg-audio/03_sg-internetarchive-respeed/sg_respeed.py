@@ -1,6 +1,6 @@
 """SG reels, step 5 applied: respeed each reel by its slow drift curve.
 
-The drift fit (``sg_drift_fit.py``, ``catalog/sg_drift/sg_drift_maps.json``) gives each reel
+The drift fit (``sg_drift_fit.py``, ``MISSION_DATA/15/catalog/sg_drift/sg_drift_maps.json``) gives each reel
 one slow curve D(t): the reel played back at rate 1 + D'(t) relative to mission time, about
 0.5 % fast. This step resamples every reel so that output time u = t + D(t) runs at mission
 rate. Only D is applied: the per-segment constants (recorder gaps, known edits) place the
@@ -50,7 +50,7 @@ from numba import njit, prange
 from sg_sources import SG_ROOT
 
 REPO = Path(__file__).resolve().parents[3]  # scripts/sg-audio/<stage>/
-MAPS = REPO / 'catalog/sg_drift/sg_drift_maps.json'
+MAPS = REPO / 'MISSION_DATA/15/catalog/sg_drift/sg_drift_maps.json'
 OUTPUT_ROOT = Path(os.environ.get('A15_SG_RESPEED_ROOT', 'F:/Apollo_15_data/processing/sg/respeed'))
 VERSION = 'sg-respeed-v3'
 GRID_S = 0.1          # inverse-map grid

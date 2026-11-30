@@ -2,7 +2,7 @@
 
 **Status (2026-11-26):** decided and implemented. 07a `sg-retime-v3`, 07i plans `irig-timing-v2`,
 07b head-row shift (`head_rows.py`, `head-rows-v1`), staged archive I/O (`staged_io.py`), stage 10
-`channelid-shared-v2`, NARA voice table `catalog/nara_voice/nara_voice_offsets.json`
+`channelid-shared-v2`, NARA voice table `MISSION_DATA/15/catalog/nara_voice/nara_voice_offsets.json`
 (`nara-voice-v1`). The README summary is §10.5.
 
 ## The question
@@ -61,14 +61,14 @@ the two stacks comes out about 1.38 s apart. The measurements bear this out:
 
 ## Post-render review of the 30-track channel offsets (2026-11-28)
 
-07b applies the [reviewed channel intervals](../catalog/head_rows/retime_review.json)
+07b applies the [reviewed channel intervals](../MISSION_DATA/15/catalog/head_rows/retime_review.json)
 after deriving the rows from the 07a evidence. Intervals are zero-based half-hours
 of canonical input tape time with an exclusive end. Each decision names the original
 anchor edition, row sequence and measured stagger. An E decision puts the interval
 on the earlier row. An L decision advances it by the channel's measured stagger through
 the same tape plan. Existing ten-minute transitions apply at changes of row.
 
-For the [17 transcript timing flags](../catalog/head_rows/timing_flag_decisions.tsv),
+For the [17 transcript timing flags](../MISSION_DATA/15/catalog/head_rows/timing_flag_decisions.tsv),
 the review compared the same utterance across channels, then measured the signed lag
 of matching speech waveforms across the reel. Where alignment changed within a reel,
 the decision records the supported spans. The verification repeats the measurement on
@@ -90,7 +90,7 @@ put CH07 one stagger early in all 15 usable comparisons from hour 14.5 to 15.5.
 The published CH07 change therefore starts at 14.5 h. A lateral movement remains
 possible; timing alone cannot identify its mechanical cause.
 
-The [all-channel measurements](../catalog/head_rows/T510105_hour9.tsv) give two
+The [all-channel measurements](../MISSION_DATA/15/catalog/head_rows/T510105_hour9.tsv) give two
 independent comparisons. The within-tape columns use opposite rows. The overlap
 columns use matching waveforms from T510104, with the local clock difference
 estimated from other T510105 channels within two minutes of the match. Counts
@@ -123,7 +123,7 @@ To replay a corrected channel into another root, pass its recorded plan explicit
 uv run python scripts/run.py 07b_retime.py --tape <tape> --channel <number> --quindar-plan <plan.json> --retimed-root <new-root>
 ```
 
-## NARA voice rows (`catalog/nara_voice`)
+## NARA voice rows (`MISSION_DATA/15/catalog/nara_voice`)
 
 The NARA flight tapes have the same geometry, at twice the tape speed: a row gap of **0.683 s**.
 The respeeded mix places its voice at the GET of its time code. Where the voice comes from a track
@@ -337,7 +337,7 @@ work, and is resumable. Proprius commands run in PowerShell from `F:\_repos\Apol
    - Exit 0 and "All checks pass" means: continue to step 6.
    - Otherwise it lists each decision:
      - NARA bins off by a voice-row step, with the NARA tape and a candidate interval for
-       `catalog/nara_voice/nara_voice_offsets.json`. Then rerun from step 2.
+       `MISSION_DATA/15/catalog/nara_voice/nara_voice_offsets.json`. Then rerun from step 2.
        - **Not a row switch:** a bin where only scattered text matches move (MAD near 1 s) and the
          audio anchors stay near 0. Examples are 217:00 (644-AAA) and 251:00 (650-AAA). A real
          switch moves both by about 0.68 s, with a tight spread.

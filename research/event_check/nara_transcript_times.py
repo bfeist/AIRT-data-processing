@@ -2,7 +2,7 @@
 
 The NARA flight tapes (608, 640-655-AAA, docs/19) are respeeded to mission rate from their own
 IRIG-B time code, so a word heard in the respeeded mix has a measured GET (``sg_inputs.nara_sources``:
-output seconds + the time-code constant, less the voice-row lag of catalog/nara_voice, docs/23).
+output seconds + the time-code constant, less the voice-row lag of MISSION_DATA/15/catalog/nara_voice, docs/23).
 
 For every timed utterance of the 1971 technical transcript (TEC), the PAO edition, the AFJ and
 the ALSJ, this finds the utterance's first four comparable words as a run in the NARA ASR within
@@ -32,9 +32,9 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / 'scripts/30-track/07_retime'), str(ROOT / 'scripts/00_common'),
-                str(ROOT / 'scripts/30-track/06_transcribe'), str(ROOT / 'scripts/sg-audio/02_sg-transcript'),
-                str(ROOT / 'scripts/sg-audio/01_sg-nara'), str(ROOT / 'scripts/sg-audio')]
+sys.path.insert(0, str(ROOT / 'scripts'))
+from _bootstrap import install  # noqa: E402
+install()
 from sg_inputs import load_words, nara_sources, source_get  # noqa: E402
 from md_common import format_get  # noqa: E402
 import transcript_times as tt  # noqa: E402  (the same matcher as stage 07b)

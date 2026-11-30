@@ -22,7 +22,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 # Committed: raw-file manifest, human-recorded decisions, masters and AiRT2 indexes.
-MISSION_DATA = REPO / 'MISSION_DATA'
+MISSION_DATA = REPO / 'MISSION_DATA' / '15'
 REVIEW = MISSION_DATA / 'review'
 # Not committed (.gitignore): journal snapshots, regenerable extractions, caches, work queues and diagnostics.
 LOCAL = REPO / '.local' / 'mission_data'

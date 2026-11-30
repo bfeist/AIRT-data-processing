@@ -217,8 +217,8 @@ box has `177 : 20 : 33` written into it, beside the printed `177:20:45`. Rules:
 
 ## 4. Data structure
 
-Files are machine extractions under `MISSION_DATA/flight_plan/`, with decisions under
-`MISSION_DATA/review/`. They are UTF-8 TSV and deterministic, so reruns are byte-identical.
+Files are machine extractions under `MISSION_DATA/15/flight_plan/`, with decisions under
+`MISSION_DATA/15/review/`. They are UTF-8 TSV and deterministic, so reruns are byte-identical.
 
 | File                                                                                      | One row per                                  | Key columns                                                                                                                                                                                                                                                                                                                                         |
 | ----------------------------------------------------------------------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -234,7 +234,7 @@ Files are machine extractions under `MISSION_DATA/flight_plan/`, with decisions 
 | `fp_actual.tsv`                                                                           | planned or unplanned activity (layer 3)      | `activity_id`, `status`, `actual_start`, `actual_end`, `start_basis`, `end_basis`, `uncertainty_s`, `evidence` (utterance event IDs, AFJ index rows, Mission Report rows), `slip_s`, `review_state`                                                                                                                                                 |
 | `review/fp_ocr.tsv`, `review/fp_structure.tsv`, `review/fp_actuals.tsv`, `review/toc.tsv` | decision                                     | stable key, choice, reviewer, date, note, methods that agreed (`rule`, `ocr2`, `ai`, `human`)                                                                                                                                                                                                                                                       |
 
-An interface export `MISSION_DATA/indexes/flightPlanData.json` joins these into a hierarchy:
+An interface export `MISSION_DATA/15/indexes/flightPlanData.json` joins these into a hierarchy:
 phases, then activities, then steps. Each node keeps its page references and boxes. Example:
 
 ```json
@@ -372,7 +372,7 @@ or a new model reuses earlier decisions.
 
 ## 6. The table of contents
 
-**Format.** The legacy `GET|level|title` files are written as `MISSION_DATA/A15_TOC.csv`, and
+**Format.** The legacy `GET|level|title` files are written as `MISSION_DATA/15/A15_TOC.csv`, and
 AiRT2 `indexes/TOCData.csv` as `timeId|level|label` (§3 of the ingestion guide). AiRT2 accepts
 levels 1 and 2 only. Apollo 17's level-3 rows and description column map onto level 2 and the
 label, so Apollo 15 uses levels 1 and 2. Keep the optional description in the provenance TSV
@@ -429,7 +429,7 @@ These are the steps of `scripts/flight_plan/flight_plan.py`, implemented in
 step reads only its predecessors' outputs, and reruns on unchanged inputs are byte-identical.
 
 1. **`flight_plan.py snapshot`**
-   - Fetch `fplanindex.html`, `a15.fltplan.html` and `a15docs.html` into `MISSION_DATA/journals/`.
+   - Fetch `fplanindex.html`, `a15.fltplan.html` and `a15docs.html` into `MISSION_DATA/15/journals/`.
    - Download the 464 GIFs, 98 ALSJ JPGs and both PDFs into
      `N:\Projects\Apollo\Apollo 15 Project\original_docs\flight_plan\{afj_gif,alsj_jpg,pdf}\`,
      recording them in `raw_manifest.tsv` (kind `flight_plan`).
@@ -510,9 +510,9 @@ Code: `scripts/flight_plan/md_flightplan.py` (CLI and snapshot) with `md_fp_page
 `tests/test_flight_plan.py`. Run `uv run python scripts/run.py sg_transcript.py …` first, then
 `uv run python scripts/run.py flight_plan.py <step>` through `toc` and `validate`. Reruns on unchanged inputs are byte-identical (checked).
 
-**Where things live.** Committed: `MISSION_DATA/flight_plan/fp_*.tsv`, `MISSION_DATA/A15_TOC.{csv,tsv}`,
-`MISSION_DATA/indexes/{TOCData,missionStagesData,crewStatusData}.csv`, `indexes/flightPlanData.json`,
-`MISSION_DATA/review/{toc,mission_report_soe}.tsv`. Not committed (`.local/mission_data/`): line and box
+**Where things live.** Committed: `MISSION_DATA/15/flight_plan/fp_*.tsv`, `MISSION_DATA/15/A15_TOC.{csv,tsv}`,
+`MISSION_DATA/15/indexes/{TOCData,missionStagesData,crewStatusData}.csv`, `indexes/flightPlanData.json`,
+`MISSION_DATA/15/review/{toc,mission_report_soe}.tsv`. Not committed (`.local/mission_data/`): line and box
 geometry `flight_plan/fp_rules.tsv`, OXR responses `flight_plan/ocr/`, crops, AI cache and diagnostics,
 work queues `review/fp_*_queue.tsv`, `toc_held.tsv`, `toc_dropped.tsv`, `validate.tsv`.
 
@@ -526,7 +526,7 @@ work queues `review/fp_*_queue.tsv`, `toc_held.tsv`, `toc_dropped.tsv`, `validat
 | 6 updates   | done (rules)                            | 739 page citations from the TEC/CM/LM transcripts and the journals, 350 of them AFJ links to `fplan/*.gif`. `page 384` with the dash lost in the 1971 OCR is resolved to 3-084 or 3-384 by time. Change kinds are rule-based, and 357 are still `unknown` for the AI pass                                                                                                                                                                                                                                                                                                                                                                    |
 | 7 actual    | anchors done; matching waits for step 5 | `fp_anchors.tsv`: 46 Mission Report rows, 50 AFJ index rows, 49 utterance rows (ALSJ chapter starts, sleep and wake per crew lane, countdown). **Mission Report Table 3-I is an image with no text layer.** Its 49 rows were keyed from the page image into `review/mission_report_soe.tsv` and marked `needs_check`. OXR becomes the second reading. `fp_actual.tsv` stays empty until activities exist                                                                                                                                                                                                                                     |
 | 8 media     | done                                    | 1,707 PNGs under `media.apolloinrealtime.org/A15/flightplan/` (`full` native, `medium` 640 px, `thumbnail` 120 px), with ALSJ scans under `alsj/`. Recorded in `fp_media.tsv`, credits in `fp_credits.tsv`                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| 9 toc       | draft                                   | `A15_TOC.csv`: 134 rows (82 level 1), all with actual bases. Held back: LM activation and recovery. For review in `MISSION_DATA/review/toc.tsv`, where decision columns persist across rebuilds                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| 9 toc       | draft                                   | `A15_TOC.csv`: 134 rows (82 level 1), all with actual bases. Held back: LM activation and recovery. For review in `MISSION_DATA/15/review/toc.tsv`, where decision columns persist across rebuilds                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | 10 validate | running                                 | Passes on pages, LEP, ruler residuals and TOC rules. CDT has 6 warnings. Block, origin, continuity and overlap checks are `pending` until steps 4–5                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
 **Next, in order:** (1) check `review/mission_report_soe.tsv` against the scan; (2) after 06, OCR the

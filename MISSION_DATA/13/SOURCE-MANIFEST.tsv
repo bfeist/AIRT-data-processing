@@ -1,0 +1,116 @@
+mission	snapshot	source_commit	source_path	source_blob	destination	content_status
+13	Branch_19a45e81	19a45e81	MISSION_DATA/A13_commentary.csv	4d7a5001109d03d13e113140915ec8ae9ed51d0e	MISSION_DATA/13/legacy-variants/Branch_19a45e81/MISSION_DATA/A13_commentary.csv	exact
+13	Branch_19a45e81	19a45e81	MISSION_DATA/A13_photos.csv	23a3ac8a7935176468c064e6c16c52b0449d2ef4	MISSION_DATA/13/legacy-variants/Branch_19a45e81/MISSION_DATA/A13_photos.csv	exact
+13	Branch_19a45e81	19a45e81	MISSION_DATA/A13_photos.xlsx	fd33477ac15e186508353ba31d5a772114711b55	MISSION_DATA/13/legacy-variants/Branch_19a45e81/MISSION_DATA/A13_photos.xlsx	exact
+13	Branch_19a45e81	19a45e81	MISSION_DATA/A13_TOC.csv	32d0756d78968bb8d8c9d9d801427d1bac75a602	MISSION_DATA/13/legacy-variants/Branch_19a45e81/MISSION_DATA/A13_TOC.csv	exact
+13	Branch_19a45e81	19a45e81	MISSION_DATA/A13_utterances.csv	7415e8bc4e5235935388163c1f80b4da9a7b8504	MISSION_DATA/13/legacy-variants/Branch_19a45e81/MISSION_DATA/A13_utterances.csv	exact
+13	Branch_19a45e81	19a45e81	MISSION_DATA/scraped_data/scraped_commentary_AFJ.csv	a1fb96e176dc7fb229d61de85ffda05af66f1ff9	MISSION_DATA/13/legacy-variants/Branch_19a45e81/MISSION_DATA/scraped_data/scraped_commentary_AFJ.csv	exact
+13	Branch_19a45e81	19a45e81	Premiere Pro/A13 Timeline Reconstruction.prproj	7e8aa09c3ce16a16c13aecbab73ffdfbc85ba26e	MISSION_DATA/13/legacy-variants/Branch_19a45e81/Premiere Pro/A13 Timeline Reconstruction.prproj	exact
+13	Branch_b110ed81	b110ed81	MISSION_DATA/A13_commentary.csv	4d7a5001109d03d13e113140915ec8ae9ed51d0e	MISSION_DATA/13/legacy-variants/Branch_b110ed81/MISSION_DATA/A13_commentary.csv	exact
+13	Branch_b110ed81	b110ed81	MISSION_DATA/A13_photos.csv	23a3ac8a7935176468c064e6c16c52b0449d2ef4	MISSION_DATA/13/legacy-variants/Branch_b110ed81/MISSION_DATA/A13_photos.csv	exact
+13	Branch_b110ed81	b110ed81	MISSION_DATA/A13_photos.xlsx	fd33477ac15e186508353ba31d5a772114711b55	MISSION_DATA/13/legacy-variants/Branch_b110ed81/MISSION_DATA/A13_photos.xlsx	exact
+13	Branch_b110ed81	b110ed81	MISSION_DATA/A13_TOC.csv	32d0756d78968bb8d8c9d9d801427d1bac75a602	MISSION_DATA/13/legacy-variants/Branch_b110ed81/MISSION_DATA/A13_TOC.csv	exact
+13	Branch_b110ed81	b110ed81	MISSION_DATA/A13_utterances.csv	7415e8bc4e5235935388163c1f80b4da9a7b8504	MISSION_DATA/13/legacy-variants/Branch_b110ed81/MISSION_DATA/A13_utterances.csv	exact
+13	Branch_b110ed81	b110ed81	MISSION_DATA/scraped_data/scraped_commentary_AFJ.csv	a1fb96e176dc7fb229d61de85ffda05af66f1ff9	MISSION_DATA/13/legacy-variants/Branch_b110ed81/MISSION_DATA/scraped_data/scraped_commentary_AFJ.csv	exact
+13	Branch_b110ed81	b110ed81	Premiere Pro/A13 Timeline Reconstruction.prproj	7e8aa09c3ce16a16c13aecbab73ffdfbc85ba26e	MISSION_DATA/13/legacy-variants/Branch_b110ed81/Premiere Pro/A13 Timeline Reconstruction.prproj	exact
+13	new_mobile	fbd1d32f	MISSION_DATA/A13_photos.csv	f55f8470282ab6de3d0f02269026a1d7dcf560ea	MISSION_DATA/13/legacy-variants/new_mobile/MISSION_DATA/A13_photos.csv	exact
+13	new_mobile	fbd1d32f	MISSION_DATA/A13_utterances.csv	5845dddbdc43c1166bd93e7b2ec09046ae0b740a	MISSION_DATA/13/legacy-variants/new_mobile/MISSION_DATA/A13_utterances.csv	exact
+13	master	17e2998	MISSION_DATA/A13 notes.txt	01deb21329c56923dafa279d3c45fd96fb8197f4	MISSION_DATA/13/A13 notes.txt	exact
+13	master	17e2998	MISSION_DATA/A13_commentary.csv	43505fa36aa411900e0e0493a33015b394802b0e	MISSION_DATA/13/A13_commentary.csv	exact
+13	master	17e2998	MISSION_DATA/A13_photos.csv	b4f073a57174897fde1f8a87e8d0df01f427faa9	MISSION_DATA/13/A13_photos.csv	exact
+13	master	17e2998	MISSION_DATA/A13_photos.xlsx	2aafde8cc70f039b3b4fcf61275cf0a14c6cd71a	MISSION_DATA/13/A13_photos.xlsx	exact
+13	master	17e2998	MISSION_DATA/A13_TEC_raw.txt	8a982ed6969dcba3eb55cdd10d8bcec2dcc6a145	MISSION_DATA/13/A13_TEC_raw.txt	exact
+13	master	17e2998	MISSION_DATA/A13_TOC.csv	a68b321e8a281bfc124db64e1fae527cd5ee2266	MISSION_DATA/13/A13_TOC.csv	exact
+13	master	17e2998	MISSION_DATA/A13_utterances.csv	99489165ba460bc2fd47c7e295a9a4fef7c76d7d	MISSION_DATA/13/A13_utterances.csv	exact
+13	master	17e2998	MISSION_DATA/Apollo 13 Automated Phone Call Search (INSIGHT) (3).xlsx	0733f4f5c2514c521ce967669326f9b0ef032bf7	MISSION_DATA/13/Apollo 13 Automated Phone Call Search (INSIGHT) (3).xlsx	exact
+13	master	17e2998	MISSION_DATA/flight-director-loop.txt	7ced16a61666daece71baf5d5bdbe138ebfc5a47	MISSION_DATA/13/flight-director-loop.txt	exact
+13	master	17e2998	MISSION_DATA/old/A13_photos _robin Jan-11.xlsx	33f605ee0a35e5615ca3af0b920167dcd3893f0c	MISSION_DATA/13/old/A13_photos _robin Jan-11.xlsx	exact
+13	master	17e2998	MISSION_DATA/old/A13_photos old.xlsx	3dcc27647c78e57aa55fee6c8361783575feb865	MISSION_DATA/13/old/A13_photos old.xlsx	exact
+13	master	17e2998	MISSION_DATA/old/A13_photos_old.xlsx	e1a65e9d6972badf2676af5a8c5b9e53be1818a8	MISSION_DATA/13/old/A13_photos_old.xlsx	exact
+13	master	17e2998	MISSION_DATA/old/A13_photos_robin.xlsx	73f77ed17fe64bbaf88c75c4dbd6891366eb3310	MISSION_DATA/13/old/A13_photos_robin.xlsx	exact
+13	master	17e2998	MISSION_DATA/old/Apollo 13 16mm Photo GET Listing v2.xlsx	9b69b639293a956b7c8430f76de17442edfbfd2a	MISSION_DATA/13/old/Apollo 13 16mm Photo GET Listing v2.xlsx	exact
+13	master	17e2998	MISSION_DATA/old/Apollo 13 16mm Photo GET Listing.xlsx	bfe12cc158359e60f2479ef860d4a59f74532953	MISSION_DATA/13/old/Apollo 13 16mm Photo GET Listing.xlsx	exact
+13	master	17e2998	MISSION_DATA/old/Apollo 13 Photo GET Listing rev 2.1.xlsx	6b7c0c2f98e8dcd5b36f5af418869bb6407f0071	MISSION_DATA/13/old/Apollo 13 Photo GET Listing rev 2.1.xlsx	exact
+13	master	17e2998	MISSION_DATA/old/Apollo 13 Photo GET Listing rev 2.xlsx	949d6399861f9fc2b09cff74dc59513d57e8c692	MISSION_DATA/13/old/Apollo 13 Photo GET Listing rev 2.xlsx	exact
+13	master	17e2998	MISSION_DATA/old/AS13_onboard.csv	03a4d129637a62db542504d9b4984e7bbcdb71c6	MISSION_DATA/13/old/AS13_onboard.csv	exact
+13	master	17e2998	MISSION_DATA/old/AS13_onboard.xlsx	c1ade4e4963712dd3a51130a68111fa3b5193947	MISSION_DATA/13/old/AS13_onboard.xlsx	exact
+13	master	17e2998	MISSION_DATA/old/Robin's corrections/A13_photos.xlsx	977add5874fb7a11e32e0a175a78e463f599f8bb	MISSION_DATA/13/old/Robin's corrections/A13_photos.xlsx	exact
+13	master	17e2998	MISSION_DATA/old/Robin's corrections/A13_utterances.csv	dee9d44650556489dfae1315f903a6ef7d3c1098	MISSION_DATA/13/old/Robin's corrections/A13_utterances.csv	exact
+13	master	17e2998	MISSION_DATA/old/Robin's corrections/Transcript notes for Ben Fiest 240220.xlsx	ab0d9c7c6c3887acf55561221db7c202469825ed	MISSION_DATA/13/old/Robin's corrections/Transcript notes for Ben Fiest 240220.xlsx	exact
+13	master	17e2998	MISSION_DATA/Photos_press_URLs.xlsx	b171e2a5a590edb255a767ab4fa0d59602278be6	MISSION_DATA/13/Photos_press_URLs.xlsx	exact
+13	master	17e2998	MISSION_DATA/Photos_press_URLs_export.xlsx	250e7106564cec8c486b001308a71f742237c5ec	MISSION_DATA/13/Photos_press_URLs_export.xlsx	exact
+13	master	17e2998	MISSION_DATA/scraped_data/scraped_commentary_AFJ.csv	4d49119fab6df4156e85ec9c080c764d85c76f37	MISSION_DATA/13/scraped_data/scraped_commentary_AFJ.csv	exact
+13	master	17e2998	MISSION_DATA/scraped_data/scraped_photoinfo_AFJ_newstyle.csv	edb21e4a684b79ffc5030d6aa693829642f2af91	MISSION_DATA/13/scraped_data/scraped_photoinfo_AFJ_newstyle.csv	exact
+13	master	17e2998	MISSION_DATA/scraped_data/scraped_utterances_AFJ.csv	0a86592c0abef1dcba850df5607e65d03dd73192	MISSION_DATA/13/scraped_data/scraped_utterances_AFJ.csv	exact
+13	master	17e2998	MISSION_DATA/video sources.txt	5e715761e8d6321b19261aab380c236a5dc1e444	MISSION_DATA/13/video sources.txt	exact
+13	master	17e2998	Premiere Pro/13_social_promo.prproj	cebd403a45c658d387df9bf0352606587d2c8bcf	MISSION_DATA/13/Premiere Pro/13_social_promo.prproj	exact
+13	master	17e2998	Premiere Pro/A13 Timeline Reconstruction.prproj	4c1c4d5797f618e730c7e37e0574e3bee514a4ea	MISSION_DATA/13/Premiere Pro/A13 Timeline Reconstruction.prproj	exact
+13	master	17e2998	Premiere Pro/A13 Timeline Reconstruction_1.prproj	32a096b9527006f43780ae7c68836701bc67547b	MISSION_DATA/13/Premiere Pro/A13 Timeline Reconstruction_1.prproj	exact
+13	master	17e2998	Premiere Pro/A13 Timeline Reconstruction_2.prproj	51c5d15d0437291cb16c35be713318b08d45ad11	MISSION_DATA/13/Premiere Pro/A13 Timeline Reconstruction_2.prproj	exact
+13	master	17e2998	Premiere Pro/A13 Timeline Reconstruction_3.prproj	56ac840c2ad4508aa7d176590d4d28d1f98c3e5c	MISSION_DATA/13/Premiere Pro/A13 Timeline Reconstruction_3.prproj	exact
+13	master	17e2998	Premiere Pro/A13 Timeline Reconstruction_4.prproj	7c2dd71bb13584ef9aa29bb1ec3076583182d8dd	MISSION_DATA/13/Premiere Pro/A13 Timeline Reconstruction_4.prproj	exact
+13	master	17e2998	Premiere Pro/A13 Timeline Reconstruction_5.prproj	7874b1dcabe571260a078a312eb797de1e55d160	MISSION_DATA/13/Premiere Pro/A13 Timeline Reconstruction_5.prproj	exact
+13	master	17e2998	Premiere Pro/A13 Timeline Reconstruction_5_1.prproj	88aa5e10c524af5c9ec928760320e21c84f6ea69	MISSION_DATA/13/Premiere Pro/A13 Timeline Reconstruction_5_1.prproj	exact
+13	master	17e2998	Premiere Pro/QT Gamma Compensation.cube	6d8bac9a8596f600b388159d0a7b940a2487a906	MISSION_DATA/13/Premiere Pro/QT Gamma Compensation.cube	exact
+13	master	17e2998	Premiere Pro/video_watermark.png	b7f4754a64b1adb3f729011243bbcf8cac150700	MISSION_DATA/13/Premiere Pro/video_watermark.png	exact
+13	master	17e2998	Premiere Pro/video_watermark_1440.png	82203acc16201670cd858871491513aa2743ddd8	MISSION_DATA/13/Premiere Pro/video_watermark_1440.png	exact
+13	master	17e2998	Premiere Pro/video_watermark_1440.psd	e198781bd23fbbb63c48075864c7e1d43c066e8c	MISSION_DATA/13/Premiere Pro/video_watermark_1440.psd	exact
+13	master	17e2998	support/Designs from David/Apollo13_ApolloInRealtime_Home1.jpg	823297bd71eee2c8886f6b0bc51787064105ea5d	MISSION_DATA/13/support/Designs from David/Apollo13_ApolloInRealtime_Home1.jpg	exact
+13	master	17e2998	support/Designs from David/Apollo13_ApolloInRealtime_Mobile1.jpg	ef2c34d224778d9de0d6533ec1ddde79f915ec4e	MISSION_DATA/13/support/Designs from David/Apollo13_ApolloInRealtime_Mobile1.jpg	exact
+13	master	17e2998	support/Designs from David/Apollo13_ApolloInRealtime_Site1.jpg	8cc959382e2fb2a071a045d381629be55d581bbf	MISSION_DATA/13/support/Designs from David/Apollo13_ApolloInRealtime_Site1.jpg	exact
+13	master	17e2998	support/Designs from David/Apollo13_ApolloInRealtime_Site2.jpg	68d42ed67c5f3fca3d1051765f4f0df62bd84ddc	MISSION_DATA/13/support/Designs from David/Apollo13_ApolloInRealtime_Site2.jpg	exact
+13	master	17e2998	support/Designs from David/Apollo13_ApolloInRealtime_Site3.jpg	bd1348be88db494aedaec5d8f2bac31a9bc3e0cc	MISSION_DATA/13/support/Designs from David/Apollo13_ApolloInRealtime_Site3.jpg	exact
+13	master	17e2998	support/graph_overlay.psd	7e80413ab7df4ae75c974365af80cfcc78769013	MISSION_DATA/13/support/graph_overlay.psd	exact
+13	master	17e2998	support/help.pptx	189ec80aded24d11b69acf5edb12fbb04d3039d3	MISSION_DATA/13/support/help.pptx	exact
+13	master	17e2998	.env.template	7037265d0b35a0aa88a40adc2d3b6f66340257e7	legacy/13/.env.template	exact
+13	Branch_19a45e81	19a45e81	scripts/30-trackActivityData/write_audiowaveform_get_activity_json.py	fd7a8d22591734645ad4c4b1ca7a5f631c2cc754	legacy/13/legacy-variants/Branch_19a45e81/scripts/30-trackActivityData/write_audiowaveform_get_activity_json.py	exact
+13	Branch_19a45e81	19a45e81	scripts/30-trackActivityData/write_audiowaveform_noiserange_data.py	97f2387d5a6d422bdacb09cc30f988cde358d83a	legacy/13/legacy-variants/Branch_19a45e81/scripts/30-trackActivityData/write_audiowaveform_noiserange_data.py	exact
+13	Branch_19a45e81	19a45e81	scripts/30-trackActivityData/write_audiowaveform_tape_json.py	5c1bcef33f8ff3f8e2cfc2d0d77b965e6dbb732e	legacy/13/legacy-variants/Branch_19a45e81/scripts/30-trackActivityData/write_audiowaveform_tape_json.py	exact
+13	Branch_19a45e81	19a45e81	scripts/batchwavgen/batchwavegen.sh	d28c7af8505d5edc5cfafd2dd95331032d244349	legacy/13/legacy-variants/Branch_19a45e81/scripts/batchwavgen/batchwavegen.sh	exact
+13	Branch_19a45e81	19a45e81	scripts/CreateAllHTML13.py	ef253188a9a15cf08db7c9705c59dfc54f091260	legacy/13/legacy-variants/Branch_19a45e81/scripts/CreateAllHTML13.py	exact
+13	Branch_19a45e81	19a45e81	scripts/encode30trackMP3s.py	0e7c10dc8aa14f4a404a905ee8594e3f1ddb261f	legacy/13/legacy-variants/Branch_19a45e81/scripts/encode30trackMP3s.py	exact
+13	Branch_19a45e81	19a45e81	scripts/error check/errorcheckUtterancesDatafile.py	1dbab75d3be90de3e025a313ea9e71ad2e206cd0	legacy/13/legacy-variants/Branch_19a45e81/scripts/error check/errorcheckUtterancesDatafile.py	exact
+13	Branch_19a45e81	19a45e81	scripts/scrape_afj_commentary_newstyle.py	621e506e108cc74bc1ff70e116f0a00a39bb5860	legacy/13/legacy-variants/Branch_19a45e81/scripts/scrape_afj_commentary_newstyle.py	exact
+13	Branch_b110ed81	b110ed81	scripts/30-trackActivityData/write_audiowaveform_get_activity_json.py	fd7a8d22591734645ad4c4b1ca7a5f631c2cc754	legacy/13/legacy-variants/Branch_b110ed81/scripts/30-trackActivityData/write_audiowaveform_get_activity_json.py	exact
+13	Branch_b110ed81	b110ed81	scripts/30-trackActivityData/write_audiowaveform_noiserange_data.py	97f2387d5a6d422bdacb09cc30f988cde358d83a	legacy/13/legacy-variants/Branch_b110ed81/scripts/30-trackActivityData/write_audiowaveform_noiserange_data.py	exact
+13	Branch_b110ed81	b110ed81	scripts/30-trackActivityData/write_audiowaveform_tape_json.py	5c1bcef33f8ff3f8e2cfc2d0d77b965e6dbb732e	legacy/13/legacy-variants/Branch_b110ed81/scripts/30-trackActivityData/write_audiowaveform_tape_json.py	exact
+13	Branch_b110ed81	b110ed81	scripts/batchwavgen/batchwavegen.sh	d28c7af8505d5edc5cfafd2dd95331032d244349	legacy/13/legacy-variants/Branch_b110ed81/scripts/batchwavgen/batchwavegen.sh	exact
+13	Branch_b110ed81	b110ed81	scripts/CreateAllHTML13.py	ef253188a9a15cf08db7c9705c59dfc54f091260	legacy/13/legacy-variants/Branch_b110ed81/scripts/CreateAllHTML13.py	exact
+13	Branch_b110ed81	b110ed81	scripts/encode30trackMP3s.py	0e7c10dc8aa14f4a404a905ee8594e3f1ddb261f	legacy/13/legacy-variants/Branch_b110ed81/scripts/encode30trackMP3s.py	exact
+13	Branch_b110ed81	b110ed81	scripts/error check/errorcheckUtterancesDatafile.py	1dbab75d3be90de3e025a313ea9e71ad2e206cd0	legacy/13/legacy-variants/Branch_b110ed81/scripts/error check/errorcheckUtterancesDatafile.py	exact
+13	Branch_b110ed81	b110ed81	scripts/scrape_afj_commentary_newstyle.py	621e506e108cc74bc1ff70e116f0a00a39bb5860	legacy/13/legacy-variants/Branch_b110ed81/scripts/scrape_afj_commentary_newstyle.py	exact
+13	master	17e2998	scripts/30-trackActivityData/write_audiowaveform_get_activity_json.py	3b9867baec9fdcc264db85fa51b9f50598532f09	legacy/13/scripts/30-trackActivityData/write_audiowaveform_get_activity_json.py	exact
+13	master	17e2998	scripts/30-trackActivityData/write_audiowaveform_noiserange_data.py	987f4a22bddcf18a8c8aee3c51f2615b5f55d97b	legacy/13/scripts/30-trackActivityData/write_audiowaveform_noiserange_data.py	exact
+13	master	17e2998	scripts/30-trackActivityData/write_audiowaveform_tape_json.py	4a76f1fd7577747ad0400e5fc430594113185393	legacy/13/scripts/30-trackActivityData/write_audiowaveform_tape_json.py	exact
+13	master	17e2998	scripts/batchwavgen/batchwavegen.sh	89cd505213db57b1aa39a325e7a07f18b7ef6e17	legacy/13/scripts/batchwavgen/batchwavegen.sh	exact
+13	master	17e2998	scripts/CreateAllHTML13.py	532d3257af9b9923f6602e1a5574c5006ec1f5fa	legacy/13/scripts/CreateAllHTML13.py	exact
+13	master	17e2998	scripts/encode30trackMP3s.py	f0f8b476d4e5475c3d4ff51a8ca33067924571c7	legacy/13/scripts/encode30trackMP3s.py	exact
+13	master	17e2998	scripts/error check/errorcheckUtterancesDatafile.py	9917f32d011cdfc4f9e109bd1d4893f143b2ee8a	legacy/13/scripts/error check/errorcheckUtterancesDatafile.py	exact
+13	master	17e2998	scripts/resize_lpi_images.py	52860a198cdbcee7335cb3ebf52fd3396a367aaf	legacy/13/scripts/resize_lpi_images.py	exact
+13	master	17e2998	scripts/scrape_afj_commentary_newstyle.py	543e157f24e3d26bf44e8274a436862df051118a	legacy/13/scripts/scrape_afj_commentary_newstyle.py	exact
+13	master	17e2998	scripts/scrape_afj_photos_newstyle.py	b6acd13b0315302fb6e39cbeaaad6b42a0a4abd3	legacy/13/scripts/scrape_afj_photos_newstyle.py	exact
+13	master	17e2998	scripts/scrape_afj_utterances.py	b758ae6c8844cb48b0c5c8d731edd31aa0295aa3	legacy/13/scripts/scrape_afj_utterances.py	exact
+13	master	17e2998	scripts/scrape_alsj_images.py	7b5c5e11893e9d5c2e32dadec45ac4571685c814	legacy/13/scripts/scrape_alsj_images.py	exact
+13	master	17e2998	scripts/scrape_lpi_images.py	ef7c96e8be145c2a319fad5deed9142b14fcebca	legacy/13/scripts/scrape_lpi_images.py	exact
+13	master	17e2998	scripts/templates/template_TOC_footer.html	92f65329d5a153aa99cfeeb8fe767534ad255916	legacy/13/scripts/templates/template_TOC_footer.html	exact
+13	master	17e2998	scripts/templates/template_TOC_header.html	13673de4e3c6e81aa53bb7ca27025873e7c63839	legacy/13/scripts/templates/template_TOC_header.html	exact
+13	master	17e2998	scripts/templates/template_TOC_index.html	1c1276a51040a56be180f660448615350ad9f20e	legacy/13/scripts/templates/template_TOC_index.html	exact
+13	master	17e2998	scripts/templates/template_TOC_item.html	42185b417a725e7ed2b8631bb7ed13888cf921cf	legacy/13/scripts/templates/template_TOC_item.html	exact
+13	master	17e2998	scripts/templates/tests/jinja2Testtemplate.html	814138bb19f58a4464fd354f35687627ce91a83e	legacy/13/scripts/templates/tests/jinja2Testtemplate.html	exact
+13	master	17e2998	scripts/templates/tests/quikTemplate.html	e463f2fd2d26a21e486f4077c39b734317300715	legacy/13/scripts/templates/tests/quikTemplate.html	exact
+13	master	17e2998	scripts/templates/tests/transcriptTemplate_singlepage.html	f2e7405aef63ef0845b54c97a1ac24fb41e39f12	legacy/13/scripts/templates/tests/transcriptTemplate_singlepage.html	exact
+13	master	17e2998	scripts/watermark_videos.py	6c71b6b50454c57cb5105e33ddf0013e372afb59	legacy/13/scripts/watermark_videos.py	exact
+13	master	17e2998	scripts/whisper_transcription/1_extract_30track_tapes.py	e5e1d433e4a0b59d72d29f2931209dca7d72a159	legacy/13/scripts/whisper_transcription/1_extract_30track_tapes.py	exact
+13	master	17e2998	scripts/whisper_transcription/2_transcribe_audio_segments.py	ab0816a0334c37f69e30a16ecb62f5766d4f37dc	legacy/13/scripts/whisper_transcription/2_transcribe_audio_segments.py	exact
+13	master	17e2998	scripts/whisper_transcription/3_convert_vtt_2_transcript.py	774cc71520ace0e28d30c914cb0f4cae1bccf3cd	legacy/13/scripts/whisper_transcription/3_convert_vtt_2_transcript.py	exact
+13	master	17e2998	scripts/whisper_transcription/4_clean_transcripts.py	66a22168d9b25b2688735f21579ab1d0adff5706	legacy/13/scripts/whisper_transcription/4_clean_transcripts.py	exact
+13	master	17e2998	scripts/whisper_transcription/5_consolidate_transcripts.py	b0876d0cd64a0149af4678a6339351071fa84199	legacy/13/scripts/whisper_transcription/5_consolidate_transcripts.py	exact
+13	master	17e2998	scripts/whisper_transcription/count_wav_files.py	656ccb2e8fa2114ef3591853c0262163a87f5411	legacy/13/scripts/whisper_transcription/count_wav_files.py	exact
+13	master	17e2998	scripts/whisper_transcription/mod_scrub_content.py	7dd53bd223184997195725af11710eee06cd8a1a	legacy/13/scripts/whisper_transcription/mod_scrub_content.py	exact
+13	master	17e2998	scripts/whisper_transcription/move_wavs.py	05fe36e343c17c014297fa9a78054a780f9037cc	legacy/13/scripts/whisper_transcription/move_wavs.py	exact
+13	master	17e2998	scripts/whisper_transcription/utils.py	b2033f96bcf7c5d3f0288a7ff1bc872746c7a6f0	legacy/13/scripts/whisper_transcription/utils.py	exact
+13	master	17e2998	scripts/whisperx_transcription/1_transcribe_tapes_ai.py	a9838b048948838da400a1c56ddd03c9ef0da196	legacy/13/scripts/whisperx_transcription/1_transcribe_tapes_ai.py	credential-redacted
+13	master	17e2998	scripts/whisperx_transcription/2_json_to_transcript_ai.py	a703e1e3eea5ecfc09e3ad79bfbf9986a1c26f7a	legacy/13/scripts/whisperx_transcription/2_json_to_transcript_ai.py	exact
+13	master	17e2998	scripts/whisperx_transcription/3_assemble_channels_ai.py	5cfd6f1ae8c0bcee1cd27e9121caea0ca12cffed	legacy/13/scripts/whisperx_transcription/3_assemble_channels_ai.py	exact
+13	master	17e2998	scripts/whisperx_transcription/mod_scrub_content.py	a302ef8aaf82403a53c70d24d582194e6431ddc3	legacy/13/scripts/whisperx_transcription/mod_scrub_content.py	exact
+13	master	17e2998	scripts/whisperx_transcription/utils.py	55050a49156928d2633e541fe3e7ea47f4b8598a	legacy/13/scripts/whisperx_transcription/utils.py	exact

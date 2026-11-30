@@ -9,8 +9,9 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / 'scripts/30-track/07_retime'), str(ROOT / 'scripts/00_common'),
-                str(ROOT / 'scripts/30-track/06_transcribe'), str(ROOT / 'scripts/sg-audio/02_sg-transcript')]
+sys.path.insert(0, str(ROOT / 'scripts'))
+from _bootstrap import install  # noqa: E402
+install()
 from sg_inputs import load_words, nara_sources, source_get  # noqa: E402
 
 CACHE = Path('D:/Apollo_15_30-Track/stage_evidence/retiming/_cache/words')

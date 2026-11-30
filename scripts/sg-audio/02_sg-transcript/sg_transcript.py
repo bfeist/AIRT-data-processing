@@ -40,10 +40,10 @@ def main(argv=None) -> int:
     p.add_argument('--backend', choices=('hgx', 'strata'), default='hgx')
     p.add_argument('--budget', type=int, default=200, help='maximum AI requests this invocation')
     p.add_argument('--window', type=int, default=40, help='utterances per AI request')
-    p.add_argument('--record', action='store_true', help='first save decided queue rows to MISSION_DATA/review')
+    p.add_argument('--record', action='store_true', help='first save decided queue rows to MISSION_DATA/15/review')
 
     p = sub.add_parser('reconcile', help='step 5: utterance events and wording review')
-    p.add_argument('--record', action='store_true', help='first save wording choices to MISSION_DATA/review')
+    p.add_argument('--record', action='store_true', help='first save wording choices to MISSION_DATA/15/review')
     p.add_argument('--ai', action='store_true', help='also judge rows awaiting review with the AI (md_wording_ai)')
     p.add_argument('--backend', choices=('hgx', 'strata'), default='hgx')
     p.add_argument('--budget', type=int, default=200, help='maximum AI requests this invocation')

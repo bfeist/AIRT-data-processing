@@ -25,13 +25,13 @@ Anchors used: status ``ok`` (weight 1) and ``flagged`` (weight 0.5, a good start
 flag); ``outlier``, ``rejected`` and ``isolated`` ones are not. The fit is robust (Huber).
 
 Outputs:
-* ``catalog/sg_drift/sg_drift_maps.json``   per reel: model, segments, errors, provenance
-* ``catalog/sg_drift/sg_drift_summary.tsv`` one row per reel
+* ``MISSION_DATA/15/catalog/sg_drift/sg_drift_maps.json``   per reel: model, segments, errors, provenance
+* ``MISSION_DATA/15/catalog/sg_drift/sg_drift_summary.tsv`` one row per reel
 * ``.local/mission_data/sg/sg_drift_residuals.tsv`` every anchor with its fitted and held-out error
 * ``reports/sg_drift/<reel>.png`` and ``mission.png`` when matplotlib is available
   (``uv run --with matplotlib python scripts/run.py sg_drift_fit.py``)
 
-Known edits that the anchors cannot resolve are listed in ``catalog/sg_drift/known_edits.tsv``
+Known edits that the anchors cannot resolve are listed in ``MISSION_DATA/15/catalog/sg_drift/known_edits.tsv``
 (reel, source_s, note) and always split a segment there.
 """
 from __future__ import annotations
@@ -48,8 +48,8 @@ import numpy as np
 
 REPO = Path(__file__).resolve().parents[3]  # scripts/sg-audio/<stage>/
 ANCHORS = REPO / '.local/mission_data/sg/sg_anchors.tsv'
-REELS = REPO / 'MISSION_DATA/sg_reels.tsv'
-CATALOG = REPO / 'catalog/sg_drift'
+REELS = REPO / 'MISSION_DATA/15/sg_reels.tsv'
+CATALOG = REPO / 'MISSION_DATA/15/catalog/sg_drift'
 KNOWN_EDITS = CATALOG / 'known_edits.tsv'
 RESIDUALS = REPO / '.local/mission_data/sg/sg_drift_residuals.tsv'
 REPORTS = REPO / 'reports/sg_drift'

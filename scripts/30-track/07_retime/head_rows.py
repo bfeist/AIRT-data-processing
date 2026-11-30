@@ -47,7 +47,7 @@ RAMP_S = 600.0
 INTERVAL_S = 1800.0
 MIN_RUN = 2   # runs of at least this many measured intervals on both sides make a lone interval an outlier
 CHANNEL_MAPS = Path(str(RETIMING_ROOT)).parents[1] / 'channel_id' / 'shared-v2' / 'maps'
-ROW_REVIEWS = Path(__file__).resolve().parents[3] / 'catalog' / 'head_rows' / 'retime_review.json'
+ROW_REVIEWS = Path(__file__).resolve().parents[3] / 'MISSION_DATA' / '15' / 'catalog' / 'head_rows' / 'retime_review.json'
 
 
 def current_anchors(tape, root=RETIMING_ROOT):

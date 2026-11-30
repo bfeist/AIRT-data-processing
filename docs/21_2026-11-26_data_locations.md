@@ -17,7 +17,7 @@ and audio formats, see the [pipeline overview](00_pipeline_overview.md).
 | 05 detect            | `F:/Apollo_15_30-Track/deflutter_detection_census`                                         | repo `reports/stage05_ssd_pool_20261118` (worker benchmarks named in `selection.json`); repo `reports/flutter_census_20261115` (qualification corpus)                                 |
 | 05a plan, 05b render | `D:/…/deflutter_maps`, `D:/…/defluttered_shared`                                           | `D:/…/stage_evidence/flutter/carrier_tones`, `D:/…/stage_evidence/archive/deflutter_*`                                                                                                |
 | 06 transcribe        | `D:/…/timing_transcripts`                                                                  | `D:/…/stage_evidence/timing_transcription` (sessions, hash cache)                                                                                                                     |
-| 07a SG retime fit    | `D:/…/stage_evidence/retiming` (`sg_reference`, `<tape>/sg_anchors`, `sg_quindar`, `sg_fit`) | repo `catalog/sg_drift`, repo `research/readme_figures/inventory.json` (both hash-bound in `sg_inputs.py`) and the SG data below                                                    |
+| 07a SG retime fit    | `D:/…/stage_evidence/retiming` (`sg_reference`, `<tape>/sg_anchors`, `sg_quindar`, `sg_fit`) | repo `MISSION_DATA/15/catalog/sg_drift`, repo `research/readme_figures/inventory.json` (both hash-bound in `sg_inputs.py`) and the SG data below                                                    |
 | 07b retime           | `D:/…/retimed/<tape>/CHnn/` (`retimed.wav`, `timed_transcript.tsv`, `transcript_times.tsv`) | the 07a plan                                                                                                                                                                          |
 | 07c/08 final delivery | `F:/…/final/<tape>/CHnn/normalized.wav`                                               | -                                                                                                                                                                                     |
 | 09 IRIG              | `D:/…/irig_search`, `D:/…/carrier_survey_v2` (defaults; not run in this archive)           | -                                                                                                                                                                                     |
@@ -32,13 +32,13 @@ resumable render and crosstalk scratch.
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 01_sg-internetarchive          | input `F:/Apollo_15_data/raw/audio/Internet Archive`; transcripts `F:/Apollo_15_data/processing/sg/timing_transcripts`, evidence `…/sg/evidence`                                           |
 | 01_sg-nara                     | input `F:/Apollo_15_data/raw/audio/NARA`; `F:/Apollo_15_data/processing/sg_nara/{irig,maps,align,respeed,retimed_transcripts}`                                                              |
-| 02_sg-transcript               | committed `MISSION_DATA/` (`sg_reels.tsv`, `raw_manifest.tsv`, `review/` decisions); working `.local/mission_data/` (`sg/sg_anchors.tsv`, journals, scraped data)                          |
-| 03_sg-internetarchive-respeed  | committed `catalog/sg_drift/` (drift maps, bound by checksum in respeed provenance); plots `reports/sg_drift/`; respeeded reels `F:/Apollo_15_data/processing/sg/respeed`                   |
+| 02_sg-transcript               | committed `MISSION_DATA/15/` (`sg_reels.tsv`, `raw_manifest.tsv`, `review/` decisions); working `.local/mission_data/` (`sg/sg_anchors.tsv`, journals, scraped data)                          |
+| 03_sg-internetarchive-respeed  | committed `MISSION_DATA/15/catalog/sg_drift/` (drift maps, bound by checksum in respeed provenance); plots `reports/sg_drift/`; respeeded reels `F:/Apollo_15_data/processing/sg/respeed`                   |
 
 ## Other pipelines
 
-- **Flight plan** (`scripts/flight_plan/`): committed `MISSION_DATA/flight_plan/`, `MISSION_DATA/indexes/`,
-  `MISSION_DATA/A15_TOC.*`; working `.local/mission_data/{flight_plan,ocr,ai}`.
+- **Flight plan** (`scripts/flight_plan/`): committed `MISSION_DATA/15/flight_plan/`, `MISSION_DATA/15/indexes/`,
+  `MISSION_DATA/15/A15_TOC.*`; working `.local/mission_data/{flight_plan,ocr,ai}`.
 - **Video/DVD** (`scripts/video/dvds/`): input `D:/! Media Files/A15/Spacecraft Films`; transcripts
   `F:/Apollo_15_data/processing/dvd`.
 - **Audio inventory** (`scripts/audio_inventory/`): `.local/mission_data/audio_inventory/`.

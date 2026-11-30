@@ -20,7 +20,7 @@ import json
 from pathlib import Path
 
 AUDIO = Path('N:/Projects/Apollo/Mission Data/Apollo 15/Audio')
-DRIFT_MAPS = Path(__file__).resolve().parents[3] / 'catalog' / 'sg_drift' / 'sg_drift_maps.json'
+DRIFT_MAPS = Path(__file__).resolve().parents[3] / 'MISSION_DATA' / '15' / 'catalog' / 'sg_drift' / 'sg_drift_maps.json'
 RANGE_ZERO = dt.datetime(1971, 7, 26, 13, 34, 0, tzinfo=dt.timezone.utc)
 
 
@@ -130,7 +130,7 @@ def main(argv=None):
     tsv(ia / 'manifest.tsv', tapes)
     tsv(ia / 'segments.tsv', segments)
     markdown(ia / 'manifest.md', 'Internet Archive SG reels, retimed to GET',
-             'Each reel is respeeded by its drift map (`catalog/sg_drift`) and placed on GET by TEC and '
+             'Each reel is respeeded by its drift map (`MISSION_DATA/15/catalog/sg_drift`) and placed on GET by TEC and '
              'journal anchors. Reels 567-AAA and 568-AAA have no usable anchors: they are speed corrected '
              'only and have no GET.', tapes, segments,
              ['tape', 'segment', 'boundary', 'file_start_s', 'file_end_s', 'get_start', 'get_end', 'utc_start', 'utc_end', 'anchors'])
