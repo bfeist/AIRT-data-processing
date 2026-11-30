@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transcript search · Apollo 15</title>
+<style>
+  :root { color-scheme:light; --ink:#152b3a; --muted:#526572; --line:#cbd3d6; --accent:#a6361b; --paper:#f6f7f6; }
+  * { box-sizing:border-box }
+  body { margin:0; font:1rem/1.5 "Segoe UI",Arial,sans-serif; color:var(--ink); background:var(--paper) }
+  .wrap { width:min(1440px,94%); margin:auto }
+  header { background:#152d3d; color:white }
+  header .wrap { height:62px; display:flex; align-items:center; gap:14px }
+  .brand { font-size:1.22rem; font-weight:750; letter-spacing:.04em }
+  .archive { color:#d3dee4; border-left:1px solid #647985; padding-left:14px }
+  .signal { display:inline-flex; align-items:center; justify-content:center; gap:3px; height:32px; width:36px; background:#c94c2a; border-radius:4px }
+  .signal i { height:8px; width:2px; background:white }
+  .signal i:nth-child(2) { height:16px }.signal i:nth-child(3) { height:23px }.signal i:nth-child(4) { height:11px }
+  main { padding:38px 0 120px }
+  h1 { font-size:clamp(2.1rem,4vw,3.25rem); line-height:1.1; letter-spacing:-.055em; margin:0 }
+  #summary { color:var(--muted); margin:8px 0 24px; font-variant-numeric:tabular-nums }
+  #filters { background:white; border:1px solid var(--line); border-top:3px solid #2f4858; border-radius:5px; padding:20px; display:grid; grid-template-columns:minmax(14rem,2.8fr) minmax(9rem,1fr) minmax(10rem,1.25fr) auto; gap:16px; align-items:end }
+  label,.field { font-weight:650; font-size:.875rem }
+  input,select,button { font:inherit; color:inherit }
+  input,select { width:100%; height:44px; border:1px solid #aab8be; border-radius:4px; background:#fff; padding:0 11px; font-size:1rem; font-weight:400; margin-top:5px }
+  select { appearance:none; padding-right:27px; background:linear-gradient(45deg,transparent 50%,#4c6574 50%) calc(100% - 15px) 50%/5px 5px no-repeat,linear-gradient(135deg,#4c6574 50%,transparent 50%) calc(100% - 10px) 50%/5px 5px no-repeat }
+  button { cursor:pointer; border:1px solid var(--line); background:white; border-radius:4px; font-weight:600; padding:5px 14px }
+  button:hover:not(:disabled) { background:#e7eff2 }
+  button:disabled { opacity:.42; cursor:default }
+  :focus-visible { outline:3px solid #2773a4; outline-offset:2px }
+  .submit { background:var(--accent); border-color:var(--accent); color:white; height:44px; padding:0 24px }
+  .submit:hover:not(:disabled) { background:#812b17 }
+  .toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin:22px 0 10px }
+  h2 { font-size:1.3rem; margin:0; letter-spacing:-.025em }
+  #status { color:var(--muted); font-size:.95rem }
+  .pages, #numbers, #jump { display:flex; flex-wrap:wrap; align-items:center; gap:5px }
+  .pages { margin-left:auto }
+  .pages[hidden] { display:none }
+  .pages [aria-current=page], button[aria-pressed=true].scope { color:white; background:var(--ink) }
+  .pages button { font-size:.875rem; padding:4px 9px }
+  #jump { margin-left:8px } #jump input { width:5.6rem; height:30px; margin:0; font-size:.875rem }
+  #timeline { margin:18px 0; background:white; border:1px solid var(--line); border-radius:5px; padding:14px 20px }
+  .fighead { display:flex; align-items:center; gap:8px 14px; flex-wrap:wrap }.fighead h2 { margin-right:auto; font-size:1.05rem }
+  .scope { font-size:.83rem }.chart-scroll { overflow-x:auto }
+  .plot { min-width:560px; padding:8px 0 2px }
+  #bars,#ticks { display:grid; grid-template-columns:repeat(var(--bins,1),minmax(0,1fr)) }
+  #bars { border-bottom:1px solid #9aabb6 }
+  .bin { border:0; border-radius:0; padding:0 1px; background:transparent; height:54px; display:flex; align-items:end; justify-content:center }
+  .bin i { width:100%; background:#51768a; border-radius:2px 2px 0 0 }
+  .bin[aria-pressed=true] { background:#f7e7de }.bin[aria-pressed=true] i,.bin:hover:not(:disabled) i,.bin:focus-visible i { background:var(--accent) }
+  .bin:focus-visible { outline-offset:-2px }
+  #ticks { color:var(--muted); font:.76rem/1.8 Consolas,monospace }
+  #readout { margin:4px 0 0; color:var(--muted); font-size:.85rem }
+  .context { font-size:.8rem; border:0; padding:2px 4px; margin:6px 0 0 -4px; color:#255671 }
+  .copy { margin-left:10px }
+  #filters[hidden] { display:none }
+  #browse { color:#255671 }
+  .grid { display:grid; grid-template-columns:42px minmax(210px,1fr) 114px 120px 137px; gap:16px; align-items:start }
+  .cols { background:#e7ecee; padding:9px 16px; border-block:1px solid var(--line); font-size:.83rem; font-weight:650; color:#455968 }
+  .row { background:white; border-bottom:1px solid var(--line); padding:16px }
+  .row.active { box-shadow:inset 3px 0 var(--accent); background:#fff9f4 }
+  .play { height:35px; width:35px; display:grid; place-items:center; padding:0; border-radius:50%; color:#28495e }
+  .triangle { width:0; height:0; border-left:10px solid currentColor; border-block:6px solid transparent; margin-left:2px }
+  .channel { font-weight:700; font-size:.93rem }
+  .source { font-size:.83rem; color:var(--muted); margin-left:.65em; display:inline-block }
+  .utterance { margin:4px 0 0; overflow-wrap:anywhere; line-height:1.45 }
+  mark { background:#ffe0ac; color:inherit; border-radius:2px }
+  .clock { font: .91rem/1.55 Consolas,"Courier New",monospace; color:#2b4659; font-variant-numeric:tabular-nums }
+  .clock small { display:block; color:var(--muted); font: .8rem/1.6 "Segoe UI",sans-serif }
+  .clock b { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+  .empty { padding:24px 16px; background:white; border-bottom:1px solid var(--line) }
+  #player { position:fixed; bottom:0; left:0; right:0; background:#152d3d; color:white; box-shadow:0 -3px 18px #162f421c }
+  #player .wrap { padding:12px 0; display:flex; gap:20px; align-items:center }
+  #now { flex:1; min-width:0 } #now strong,#now span { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  #now span { font-size:.875rem; color:#cedbe3 }
+  audio { width:min(420px,40%); height:42px }
+  #close { color:white; border-color:#70838f; background:transparent; font-size:1.15rem }
+  #close:hover { background:#385465 }
+  @media(max-width:900px) {
+    #filters { grid-template-columns:1fr 1fr auto } #filters label:first-child { grid-column:1/-1 }
+    .grid { grid-template-columns:38px minmax(140px,1fr) 104px 109px 110px; gap:10px }
+  }
+  @media(max-width:700px) {
+    .wrap { width:92% } main { padding:24px 0 160px }
+    #filters { padding:14px; grid-template-columns:1fr 1fr; gap:10px }
+    .submit { grid-column:1/-1 }
+    .toolbar { gap:8px }.pages { width:100%; margin:0 }.pages button { padding:5px 8px }
+    .cols { display:none }.row { border-top:1px solid var(--line); margin-top:8px; border-radius:4px; grid-template-columns:repeat(3,1fr); padding:12px; gap:12px 8px }
+    .play { grid-column:1; grid-row:1 }.content { grid-column:1/-1; grid-row:1; margin-left:46px }
+    .source { margin:0; display:block }.clock { font-size:.8rem }.clock b { position:static; clip-path:none; display:block; width:auto; height:auto; font:600 .78rem "Segoe UI",sans-serif; color:var(--muted) }
+    #player .wrap { flex-wrap:wrap; gap:6px } audio { width:100%; order:3 }
+  }
+</style>
+<header><div class="wrap"><span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="brand">Apollo 15</span><span class="archive">Mission audio archive</span></div></header>
+<main class="wrap">
+  <h1>Transcript search</h1>
+  <p id="summary">Opening the final tape archive…</p>
+  <a id="browse" href="/" hidden>Search the archive</a>
+  <form id="filters">
+    <label>Transcript text<input id="query" type="search" maxlength="300" placeholder='Search words or an "exact phrase"'></label>
+    <label>Tape<select id="tape"><option value="">All tapes</option></select></label>
+    <label>Mapped channel<select id="channel"><option value="">All channels</option></select></label>
+    <button class="submit">Search</button>
+  </form>
+  <section id="timeline" aria-label="Search matches on the GET timeline" hidden>
+    <div class="fighead"><h2>GET timeline</h2><button type="button" class="scope" id="all-times">All times</button><button type="button" class="scope" id="unplaced"></button></div>
+    <div class="chart-scroll"><div class="plot"><div id="bars" role="group" aria-label="Filter by GET interval"></div><div id="ticks" aria-hidden="true"></div></div></div>
+    <p id="readout"></p>
+  </section>
+  <section aria-labelledby="result-title">
+    <div class="toolbar"><h2 id="result-title">Results</h2><span id="status" role="status"></span><nav class="pages" aria-label="Result pages" hidden>
+      <span id="numbers"></span><form id="jump"><label for="page-number">Page</label><input type="number" id="page-number" min="1" required><button>Go</button></form>
+    </nav></div>
+    <div class="cols grid" aria-hidden="true"><span>Play</span><span>Channel &amp; transcript</span><span>File offset</span><span title="Ground elapsed time">GET</span><span>UTC</span></div>
+    <div id="results"></div>
+  </section>
+</main>
+<aside id="player" hidden aria-label="Clip player"><div class="wrap"><div id="now"><strong></strong><span></span></div><audio controls preload="none"></audio><button id="close" aria-label="Close player">×</button></div></aside>
+<script>
+  const $ = id => document.getElementById(id);
+  const audio = document.querySelector('audio');
+  let criteria, page = 1, bucket = 'all', request = 0, playingRow, contextSeconds;
+  const fmt = new Intl.NumberFormat();
+  function node(tag, className, value) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (value != null) el.textContent = value;
+    return el;
+  }
+  function hourLabel(hours, width = 3) {
+    return (hours < 0 ? '-' : '') + String(Math.abs(hours)).padStart(width,'0');
+  }
+  function time(seconds, width = 2) {
+    if (seconds == null) return 'Unplaced';
+    const ms = Math.round(Math.abs(seconds) * 1000);
+    const pad = (n,w) => String(n).padStart(w,'0');
+    return (seconds < 0 ? '-' : '') + hourLabel(Math.floor(ms/3600000),width) + ':' +
+      pad(Math.floor(ms/60000)%60,2) + ':' + pad(Math.floor(ms/1000)%60,2) + '.' + pad(ms%1000,3);
+  }
+  function clock(label, value, detail) {
+    const el = node('div','clock');
+    el.append(node('b','',label), value);
+    if (detail) el.append(node('small','',detail));
+    return el;
+  }
+  function play(hit, row, title, source, context = false) {
+    playingRow?.classList.remove('active');
+    playingRow = row;
+    row.classList.add('active');
+    $('player').hidden = false;
+    const lead = Math.min(contextSeconds, hit.start);
+    $('now').firstElementChild.textContent = title + ' · ' + time(hit.start) +
+      (context ? ' · Context starts ' + Number(lead.toFixed(3)) + ' s before match' : '');
+    $('now').lastElementChild.textContent = source + ' · ' + hit.text.replace(/[\x02\x03]/g,'');
+    audio.src = '/clips/' + hit.id + '.wav' + (context ? '?context=1' : '');
+    audio.play().catch(e => {
+      if (e.name !== 'AbortError') $('now').lastElementChild.textContent = 'Playback failed. Select the clip to retry.';
+    });
+  }
+  $('close').onclick = () => {
+    audio.pause(); audio.removeAttribute('src'); audio.load();
+    $('player').hidden = true;
+    playingRow?.classList.remove('active');
+    if (playingRow?.isConnected) playingRow.querySelector('button').focus();
+  };
+  async function copyClip(button, link) {
+    let copied = false;
+    try {
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(link);
+        copied = true;
+      }
+    } catch { /* A browser can require manual copying. */ }
+    if (!copied) {
+      // Plain HTTP on a LAN usually has no Clipboard API.
+      let input = button.parentElement.querySelector('input');
+      if (!input) {
+        input = node('input');
+        input.readOnly = true;
+        input.setAttribute('aria-label','Clip link to copy');
+        button.after(input);
+      }
+      input.value = link;
+      input.focus(); input.select();
+      try { copied = document.execCommand('copy'); } catch { /* Keep the selected link available. */ }
+      if (!copied) return;
+      input.remove(); button.focus();
+    }
+    button.textContent = 'Link copied';
+    setTimeout(() => { button.textContent = 'Copy link'; },2000);
+  }
+  function result(hit) {
+    const row = node('article','row grid');
+    const title = [hit.track,hit.name].filter(Boolean).join(' · ');
+    const source = hit.tape + ' / delivered ' + hit.delivered;
+    const btn = node('button','play');
+    btn.setAttribute('aria-label','Play ' + title + ' at ' + time(hit.start));
+    btn.append(node('span','triangle'));
+    btn.onclick = () => play(hit,row,title,source);
+    const content = node('div','content'), quote = node('p','utterance');
+    for (const part of hit.text.split(/(\x02[^\x03]*\x03)/)) {
+      if (part.startsWith('\x02')) quote.append(node('mark','',part.slice(1,-1)));
+      else quote.append(part);
+    }
+    const context = node('button','context','Play context · ±' + contextSeconds + ' s');
+    context.title = 'Include up to ' + contextSeconds + ' seconds on each side from this recording';
+    context.onclick = () => play(hit,row,title,source,true);
+    const recording = node(hit.share_key ? 'a' : 'span','source',source);
+    content.append(node('span','channel', title), recording, quote, context);
+    if (hit.share_key) {
+      recording.href = '?clip=' + hit.share_key.split('/').map(encodeURIComponent).join('/');
+      recording.title = 'Open this clip';
+      const copy = node('button','context copy','Copy link');
+      copy.onclick = () => copyClip(copy,recording.href);
+      content.append(copy);
+    }
+    row.append(btn,content,clock('File offset',time(hit.start)),clock('GET',time(hit.get,3)),
+      clock('UTC',hit.utc?.slice(11,23) || 'Unplaced',hit.utc?.slice(0,10)));
+    return row;
+  }
+  async function json(url) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('Archive request failed (' + response.status + ').');
+    return response.json();
+  }
+  function selectBucket(key) {
+    bucket = key; page = 1; showPage();
+  }
+  function drawTimeline(data) {
+    const counts = new Map(data.bins.map(b => [b.key,b.count]));
+    const timed = data.bins.filter(b => b.key !== 'unplaced');
+    const maximum = Math.max(1,...timed.map(b => b.count));
+    const lo = Number(timed[0]?.key ?? 0), hi = Number(timed.at(-1)?.key ?? -1);
+    const hours = data.bin_hours;
+    const describe = (key,count) => 'GET ' + hourLabel(key*hours) + ' to ' + hourLabel((key+1)*hours) + ' · ' +
+      fmt.format(count) + (count === 1 ? ' match' : ' matches');
+    const caption = bucket === 'all' ? 'Select a ' + hours + '-hour interval to filter results.' :
+      bucket === 'unplaced' ? 'Showing matches without a recorded GET.' : describe(Number(bucket),counts.get(bucket) || 0);
+    $('timeline').hidden = false;
+    $('readout').textContent = caption;
+    $('bars').replaceChildren(); $('ticks').replaceChildren();
+    $('timeline').style.setProperty('--bins',Math.max(1,hi-lo+1));
+    for (let i=lo; i<=hi; i++) {
+      const key = String(i), count = counts.get(key) || 0, description = describe(i,count);
+      const button = node('button','bin'), bar = node('i');
+      button.title = description; button.setAttribute('aria-label',description);
+      button.setAttribute('aria-pressed',bucket === key);
+      button.disabled = !count;
+      bar.style.height = count ? Math.max(3,100*count/maximum) + '%' : '0';
+      button.append(bar); button.onclick = () => selectBucket(key);
+      button.onmouseenter = button.onfocus = () => { $('readout').textContent = description; };
+      button.onmouseleave = button.onblur = () => { $('readout').textContent = caption; };
+      $('bars').append(button);
+      const tick = node('span','',i === lo || i*hours % 48 === 0 ? hourLabel(i*hours) : '');
+      $('ticks').append(tick);
+    }
+    $('all-times').setAttribute('aria-pressed',bucket === 'all');
+    $('unplaced').hidden = !counts.get('unplaced') && bucket !== 'unplaced';
+    $('unplaced').textContent = 'Unplaced · ' + fmt.format(counts.get('unplaced') || 0);
+    $('unplaced').setAttribute('aria-pressed',bucket === 'unplaced');
+  }
+  $('all-times').onclick = () => selectBucket('all');
+  $('unplaced').onclick = () => selectBucket('unplaced');
+  function navigate(n) { page = n; showPage(); }
+  function pagination(pages) {
+    document.querySelector('.pages').hidden = pages < 2;
+    $('numbers').replaceChildren();
+    const values = [1,page-1,page,page+1,pages].filter(n => n>=1 && n<=pages);
+    let last = 0;
+    for (const n of [...new Set(values)].sort((a,b) => a-b)) {
+      if (n-last > 1) $('numbers').append(node('span','','…'));
+      const btn = node('button','',fmt.format(n));
+      btn.setAttribute('aria-label','Page ' + n);
+      if (n === page) btn.setAttribute('aria-current','page');
+      btn.onclick = () => navigate(n);
+      $('numbers').append(btn); last = n;
+    }
+    $('page-number').max = pages; $('page-number').value = page;
+  }
+  $('jump').onsubmit = e => { e.preventDefault(); navigate($('page-number').valueAsNumber); };
+  function updateUrl() {
+    const params = new URLSearchParams(Object.entries(criteria).filter(([,v]) => v));
+    if (page > 1) params.set('page',page);
+    if (bucket !== 'all') params.set('bucket',bucket);
+    history.replaceState(null,'',params.size ? '?' + params : location.pathname);
+  }
+  async function showPage() {
+    const seq = ++request;
+    $('status').textContent = 'Searching…';
+    try {
+      const data = await json('/api/search?' + new URLSearchParams({...criteria,page,bucket}));
+      if (seq !== request) return;
+      const hits = data.hits;
+      $('results').replaceChildren(...hits.map(result));
+      if (!hits.length) $('results').append(node('p','empty','No matching clips. Try fewer words or choose another tape or channel.'));
+      page = data.page;
+      const start = (page-1) * data.page_size;
+      $('status').textContent = (data.pages > 1 ? fmt.format(start+1) + '–' + fmt.format(start+hits.length) + ' of ' : '') +
+        fmt.format(data.total) + (data.total === 1 ? ' clip' : ' clips') + ' · GET order';
+      drawTimeline(data); pagination(data.pages); updateUrl();
+    } catch (e) {
+      if (seq !== request) return;
+      $('results').replaceChildren(); $('timeline').hidden = true; pagination(0);
+      $('status').textContent = e.message;
+    }
+  }
+  function search(reset = true) {
+    criteria = {q:$('query').value.trim(), tape:$('tape').value, channel:$('channel').value};
+    if (reset) { page = 1; bucket = 'all'; }
+    showPage();
+  }
+  $('filters').onsubmit = e => { e.preventDefault(); search(); };
+  $('channel').onchange = $('tape').onchange = search;
+  async function init() {
+    const info = await json('/api/archive');
+    contextSeconds = info.context_seconds;
+    $('summary').textContent = fmt.format(info.clips) + ' playable segments across ' + fmt.format(info.files) +
+      ' recordings on ' + info.tapes.length + ' tapes.';
+    for (const [id,choices] of [['tape',info.tapes],['channel',info.channels]]) {
+      for (const value of choices) $(id).add(new Option(value,value));
+    }
+    const params = new URLSearchParams(location.search);
+    if (params.has('clip')) {
+      document.title = 'Shared clip · Apollo 15';
+      document.querySelector('h1').textContent = 'Shared clip';
+      $('filters').hidden = true;
+      $('browse').hidden = false;
+      $('result-title').textContent = 'Recording';
+      const response = await fetch('/api/clip?' + new URLSearchParams({clip:params.get('clip')}));
+      if (response.status === 404) {
+        $('status').textContent = 'This clip could not be found in this archive.';
+        return;
+      }
+      if (!response.ok) throw new Error('Could not load the shared clip.');
+      const hit = await response.json();
+      $('results').replaceChildren(result(hit));
+      document.title = (hit.name || hit.track) + ' · GET ' + time(hit.get,3) + ' · Apollo 15';
+      return;
+    }
+    $('query').value = params.get('q') || '';
+    for (const id of ['tape','channel']) $(id).value = params.get(id) || '';
+    page = Number(params.get('page')) || 1; bucket = params.get('bucket') || 'all';
+    search(false);
+  }
+  init().catch(e => { $('summary').textContent = e.message; });
+</script>
+</html>

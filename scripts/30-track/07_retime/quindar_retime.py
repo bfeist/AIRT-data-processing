@@ -144,7 +144,7 @@ def verify_audio(path):
 
 def write_json(path, value):
     temporary = path.with_suffix(path.suffix+'.partial')
-    temporary.write_text(json.dumps(value, indent=2, allow_nan=False), encoding='utf-8')
+    temporary.write_text(json.dumps(value, indent=2, allow_nan=False), encoding='utf-8', newline='\n')
     temporary.replace(path)
 
 
@@ -291,7 +291,7 @@ def retime(source, destination, candidates_path=None, bandwidth=None, progress=p
             write_json(destination/'curve.json', model)
             np.savez_compressed(destination/'timing_map.npz', input_seconds=tt, output_seconds=nominal, recorded_speed_ratio=speed)
             with (destination/'anchors.csv').open('w', newline='', encoding='utf-8') as f:
-                writer = csv.DictWriter(f, fieldnames=list(model['anchors'][0]))
+                writer = csv.DictWriter(f, fieldnames=list(model['anchors'][0]), lineterminator='\n')
                 writer.writeheader()
                 writer.writerows(model['anchors'])
             record.update(input_audio=verify_audio(audio_path), anchor_count=len(model['anchors']),
@@ -327,7 +327,7 @@ def retime(source, destination, candidates_path=None, bandwidth=None, progress=p
                         row['input_'+key] = value
                         row[key] = float(np.interp(value, tt, nominal))
                 with (destination/'markers.csv').open('w', newline='', encoding='utf-8') as f:
-                    writer = csv.DictWriter(f, fieldnames=fields+['input_start_seconds', 'input_end_seconds'])
+                    writer = csv.DictWriter(f, fieldnames=fields+['input_start_seconds', 'input_end_seconds'], lineterminator='\n')
                     writer.writeheader()
                     writer.writerows(rows)
             temporary.replace(destination/'retimed.wav')
@@ -342,7 +342,7 @@ def retime(source, destination, candidates_path=None, bandwidth=None, progress=p
 Duration: {duration:.3f} → {record['output_duration_seconds']:.3f} seconds. Removed {record['seconds_removed']:.3f} seconds.</p>
 <p><a href="retimed.wav">Open retimed audio</a> · <a href="curve.json">Speed curve</a> · <a href="anchors.csv">Anchors</a> · <a href="timing_map.npz">Timing map</a> · <a href="retime.json">Provenance and verification</a></p>
 <p>Retiming follows a smooth curve through locally averaged tone measurements. It preserves the input start, changes duration, and holds the nearest anchor speed beyond tone coverage. Nominal Quindar accuracy remains a systematic uncertainty; sparse spans are modeled. The input is unchanged. Use an audio editor for large WAV/RF64 files.</p></html>'''
-            (destination/'index.html').write_text(page, encoding='utf-8')
+            (destination/'index.html').write_text(page, encoding='utf-8', newline='\n')
             progress(f'Completed: {destination/"retimed.wav"}')
             return record
         except Exception as error:

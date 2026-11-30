@@ -328,7 +328,8 @@ def _rate(size, seconds):
 
 
 def run_stream(next_batch, workers: int, lock_root: Path, on_done, log=print, render=_render,
-               pool_factory=render_pool, status=None, should_stop=None, publish_under_lock=True):
+               pool_factory=render_pool, status=None, should_stop=None, publish_under_lock=True,
+               check_complete=None):
     """Render batches from ``next_batch()`` -> (key, jobs, plan, scratch) or None through one pool.
 
     ``jobs`` is [(source, destination, knots)]; the batch stages under its own ``scratch`` folder
@@ -376,7 +377,7 @@ def run_stream(next_batch, workers: int, lock_root: Path, on_done, log=print, re
         for source, destination, knots in jobs:
             source, destination = Path(source), Path(destination)
             try:
-                if complete_matching(destination, source):
+                if (check_complete(destination, source, knots) if check_complete else complete_matching(destination, source)):
                     log(f'{key} {destination.name}: complete; skipped')
                     continue
             except Exception as error:  # noqa: BLE001 - an unreadable record blocks this channel only

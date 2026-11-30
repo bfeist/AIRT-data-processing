@@ -65,7 +65,7 @@ def tape_row_plan(tape, saved, sources, retimed_root, log=None):
     channels = [int(s.parent.name[2:]) for s in all_sources]
     track, _ = timecode_track(tape)
     rows = head_rows.row_plan(tape, channels, float(saved['input_duration_seconds']),
-                              timecode_channel=track['channel'] if track else None)
+                              timecode_channel=track['channel'] if track else None, reviewed=True)
     if rows['anchors'] is None or rows['late_row_gap_s'] is None:
         raise ValueError(f'{tape}: no current 07a anchors edition with two head rows; the later-row channels cannot be '
                          'placed on real time (run 07a anchors, or pass --no-row-shift for a comparison render)')
@@ -77,7 +77,7 @@ def tape_row_plan(tape, saved, sources, retimed_root, log=None):
     else:
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_name(path.name+'.partial')
-        tmp.write_text(text, encoding='utf-8')
+        tmp.write_text(text, encoding='utf-8', newline='\n')
         tmp.replace(path)
     log = log or (lambda m: print(m, flush=True))
     flagged = {d: c['flags'] for d, c in rows['channels'].items() if c['flags']}

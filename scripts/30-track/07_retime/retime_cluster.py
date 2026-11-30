@@ -28,6 +28,7 @@ completed channels are skipped from their records.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
 import json
 import os
 import shlex
@@ -48,9 +49,39 @@ PASS_FLAGS = ('no_row_shift', 'allow_quindar_plan', 'no_irig')
 PASS_PATHS = ('retimed_root', 'defluttered_root', 'quindar_analysis_root', 'sg_fit')
 
 
+@dataclass(frozen=True)
+class ClusterStage:
+    label: str
+    title: str
+    script: str
+    input_arg: str
+    output_arg: str
+    source_name: str
+    manifest: str
+    flags: tuple
+    paths: tuple
+    values: tuple = ()
+
+
+RETIME = ClusterStage('07b', '07b retime', '07b_retime.py', 'defluttered_root', 'retimed_root',
+                      'deflutter.wav', 'retime.json', PASS_FLAGS, PASS_PATHS)
+FINAL = ClusterStage('08', '07c/08 final delivery', '08_normalize.py', 'input_root', 'output_root',
+                     'retimed.wav', 'normalization.json', ('timing_only',), ('input_root', 'output_root'),
+                     ('max_reduction_db', 'presence_db', 'target_speech_dbfs', 'max_boost_db', 'max_noise_dbfs',
+                      'min_snr_db', 'min_speech_seconds', 'peak_ceiling_dbfs'))
+
+
+def stage_of(args):
+    return getattr(args, 'cluster_stage', RETIME)
+
+
+def output_root(args):
+    return getattr(args, stage_of(args).output_arg)
+
+
 def add_arguments(p):
     g = p.add_argument_group('two-host rendering (--all-tapes --all-channels)')
-    g.add_argument('--tapes', help='comma-separated tapes to render (default: every tape with 05b channels)')
+    g.add_argument('--tapes', help='comma-separated tapes to render (default: every tape with input channels)')
     g.add_argument('--hosts', choices=('auto', 'local', 'genus'), default='auto',
                    help='auto: this host plus Genus when it answers over SSH; local: this host only; genus: Genus only')
     g.add_argument('--genus-host', default=GENUS['host'])
@@ -155,7 +186,7 @@ class TapeQueue:
     def finish(self, tape, failures):
         kind = 'failed' if failures else 'done'
         tmp = self._path(tape, kind + '.partial')
-        tmp.write_text(json.dumps(dict(worker=self.me, time=time.time(), failures=failures), indent=1), encoding='utf-8')
+        tmp.write_text(json.dumps(dict(worker=self.me, time=time.time(), failures=failures), indent=1), encoding='utf-8', newline='\n')
         tmp.replace(self._path(tape, kind))
         try:
             self._path(tape, 'claim').unlink()
@@ -231,7 +262,7 @@ class HostStatus:
             self.last_write = time.time()
         try:
             tmp = self.path.with_name(self.path.name + f'.{os.getpid()}.tmp')
-            tmp.write_text(json.dumps(data, indent=1), encoding='utf-8')
+            tmp.write_text(json.dumps(data, indent=1), encoding='utf-8', newline='\n')
             os.replace(tmp, self.path)
         except OSError:
             pass  # a display aid only
@@ -248,8 +279,9 @@ class HostStatus:
 def tapes_of(args):
     if args.tapes:
         return [t.strip() for t in args.tapes.split(',') if t.strip()]
-    root = Path(args.defluttered_root)
-    return sorted(p.name for p in root.glob('A15_T*') if any(p.glob('CH*/deflutter.wav')))
+    stage = stage_of(args)
+    root = Path(getattr(args, stage.input_arg))
+    return sorted(p.name for p in root.glob('A15_T*') if any(p.glob('CH*/' + stage.source_name)))
 
 
 def worker(args, prepare_tape, label, lock_root, log=print, **stream):
@@ -260,7 +292,7 @@ def worker(args, prepare_tape, label, lock_root, log=print, **stream):
     left to stage, so its channels start while the last channels of the previous tape render.
     A tape whose plan or jobs cannot be prepared is marked failed and the next one is claimed."""
     import staged_io
-    queue = TapeQueue(args.retimed_root)
+    queue = TapeQueue(output_root(args))
     args.scratch = args.scratch or LOCAL_SCRATCH
     tapes = iter(tapes_of(args))
     beats, began, finished = {}, {}, []
@@ -309,17 +341,22 @@ def worker(args, prepare_tape, label, lock_root, log=print, **stream):
 
 
 def genus_command(args):
-    parts = [GENUS['python'], '-u', 'scripts/run.py', '07b_retime.py', '--all-tapes', '--all-channels', '--queue-worker',
+    stage = stage_of(args)
+    parts = [GENUS['python'], '-u', 'scripts/run.py', stage.script, '--all-tapes', '--all-channels', '--queue-worker',
              '--scratch', args.genus_scratch, '--workers', str(args.genus_workers)]
     if args.tapes:
         parts += ['--tapes', args.tapes]
-    for name in PASS_FLAGS:
+    for name in stage.flags:
         if getattr(args, name, False):
             parts.append('--' + name.replace('_', '-'))
-    for name in PASS_PATHS:
+    for name in stage.paths:
         value = getattr(args, name, None)
         if value is not None:
             parts += ['--' + name.replace('_', '-'), linux_path(value)]
+    for name in stage.values:
+        value = getattr(args, name, None)
+        if value is not None:
+            parts += ['--' + name.replace('_', '-'), str(value)]
     return f'cd {shlex.quote(GENUS["repo"])} && exec ' + ' '.join(shlex.quote(x) for x in parts)
 
 
@@ -350,14 +387,14 @@ def start_genus(args, log):
 
 def request_stop(args):
     """``07b_retime.py --stop``: ask the running render (both hosts) to stop."""
-    queue = TapeQueue(args.retimed_root)
+    queue = TapeQueue(output_root(args))
     queue.request_stop()
     print(f'Stop requested ({queue.stop_path}). Both hosts stop within a few seconds; the next run clears it '
           'and resumes.', flush=True)
     return 0
 
 
-def stop_genus(proc, host, log):
+def stop_genus(proc, host, log, stage=RETIME):
     """Close the SSH session (the Genus worker stops on SIGHUP); kill any Genus worker left over."""
     proc.terminate()
     try:
@@ -367,30 +404,31 @@ def stop_genus(proc, host, log):
     try:
         subprocess.run(['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=8', host,
                         # [.] and [r]: the pattern must not match this shell's own command line
-                        'p="07b_retime[.]py .*--queue-worke[r]"; pkill -TERM -f "$p"; '
+                        f'p="{stage.script[:-3]}[.]py .*--queue-worke[r]"; pkill -TERM -f "$p"; '
                         'for i in $(seq 20); do pgrep -f "$p" >/dev/null || exit 0; sleep 1; done; '
                         'pkill -KILL -f "$p"; true'],
                        capture_output=True, timeout=60)
     except (OSError, subprocess.TimeoutExpired) as error:
-        log(f'07b: could not confirm Genus stopped ({error}); check with ssh {host} pgrep -af 07b_retime')
-    log('07b: Genus stopped')
+        log(f'{stage.label}: could not confirm Genus stopped ({error}); check with ssh {host} pgrep -af {stage.script}')
+    log(f'{stage.label}: Genus stopped')
 
 
-def run(args, prepare_tape, lock_root):
+def run(args, prepare_tape, lock_root, **stream):
     """Coordinator (or, with --queue-worker, one worker). Returns a process exit code."""
     import sys
     from collections import deque
     from contextlib import nullcontext
+    stage = stage_of(args)
     lock = threading.Lock()
     recent = deque(maxlen=200)
     log_file = None
     live_view = not args.queue_worker and not getattr(args, 'plain', False) and sys.stdout.isatty()
     showing = dict(live=live_view)  # log lines go to the dashboard while it is shown
     if not args.queue_worker:
-        logs = Path(args.retimed_root) / '.logs'
+        logs = Path(output_root(args)) / '.logs'
         logs.mkdir(parents=True, exist_ok=True)
-        log_file = (logs / f'07b-{socket.gethostname().lower()}-{time.strftime("%Y%m%d-%H%M%S")}.log').open(
-            'a', encoding='utf-8')
+        log_file = (logs / f'{stage.label}-{socket.gethostname().lower()}-{time.strftime("%Y%m%d-%H%M%S")}.log').open(
+            'a', encoding='utf-8', newline='\n')
 
     def log(message):
         with lock:
@@ -406,34 +444,34 @@ def run(args, prepare_tape, lock_root):
         import staged_io
         staged_io.stop_on_signals()  # the coordinator closing the SSH session stops this worker
         try:
-            worker(args, prepare_tape, 'genus' if os.name != 'nt' else 'proprius', lock_root, log)
+            worker(args, prepare_tape, 'genus' if os.name != 'nt' else 'proprius', lock_root, log, **stream)
         except KeyboardInterrupt:
             log('worker stopped')
             return 130
         return 0
-    queue = TapeQueue(args.retimed_root)
+    queue = TapeQueue(output_root(args))
     queue.reset_failed()
     queue.clear_stop()
     tapes = tapes_of(args)
     use_genus = args.hosts == 'genus' or (args.hosts == 'auto' and genus_reachable(args.genus_host))
-    log(f'07b: {len(tapes)} tapes; hosts: {"this host" if args.hosts != "genus" else ""}'
+    log(f'{stage.label}: {len(tapes)} tapes; hosts: {"this host" if args.hosts != "genus" else ""}'
         f'{" + " if use_genus and args.hosts != "genus" else ""}{"Genus" if use_genus else ""}; queue {queue.root}')
     if args.hosts == 'auto' and not use_genus:
-        log('07b: Genus did not answer over SSH; rendering on this host only')
+        log(f'{stage.label}: Genus did not answer over SSH; rendering on this host only')
     if log_file:
-        log(f'07b: log file {log_file.name}')
+        log(f'{stage.label}: log file {log_file.name}')
     board = view = None
     if live_view:
         from rich.live import Live
         import retime_dashboard
-        board = retime_dashboard.Dashboard(args.defluttered_root, args.retimed_root, tapes, log_lines=recent)
+        board = retime_dashboard.Dashboard(getattr(args, stage.input_arg), output_root(args), tapes, log_lines=recent, stage=stage)
         view = Live(get_renderable=board.render, refresh_per_second=0.5)
     genus = start_genus(args, log) if use_genus else None
     try:
         with view or nullcontext():
             try:
                 if args.hosts != 'genus':
-                    worker(args, prepare_tape, socket.gethostname().lower(), lock_root, log)
+                    worker(args, prepare_tape, socket.gethostname().lower(), lock_root, log, **stream)
                 if genus:
                     while genus[0].poll() is None:  # a blocking wait cannot be interrupted on Windows
                         if queue.stop_requested():
@@ -443,10 +481,10 @@ def run(args, prepare_tape, lock_root):
             except KeyboardInterrupt:
                 if board:
                     board.stopping = True
-                log('07b: interrupted; stopping both hosts')
+                log(f'{stage.label}: interrupted; stopping both hosts')
                 if genus:
-                    stop_genus(genus[0], args.genus_host, log)
-                log('07b: stopped. Rerun the same command to resume (completed channels are kept).')
+                    stop_genus(genus[0], args.genus_host, log, stage)
+                log(f'{stage.label}: stopped. Rerun the same command to resume (completed channels are kept).')
                 if view:
                     view.refresh()
                 return 130
@@ -460,11 +498,12 @@ def run(args, prepare_tape, lock_root):
     done = [t for t, (k, _) in status.items() if k == 'done']
     failed = {t: r['failures'] for t, (k, r) in status.items() if k == 'failed'}
     left = [t for t, (k, _) in status.items() if k not in ('done', 'failed')]
-    log(f'07b: {len(done)}/{len(tapes)} tapes done' + (f'; failed: {len(failed)}' if failed else '')
+    log(f'{stage.label}: {len(done)}/{len(tapes)} tapes done' + (f'; failed: {len(failed)}' if failed else '')
         + (f'; not finished: {", ".join(left)}' if left else ''))
     for t, f in failed.items():
         log(f'  {t}: ' + '; '.join(f))
-    import transcript_times
-    for t in done:  # needs the scraped mission transcripts, which are on this host (.local is not in Git)
-        transcript_times.tape_check_safe(t, args.retimed_root, progress=log)
+    if stage == RETIME:
+        import transcript_times
+        for t in done:  # needs the scraped mission transcripts, which are on this host (.local is not in Git)
+            transcript_times.tape_check_safe(t, args.retimed_root, progress=log)
     return 0 if not failed and not left else 2

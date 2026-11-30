@@ -93,6 +93,56 @@ class SpeechNormalizationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'immutable'):
             normalize(self.source, self.output)
 
+    def test_isolated_clipped_pops_at_edges_and_block_join_keep_speech_gain(self):
+        rng = np.random.default_rng(119)
+        original = rng.normal(0, .0001, 40*self.rate + 13)
+        original[10*self.rate:18*self.rate] += voice()*.4
+        self.save(original)
+        baseline = analyze(self.source, progress=lambda _:None)
+        self.assertGreater(baseline['gain_db'], 10)
+        x = original.copy()
+        x[:16] = 1.
+        x[30*self.rate-72:30*self.rate+72] = -1.
+        x[-16:] = 1.
+        self.save(x)
+        result = normalize(self.source, self.output, progress=lambda _:None)
+        self.assertAlmostEqual(result['analysis']['gain_db'], baseline['gain_db'], places=3)
+        audio, _ = sf.read(self.output/'normalized.wav')
+        self.assertLessEqual(np.max(np.abs(audio)), 10**(-1/20)+DELIVERY_ATOL)
+        self.assertEqual(result['limiter']['protected_limited_samples'], 0)
+        self.assertGreater(result['limiter']['affected_seconds'], 0)
+        self.assertLess(result['limiter']['affected_seconds'], .07)
+        # A sustained overload is program audio and sets the constant gain ceiling.
+        x[22*self.rate:23*self.rate] = -1.
+        self.save(x)
+        self.assertAlmostEqual(analyze(self.source, progress=lambda _:None)['gain_db'], -1.)
+
+    def test_gated_periodic_clipping_and_pop_trains_do_not_request_gain(self):
+        t = np.arange(40*self.rate)/self.rate
+        for name, x in [('clipped buzz', .008*((t>5) & (t<15) & (np.mod(t, 1/160) < .0005))),
+                        ('square carrier', .02*np.sign(np.sin(2*np.pi*155*t))*(t>5)*(t<15)),
+                        ('repeated pops', .9*((t>5) & (t<20) & (np.mod(t, .31) < .003)))]:
+            with self.subTest(signal=name):
+                self.save(x)
+                a = analyze(self.source, progress=lambda _:None)
+                self.assertLessEqual(a['gain_db'], 0.)
+                self.assertEqual(a['speech_seconds'], 0.)
+
+    def test_archive_boost_needs_words_overlapping_detected_speech(self):
+        x = np.zeros(30*self.rate)
+        x[5*self.rate:13*self.rate] += voice()*.3
+        self.save(x)
+        header = b'kind\tsegment\ttext\tprobability\tstart_s\tend_s\n'
+        rows = [b'word\t1\tRoger\t.90\t6\t7\n', b'word\t1\tHouston\t.85\t8\t9\n']
+        unrelated = b'word\t1\tcopy\t.95\t22\t23\n'
+        for tsv in (b'', header, header+rows[0]+unrelated, header+rows[0]*2):
+            a = analyze(self.source, timed_words=tsv, progress=lambda _:None)
+            self.assertEqual(a['gain_db'], 0.)
+            self.assertEqual(a['reason'], 'insufficient_corroborated_speech')
+        a = analyze(self.source, timed_words=header+b''.join(rows), progress=lambda _:None)
+        self.assertGreater(a['gain_db'], 0.)
+        self.assertTrue(a['transcript_speech_confirmed'])
+
     def test_limiter_is_independent_of_block_boundaries(self):
         x = np.zeros(self.rate*2)
         x[self.rate-2:self.rate+3] = [2., -5., 4., -3., 1.]

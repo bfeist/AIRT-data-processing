@@ -1,23 +1,46 @@
-# Stage 08: speech-level normalization and delivery format
+# Combined 07c/08 final delivery
 
-Order: `05b` shared deflutter, `06` transcription, `07a`/`07b` retiming, then `08`
-speech normalization. IRIG research utilities now live in `09_irig/`.
-The stage writes separate `normalized.wav` and `normalization.json` files.
-It does not change deflutter, retiming, or existing listening outputs.
-Current stage-03 console/launcher workers and stage 07b write unity-gain audio;
-final speech gain is set here.
-There are no new dependencies, servers, or listening pages.
+The final stage reads the active 07b channels, reduces residual historical hum, lifts presence on muffled speech, and measures one constant speech gain on the cleaned audio. Each delivered channel is a mono **8,000 Hz, 16-bit PCM WAV**. Find it at `F:/Apollo_15_30-Track/final/<tape>/CHnn/normalized.wav`, alongside `normalization.json` and the timing transcripts. The 07b WAV remains the timing master.
 
-## Commands
+The final root contains `tape_channel_key.tsv`, one row per published WAV. Each row identifies the tape's recorder/head, the delivered folder and original filename label, and the recorded track and channel name assigned by stage 10. Archive renders refresh the key on completion. See [channel identification and the final tape key](25_2026-11-29_channel_identification.md).
 
-Preview one completed retimed (07b) channel without writing anything:
+## Run the archive
+
+Run this on Proprius. The coordinator starts Genus over SSH. Both hosts claim tapes and stage channels to local scratch. Reads from D: share the archive disk lock. Each host publishes its verified PCM to F: on a separate copy thread while the next input stages. The terminal dashboard shows the hosts, channels in flight, throughput, and ETA.
+
+```powershell
+uv run python scripts/run.py 08_normalize.py --all-tapes --all-channels --workers 8 --genus-workers 12
+```
+
+Open the dashboard separately, or stop both workers and resume later with the archive command.
+
+```powershell
+uv run python scripts/run.py 08_normalize.py --dashboard
+uv run python scripts/run.py 08_normalize.py --stop
+```
+
+The queue and host status live in `final/.queue/` and the coordinator log lives in `final/.logs/`. On restart, the coordinator checks completed tapes against the current source and settings. Use a new output root for a different treatment. An interrupted render can reuse channels already published in full.
+
+Both `07c_historical_hum.py` and `08_normalize.py` invoke this stage. The numbered pipeline accepts `07c` and `08` as names for this same operation.
+
+## Cleanup
+
+- Every eight seconds, a 16-second analysis window searches for persistent, narrow lines from 40 to 1,500 Hz. At least three four-second spectra must support a peak above the local background. Each measured line receives a raised-cosine cut of up to 6 dB, tapering to unity one hertz either side. Overlap-add blends the change into the original waveform. Each channel and each declared output join starts a fresh window sequence.
+- The speech filter uses the native-rate CH13 pilot's symmetric FIR with up to 3 dB of lift near 2.1 kHz. Local activity, voiced evidence, and the ratio of midband to upper-band energy control its strength. Already bright speech, stationary carriers, and quiet intervals receive little or no lift.
+- The measured time-code channel from the tape's 07b head-row record bypasses both treatments and speech gain. Its peak sets the delivery headroom.
+- `--max-reduction-db` and `--presence-db` set the two caps. Zero bypasses that treatment. The channel report records both caps, the number of detected lines across windows, and the activity of the presence filter.
+- Completed 07b inputs are checked against the decoded audio hash in `retime.json`. Verified output keeps the original frame count and the 07b placement recorded in `source_retime.json`. Both timed transcript and transcript-times sidecars are carried forward when present.
+
+## Single channels and comparisons
+
+Preview one completed retimed channel. Dry runs use temporary working audio and publish no files.
 
 ```powershell
 uv run python scripts/30-track/08_normalize/08_normalize.py --tape A15_T510083 --channel 7 --dry-run
 ```
 
 Remove `--dry-run` to write under
-`D:/Apollo_15_30-Track/normalized/A15_T510083/CH07/`.
+`F:/Apollo_15_30-Track/final/A15_T510083/CH07/`.
 Use `--output-root` to select a different destination. A nonempty destination
 is rejected; comparisons and completed outputs are never overwritten.
 
@@ -47,25 +70,13 @@ uv run python scripts/pipeline.py run --stages 08 --all-tapes --normalize-from r
 ```
 
 Runner `plan` displays commands only. The standalone `--dry-run` actually
-measures audio. Combined single-channel selection `--stages 05b,07b,08`
-automatically feeds retimed audio to normalization; `--stages 05b,08` feeds
-defluttered audio. Batch mode continues to run one stage at a time.
+measures audio. For a final archive render, use the default retimed input. Explicit defluttered inputs are available for comparisons.
 
 ## Measurement and safeguards
 
-This initial detector is a conservative signal-processing heuristic for
-**voiced speech candidates**, not a neural speech classifier, transcript,
-ITU P.56 implementation, or LUFS meter. Its thresholds need listening
-calibration on the Apollo channels. It can miss weak or unusual speech and
-can mistake sufficiently voice-like interference for speech.
+The normalizer measures median voiced RMS in 20 ms frames. A channel needs sustained periodic activity above its local noise floor with energy across several frequencies. The distribution of energy from 150 to 1,800 Hz must change between eligible frames 80 ms apart. This rejects stationary pulse trains that can otherwise resemble voiced speech. High-crest impulses and nearby frames are excluded from the speech measurement.
 
-Analysis reads the complete file in bounded audio blocks and stores compact
-20 ms features. It requires speech-band energy above a robust background
-estimate, periodicity in the voice pitch range, and energy spread across
-more than one narrow tone. High-crest impulses and nearby frames are excluded
-throughout the recording. Syllables may bridge short gaps, but accepted
-activity must form sustained groups. Only measured voiced frames contribute
-to the speech level; intervening gaps are not counted as speech.
+For an archive render, two distinct words from the same 07b transcript segment must each overlap measured voiced activity and have a recognizer probability of at least 0.65. Without that corroboration the channel can receive only unity gain or attenuation for headroom. A standalone WAV without a retime record uses the acoustic checks alone. Quiet or unusual speech can therefore remain below the target.
 
 Candidates must also clear the same noise margin against the **full-band**
 background. This second gate was added after full-channel testing on T510077:
@@ -104,11 +115,7 @@ it would overload loud passages. Stage 08 does not inherit the old denoiser's
 is a separate decision made before gain calculation. Explicit policy caps
 remain available as optional flags.
 
-The headroom scan exempts only isolated sharp impulses: peak/RMS above 8,
-peak more than 3 times its surrounding peaks, and at most 40 ms of candidate
-frames with usable context on both sides. Within those frames, the impulse
-and its decay above the surrounding peak are recorded as exact sample intervals.
-Every other sample, including uncertain disturbances, protects the gain ceiling.
+The headroom scan compares each candidate peak with its surroundings out to half a second. A peak above three times the surrounding peaks can qualify as an isolated pop. The scan measures its extent above both the surrounding peak and 5% of its own peak. An isolated impulse can span up to 5 ms. A single-polarity flat-topped pop can span up to 20 ms if at least half its span reaches 98% of its peak on the same rail. The scan handles file edges, processing-block joins and partial final frames. Sustained clipping and ambiguous events constrain the channel gain. For each exempt interval the renderer limits peaks locally and verifies every protected sample.
 
 The same constant gain applies across the complete file; there is no silence
 gate, section leveling, or per-utterance automatic gain. Isolated exceptional peaks are restrained by a symmetric

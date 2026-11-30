@@ -151,7 +151,7 @@ def write_timed_transcript(destination, source, progress=print, store=STORES['ta
                                'segment: average log-probability'),
                aligned=state['aligned_chunks'] == state['chunks'], columns=list(COLUMNS))
     pending = meta.with_name(meta.name+'.partial')
-    pending.write_text(json.dumps(out, indent=1, allow_nan=False)+'\n', encoding='utf-8')
+    pending.write_text(json.dumps(out, indent=1, allow_nan=False)+'\n', encoding='utf-8', newline='\n')
     pending.replace(meta)
     progress(f"{destination}: timed transcript, {counts['segments']:,} segments, {counts['words']:,} words")
     check_times(destination, progress)

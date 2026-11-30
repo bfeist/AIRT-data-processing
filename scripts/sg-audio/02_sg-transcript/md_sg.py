@@ -88,8 +88,11 @@ def reel_identity(settings: Path, reel: str) -> Path | None:
 
     A reel that was replaced (553, 581 and 582-AAA were reversed in the archive and resaved
     the right way round) keeps its old transcript under another identity. The current one is
-    the identity whose recorded size and modification time match the file on disk.
+    the identity whose recorded size and modification time match the file on disk. The file is
+    looked up by its relative path under the current SG root, because the data root has moved
+    since some transcripts were made.
     """
+    from sg_sources import SG_ROOT
     base = settings / 'sources' / 'sg' / reel
     found = sorted(p for p in base.iterdir() if (p / 'source.json').is_file()) if base.is_dir() else []
     if len(found) <= 1:
@@ -97,7 +100,7 @@ def reel_identity(settings: Path, reel: str) -> Path | None:
     current = []
     for p in found:
         source = json.loads((p / 'source.json').read_text(encoding='utf-8'))['source']
-        wav = Path(source['path'])
+        wav = SG_ROOT / source['relpath']
         if wav.is_file() and wav.stat().st_size == source['size'] and wav.stat().st_mtime_ns == source['mtime_ns']:
             current.append(p)
     if len(current) != 1:

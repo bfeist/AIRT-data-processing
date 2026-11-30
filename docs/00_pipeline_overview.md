@@ -41,10 +41,9 @@ and stops, naming the missing inputs, if it is absent.
 | 07a SG retime fit ([guide](20_2026-11-25_sg_retime_30track.md)) | 06 transcript + retimed SG set → one plan per tape | `D:stage_evidence/retiming` | (plans) |
 | 07i time-code retime ([guide](22_2026-11-26_irig_timecode_retime.md)) | 05b time-code track (+ 07a anchors for the hybrid) → one plan per time-code tape | `D:stage_evidence/retiming/irig` | (plans) |
 | 07b retime | 05b tracks + 06 transcript + 07i plan, else 07a plan → `retimed.wav`, `timed_transcript.tsv`, `transcript_times.tsv` ([transcript GET check](24_2026-11-27_transcript_times.md)) | `D:retimed` | 8 kHz, 32-bit float |
-| 07c historical hum (stub, not implemented; [research](../research/ground_hum_20261127/README.md)) | 07b tracks → gently hum-reduced copy (optional; 07b stays the archival master) | `D:historical_hum` (planned) | 8 kHz, 32-bit float |
-| 08 normalize ([guide](05_2026-11-13_speech_normalization.md)) | 07b tracks → **delivery** `normalized.wav` (+ timed transcript) | `D:normalized` | **8 kHz, 16-bit PCM, TPDF dither** |
+| 07c/08 final delivery ([guide](05_2026-11-13_speech_normalization.md)) | 07b tracks → residual hum reduction, speech presence EQ and constant speech gain → `normalized.wav` and timed transcripts | `F:final` | **8 kHz, 16-bit PCM, TPDF dither** |
 | 09 IRIG | originals CH01–CH04 → IRIG decodes | `D:irig_search` | (reports) |
-| 10 channel ID | 06 transcripts + GLM + time code → delivered-to-true channel maps | `D:channel_id` | (maps, labels) |
+| 10 channel ID ([guide](25_2026-11-29_channel_identification.md)) | 06 transcripts + GLM + time code + 07a head rows → per-tape channel maps and final WAV lookup | `D:channel_id/shared-v2`, `F:final/tape_channel_key.tsv` | (maps, labels) |
 
 The conversion to the delivery format happens only in **08**. It resamples any
 input that isn't at 8 kHz, applies one constant gain with a -1 dBFS peak

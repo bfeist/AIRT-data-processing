@@ -1,14 +1,13 @@
 # Restoring the Apollo 15 Mission Control 30-track recordings: hum subtraction, crosstalk removal and shared-tape flutter correction
 
-**Status, 27 November 2026.** Stages 01–05 have been run across the archive. Stage 06
+**Status, 28 November 2026.** Stages 01–05 have been run across the archive. Stage 06
 (the timing transcript of the stage-05b audio) is complete. Stage 10 has identified the true
 track-sheet channel of every delivered file and inventoried the tracks that were never
 digitized (§9). That work found IRIG-B time code on five reels. Stage 07i has built
 retiming plans for those five reels from it, checked end to end to 0.68 ms rms (§10.3).
 Stage 07a has fitted every other reel to mission time: against the retimed space-to-ground
 reels, and directly against the 1971 transcripts where those reels do not reach (§10.4, §10.6).
-All 38 reels with signal now have a plan. Stage 07b is applying them to the archive on two
-machines (§10.7). Stage 08 then writes the 8 kHz 16-bit delivery files. The one-page
+Stage 07b has retimed all 1,139 available channels on 38 reels (§10.7). The combined 07c/08 stage reduces residual hum, lifts muffled speech and writes the final 8 kHz 16-bit PCM files on F:. The one-page
 [pipeline overview](docs/00_pipeline_overview.md) lists every stage, its data and its format. All numbers below come from
 the published archive records under `D:/Apollo_15_30-Track`, and all figures are
 regenerated from those records by `research/readme_figures/` (Appendix A).
@@ -27,7 +26,7 @@ roughly 30-minute overlap. The mission ran 295 hours from launch (26 July 1971,
 
 ![Recordings](docs/images/readme_fig01_recordings.png)
 
-**Figure 1.** The 40 reels on the mission timeline (filename clock, 1971 day of year).
+**Figure 1.** The 40 reels on the mission timeline, with filename times expressed in hours of ground elapsed time (GET).
 Hatched blue reels have mis-dated boxes. They are placed by their handover sequence, which
 stage 07a confirms to about a minute (E.6).
 *Right:* playback speed of each digitized reel, from about 40 peak measurements per
@@ -258,8 +257,8 @@ planned.
 | 06    | `06_transcribe/06_transcribe.py`       | Timing transcript of 05b audio (shared engine in `00_common/`)            | Done; words CTC-aligned ([runbook](docs/15_2026-11-22_transcription_runbook.md)) |
 | 07a   | `07_retime/07a_sg_retime.py`           | SG anchors (IA, NARA) and journal anchors (TEC/AFJ) pooled into one joint curve per tape on the real-time head row, as shared-layout plans | Done; plans for all 38 tapes (`fit-4c59ce211a77c83c`; [SG retiming](docs/20_2026-11-25_sg_retime_30track.md), [head rows and fit](docs/23_2026-11-26_head_rows_and_real_time.md)) |
 | 07i   | `07_retime/07i_irig_retime.py`         | Plans from the IRIG-B time code on delivered CH30 (hybrid with 07a evidence) | Done; v2 plans for 5 tapes ([time-code retime](docs/22_2026-11-26_irig_timecode_retime.md)) |
-| 07b   | `07_retime/07b_retime.py`              | Apply the tape plan (07i, else 07a) to every track, moving later-row channels earlier by their measured stagger; write the 06 transcript on the output clock and check the mission transcripts against it | Archive run in progress on Proprius and Genus (§10.7) |
-| 08    | `08_normalize/08_normalize.py`         | Constant gain to a speech-level target; 8 kHz 16-bit dithered delivery WAV | Planned ([guide](docs/05_2026-11-13_speech_normalization.md))    |
+| 07b   | `07_retime/07b_retime.py`              | Apply the tape plan (07i, else 07a) to every track, moving later-row channels earlier by their measured stagger; write the 06 transcript on the output clock and check the mission transcripts against it | Complete on 1,139 channels (§10.7) |
+| 07c/08 | `08_normalize/08_normalize.py`         | Residual hum, speech clarity and constant gain to 8 kHz PCM16 | Implemented ([guide](docs/05_2026-11-13_speech_normalization.md))    |
 | 09    | `09_irig/irig_search.py`               | Standalone IRIG time-code search (delivered CH01–CH04)                    | Not integrated; the CH30 decode of stage 10 supersedes it        |
 | 10    | `10_channelid/10_channelid.py`         | True track-sheet channel of every delivered channel; missing-track inventory | v2 maps with head-row and carrier evidence in `shared-v2/`; not yet applied ([§9](#9-channel-identification-stage-10), [§10.5](#105-which-head-row-is-real-time)) |
 
@@ -990,6 +989,13 @@ same broadcast is on the SG reels, which are on GET:
   error of 0.4–0.9 s on most reels
   ([guide](docs/16_2026-11-23_mission_data_ingestion.md#space-to-ground-reels)).
 
+The Internet Archive catalog also lists Mission Commentary reels 584–601-AAA, which are outside
+the local SG reel index and not yet used as anchors. Their speech coverage has not been measured.
+Listening found two transmissions after the last timed NARA audio (655-AAA, ending at GET
+285:48:42): the Entry PAD at 293:55:20 on 601-AAA, and the VHF antenna check at 294:26:49 on both
+599-AAA and 600-AAA, later than the nominal spans of both reels
+([audio inventory](docs/18_2026-11-24_audio_inventory.md#internet-archive-speech-beyond-nara-655)).
+
 Stage 07a (`scripts/30-track/07_retime/07a_sg_retime.py`,
 [design and results](docs/20_2026-11-25_sg_retime_30track.md)) matches ASR against ASR and pools
 the evidence of all channels per tape:
@@ -1304,7 +1310,7 @@ current editions.
 | `F:/Apollo_15_data/processing/sg_nara/`       | NARA IRIG surveys, alignment, maps and respeeded WAVs          |
 | `retimed/<tape>/CHnn/`                        | Stage-07b `retimed.wav`, `retime.json`, `timed_transcript.tsv`, `transcript_times.tsv`; `retimed/<tape>/head_rows.json` |
 | `retimed/.queue/`, `retimed/.logs/`           | Two-host tape queue (claims, done, failed, `hosts/<host>.json` status, `stop`) and coordinator logs |
-| `normalized/<tape>/CHnn/`                     | Stage-08 `normalized.wav` (8 kHz, 16-bit), `normalization.json` |
+| `F:/…/final/<tape>/CHnn/`                     | Stage-08 `normalized.wav` (8 kHz, 16-bit), `normalization.json` |
 
 Recordings and outputs are not distributed with the source. `reports/`, `runs/` and
 `archive/` are local, ignored artifacts. [Data locations](docs/21_2026-11-26_data_locations.md)

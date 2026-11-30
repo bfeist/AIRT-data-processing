@@ -32,7 +32,9 @@ against the S3 `x-amz-meta-sha256` header and recorded in `a15_nara_downloads.ts
 `a15_get_timeline.md` has one row per hour of GET, because the JSC and NARA tape boundaries do not line up.
 Each row lists every JSC reel, NARA flight tape and GOSS reel that overlaps the hour. It also gives the share
 of the hour covered by our edited SG audio (measured reel offsets) and the share we hold, including downloaded
-flight tapes. Runs of hours below 25 % held are summarized as gaps at the top.
+flight tapes. `IA only` identifies reels listed by the Internet Archive that are outside the local SG reel
+index. The timeline places those reels using nominal JSC and PAO spans. Runs of hours below 25 % held are
+summarized as gaps at the top.
 
 ## Apollo 15 on GET (`a15_nara_get.md`)
 
@@ -44,9 +46,26 @@ flight tapes. Runs of hours below 25 % held are summarized as gaps at the top.
   days first. When one printed time is a typo, the reel is taken as 95 minutes from whichever printed time
   continues the previous reel.
 - **Coverage.** "In our SG reels" is the share of each record's range inside the nominal spans of
-  `sg_reels.tsv` (GET -001:30 to 199:16). Reels 584–601-AAA, which cover the rest of the mission, are in
-  neither archive.
+  the local `sg_reels.tsv` (GET -001:30 to 199:16). The Internet Archive catalog also lists Mission
+  Commentary reels 584–601-AAA. Their actual speech coverage needs to be measured from the audio.
 - **Digitized at NARA.** Flight tapes 608 and 640–655, CSM Vox 602–605, and DSE 03413–03414 are digitized.
   All 74 files (26.5 GB) were downloaded and verified on 2026-11-24.
 - **Not digitized.** Flight tapes 609–639 (GET 004:26–190:26) and all GOSS tapes are not digitized. After
-  286:26, only GOSS 15-03184..03190 cover the mission up to splashdown at 295:11:53.
+  the nominal flight-tape series endpoint at 286:26, NARA's GOSS 15-03184..03190 span the rest of the
+  mission through splashdown at 295:11:53.
+
+## Internet Archive speech beyond NARA 655
+
+The timed audio from NARA flight tape 655-AAA ends at GET 285:48:42. Listening to the Internet Archive
+releases identified two later transmissions. The Apollo 15 Flight Journal gives the mission times.
+[NARA flight tape timing](19_2026-11-24_nara_flight_tapes.md) ·
+[Apollo 15 Flight Journal, Entry & Splashdown](https://www.apollojournals.org/afj/ap15fj/25b-day13_entry-splashdown.html)
+
+| GET | Transmission | Internet Archive WAV |
+|---|---|---|
+| 293:55:20 | Houston reads the final entry instructions (Entry PAD) | [601-AAA](https://archive.org/download/601-AAA_Apollo15_Mission_Audio.wav/601-AAA_Apollo15_Mission_Audio.wav) |
+| 294:26:49 | Houston calls for the VHF antenna check | [599-AAA](https://archive.org/download/599-AAA_Apollo15_Mission_Audio.wav/599-AAA_Apollo15_Mission_Audio.wav), [600-AAA](https://archive.org/download/600-AAA_Apollo15_Mission_Audio.wav/600-AAA_Apollo15_Mission_Audio.wav) |
+
+The VHF check is one transmission preserved on two reels. It falls after the nominal GET spans assigned
+to both reels from the JSC and PAO records. The length of the 599/600 overlap and the extent of the
+surrounding speech remain unmeasured.

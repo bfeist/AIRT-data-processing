@@ -91,7 +91,11 @@ def psd_db(x, seconds=4.):
 def fig_recordings():
     inv = json.loads(Path(__file__).with_name('inventory.json').read_text(encoding='utf-8'))
     launch, splash = inv['launch'], inv['splashdown']
-    day0 = 207*86400  # 26 July 1971 00:00 UTC
+    range_zero = 207*86400 + 13*3600 + 34*60  # 13:34:00 UTC on the inventory's day-of-year clock
+
+    def get_hours(timestamp):
+        return (timestamp - range_zero) / 3600
+
     lanes = {'HR1U': 3.2, 'HR1L': 2.4, 'HR2U': 1.2, 'HR2L': 0.4}
     style = dict(delivered=dict(fc='#2f6fb3', ec='white', hatch=None),
                  unplaced=dict(fc='#9cbfe3', ec='#2f6fb3', hatch='///'),
@@ -102,23 +106,24 @@ def fig_recordings():
         a, b = t.get('inferred_start', t['start']), t.get('inferred_end', t['end'])
         y = lanes[t['head']]
         s = style[t['status']]
-        ax.barh(y, (b-a)/86400, left=(a-day0)/86400, height=.62, color=s['fc'], edgecolor=s['ec'],
+        start, end = get_hours(a), get_hours(b)
+        ax.barh(y, end-start, left=start, height=.62, color=s['fc'], edgecolor=s['ec'],
                 hatch=s['hatch'], lw=.8)
-        ax.text((a+b)/2/86400-day0/86400, y, t['tape'][-3:], ha='center', va='center', fontsize=5.6,
+        ax.text((start+end)/2, y, t['tape'][-3:], ha='center', va='center', fontsize=5.6,
                 color='white' if t['status'] in ('delivered', 'no_signal') else '#222222')
     for x, label in ((launch, 'launch'), (splash, 'splashdown')):
-        ax.axvline((x-day0)/86400, color='k', lw=.8, ls='--')
-        ax.text((x-day0)/86400, 3.75, label, ha='center', fontsize=7)
+        ax.axvline(get_hours(x), color='k', lw=.8, ls='--')
+        ax.text(get_hours(x), 3.75, label, ha='center', fontsize=7)
     ax.set_yticks(list(lanes.values()), list(lanes.keys()))
     ax.set_ylim(0, 4)
-    ax.set_xlim(-.05, 13.2)
-    ticks = np.arange(0, 14, 1)
-    ax.set_xticks(ticks, [f'{int(207+d)}' for d in ticks], fontsize=7)
-    ax.set_xlabel('1971 day of year (UTC; 207 = 26 July)')
+    ax.set_xlim(-15, 303)
+    ax.set_xticks([-12, *range(0, 289, 24), 300])
+    ax.tick_params(axis='x', labelsize=7)
+    ax.set_xlabel('Ground elapsed time (GET, hours)')
     ax.axhline(1.8, color='#999999', lw=.6)
     for y, label in ((2.8, 'HR1'), (.8, 'HR2')):
-        ax.text(-.95, y, f'recorder\n{label}', ha='center', va='center', fontsize=7, color='#555555',
-                rotation=90, transform=ax.get_yaxis_transform() if False else ax.transData)
+        ax.text(-.07, y, f'recorder\n{label}', ha='center', va='center', fontsize=7, color='#555555',
+                rotation=90, transform=ax.get_yaxis_transform())
     s = inv['summary']
     ax.set_title(f'40 reels on two side-by-side 30-track recorders. Mission coverage: HR1 '
                  f'{100*s["HR1"]["mission_covered_fraction"]:.0f} %, HR2 '

@@ -14,9 +14,12 @@ ceiling and may touch nothing else. So neither the gain change nor the conversio
 clips. The resampler, dither and conversion settings are recorded in ``normalization.json``.
 """
 from dataclasses import asdict, dataclass
+import csv
 import hashlib
+import io
 import json
 import math
+import os
 from pathlib import Path
 
 import numpy as np
@@ -26,8 +29,8 @@ from scipy.signal import resample_poly
 
 from flutter_plan_store import planning_lock
 
-DEFAULT_NORMALIZED_ROOT = Path('D:/Apollo_15_30-Track/normalized')
-METHOD = 'conservative_voiced_speech_rms_v5'
+DEFAULT_NORMALIZED_ROOT = Path('F:/Apollo_15_30-Track/final' if os.name == 'nt' else '/mnt/f/Apollo_15_30-Track/final')
+METHOD = 'conservative_voiced_speech_rms_v6'
 FRAME_SECONDS = .02
 DELIVERY_RATE = 8000
 DELIVERY_SUBTYPE = 'PCM_16'
@@ -85,12 +88,17 @@ def ranges(mask):
 
 def speech_mask(features, floor, settings):
     """Reject impulses, stationary tones and noise before joining voiced syllables."""
-    rms, band_rms, peak, harmonic, concentration, fraction = features.T
+    rms, band_rms, peak, harmonic, concentration, fraction, motion = features.T
     impulse = peak > np.maximum(rms*8., 1e-8)
     impulse = maximum_filter1d(impulse.astype(np.uint8), size=13) > 0
     candidate = ((db(band_rms) >= floor+settings.min_snr_db) & (db(rms) > -65)
                  & (harmonic >= .35) & (concentration < .65) & (fraction > .45)
                  & ~impulse)
+    # Compare only pairs of eligible voiced frames. The onset of a stationary buzz
+    # against silence cannot establish the spectral change of an articulated syllable.
+    changed = np.zeros_like(candidate)
+    changed[4:] = candidate[4:] & candidate[:-4] & (motion[4:] > .23)
+    candidate &= maximum_filter1d(changed, size=15)
     joined = candidate.copy()
     # Bridge at most 120 ms between voiced syllables; never count the gaps as
     # speech or let one click and detector hangover become a transmission.
@@ -105,46 +113,74 @@ def speech_mask(features, floor, settings):
 
 
 def program_headroom(source, features, rate, frames):
-    """Protect every ordinary sample; only isolated sharp impulses are exempt.
-
-    Candidate frames have a peak/RMS ratio above 8 and exceed neighboring
-    peaks by 3x. The reference excludes the central 100 ms and covers 0.5 s
-    either side. Long events and events without both context sides stay protected.
-    """
+    """Protect ordinary peaks. Exempt short isolated impulses and single flat-topped pops."""
     size = round(rate*FRAME_SECONDS)
-    rms, peaks = features[:, 0], features[:, 2]
-    neighbor = np.zeros_like(peaks)
-    for lag in range(3, 26):
-        np.maximum(neighbor[lag:], peaks[:-lag], out=neighbor[lag:])
-        np.maximum(neighbor[:-lag], peaks[lag:], out=neighbor[:-lag])
-    candidate = (peaks > 8*np.maximum(rms, 1e-9)) & (peaks > 3*np.maximum(neighbor, 1e-9))
-    candidate[:25] = False
-    candidate[-25:] = False
-    for a, b in ranges(candidate):
-        if b-a > 2:
-            candidate[a:b] = False
-    peak = float(np.max(peaks[~candidate], initial=0))
-    impulses = []
+    peaks = features[:, 2]
     with sf.SoundFile(source) as audio:
-        for i in np.flatnonzero(candidate):
-            start = int(i)*size
+        if frames % size:
+            audio.seek(len(peaks) * size)
+            peaks = np.append(peaks, np.max(np.abs(audio.read(dtype='float32'))))
+        neighbor = np.zeros_like(peaks)
+        for lag in range(3, 26):
+            np.maximum(neighbor[lag:], peaks[:-lag], out=neighbor[lag:])
+            np.maximum(neighbor[:-lag], peaks[lag:], out=neighbor[:-lag])
+        candidate = peaks > 3 * np.maximum(neighbor, 1e-8)
+        if len(peaks) < 26:
+            candidate[:] = False  # too little context on either side
+        peak = float(np.max(peaks[~candidate], initial=0))
+        impulses = []
+        for a, b in ranges(candidate):
+            local_peak = float(peaks[a:b].max())
+            if b - a > 2:
+                peak = max(peak, local_peak)
+                continue
+            # Inspect both sides of a frame boundary, including the partial final frame.
+            # The 5% threshold locates the pop. Its quieter tails still protect headroom.
+            start = int(a * size)
             audio.seek(start)
-            x = audio.read(size, dtype='float32')
-            # Include the short impulse's decay above the surrounding peak,
-            # rather than treating that decay as a new program-level peak.
-            exceptional = np.abs(x) > max(float(neighbor[i]), 1e-8)
-            peak = max(peak, float(np.max(np.abs(x[~exceptional]), initial=0)))
-            impulses.extend([start+int(a), start+int(b)] for a, b in ranges(exceptional))
-        # Incomplete final frames are never exempt from headroom protection.
-        audio.seek(len(features)*size)
-        tail = audio.read(frames-len(features)*size, dtype='float32')
-        peak = max(peak, float(np.max(np.abs(tail), initial=0)))
+            wave = audio.read(int((b-a)*size), dtype='float32')
+            samples = np.abs(wave)
+            threshold = max(float(neighbor[a:b].max()), .05 * local_peak)
+            indices = np.flatnonzero(samples > threshold)
+            if len(indices):
+                first, last = int(indices[0]), int(indices[-1]) + 1
+                span = last - first
+                # A single rail hit can stay flat longer than a needle impulse. Preserve
+                # oscillating bursts and sustained clipping as ordinary program peaks.
+                rail = wave[first:last][samples[first:last] >= .98 * local_peak]
+                flat_pop = len(rail) >= .5 * span and (rail.min() > 0 or rail.max() < 0)
+                if span <= round(.005 * rate) or (flat_pop and span <= size):
+                    impulses.append([start + first, start + last])
+                    peak = max(peak, float(samples[:first].max(initial=0)), float(samples[last:].max(initial=0)))
+                    continue
+            peak = max(peak, local_peak)
     return dict(program_peak=peak, isolated_impulse_intervals=impulses,
                 isolated_impulse_samples=sum(b-a for a,b in impulses),
                 method='isolated_impulse_exclusion_with_all_other_samples_protected')
 
 
-def analyze(source, settings=Settings(), *, timing_only=False, progress=print):
+def transcript_supports_speech(tsv, mask, frame_seconds):
+    """Two different confident words from one segment must coincide with acoustic speech."""
+    previous_segment, words = None, set()
+    with io.TextIOWrapper(io.BytesIO(tsv), encoding='utf-8-sig') as stream:
+        for row in csv.DictReader(stream, delimiter='\t'):
+            if row['kind'] != 'word' or not .65 <= float(row['probability'] or 0) <= 1:
+                continue
+            if row['segment'] != previous_segment:
+                words.clear()
+                previous_segment = row['segment']
+            first = max(0, math.floor(float(row['start_s']) / frame_seconds))
+            last = min(len(mask), math.ceil(float(row['end_s']) / frame_seconds))
+            if first < last and mask[first:last].any():
+                word = ''.join(c for c in row['text'].casefold() if c.isalnum())
+                if word:
+                    words.add(word)
+                if len(words) >= 2:
+                    return True
+    return False
+
+
+def analyze(source, settings=Settings(), *, timing_only=False, timed_words=None, progress=print):
     settings.validate()
     source = Path(source).resolve()
     binding = signature(source)
@@ -156,6 +192,7 @@ def analyze(source, settings=Settings(), *, timing_only=False, progress=print):
     window = np.hanning(size)
     window_power = np.sum(window**2)
     rows, digest = [], hashlib.sha256()
+    previous_shape = np.zeros((4, np.count_nonzero(band & (freq <= 1800))))
     raw_peak = 0.
     with sf.SoundFile(source) as audio:
         for block in audio.blocks(blocksize=size*1500, dtype='float32'):
@@ -179,23 +216,28 @@ def analyze(source, settings=Settings(), *, timing_only=False, progress=print):
             # have strong periodicity (hum, Quindar and timing carriers).
             width = max(3, int(150*nfft/rate)//2*2+1)
             concentration = np.max(uniform_filter1d(selected, width, axis=1)*width, axis=1)/energy
+            shape = power[:, band & (freq <= 1800)]
+            shape /= shape.sum(axis=1, keepdims=True) + 1e-30
+            history = np.concatenate((previous_shape, shape))
+            motion = .5 * np.abs(shape - history[:-4]).sum(axis=1)
+            previous_shape = history[-4:].copy()
             power[:, ~band] = 0
             corr = np.fft.irfft(power, n=nfft)
             harmonic = np.max(corr[:, max(1, rate//400):rate//75+1], axis=1)/(corr[:, 0]+1e-30)
             rows.append(np.column_stack((rms, band_rms, peak, harmonic, concentration,
-                                         energy/total)).astype(np.float32))
+                                         energy/total, motion)).astype(np.float32))
             if audio.tell() % (size*1500*20) == 0:
                 progress(f'Measured {audio.tell()/rate/60:.1f} minutes')
     if signature(source) != binding:
         raise ValueError('Source changed during measurement')
-    features = np.concatenate(rows) if rows else np.empty((0, 6), dtype=np.float32)
+    features = np.concatenate(rows) if rows else np.empty((0, 7), dtype=np.float32)
     binding['decoded_float32_sha256'] = digest.hexdigest()
     result = dict(method=METHOD, settings=asdict(settings), source=binding,
                   input_peak=raw_peak, speech_seconds=0., speech_intervals=[],
                   speech_level_dbfs=None, noise_level_dbfs=None, gain_db=0., gain=1.,
                   reason='timing_only' if timing_only else 'insufficient_speech',
                   measurement='Median full-band 20 ms RMS of accepted voiced speech; not LUFS or P.56',
-                  detector='Spectral periodicity, tone rejection, energy margin and sustained activity')
+                  detector='Voiced periodicity, changing spectral shape, tone rejection, energy margin and sustained activity')
     if not len(features) or timing_only:
         return bypass_headroom(result, source, features, settings, timing_only)
     floor = float(np.percentile(db(features[:, 1]), 20))
@@ -219,6 +261,11 @@ def analyze(source, settings=Settings(), *, timing_only=False, progress=print):
     if contrast is None or contrast < settings.min_snr_db:
         result['reason'] = 'insufficient_speech_contrast'
         return bypass_headroom(result, source, features, settings, timing_only)
+    if timed_words is not None:
+        result['transcript_speech_confirmed'] = transcript_supports_speech(timed_words, mask, size/rate)
+        if not result['transcript_speech_confirmed']:
+            result['reason'] = 'insufficient_corroborated_speech'
+            return bypass_headroom(result, source, features, settings, timing_only)
     result.update(speech_seconds=seconds, speech_intervals=result['candidate_intervals'])
     # Stage 08 is independent of the old denoise gain policy. Use one scalar,
     # protecting ordinary peaks instead of forcing quiet median speech to its
@@ -320,11 +367,11 @@ def limit_peaks(samples, rate, ceiling):
 
 def write_json(path, record):
     pending = path.with_suffix('.json.partial')
-    pending.write_text(json.dumps(record, indent=2, allow_nan=False)+'\n', encoding='utf-8')
+    pending.write_text(json.dumps(record, indent=2, allow_nan=False)+'\n', encoding='utf-8', newline='\n')
     pending.replace(path)
 
 
-def normalize(source, destination, settings=Settings(), *, dry_run=False, timing_only=False, progress=print):
+def normalize(source, destination, settings=Settings(), *, dry_run=False, timing_only=False, timed_words=None, progress=print):
     """Measure, then write ``normalized.wav`` (8 kHz, 16-bit, dithered) and ``normalization.json``."""
     source, destination = Path(source).resolve(), Path(destination).resolve()
     if (destination == source.parent or source.parent in destination.parents
@@ -349,10 +396,10 @@ def normalize(source, destination, settings=Settings(), *, dry_run=False, timing
         if input_binding['sample_rate'] != DELIVERY_RATE:
             record['resampling'] = dict(RESAMPLER, input_rate=input_binding['sample_rate'], output_rate=DELIVERY_RATE,
                                         note='dry run measured the input rate; the run measures the resampled audio')
-        record['analysis'] = analyze(source, settings, timing_only=timing_only, progress=progress)
+        record['analysis'] = analyze(source, settings, timing_only=timing_only, timed_words=timed_words, progress=progress)
         return record
     # At the delivery rate, measure before creating the destination (a bad input leaves nothing behind).
-    measured = (analyze(source, settings, timing_only=timing_only, progress=progress)
+    measured = (analyze(source, settings, timing_only=timing_only, timed_words=timed_words, progress=progress)
                 if input_binding['sample_rate'] == DELIVERY_RATE else None)
     with planning_lock(destination):
         if destination.exists() and any(destination.iterdir()):
@@ -372,7 +419,7 @@ def normalize(source, destination, settings=Settings(), *, dry_run=False, timing
                 work = resampled
             else:
                 record['resampling'] = dict(applied=False, reason=f'input is already {DELIVERY_RATE} Hz')
-            analysis = measured or analyze(work, settings, timing_only=timing_only, progress=progress)
+            analysis = measured or analyze(work, settings, timing_only=timing_only, timed_words=timed_words, progress=progress)
             record['analysis'] = analysis
             binding = analysis['source']
             rate, frames = binding['sample_rate'], binding['frames']
@@ -386,6 +433,8 @@ def normalize(source, destination, settings=Settings(), *, dry_run=False, timing
             changed, min_gain, peak = 0, 1., 0.
             protected_limited_samples = 0
             limited = analysis.get('headroom') is not None
+            intervals = np.asarray((analysis.get('headroom') or {}).get('isolated_impulse_intervals', []),
+                                   dtype=np.int64).reshape(-1, 2)
             with sf.SoundFile(work) as audio, sf.SoundFile(pending, 'w', samplerate=rate, channels=1,
                     subtype=DELIVERY_SUBTYPE, format='RF64' if frames*2 >= 0xffffff00 else 'WAV') as output:
                 for start in range(0, frames, rate*30):
@@ -402,7 +451,9 @@ def normalize(source, destination, settings=Settings(), *, dry_run=False, timing
                         y, reduction = limit_peaks(y, rate, ceiling)
                         altered = reduction[crop] < 1.-1e-7
                         allowed = np.zeros(end-start, dtype=bool)
-                        for a, b in analysis['headroom']['isolated_impulse_intervals']:
+                        first = intervals[:, 1].searchsorted(start-halo, side='right')
+                        last = intervals[:, 0].searchsorted(end+halo)
+                        for a, b in intervals[first:last]:
                             a, b = max(start, a-halo), min(end, b+halo)
                             if b > a:
                                 allowed[a-start:b-start] = True
@@ -413,6 +464,8 @@ def normalize(source, destination, settings=Settings(), *, dry_run=False, timing
                         min_gain = min(min_gain, float(reduction[crop].min()))
                     codes = dither_and_quantize(y[crop], rng)
                     output.write(codes)
+                    if start % (rate * 600) == 0:
+                        progress(f'Encoding {end / frames:.4f}')
                     out_hash.update(codes.tobytes())
                     peak = max(peak, float(np.max(np.abs(codes.astype(np.int32)), initial=0))/FULL_SCALE)
             expected = {k:v for k,v in binding.items() if k != 'decoded_float32_sha256'}

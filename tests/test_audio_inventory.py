@@ -2,10 +2,12 @@
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import _bootstrap  # noqa: E402,F401  (every registered script folder)
 import a15_nara  # noqa: E402
+import a15_timeline  # noqa: E402
 from inventory_common import ia_file_key, mission_of_code, mission_of_text, nara_key, nara_queries  # noqa: E402
 
 
@@ -41,6 +43,18 @@ class Missions(unittest.TestCase):
 
 
 class Apollo15Get(unittest.TestCase):
+    def test_ia_only_reel_is_listed_without_adding_held_coverage(self):
+        start = 294 * 3600
+        jsc = a15_timeline.jsc_spans([
+            {'mission': 'Apollo 15', 'key': '600-AAA', 'jsc_description': 'Mission Commentary 741-747'},
+            {'mission': 'Apollo 15', 'key': '601-AAA', 'jsc_description': 'Mission Commentary 748-EOM'},
+        ], {741: start, 748: start + 1800}, {'601-AAA'}, {'600-AAA', '601-AAA'})
+        with patch.object(a15_timeline, 'sg_audio_by_reel', return_value={}):
+            first = a15_timeline.build(jsc, [])[0]
+        self.assertEqual(first['jsc_reels'], '600-AAA (IA only), 601-AAA~')
+        self.assertEqual(first['sg_audio_pct'], 50)
+        self.assertEqual(first['held_pct'], 50)
+
     def test_flight_tape_from_series_position(self):
         # The title says tape 23; it is the 21st in the series, 1971-07-31 12:00 GMT.
         start, end, _basis, note = a15_nara.get_range(nara(

@@ -909,8 +909,8 @@ unchanged inputs are byte-identical (checked).
     dropped from its reading first.
   - **Placing rows on reels.** Every row, not only PAO announcements, is matched to the ASR of
     its reel (3-word runs, `sg/sg_pao_rows.tsv`). This places 9,844 of the 17,092 rows, 65% of
-    the rows whose reels exist. Segments from 576 onward belong to reels 584–601, which are not
-    in the archive.
+    the rows whose reels were available in the local SG collection for that pass. Segments from 576
+    onward belong to reels 584–601, which are listed in the [audio inventory](18_2026-11-24_audio_inventory.md).
   - **Deciding a slot.**
     - The typed page is the authority. The ASR between the slot's aligned neighbours confirms
       the text layer when it equals it (`asr`) or is at least 0.8 similar to it and clearly

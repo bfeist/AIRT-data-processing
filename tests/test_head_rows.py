@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 
@@ -43,6 +44,25 @@ class HeadRowTests(unittest.TestCase):
         self.assertEqual(p['channels']['2']['rows'], 'EEEEEE')
         self.assertAlmostEqual(float(head_rows.shift_at(p['channels']['1']['knots'], 5000.0)), 1.36)
         self.assertEqual(float(head_rows.shift_at(p['channels']['2']['knots'], 5000.0)), 0.0)
+
+    def test_review_changes_only_its_bound_intervals_and_preserves_the_fit_input(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_anchors(root, 'T', [(1, k, 0., 'True', 'False') for k in range(4)])
+            decisions = root / 'review.json'
+            review = dict(prior_rows='EEEE', late_stagger_s=1.36, intervals=[[2, 4, 'L']])
+            decisions.write_text(json.dumps(dict(tapes={'T': dict(anchors='anchors-test', channels={'1': review})})),
+                                 encoding='utf-8', newline='\n')
+            with patch.object(head_rows, 'ROW_REVIEWS', decisions):
+                args = dict(tape='T', channels=[1, 2], duration=7200., root=root, maps_root=root)
+                original = head_rows.row_plan(**args)
+                changed = head_rows.row_plan(**args, reviewed=True)
+                self.assertEqual(original['channels']['1']['rows'], 'EEEE')
+                self.assertEqual(changed['channels']['1']['rows'], 'EELL')
+                self.assertEqual(changed['channels']['2'], original['channels']['2'])
+                self.assertEqual(changed['channels']['1']['knots'][1:3], [[3300., 0.], [3900., 1.36]])
+                with self.assertRaisesRegex(ValueError, 'does not match the baseline'):
+                    head_rows.row_plan(**dict(args, duration=9000.), reviewed=True)
 
     def test_row_change_along_the_tape_ramps_between_the_runs(self):
         rows = [(1, k, 1.36 if k < 3 else 0.0, 'True', 'False') for k in range(6)]

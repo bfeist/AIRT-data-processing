@@ -34,6 +34,7 @@ from collections import deque
 from datetime import datetime
 from pathlib import Path
 
+from retime_cluster import RETIME
 from rich.console import Group
 from rich.table import Table
 from rich.text import Text
@@ -114,13 +115,14 @@ class Rate:
 class Inventory:
     """Every channel to render and whether it is published (rechecked every ``DONE_RECHECK_S``)."""
 
-    def __init__(self, defluttered_root, retimed_root, tapes=None):
+    def __init__(self, defluttered_root, retimed_root, tapes=None, stage=RETIME):
+        self.stage = stage
         self.retimed_root = Path(retimed_root)
         root = Path(defluttered_root)
-        names = tapes or sorted(p.name for p in root.glob('A15_T*') if any(p.glob('CH*/deflutter.wav')))
+        names = tapes or sorted(p.name for p in root.glob('A15_T*') if any(p.glob('CH*/' + stage.source_name)))
         self.channels = {}
         for tape in names:
-            for wav in sorted((root / tape).glob('CH*/deflutter.wav')):
+            for wav in sorted((root / tape).glob('CH*/' + stage.source_name)):
                 self.channels[(tape, wav.parent.name)] = wav.stat().st_size
         self.tapes = sorted({t for t, _ in self.channels})
         self.done = set()
@@ -130,14 +132,14 @@ class Inventory:
         if not force and time.time() - self.checked < DONE_RECHECK_S:
             return
         for key in self.channels:
-            if key not in self.done and (self.retimed_root / key[0] / key[1] / 'retime.json').is_file():
+            if key not in self.done and (self.retimed_root / key[0] / key[1] / self.stage.manifest).is_file():
                 self.done.add(key)
         self.checked = time.time()
 
 
 class Dashboard:
-    def __init__(self, defluttered_root, retimed_root, tapes=None, all_tapes=False, log_lines=None, limits=None):
-        self.inventory = Inventory(defluttered_root, retimed_root, tapes)
+    def __init__(self, defluttered_root, retimed_root, tapes=None, all_tapes=False, log_lines=None, limits=None, stage=RETIME):
+        self.inventory = Inventory(defluttered_root, retimed_root, tapes, stage)
         self.queue = Path(retimed_root) / '.queue'
         self.all_tapes = all_tapes
         self.log_lines = log_lines          # a deque of recent log lines (the coordinator), or None
@@ -238,7 +240,7 @@ class Dashboard:
         s = self.snapshot()
         tapes_done = sum(1 for r in s['tapes'].values() if r['done'] == r['channels'])
         headline = Text.assemble(
-            ('Apollo 15 07b retime  ', 'bold'),
+            (f'Apollo 15 {self.inventory.stage.title}  ', 'bold'),
             f"{s['channels_done']}/{s['channels']} channels  |  {tapes_done}/{len(s['tapes'])} tapes complete",
             (f"  |  {len(s['failed'])} tapes blocked" if s['failed'] else '', 'bold red'))
         eta = 'stopping' if self.stopping else ('complete' if s['remaining'] <= 0 else duration(s['eta']))
@@ -291,7 +293,7 @@ class Dashboard:
         if self.log_lines is not None:
             parts.append(Text('\n'.join(list(self.log_lines)[-10:]), style='dim'))
         parts.append(Text('Stopping both machines...' if self.stopping else
-                          'Ctrl+C (or 07b_retime.py --stop from any terminal) stops both machines; rerunning resumes.' if self.log_lines is not None
+                          f'Ctrl+C (or {self.inventory.stage.script} --stop from any terminal) stops both machines; rerunning resumes.' if self.log_lines is not None
                           else 'Viewer only: Ctrl+C closes this view and leaves the render running.', style='italic'))
         return Group(*parts)
 

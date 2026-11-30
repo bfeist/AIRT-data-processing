@@ -59,6 +59,70 @@ the two stacks comes out about 1.38 s apart. The measurements bear this out:
 5. **Check.** After 07b, words heard on T510075 CH28 (earlier row) and CH29 (later row) agree to
    −0.001 s (MAD 0.010 s, 25,951 shared sequences). Before 07b they were +1.359 s apart.
 
+## Post-render review of the 30-track channel offsets (2026-11-28)
+
+07b applies the [reviewed channel intervals](../catalog/head_rows/retime_review.json)
+after deriving the rows from the 07a evidence. Intervals are zero-based half-hours
+of canonical input tape time with an exclusive end. Each decision names the original
+anchor edition, row sequence and measured stagger. An E decision puts the interval
+on the earlier row. An L decision advances it by the channel's measured stagger through
+the same tape plan. Existing ten-minute transitions apply at changes of row.
+
+For the [17 transcript timing flags](../catalog/head_rows/timing_flag_decisions.tsv),
+the review compared the same utterance across channels, then measured the signed lag
+of matching speech waveforms across the reel. Where alignment changed within a reel,
+the decision records the supported spans. The verification repeats the measurement on
+the new WAV with the same peer and speech excerpt. The table retains flags caused by
+mixed copies or recognizer onset errors, including channels whose audio already aligns.
+
+**T510105, tape hour 9.** A row change on one channel prompted a check of all 30
+channels for a common head slide. Under a simultaneous one-track swap, the old map
+would place an earlier/later pair about two staggers apart (2.7 s on the output
+clock). Using the original 07b WAVs and a ±5 s lag search, 49 distinct opposite-row
+pairs had matching speech in both the hour before and the hour after 9. Their
+median change was −0.0004 s. No pair changed by two staggers within 0.30 s.
+The speech matched on CH19 moved late. Its median residual against overlapping tape T510104 went from
+−0.008 s in hour 8–9 to +1.359 s in hour 9–10. CH07 showed an early copy at
+hour 9 alongside speech that still aligned on T510104. On 20 matched overlap
+windows between hours 10 and 14.4, a full-render trial starting the CH07 change
+at hour 9 increased median absolute error from 0.029 s to 1.318 s. The later T510106 overlap
+put CH07 one stagger early in all 15 usable comparisons from hour 14.5 to 15.5.
+The published CH07 change therefore starts at 14.5 h. A lateral movement remains
+possible; timing alone cannot identify its mechanical cause.
+
+The [all-channel measurements](../catalog/head_rows/T510105_hour9.tsv) give two
+independent comparisons. The within-tape columns use opposite rows. The overlap
+columns use matching waveforms from T510104, with the local clock difference
+estimated from other T510105 channels within two minutes of the match. Counts
+of zero mean no usable measurement. Hour 9 is a half-hour planning boundary;
+the matches bracket a change, without dating an instantaneous mechanical event.
+
+**Crosstalk check on T510105.** Before hour 9, 43 of 45 independently corroborated
+CH19 excerpts also matched CH18. All 43 matched within 2 ms on the denoised input,
+and the matched speech was a median 36.7 dB stronger on CH18. From hour 9 onward,
+14 of 26 excerpts also matched CH18. CH18 then led by a median 1.399 s on the
+input, and the matched levels were within 1 dB at the median. A change in which
+copy the timing check picks up can therefore look like a change of head row.
+
+One passage near tape hour 10 contains both copies on CH19. The earlier copy
+matches CH18 at effectively zero delay on the denoised input. The stronger copy
+follows by 1.390 s, measured from speech envelopes in six frequency bands. In the
+previous 07b WAV its matched waveform was 20.2 dB stronger than the early copy.
+Its envelope lag against CH18 fell from 1.355 s to 0.005 s in the active 07b WAV
+(5 ms measurement grid). This supports the published CH19 timing after hour 9.
+Stage 04 applied no subtraction to CH07, CH19 or CH25 on this tape. The matched
+denoised WAV excerpts, measurements and scripts are in the review directory
+under `crosstalk_attribution`.
+
+The active outputs are in `D:/Apollo_15_30-Track/retimed`. The original affected tape
+directories, matched-window evidence and before/after verification are under
+`D:/Apollo_15_30-Track/stage_evidence/retiming/head_row_review_20261128`.
+To replay a corrected channel into another root, pass its recorded plan explicitly:
+
+```powershell
+uv run python scripts/run.py 07b_retime.py --tape <tape> --channel <number> --quindar-plan <plan.json> --retimed-root <new-root>
+```
+
 ## NARA voice rows (`catalog/nara_voice`)
 
 The NARA flight tapes have the same geometry, at twice the tape speed: a row gap of **0.683 s**.

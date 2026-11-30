@@ -16,9 +16,9 @@ Outputs go to ``D:/Apollo_15_30-Track/channel_id`` (``--root``): ``evidence/``, 
 ``channel_map.json``, ``channel_map.tsv`` and ``CHANNEL_MAP.md``. Evidence and GLM answers
 are reused when their inputs are unchanged, so reruns only do new work.
 
-``run`` solves each tape alone. ``shared`` then fits the missing true tracks once per head
-stack (HR1U, HR1L, HR2U, HR2L) with one placement per reel, and writes the final maps
-to ``<root>/shared/`` (same file layout); see ``channelid_shared.py``.
+``run`` produces initial maps. ``shared`` reuses the evidence and GLM answers, adds
+measured head rows and time-code carrier evidence, and fits the skipped tracks per tape
+by default. It writes the final maps to ``<root>/shared-v2/``.
 """
 from __future__ import annotations
 
@@ -188,7 +188,7 @@ def main(argv=None):
     r.add_argument('--plain', action='store_true', help='line output instead of the dashboard')
     r.add_argument('--no-screen', action='store_true', help='dashboard without the alternate screen')
     r.set_defaults(func=run)
-    sh = sub.add_parser('shared', help='final maps: missing-track pattern shared per head stack (no GLM calls)')
+    sh = sub.add_parser('shared', help='fit the final channel maps from saved assessments (default grouping: tape)')
     sh.add_argument('--grouping', choices=('all', 'recorder', 'head', 'tape'), default='tape')
     sh.set_defaults(func=shared)
     sub.add_parser('report').set_defaults(func=report)

@@ -53,8 +53,8 @@ STAGES = [
      'Fit one tape-speed curve per tape against the retimed space-to-ground reels; freeze one plan per tape'),
     ('07b', 'Retime', '07b_retime.py',
      'Apply the frozen tape plan to every defluttered channel; carry the 06 transcript onto the output clock'),
-    ('08', 'Normalize', '08_normalize.py',
-     'Speech target with one constant gain; 8 kHz 16-bit dithered delivery WAV'),
+    ('08', 'Final delivery', '08_normalize.py',
+     'Residual hum reduction, speech presence EQ and constant gain to mono 8 kHz PCM16'),
 ]
 SET_STAGES = {'06', '07a'}  # one resumable process over the selected tapes, run on their own
 LETTERED = {'05a', '05b', '07a', '07b'}
@@ -152,6 +152,7 @@ def parse_args(argv=None):
         requested = args.stages or ('03' if args.batch else
                                     '05b' if args.channel is not None else '03')
         tokens = [value.strip().lower() for value in requested.split(',')]
+        tokens = ['08' if value == '07c' else value for value in tokens]
         selected = {value if value in LETTERED else f'{int(value):02d}' for value in tokens}
     except ValueError:
         parser.error(f'--stages must contain {STAGE_LIST}')
@@ -502,7 +503,7 @@ def make_tape_jobs(args, selected, run_dir):
                 root = args.retimed_root if '07b' in selected or args.normalize_from == 'retimed' else args.defluttered_root
                 output = args.normalized_root/args.tape/f'CH{args.channel:02d}'
                 command += ['--tape', args.tape, '--channel', str(args.channel),
-                            '--input-root', str(root), '--output', str(output)]
+                            '--input-root', str(root), '--output-root', str(args.normalized_root)]
             else:
                 command += ['--input', str(current or '<defluttered-or-retimed-audio>'), '--output', str(output)]
             command += ['--target-speech-dbfs', str(args.speech_target_dbfs)]
@@ -681,6 +682,20 @@ def main(argv=None):
         sys.stdout.reconfigure(encoding='utf-8')
     args, selected = parse_args(argv)
     console = Console()
+    if selected == {'08'} and args.all_tapes and args.channel is None and args.normalize_from == 'retimed':
+        command = script_command('08_normalize.py', '--all-tapes', '--all-channels', '--input-root', args.retimed_root,
+                                 '--output-root', args.normalized_root, '--target-speech-dbfs', args.speech_target_dbfs)
+        for flag, value in (('--max-boost-db', args.speech_max_boost_db), ('--max-noise-dbfs', args.speech_max_noise_dbfs)):
+            if value is not None:
+                command += [flag, str(value)]
+        for tape in args.exclude_tape:
+            command += ['--exclude-tape', tape]
+        if args.plain:
+            command.append('--plain')
+        if args.action == 'plan':
+            console.print(Text(subprocess.list2cmdline(command)))
+            return 0
+        return subprocess.call(command)
     if args.denoise_version == 'v2':
         command = script_command('denoise_v2_rollout.py', '--version', 'v2',
                    '--mode', 'dry-run' if args.action == 'plan' else 'resume',

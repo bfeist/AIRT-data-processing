@@ -1,8 +1,8 @@
 """Apollo 15 NARA recordings placed on GET and compared with our SG reels.
 
-The Internet Archive SG reels 540-AAA..583-AAA cover GET -001:30 to 199:16
-(``MISSION_DATA/sg_reels.tsv``); reels 584-AAA..601-AAA (to end of mission)
-were never uploaded and are not in the NARA catalog. NARA instead holds:
+The local SG reel index (``MISSION_DATA/sg_reels.tsv``) covers reels
+540-AAA..583-AAA, GET -001:30 to 199:16. The Internet Archive catalog also
+lists reels 584-AAA..601-AAA. NARA holds:
 
 - "Historical Apollo 15 Flight Tape Number N" (255-PAOa-608-AAA..655-AAA):
   consecutive 6-hour GMT blocks from 1971-07-26 12:00, four tracks each. The

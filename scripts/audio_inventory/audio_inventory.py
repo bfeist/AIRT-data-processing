@@ -198,8 +198,9 @@ def cmd_a15(args):
 
 def cmd_timeline(args):
     import md_sg
-    have = {r['reel'] for r in read_tsv(md_sg.REELS_TSV)}
-    jsc = a15_timeline.jsc_spans(read_tsv(JSC_TSV), md_sg.pao_segment_gets(), have)
+    local_reels = {r['reel'] for r in read_tsv(md_sg.REELS_TSV)}
+    ia_reels = {r['key'] for r in read_tsv(IA_TSV) if r['key']}
+    jsc = a15_timeline.jsc_spans(read_tsv(JSC_TSV), md_sg.pao_segment_gets(), local_reels, ia_reels)
     rows = a15_timeline.build(jsc, a15_rows())
     write_tsv(OUT / 'a15_get_timeline.tsv', a15_timeline.FIELDS, rows)
     write_if_changed(OUT / 'a15_get_timeline.md', a15_timeline.markdown(rows).encode('utf-8'))

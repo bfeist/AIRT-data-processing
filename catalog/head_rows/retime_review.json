@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "intervals": "Zero-based canonical half-hours, stop exclusive. Absolute row E = zero, L = measured stagger through the frozen tape map.",
+  "tapes": {
+    "A15_T510087": {
+      "anchors": "anchors-f9856dfacc3af21a",
+      "channels": {
+        "3": {
+          "prior_rows": "EEEEEEEELLLLLLLLLLLLLLLLLLLLLLL",
+          "late_stagger_s": 1.088062,
+          "intervals": [
+            [
+              8,
+              31,
+              "E"
+            ]
+          ],
+          "evidence": "Direct waveform matches stay aligned before interval 8, then lead by the applied row shift in intervals 8 and 9. The rest held the interval-8 measurement."
+        }
+      }
+    },
+    "A15_T510092": {
+      "anchors": "anchors-fc12d42abc6b7213",
+      "channels": {
+        "3": {
+          "prior_rows": "LLLLLLLLLLLLLLLLLLLLLLLLLEEEEEEEEEE",
+          "late_stagger_s": 1.500531,
+          "intervals": [
+            [
+              25,
+              35,
+              "L"
+            ]
+          ],
+          "evidence": "The initial L span aligns on shared waveforms. After the single E measurement in interval 25, later original audio matches are one stagger late against peers."
+        }
+      }
+    },
+    "A15_T510094": {
+      "anchors": "anchors-68c3ad34f67e1be9",
+      "channels": {
+        "23": {
+          "prior_rows": "LLLLLLLLLLLLEEEEEEEEEEEEEEEEEEEEEEE",
+          "late_stagger_s": 1.345656,
+          "intervals": [
+            [
+              10,
+              11,
+              "E"
+            ],
+            [
+              19,
+              29,
+              "L"
+            ],
+            [
+              30,
+              34,
+              "L"
+            ]
+          ],
+          "evidence": "Mixed earlier measurements. Interval 10 leads peers by one stagger. Intervals 19-28 and 30-33 lag peers by one stagger; 29 aligns. Preserve the other intervals."
+        }
+      }
+    },
+    "A15_T510098": {
+      "anchors": "anchors-a2852e75d07f23d8",
+      "channels": {
+        "5": {
+          "prior_rows": "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+          "late_stagger_s": 1.247656,
+          "intervals": [
+            [
+              8,
+              35,
+              "E"
+            ]
+          ],
+          "evidence": "Mixed early audio; from interval 8 through the late reel, shared waveforms consistently lead by about 1.22 s after the old advance."
+        }
+      }
+    },
+    "A15_T510103": {
+      "anchors": "anchors-d57023feb47facc3",
+      "channels": {
+        "19": {
+          "prior_rows": "EEEEELLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+          "late_stagger_s": 1.3515,
+          "intervals": [
+            [
+              8,
+              12,
+              "E"
+            ],
+            [
+              31,
+              34,
+              "E"
+            ]
+          ],
+          "evidence": "Shared phrases predominantly lead during these two runs. The waveform peaks for multiple peers are about -1.33 s and -1.30 s. Other stretches carry both aligned and staggered copies."
+        }
+      }
+    },
+    "A15_T510105": {
+      "anchors": "anchors-056518ffb8859aa2",
+      "channels": {
+        "7": {
+          "prior_rows": "EEEEEEEEEEELLLLLLLLLLLLLLLLLLLLLLLLL",
+          "late_stagger_s": 1.383375,
+          "intervals": [
+            [
+              29,
+              36,
+              "E"
+            ]
+          ],
+          "evidence": "Hour 9 reveals a staggered copy, while the independently recorded overlap continues to match aligned speech through hour 13.5. From hour 14.5 the T510106 overlap measures one stagger early, and later within-reel matches support ending the old advance."
+        },
+        "19": {
+          "prior_rows": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+          "late_stagger_s": 1.3816250000018044,
+          "intervals": [
+            [
+              18,
+              36,
+              "L"
+            ]
+          ],
+          "evidence": "Early matches agree. From canonical half-hour 18 onward, shared phrases consistently occur one row late."
+        },
+        "25": {
+          "prior_rows": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+          "late_stagger_s": 1.3816250000018044,
+          "intervals": [
+            [
+              27,
+              36,
+              "L"
+            ]
+          ],
+          "evidence": "Earlier spans include aligned and mixed content. From interval 27 the shared phrases consistently lag by one stagger."
+        }
+      }
+    },
+    "A15_T510109": {
+      "anchors": "anchors-0625e58ebe40a880",
+      "channels": {
+        "5": {
+          "prior_rows": "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+          "late_stagger_s": 1.521375,
+          "intervals": [
+            [
+              0,
+              2,
+              "E"
+            ],
+            [
+              7,
+              14,
+              "E"
+            ],
+            [
+              32,
+              34,
+              "E"
+            ]
+          ],
+          "evidence": "Repeated speech leads by one row in these spans; the six distinct flagged utterances in interval 13 have a waveform median of -1.49 s. Middle and later aligned passages retain their old shift."
+        },
+        "6": {
+          "prior_rows": "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLEEEEE",
+          "late_stagger_s": 1.613625,
+          "intervals": [
+            [
+              0,
+              10,
+              "E"
+            ],
+            [
+              11,
+              17,
+              "E"
+            ],
+            [
+              19,
+              29,
+              "E"
+            ]
+          ],
+          "evidence": "Flagged utterances in intervals 0, 3, 12 and 13 lead by about 1.58 s on matched waveforms. Other peer windows establish the additional runs; intervals 10, 17-18 and the measured late-reel row switch are preserved."
+        }
+      }
+    },
+    "A15_T510110": {
+      "anchors": "anchors-fb4a75e13c2e1cdc",
+      "channels": {
+        "23": {
+          "prior_rows": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+          "late_stagger_s": 1.3747812499996144,
+          "intervals": [
+            [
+              0,
+              35,
+              "L"
+            ]
+          ],
+          "evidence": "Positive one-row lag across the reel in repeated phrases against other channels."
+        }
+      }
+    },
+    "A15_T510112": {
+      "anchors": "anchors-journal-b29aa6eb1ee1e8bd",
+      "channels": {
+        "6": {
+          "prior_rows": "LLLLLLL",
+          "late_stagger_s": 1.3661249999997267,
+          "intervals": [
+            [
+              0,
+              7,
+              "E"
+            ]
+          ],
+          "evidence": "Negative one-row lag on the overlap-fit edition in journal matches and shared phrases."
+        }
+      }
+    }
+  }
+}

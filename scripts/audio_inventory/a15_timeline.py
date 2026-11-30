@@ -14,9 +14,9 @@ share falls below the threshold (25 %). The offsets exist only where words
 matched, so SG audio % undercounts; partly held hours above the threshold are
 not listed as gaps.
 
-The span of each JSC reel comes from the PAO edition's segment headers, using
-the same rule as ``md_sg.build_reels``. This also places reels 584–601-AAA,
-which are not online, from their JSC index rows.
+The nominal span of each JSC reel comes from the PAO edition's segment headers,
+using the same rule as ``md_sg.build_reels``. Internet Archive listings identify
+releases outside the local SG reel index.
 """
 from __future__ import annotations
 
@@ -30,7 +30,8 @@ FIELDS = ('get_start', 'get_end', 'jsc_reels', 'nara_flight_tape', 'flight_tape_
           'sg_audio_pct', 'held_pct', 'gap')
 
 
-def jsc_spans(jsc_rows: list[dict], headers: dict[int, int], have: set[str]) -> list[dict]:
+def jsc_spans(jsc_rows: list[dict], headers: dict[int, int], local_reels: set[str],
+              ia_reels: set[str]) -> list[dict]:
     """Apollo 15 Mission Commentary reels with their GET spans from PAO segment headers."""
     segs = sorted(headers)
     out = []
@@ -43,8 +44,10 @@ def jsc_spans(jsc_rows: list[dict], headers: dict[int, int], have: set[str]) -> 
         starts = [s for s in segs if first <= s <= last]
         after = [s for s in segs if s > last]
         if starts:
-            out.append({'reel': r['key'], 'start': headers[starts[0]],
-                        'end': headers[after[0]] if after else SPLASHDOWN, 'online': r['key'] in have})
+            reel = r['key']
+            out.append({'reel': reel, 'start': headers[starts[0]],
+                        'end': headers[after[0]] if after else SPLASHDOWN,
+                        'held': reel in local_reels, 'on_ia': reel in ia_reels})
     return out
 
 
@@ -72,12 +75,18 @@ def build(jsc: list[dict], nara: list[dict], step: int = 3600, threshold: float 
     tapes = [r for r in nara if r['kind'] == 'flight_tape' and r['get_start_s'] is not None]
     goss = [r for r in nara if r['kind'] == 'goss' and r['get_start_s'] is not None]
     measured = sg_audio_by_reel()
-    estimated = {j['reel'] for j in jsc if j['online'] and j['reel'] not in measured}
-    sg = union([s for j in jsc if j['online'] for s in measured.get(j['reel'], [(j['start'], j['end'])])])
+    sg = union([s for j in jsc if j['held'] for s in measured.get(j['reel'], [(j['start'], j['end'])])])
     nara_held = union([(t['get_start_s'], t['get_end_s']) for t in tapes if t['local']])
     held = union(sg + nara_held)
     lo = math.floor(min([j['start'] for j in jsc] + [t['get_start_s'] for t in tapes]) / step) * step
     hi = math.ceil(SPLASHDOWN / step) * step
+
+    def label(j):
+        reel = j['reel']
+        if j['held']:
+            return reel if reel in measured else f'{reel}~'
+        return f'{reel} (IA only)' if j['on_ia'] else f'{reel} (JSC index)'
+
     rows = []
     for a in range(lo, hi, step):
         b = a + step
@@ -86,7 +95,6 @@ def build(jsc: list[dict], nara: list[dict], step: int = 3600, threshold: float 
         gs = [int(g['nara_local_id'].rsplit('-', 1)[-1]) for g in goss if g['get_start_s'] < b and g['get_end_s'] > a]
         sg_pct = round(100 * overlap(a, b, sg) / step)
         held_pct = round(100 * overlap(a, b, held) / step)
-        label = lambda j: j['reel'] + ('' if j['online'] else ' (not online)') + ('~' if j['reel'] in estimated else '')
         status = lambda t: 'downloaded' if t['local'] else 'digitized' if int(t['nara_objects'] or 0) \
             else 'not digitized'
         rows.append({'start_s': a, 'end_s': b, 'get_start': format_get(a), 'get_end': format_get(b),
@@ -114,7 +122,9 @@ def markdown(rows: list[dict], threshold: float = 25) -> str:
              '`255-PAOa-6NN-AAA`: 6-hour blocks with four tracks, one of them timecode. **GOSS** reels are '
              '`255-AVTa-15-0NNNN`, the air-to-ground net in reels of about 95 minutes. **SG audio %** is the '
              'share of the hour covered by our edited SG reels, from the measured reel offsets (`~` = reel '
-             'without measured offsets, nominal span used). **Held %** adds the downloaded flight tapes.', '',
+             'without measured offsets, nominal span used). **Held %** adds the downloaded flight tapes. '
+             '`IA only` marks Internet Archive releases outside the local SG reel index. '
+             '`JSC index` marks reels listed only in the JSC index among these sources.', '',
              f'Held: **{held:.1f} h** of {len(rows) * step / 3600:.0f} h. A gap is a run of hours with less '
              f'than {threshold:.0f}% held.', '',
              '## Gaps', '', '| GET start | GET end | Hours | Held % | JSC reels | NARA flight tapes | NARA GOSS |',

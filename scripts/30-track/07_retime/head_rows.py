@@ -47,6 +47,7 @@ RAMP_S = 600.0
 INTERVAL_S = 1800.0
 MIN_RUN = 2   # runs of at least this many measured intervals on both sides make a lone interval an outlier
 CHANNEL_MAPS = Path(str(RETIMING_ROOT)).parents[1] / 'channel_id' / 'shared-v2' / 'maps'
+ROW_REVIEWS = Path(__file__).resolve().parents[3] / 'catalog' / 'head_rows' / 'retime_review.json'
 
 
 def current_anchors(tape, root=RETIMING_ROOT):
@@ -76,7 +77,8 @@ def _map_parity(tape, root):
     return out, sha256_file(path)
 
 
-def row_plan(tape, channels, duration, timecode_channel=None, root=RETIMING_ROOT, maps_root=CHANNEL_MAPS):
+def row_plan(tape, channels, duration, timecode_channel=None, root=RETIMING_ROOT, maps_root=CHANNEL_MAPS,
+             *, reviewed=False):
     """Per delivered channel: the row in every interval, its basis, and the shift knots.
 
     ``channels``: delivered channel numbers present on the tape. Returns a JSON-ready dict;
@@ -149,10 +151,25 @@ def row_plan(tape, channels, duration, timecode_channel=None, root=RETIMING_ROOT
                 basis[d][k] = 'unknown'
         if any(x == 'unknown' for x in basis[d]):
             flags[d].append('row unknown in some intervals: not shifted there')
+    # 07b review is downstream of the anchor fit. Other stages can still reconstruct the original evidence.
+    reviews = read_json(ROW_REVIEWS)['tapes'].get(tape) if reviewed else None
+    decisions = reviews['channels'] if reviews and reviews['anchors'] == anchors_name else {}
     # knots
     out = {}
     for d in channels:
         gap = float(np.median(staggers[d])) if staggers[d] else late_gap
+        decision = decisions.get(str(d))
+        if decision:
+            prior = ''.join(r or '?' for r in rows[d])
+            if (prior != decision['prior_rows'] or gap != decision['late_stagger_s']
+                    or d == timecode_channel):
+                raise ValueError(f'{tape} CH{d:02d}: reviewed row decision does not match the baseline')
+            for first, stop, row in decision['intervals']:
+                if row not in ('E', 'L') or not 0 <= first < stop <= n_int:
+                    raise ValueError(f'{tape} CH{d:02d}: invalid reviewed interval')
+                for k in range(first, stop):
+                    rows[d][k] = row
+                    basis[d][k] = 'reviewed:' + basis[d][k]
         value = [None if r is None else (gap if r == 'L' else 0.0) for r in rows[d]]
         knots = []
         last_k, last_v = None, None
@@ -176,6 +193,8 @@ def row_plan(tape, channels, duration, timecode_channel=None, root=RETIMING_ROOT
         knots.append([float(duration), knots[-1][1]])
         out[d] = dict(rows=''.join(r or '?' for r in rows[d]), basis=basis[d], knots=knots,
                       late_stagger_s=gap, flags=flags[d])
+        if decision:
+            out[d]['review'] = decision
     return dict(version=VERSION, tape=tape, anchors=anchors_name, stagger_groups_s=groups, late_row_gap_s=late_gap,
                 interval_s=INTERVAL_S, ramp_s=RAMP_S, timecode_channel=timecode_channel,
                 channel_maps_sha256=maps_sha, real_time_row='earlier head row (time-code row; docs/23)',
