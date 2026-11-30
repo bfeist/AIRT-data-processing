@@ -5,3 +5,7 @@
 /research/benchmarks/denoise_fused_20261114/** -text whitespace=cr-at-eol,-blank-at-eof
 # The SG drift maps are bound by checksum in sg_respeed provenance.
 /catalog/sg_drift/** -text
+
+# Preserve original bytes and source-manifest identities.
+/mission-data/** -text
+/legacy/** -text

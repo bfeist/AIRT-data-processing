@@ -1,4 +1,8 @@
-# Restoring the Apollo 15 Mission Control 30-track recordings: hum subtraction, crosstalk removal and shared-tape flutter correction
+# AiRT data processing
+
+This repository builds mission data for [Apollo in Real Time](https://github.com/bfeist/apolloinrealtime.org). Apollo 15 restoration uses the pipeline documented below. [Mission source data](mission-data/README.md) preserves Apollo 11, 13, and 17 inputs and editorial records. [Legacy scripts](legacy/README.md) preserves their historical processing code and branch variants. Each archive includes a source manifest.
+
+## Restoring the Apollo 15 Mission Control 30-track recordings: hum subtraction, crosstalk removal and shared-tape flutter correction
 
 **Status, 28 November 2026.** Stages 01–05 have been run across the archive. Stage 06
 (the timing transcript of the stage-05b audio) is complete. Stage 10 has identified the true
