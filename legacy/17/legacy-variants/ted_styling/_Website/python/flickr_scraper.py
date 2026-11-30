@@ -3,7 +3,6 @@
 Author: Ralph Bean <rbean@redhat.com>
 """
 
-#flickr apollo17 api key: 325124824b39ace0aec161b1a313e025
 
 import ConfigParser
 import urllib
