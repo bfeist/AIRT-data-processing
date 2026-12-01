@@ -133,11 +133,11 @@ def label_markdown(m):
            else 'the same way as the track sheet')
         + f' (posterior {m["direction_posterior"]:.4f}). Channel numbering only; the audio plays forward.  ',
         f'**Confidence:** {m["confidence"].upper()} (median channel posterior {m["median_channel_posterior"]:.2f}; '
-        f'GLM independently names the mapped position on {m["confirmed"]}/{len(m["channels"])} channels)  ',
+        f'The HGX model independently names the mapped position on {m["confirmed"]}/{len(m["channels"])} channels)  ',
         f'**Rigid fits** (tempered log-likelihood): best `{ref["best_rigid"]["rule"]}` {ref["best_rigid"]["score"]:.1f}; '
         f'as delivered {ref["identity"]["score"]:.1f}; pure reversal (31 - d) {ref["pure_reverse"]["score"]:.1f}  ',
         anchor, irig_line(m), '',
-        '| Delivered | File label | True | Track-sheet label (position) | Confidence | p | GLM | Evidence |',
+        '| Delivered | File label | True | Track-sheet label (position) | Confidence | p | HGX | Evidence |',
         '|---:|---|---:|---|---|---:|---|---|']
     for d, c in sorted(m['channels'].items(), key=lambda kv: int(kv[0])):
         true = f'{c["true_channel"]:02d}' if c['true_channel'] else '-'
@@ -219,7 +219,7 @@ def write_combined(root: Path):
     md = ['# Stage 10 channel identification: delivered to true channel', '',
           'Delivered CH*d* carries the track-sheet channel given by the correction. Per-tape labels with the '
           'evidence for every channel are in `labels/`; machine-readable maps in `maps/` and `channel_map.json`.', '',
-          '| Tape | Head | Correction | Missing true channels | Confidence | Median p | GLM confirmed | Annotation on | '
+          '| Tape | Head | Correction | Missing true channels | Confidence | Median p | HGX confirmed | Annotation on | '
           'Consistent |', '|---|---|---|---|---|---:|---:|---|---|']
     for m in maps:
         a = m['anchor']

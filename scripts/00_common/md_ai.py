@@ -51,7 +51,8 @@ class BackendError(RuntimeError):
 def settings(backend: str) -> tuple[str, str, str]:
     env = load_env()
     if backend == 'hgx':
-        url, key, model = env.get('HGX_URL', ''), env.get('HGX_API_KEY', ''), env.get('HGX_MODEL', 'LLM-Alpha-512K')
+        url, key = env.get('HGX_URL', ''), env.get('HGX_API_KEY', '')
+        model = env.get('HGX_MODEL', 'thinkingmachines/Inkling-2-Small')
         if not url or not key:
             raise BackendError('HGX_URL and HGX_API_KEY must be set in .env (see .env.example)')
     elif backend == 'strata':

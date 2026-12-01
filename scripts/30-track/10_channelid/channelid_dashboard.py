@@ -1,4 +1,4 @@
-"""Rich console dashboard for stage 10: progress, live GLM streams and per-tape results."""
+"""Rich console dashboard for stage 10: progress, live HGX streams and per-tape results."""
 from __future__ import annotations
 
 import collections
@@ -121,7 +121,7 @@ class State:
     def _table(self):
         tape = self.focus
         table = Table(expand=True, box=None, padding=(0, 1), show_edge=False)
-        for col, kw in (('dlv', {}), ('file label', {}), ('GLM says', {}), ('p', {'justify': 'right'}),
+        for col, kw in (('dlv', {}), ('file label', {}), ('HGX says', {}), ('p', {'justify': 'right'}),
                         ('summary', {'ratio': 1, 'no_wrap': True})):
             table.add_column(col, **kw)
         if tape and tape in self.tables:
@@ -132,7 +132,7 @@ class State:
                                   Text(f'{row["p"]:.2f}', style=style), row['summary'][:200])
                 else:
                     table.add_row(f'{d:02d}', row['label'], Text(row['status'], style='dim'), '', '')
-        return Panel(table, title=f'[bold]{tape or "-"}[/] delivered channel -> GLM true-channel guess',
+        return Panel(table, title=f'[bold]{tape or "-"}[/] delivered channel -> HGX true-channel guess',
                      border_style='cyan')
 
     def _streams(self):
@@ -147,7 +147,7 @@ class State:
             parts.append(Panel(body, title=f'{slot["tape"]} CH{slot["d"]:02d} ({age:.0f}s)', height=9,
                                border_style='magenta' if not slot.get('done') else 'dim'))
         return Panel(Group(*parts) if parts else Text('waiting for work', style='dim'),
-                     title='GLM conversation (reasoning dim, answer white)', border_style='magenta')
+                     title='HGX conversation (reasoning dim, answer white)', border_style='magenta')
 
     def _results(self):
         table = Table(expand=True, box=None, padding=(0, 1), show_edge=False)

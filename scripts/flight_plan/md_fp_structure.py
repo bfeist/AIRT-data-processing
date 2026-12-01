@@ -1,7 +1,7 @@
 """Flight plan step 5: structure OCR blocks into activities, events, coverage, tables and glossary (§3.4–3.5).
 
 Rules label what they can (ruler labels, DAP codes, page furniture, checklist
-references, PAD fields, boxed event labels). GLM-5.3-Flash on HGX (or Strata)
+references, PAD fields, boxed event labels). The HGX or Strata model
 labels the rest from text only: block IDs, kinds, categories and groups. The
 model never supplies text or times; code validates every answer and builds
 titles from block readings and times from printed values or the ruler.

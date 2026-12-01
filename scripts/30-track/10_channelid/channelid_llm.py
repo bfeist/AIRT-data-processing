@@ -1,6 +1,6 @@
-"""GLM (HGX endpoint) assessment of one delivered channel's distinctive speech.
+"""HGX model assessment of one delivered channel's distinctive speech.
 
-Transport follows ``scripts/sg_transcript/md_ai.py``: OpenAI-compatible streamed
+Transport follows ``scripts/00_common/md_ai.py``: OpenAI-compatible streamed
 ``chat/completions`` with ``HGX_URL``/``HGX_API_KEY``/``HGX_MODEL`` from the repository
 ``.env``. A response is accepted only when it finishes with ``finish_reason: stop`` and
 parses against the schema. Each streamed token is passed to ``on_delta`` so the dashboard
@@ -67,7 +67,8 @@ def load_env(path: Path = REPO / '.env') -> dict:
 
 def settings():
     env = load_env()
-    url, key, model = env.get('HGX_URL', ''), env.get('HGX_API_KEY', ''), env.get('HGX_MODEL', 'LLM-Alpha-512K')
+    url, key = env.get('HGX_URL', ''), env.get('HGX_API_KEY', '')
+    model = env.get('HGX_MODEL', 'thinkingmachines/Inkling-2-Small')
     if not url or not key:
         raise BackendError('HGX_URL and HGX_API_KEY must be set in .env')
     return url.rstrip('/'), key, model

@@ -8,7 +8,7 @@ retiming the plan against the mission record to produce an as-flown timeline, an
 high-level table of contents (TOC) like `../Apollo_11/MISSION_DATA/A11_TOC.csv`,
 `../Apollo_13/MISSION_DATA/A13_TOC.csv` and `../Apollo17.org/MISSION_DATA/Mission TOC.csv`. It
 extends [mission data ingestion](16_2026-11-23_mission_data_ingestion.md) and uses that guide's
-conventions: snapshots, the raw folder and its manifest, OXR OCR, the GLM-5.3-Flash/HGX
+conventions: snapshots, the raw folder and its manifest, OXR OCR, the HGX
 classifier, review TSVs and reproducible builds. Where that guide already decides something,
 this one does not repeat it.
 
@@ -163,9 +163,9 @@ Follow the OCR section of the ingestion guide, with these differences:
 - **Difficult regions,** such as small ruler labels or boxed values, are rerun as tight crops.
   Disagreements go to `review/fp_ocr.tsv` with the crop.
 
-### 3.4 Structuring with GLM-5.3-Flash
+### 3.4 Structuring with HGX
 
-The HGX endpoint, model alias `LLM-Alpha-512K` (GLM-5.3-Flash), with streaming, low reasoning
+The HGX endpoint, model `thinkingmachines/Inkling-2-Small`, with streaming, low reasoning
 effort, temperature 0.1, strict flat `json_schema`, request budgets, atomic checkpoints, a
 cache keyed by input, model and prompt hash, and `--backend hgx|strata`. All of it follows
 §4 step 4 of the ingestion guide.
@@ -311,7 +311,7 @@ Match by deterministic rules first:
 - known call patterns: "Go for PDI", "Contact light", "cabin depress", "hatch open", "good
   morning" wake-up calls, "good night".
 
-**AI matching with GLM-5.3-Flash.** This is for what the rules do not settle. One request covers
+**AI matching with HGX.** This is for what the rules do not settle. One request covers
 one planned activity. It sends the activity (title, crew, planned interval, page excerpt and its
 procedure steps), the read-up updates that cite its page, and a window of utterance events. Each
 utterance is sent as its ID, GET, speaker and spoken text, with commentary as context-only rows.
@@ -522,7 +522,7 @@ work queues `review/fp_*_queue.tsv`, `toc_held.tsv`, `toc_dropped.tsv`, `validat
 | 2 pages     | done                                    | 393 AFJ PDF pages are pixel-identical to their GIF and 71 match by perceptual hash. The PDF stores most images bottom-up, so matching tries all eight orientations. **Page count resolved** (`fp_reconciliation.tsv`): PDF page 1 is the cover note, page 48 is an empty page, 3-302 is scanned twice (pages 359 and 360), and the PDF lacks 2-020 (the GIF has it). The Virtual AGC PDF has the same layout. All 98 ALSJ JPGs align by homography. The LEP (pages iv–v, checked on the scan) lists 4-1, 5-1…5-25 and 6-1. **Missing pages:** vi, x, 3-003, 3-004, 4-001, 5-001…5-008, 5-016…5-025 and 6-001 (24). 5-009…5-015 are ALSJ-only |
 | 3 geometry  | done (first pass)                       | 464 pages typed: 285 CSM and 92 LM timelines, 23 procedures, 23 tables, 9 notes, 26 front matter, 6 blank. Timeline pages have one or more **strips** (3-143 has two half-hour rulers), and the rule's ticks can be on either side of it. 420 of 435 strips have a ruler fit from the Virtual AGC text layer. The CDT check agrees on 138 of 144 pages read, and the 6 mismatches are text-layer misreadings. These fits are replaced by OXR in step 4                                                                                                                                                                                       |
 | 4 ocr       | **blocked**                             | A stage-06 `run --all-tapes` holds the GPU (ETA about 33 h on 2026-11-23), and the OXR container `lsc-oxr` is stopped. `flight_plan.py ocr` refuses to start while 06 runs. Afterwards: start OXR (`../lsc/scripts/setup_oxr.ps1`), score the sample at `--scale 1`, `2` and `3`, then run all pages                                                                                                                                                                                                                                                                                                                                       |
-| 5 structure | implemented, waits for step 4           | Rules plus HGX GLM-5.3-Flash with the strict schema and validators. A smoke run on synthetic blocks for 3-126 completed through HGX (6 s/page). The model's `expansion` must be a glossary expansion, and a printed time more than 30 min from the ruler (for example an OCR `704:40:57`) is queued and never used                                                                                                                                                                                                                                                                                                                           |
+| 5 structure | implemented, waits for step 4           | Rules plus HGX with the strict schema and validators. The original GLM-5.3-Flash smoke run on synthetic blocks for 3-126 took 6 s/page. The model's `expansion` must be a glossary expansion, and a printed time more than 30 min from the ruler (for example an OCR `704:40:57`) is queued and never used                                                                                                                                                                                                                                                                                                                           |
 | 6 updates   | done (rules)                            | 739 page citations from the TEC/CM/LM transcripts and the journals, 350 of them AFJ links to `fplan/*.gif`. `page 384` with the dash lost in the 1971 OCR is resolved to 3-084 or 3-384 by time. Change kinds are rule-based, and 357 are still `unknown` for the AI pass                                                                                                                                                                                                                                                                                                                                                                    |
 | 7 actual    | anchors done; matching waits for step 5 | `fp_anchors.tsv`: 46 Mission Report rows, 50 AFJ index rows, 49 utterance rows (ALSJ chapter starts, sleep and wake per crew lane, countdown). **Mission Report Table 3-I is an image with no text layer.** Its 49 rows were keyed from the page image into `review/mission_report_soe.tsv` and marked `needs_check`. OXR becomes the second reading. `fp_actual.tsv` stays empty until activities exist                                                                                                                                                                                                                                     |
 | 8 media     | done                                    | 1,707 PNGs under `media.apolloinrealtime.org/A15/flightplan/` (`full` native, `medium` 640 px, `thumbnail` 120 px), with ALSJ scans under `alsj/`. Recorded in `fp_media.tsv`, credits in `fp_credits.tsv`                                                                                                                                                                                                                                                                                                                                                                                                                                   |

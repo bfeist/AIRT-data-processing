@@ -398,8 +398,7 @@ source.
      the source tokens, apart from the garble marker. A response that adds, reorders or
      rewrites words is rejected.
    - **Model: HGX, as in `../artemisinrealtime`.** Use the OpenAI-compatible HGX endpoint with
-     model alias `LLM-Alpha-512K`, which is GLM-5.3-Flash. It is fast and free for this
-     project. Reuse the Artemis transport from
+     model `thinkingmachines/Inkling-2-Small`. Reuse the Artemis transport from
      `src/server-batch/1_comm/transcript_common.py` and `history_common.py`:
      - `POST {HGX_URL}/chat/completions` with streaming, `reasoning_effort: low` and temperature
        0.1.
@@ -1014,4 +1013,4 @@ together, and keep the frozen denoise runtime's internal layout unchanged.
    Git. Keep their manifest in Git (§3).
 6. **Code:** `scripts/sg-audio/02_sg-transcript/`. The numbered audio folders will move to `scripts/30track/`.
    This repository is for Apollo 15 mission data. The website is `../AiRT2` (§2, §7).
-7. **HGX model:** `LLM-Alpha-512K`, which is GLM-5.3-Flash.
+7. **HGX model:** `thinkingmachines/Inkling-2-Small`.
