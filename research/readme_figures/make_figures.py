@@ -155,15 +155,14 @@ def fig_pipeline():
     ax.set_ylim(0, 66)
     ax.axis('off')
 
-    def box(x, y, w, h, title, body, color, done=True):
+    def box(x, y, w, h, title, body, color):
         p = FancyBboxPatch((x, y), w, h, boxstyle='round,pad=0.4,rounding_size=1.2',
-                           fc=color if done else 'white', ec='#333333' if done else '#999999',
-                           lw=1.0, ls='-' if done else '--', alpha=1)
+                           fc=color, ec='#333333', lw=1.0)
         ax.add_patch(p)
         ax.text(x+w/2, y+h-2.0, title, ha='center', va='top', fontsize=8.4, weight='bold',
-                color='#111111' if done else '#777777')
+                color='#111111')
         ax.text(x+w/2, y+h-5.6, body, ha='center', va='top', fontsize=6.9, linespacing=1.25,
-                color='#222222' if done else '#888888')
+                color='#222222')
 
     def arrow(a, b, color='#444444', ls='-', rad=0.):
         ax.add_patch(FancyArrowPatch(a, b, arrowstyle='-|>', mutation_scale=10, lw=1.1, color=color,
@@ -180,8 +179,8 @@ def fig_pipeline():
     box(xs[2], top, w, 15, '04 Crosstalk', 'Two-path subtraction\nof the weaker ~1.38 s\nrepeat per channel', audio)
     box(xs[3], top, w, 15, '05b Apply map', 'One inverse flutter\nmap per tape, same\nfor all channels', audio)
     box(xs[4], top, w, 15, '06 Transcribe', 'Timing transcript of\n05b audio, CTC-\naligned word times', audio)
-    box(xs[5], top, w, 15, '07b Retime', 'One mission-clock\nmap per tape; later\nhead row moved\nearlier (running)', audio)
-    box(xs[6], top, w, 15, '08 Normalize', 'Constant speech-level\ngain; 8 kHz 16-bit\ndelivery (planned)', 'white', done=False)
+    box(xs[5], top, w, 15, '07b Retime', 'One mission-clock\nmap per tape\n1,139 channels\non 38 reels', audio)
+    box(xs[6], top, w, 15, '07c/08 Delivery', 'Hum reduction,\nspeech EQ and gain\n8 kHz, 16-bit PCM', audio)
     box(xs[0], mid, w, 14, '02 Capture align', 'Fixed WAV offsets\non the tape clock\n(6 epochs, ±16 s)', timing)
     box(xs[1], mid, w, 14, '05 Census', 'Blind cross-channel\ntracking of on-tape\ncarriers (1971 hum)', timing)
     box(xs[2], mid, w, 14, '05 Qualify', 'Contradiction flags,\nheld-out Quindar-\ntone validation', timing)
@@ -191,9 +190,8 @@ def fig_pipeline():
     box(xs[3], low, w, 15, 'TEC / AFJ', '1971 transcript rows,\nwhole-second stamps,\nwhole mission', clock)
     box(xs[4], low, w, 15, '07a Joint fit', 'One curve per tape:\nSG audio + journal\nanchors, level gaps', clock)
     box(xs[5], low, w, 15, '07i Time code', 'IRIG-B on delivered\nCH30 of 5 reels\n(plans to ~2 ms)', clock)
-    for i in range(5):
+    for i in range(len(xs) - 1):
         arrow((xs[i]+w+0.4, top+7.5), (xs[i+1]-0.4, top+7.5))
-    arrow((xs[5]+w+0.4, top+7.5), (xs[6]-0.4, top+7.5), color='#999999', ls='--')
     arrow((xs[0]+w/2, top-0.4), (xs[0]+w/2, mid+14.4), color=C_REM)
     for i in range(3):
         arrow((xs[i]+w+0.4, mid+7), (xs[i+1]-0.4, mid+7), color=C_REM)

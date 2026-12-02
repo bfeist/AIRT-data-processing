@@ -2,17 +2,18 @@
 
 [Raw source manifest](raw_manifest.tsv) · [Space-to-ground reels](sg_reels.tsv) · [Flight plan](flight_plan/) · [Editorial decisions](review/) · [Indexes](indexes/) · [Timing and channel catalogs](catalog/)
 
-**Status, 28 November 2026.** Stages 01–05 have been run across the archive. Stage 06
-(the timing transcript of the stage-05b audio) is complete. Stage 10 has identified the true
-track-sheet channel of every delivered file and inventoried the tracks that were never
-digitized (§9). That work found IRIG-B time code on five reels. Stage 07i has built
-retiming plans for those five reels from it, checked end to end to 0.68 ms rms (§10.3).
-Stage 07a has fitted every other reel to mission time: against the retimed space-to-ground
-reels, and directly against the 1971 transcripts where those reels do not reach (§10.4, §10.6).
-Stage 07b has retimed all 1,139 available channels on 38 reels (§10.7). The combined 07c/08 stage reduces residual hum, lifts muffled speech and writes the final 8 kHz 16-bit PCM files on F:. The one-page
-[pipeline overview](../../docs/00_pipeline_overview.md) lists every stage, its data and its format. All numbers below come from
-the published archive records under `D:/Apollo_15_30-Track`, and all figures are
-regenerated from those records by `research/readme_figures/` (Appendix A).
+**Status, 1 December 2026.** Retiming is complete for all 1,139 available channels on
+38 reels with program audio. Stage 07b placed the audio and timing transcripts on ground
+elapsed time (GET) using one map per reel and the measured head-row stagger (§10.5, §10.7).
+Five reels use their own IRIG-B time code, with an end-to-end check of 0.68 ms RMS on
+T510075 (§10.3). The other 33 use retimed space-to-ground audio where available, with the
+1971 transcripts anchoring gaps (§10.4, §10.6). The retimed masters are under
+`D:/Apollo_15_30-Track/retimed`. The combined
+07c/08 stage has written all 1,139 final 8 kHz, 16-bit PCM WAVs under
+`F:/Apollo_15_30-Track/final`. Stage 10 has mapped every delivered file to its true
+track-sheet channel and inventoried the tracks that were never digitized (§9).
+The archive figures can be regenerated with `research/readme_figures/` (Appendix A).
+The [pipeline overview](../../docs/00_pipeline_overview.md) lists every stage, its data and its format.
 
 ---
 
@@ -116,8 +117,8 @@ group was digitized on a separate playback setup.
 With IRIG on track 1 (E.1), this would have been routine to find and correct. The
 time code encodes true seconds, so its replay rate on each reel would give that reel's
 absolute speed directly, and would separate record-speed from playback-speed error.
-Without it, the 1971 hum is the only speed reference on the tapes. Stage 07 will
-calibrate the speed against mission time, and the per-deck structure helps there. A
+Without IRIG, the 1971 hum gives a median playback speed for each reel. Stage 07
+calibrated those reels against space-to-ground audio and the 1971 transcripts. A
 few constants, one per transport, should explain every reel in its group. A reel that
 breaks from its group's speed is an immediate flag for a mislabelled head, a mis-dated
 box (E.6) or a change of machine.
@@ -177,9 +178,10 @@ been hum-subtracted and crosstalk-processed, and the 1,139 tracks of the 38 reel
 signal have been de-fluttered with their tape's shared map. Stage 06 has transcribed that
 audio, and the transcripts have resolved the channel numbering (E.1): stage 10 maps every
 delivered file to its true track (§9). They also put each reel on mission time. Five reels
-are timed from their own IRIG-B (§10.3). The other 33 are matched against the respeeded
-space-to-ground reels and against the 1971 transcripts themselves (§10.4–10.6). Stage 07b is
-now removing the slow-playback error (E.4) from every track, one map per tape (§10.7).
+are timed from their own IRIG-B (§10.3). The other 33 use respeeded space-to-ground audio
+and 1971 transcript anchors (§10.4–10.6). Stage 07b
+applied one map per tape to all 1,139 available channels, correcting the slow playback
+(E.4) and moving the later head row earlier by its measured stagger (§10.7).
 
 ---
 
@@ -243,8 +245,7 @@ denoising deliberately removes the tones that carry it. It meets the audio path 
 stage 05b, where the qualified tape map is applied to the stage-04 audio. The
 mission-clock evidence (green) places each tape on GET: the respeeded NARA and Internet
 Archive space-to-ground reels and the 1971 transcripts feed the 07a joint fit, and five
-reels carry their own IRIG-B (07i). Stage 07b applies one plan per tape. Dashed boxes are
-planned.
+reels carry their own IRIG-B (07i). Stage 07b applied one plan per tape across the archive.
 
 | Stage | Entry point (`scripts/30-track/`)      | Function                                                                  | Archive state                                                    |
 | ----- | -------------------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------- |
@@ -259,8 +260,8 @@ planned.
 | 06    | `06_transcribe/06_transcribe.py`       | Timing transcript of 05b audio (shared engine in `00_common/`)            | Done; words CTC-aligned ([runbook](../../docs/15_2026-11-22_transcription_runbook.md)) |
 | 07a   | `07_retime/07a_sg_retime.py`           | SG anchors (IA, NARA) and journal anchors (TEC/AFJ) pooled into one joint curve per tape on the real-time head row, as shared-layout plans | Done; plans for all 38 tapes (`fit-4c59ce211a77c83c`; [SG retiming](../../docs/20_2026-11-25_sg_retime_30track.md), [head rows and fit](../../docs/23_2026-11-26_head_rows_and_real_time.md)) |
 | 07i   | `07_retime/07i_irig_retime.py`         | Plans from the IRIG-B time code on delivered CH30 (hybrid with 07a evidence) | Done; v2 plans for 5 tapes ([time-code retime](../../docs/22_2026-11-26_irig_timecode_retime.md)) |
-| 07b   | `07_retime/07b_retime.py`              | Apply the tape plan (07i, else 07a) to every track, moving later-row channels earlier by their measured stagger; write the 06 transcript on the output clock and check the mission transcripts against it | Complete on 1,139 channels (§10.7) |
-| 07c/08 | `08_normalize/08_normalize.py`         | Residual hum, speech clarity and constant gain to 8 kHz PCM16 | Implemented ([guide](../../docs/05_2026-11-13_speech_normalization.md))    |
+| 07b   | `07_retime/07b_retime.py`              | Apply the tape plan (07i, else 07a) to every track, moving later-row channels earlier by their measured stagger. Write the 06 transcript on the output clock and check the mission transcripts against it | Complete on 1,139 channels across 38 reels (§10.7) |
+| 07c/08 | `08_normalize/08_normalize.py`         | Residual hum, speech clarity and constant gain to 8 kHz PCM16 | Complete on 1,139 channels in `F:/Apollo_15_30-Track/final` ([guide](../../docs/05_2026-11-13_speech_normalization.md)) |
 | 09    | `09_irig/irig_search.py`               | Standalone IRIG time-code search (delivered CH01–CH04)                    | Not integrated; the CH30 decode of stage 10 supersedes it        |
 | 10    | `10_channelid/10_channelid.py`         | True track-sheet channel of every delivered channel; missing-track inventory | v2 maps with head-row and carrier evidence in `shared-v2/`; not yet applied ([§9](#9-channel-identification-stage-10), [§10.5](#105-which-head-row-is-real-time)) |
 
@@ -978,9 +979,8 @@ with the hum:
   `b_k`. The v2 plans are built with the v3 07a anchors of each tape.
 - *No other tape has time code.* The weak 1 kHz line (5–11 dB) on CH30 of T510086–T510090 was
   decoded from the 05b audio: no frames. T510073 has no carrier at all.
-- *The archive run has started* (§10.7).
 
-### 10.4 Space-to-ground anchors for tapes without time code (stage 07a, built, archive run pending)
+### 10.4 Space-to-ground anchors for tapes without time code (stage 07a)
 
 33 of the 38 reels have no time code at all. For them, the respeeded space-to-ground (SG) reels
 serve as the clock. Many 30-track channels carry the SG loop behind their own conversation. The
@@ -1199,10 +1199,12 @@ The 07a review (`research/event_check/fit_review.py`) still lists two NARA bins 
 and 251:00. They are not row switches: only scattered text matches move there, while the
 audio anchors stay at zero.
 
-### 10.7 Rendering the archive on two machines (stage 07b)
+### 10.7 Completed archive render (stage 07b)
 
-[Guide](../../docs/23_2026-11-26_head_rows_and_real_time.md#archive-run). One command on Proprius
-renders every tape:
+The archive run finished on 28 November 2026. The 38 completed reels contain 1,139 retimed WAVs
+and their timing records under `D:/Apollo_15_30-Track/retimed/<tape>/CHnn/`. The run used
+Proprius and Genus. [Archive run guide](../../docs/23_2026-11-26_head_rows_and_real_time.md#archive-run)
+
 - *Queue.* It starts a Genus worker over SSH, and both hosts take whole tapes from a queue on
   the archive disk.
 - *Disk.* Each host renders from verified local copies. Every archive copy holds one lock, so the
