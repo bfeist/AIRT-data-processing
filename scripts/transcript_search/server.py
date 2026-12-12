@@ -9,6 +9,8 @@ import json
 import math
 import re
 import sqlite3
+import threading
+import time
 import wave
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
@@ -30,20 +32,30 @@ CONTEXT_SECONDS = 15
 def inventory(root):
     key = (root / 'tape_channel_key.tsv').read_bytes()
     with io.StringIO(key.decode('utf-8-sig'), newline='') as handle:
-        channels = {row['final_wav']: row for row in csv.DictReader(handle, delimiter='\t')}
+        channels = {Path(row['final_wav']).parent.as_posix(): row
+                    for row in csv.DictReader(handle, delimiter='\t')}
     digest = hashlib.sha256(b'transcript-search-v1\0' + str(root).encode() + b'\0' + key)
     sources = []
     for tsv in sorted(root.glob('A15_T*/CH[0-9][0-9]/timed_transcript.tsv')):
-        wav = tsv.with_name('normalized.wav')
+        channel = channels.get(tsv.parent.relative_to(root).as_posix(), {})
+        wav = published_wav(tsv.with_name(Path(channel.get('final_wav', 'normalized.wav')).name))
         if not wav.is_file():
             raise ValueError(f'Missing final audio for {tsv}')
         relative = wav.relative_to(root).as_posix()
         stat = tsv.stat()
         digest.update(f'{relative}\0{stat.st_size}:{stat.st_mtime_ns}\n'.encode())
-        sources.append((tsv, relative, channels.get(relative, {})))
+        sources.append((tsv, relative, channel))
     if not sources:
         raise ValueError(f'No final timed transcripts in {root}')
     return digest.hexdigest(), sources
+
+
+def published_wav(path):
+    if path.name == 'normalized.wav' and not path.is_file():
+        names = list(path.parent.glob(f'*_orig{path.parent.name}.wav'))
+        if len(names) == 1:
+            return names[0]
+    return path
 
 
 def segments(tsv):
@@ -223,7 +235,7 @@ def clip_audio(root, con, clip_id, context=False):
         ON clips.id BETWEEN first_id AND last_id WHERE clips.id=?""", (clip_id,)).fetchone()
     if row is None:
         raise LookupError('Unknown clip')
-    with wave.open(str(root / row['wav']), 'rb') as source:
+    with wave.open(str(published_wav(root / row['wav'])), 'rb') as source:
         rate = source.getframerate()
         first = max(0, round(row['start'] * rate))
         stop = min(source.getnframes(), round(row['end'] * rate))
@@ -240,10 +252,58 @@ def clip_audio(root, con, clip_id, context=False):
         return data.getvalue()
 
 
-class Handler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        url = urlsplit(self.path)
+class ArchiveServer(ThreadingHTTPServer):
+    def __init__(self, address, handler):
+        self.workers = threading.BoundedSemaphore(32)
+        self.reject_lock = threading.Lock()
+        self.next_reject_log = 0.0
+        self.suppressed = 0
+        super().__init__(address, handler)
+
+    def process_request(self, request, client_address):
+        if not self.workers.acquire(blocking=False):
+            self.shutdown_request(request)
+            return
         try:
+            super().process_request(request, client_address)
+        except Exception:
+            self.workers.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self.workers.release()
+
+    def log_unknown(self, handler, path):
+        with self.reject_lock:
+            now = time.monotonic()
+            if now < self.next_reject_log:
+                self.suppressed += 1
+                return
+            handler.log_message('404 unknown route %r (%d other rejections since last sample)',
+                                path[:160], self.suppressed)
+            self.next_reject_log = now + 60
+            self.suppressed = 0
+
+
+class Handler(BaseHTTPRequestHandler):
+    timeout = 10  # Idle socket read/write timeout.
+
+    def do_GET(self):
+        try:
+            if len(self.path) > 4096:
+                self.send_error(414)
+                return
+            url = urlsplit(self.path)
+            audio = re.fullmatch(r'/clips/([0-9]{1,16})\.wav', url.path)
+            if url.netloc or url.scheme or (not audio and url.path not in ('/', '/api/archive', '/api/clip', '/api/search')):
+                self.server.log_unknown(self, url.path)
+                self.send_response_only(404)
+                self.send_header('Content-Length', '0')
+                self.end_headers()
+                return
             if url.path == '/':
                 data, mime = (HERE / 'index.html').read_bytes(), 'text/html; charset=utf-8'
             else:
@@ -260,11 +320,9 @@ class Handler(BaseHTTPRequestHandler):
                         if len(query) > 300:
                             raise ValueError('Use a search of 300 characters or fewer')
                         data = json.dumps(search(con, query, tape, channel, int(page or 1), bucket or 'all')).encode()
-                    elif match := re.fullmatch(r'/clips/(\d{1,16})\.wav', url.path):
-                        context = parse_qs(url.query).get('context') == ['1']
-                        data = clip_audio(self.server.root, con, int(match[1]), context)
                     else:
-                        raise LookupError('Unknown path')
+                        context = parse_qs(url.query).get('context') == ['1']
+                        data = clip_audio(self.server.root, con, int(audio[1]), context)
                 mime = 'audio/wav' if url.path.startswith('/clips/') else 'application/json'
             self.send_response(200)
             self.send_header('Content-Type', mime)
@@ -274,10 +332,10 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(data)
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             pass
-        except (ValueError, OverflowError) as exc:
-            self.send_error(400, str(exc))
-        except (LookupError, FileNotFoundError) as exc:
-            self.send_error(404, str(exc))
+        except (ValueError, OverflowError):
+            self.send_error(400)
+        except (LookupError, FileNotFoundError):
+            self.send_error(404)
 
 
 def main():
@@ -288,7 +346,7 @@ def main():
     parser.add_argument('--port', type=int, default=8770)
     args = parser.parse_args()
     root, db = args.final_root.resolve(), args.db.resolve()
-    with ThreadingHTTPServer((args.host, args.port), Handler) as server:
+    with ArchiveServer((args.host, args.port), Handler) as server:
         prepare_index(root, db)
         server.root, server.db = root, db
         print(f'Listening on {server.server_address[0]}:{server.server_port}', flush=True)

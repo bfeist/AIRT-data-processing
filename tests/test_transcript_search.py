@@ -1,12 +1,33 @@
 """Check the channel and clock joins against the samples served for a search hit."""
 from contextlib import closing
 from io import BytesIO
+from http.client import HTTPConnection
 from pathlib import Path
 import sys
+from threading import Thread
 import wave
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from transcript_search import server
+
+
+def test_unknown_routes_never_open_archive(capsys):
+    # This listener has no DB configured. Valid traffic from the same proxy still works.
+    with server.ArchiveServer(('127.0.0.1', 0), server.Handler) as app:
+        thread = Thread(target=app.serve_forever, daemon=True)
+        thread.start()
+        try:
+            for path, status in [('/absent-one', 404), ('/absent-two', 404), ('/?clip=example', 200)]:
+                with closing(HTTPConnection(*app.server_address, timeout=3)) as client:
+                    client.request('GET', path)
+                    response = client.getresponse()
+                    assert response.status == status
+                    if status == 404:
+                        assert response.read() == b''
+        finally:
+            app.shutdown()
+            thread.join()
+    assert capsys.readouterr().err.count('404 unknown route') == 1
 
 
 def test_final_channel_clip_and_clocks(tmp_path):

@@ -8,7 +8,7 @@ uv run python scripts/transcript_search/server.py
 
 The default bind address is `0.0.0.0` on port `8770`. From another device, open `http://<server-LAN-IP>:8770/` using the server computer’s IPv4 address. Use `--host` to bind a specific interface.
 
-Search for words anywhere in a segment or surround a phrase with double quotes. The tape and mapped-channel filters also work with an empty search. Play opens the segment of the delivered `normalized.wav` at the displayed file offset. **Play context** includes up to 15 seconds before and after the segment from that recording.
+Search for words anywhere in a segment or surround a phrase with double quotes. The tape and mapped-channel filters also work with an empty search. Play opens the segment of the delivered WAV at the displayed file offset. **Play context** includes up to 15 seconds before and after the segment from that recording.
 
 Open the archive using a hostname or IP address your recipients can reach, then choose **Copy link** on a result. The link opens that clip with its transcript, timestamps, and both playback options. Recipients can use it while the server is running. If the browser blocks clipboard access, copy the selected URL in the row.
 
