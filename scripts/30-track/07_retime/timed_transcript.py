@@ -71,7 +71,7 @@ def _cell(value):
     return str(value).replace('\t', ' ').replace('\n', ' ')
 
 
-def write_timed_transcript(destination, source, progress=print, store=STORES['tape']):
+def write_timed_transcript(destination, source, progress=print, store=STORES['tape'], *, selected=None):
     """Write (or verify and reuse) ``timed_transcript.tsv/.json`` for one completed 07b channel."""
     destination, source = Path(destination), Path(source)
     record_path, review_path = destination/'retime.json', source.parent/'review.json'
@@ -81,13 +81,27 @@ def write_timed_transcript(destination, source, progress=print, store=STORES['ta
     if not review_path.is_file():
         progress(f'{destination}: no 05b review beside the source; no timed transcript')
         return None
-    identity = transcript_identity(review_path, store)
+    identity = transcript_identity(review_path, store) if selected is None else selected
     if identity is None:
         progress(f'{destination}: no stage-06 transcript of this 05b channel; no timed transcript')
         return None
-    state = identity_state(identity)
-    source_record = json.loads((identity/'source.json').read_text(encoding='utf-8'))['identity']
-    inputs = dict(transcript_identity=str(identity), transcript_settings=identity.parents[4].name,
+    if selected is None:
+        state = identity_state(identity)
+        source_record = json.loads((identity/'source.json').read_text(encoding='utf-8'))['identity']
+        settings = identity.parents[4].name
+        segments_in = identity_rows(identity)
+    else:
+        data = json.loads(selected.read_bytes())
+        source_record, state = data['identity'], data['state']
+        review = json.loads(review_path.read_bytes())
+        if (source_record['content_sha256'] != review['audio']['deflutter']['sha256']
+                or source_record['canonical_origin_s'] != review['start_seconds']
+                or source_record['map_sha256'] != review['map_sha256']
+                or source_record['key'] != f"tape/{review['tape']}/CH{review['channel']:02d}"):
+            raise ValueError('Selected transcript is for another channel, audio or clock')
+        segments_in = data['segments']
+        settings = sha256_file(selected)
+    inputs = dict(transcript_identity=str(identity), transcript_settings=settings,
                   transcript_state=state, review_sha256=sha256_file(review_path),
                   timing_map_sha256=sha256_file(destination/'timing_map.npz'),
                   retime_record_sha256=sha256_file(record_path),
@@ -127,7 +141,7 @@ def write_timed_transcript(destination, source, progress=print, store=STORES['ta
 
     lines = ['\t'.join(COLUMNS)]
     counts = dict(segments=0, words=0)
-    for index, row in enumerate(identity_rows(identity)):
+    for index, row in enumerate(segments_in):
         rows = [('segment', None, row)] + [('word', w, word) for w, word in enumerate(row.get('words') or [])]
         for kind, w, item in rows:
             start, tape_start, get_start, src_start = place(item.get('sf'))
@@ -161,6 +175,9 @@ def write_timed_transcript(destination, source, progress=print, store=STORES['ta
 def check_times(destination, progress=print):
     """The transcript-time check of this channel (transcript_times.py). It never fails the render:
     without the scraped mission transcripts, or on any error, it is reported and skipped."""
+    if not Path(destination).parent.name.startswith('A15_'):
+        progress('No mission-specific journal comparison configured')
+        return None
     try:
         from transcript_times import check_channel
         return check_channel(destination, progress)

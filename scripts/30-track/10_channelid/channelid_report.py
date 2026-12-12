@@ -8,7 +8,7 @@ from pathlib import Path
 
 from channelid_sheets import IRIG_CHANNEL, sheet
 
-FILE = re.compile(r'^A15_(T\d+)_(HR[12][UL])_CH(\d+)_(.+?)_(\d{3}-\d{2}-\d{2}-\d{2})_(\d{3}-\d{2}-\d{2}-\d{2})\.wav$')
+FILE = re.compile(r'^(?:A|GT?)\d+_(T\d+)_(HR[12][UL])_CH(\d+)_(.+?)_(\d{1,3}-\d{2}-\d{2}-\d{2})_(\d{1,3}-\d{2}-\d{2}-\d{2})\.wav$')
 MAP_VERSION = 'channelid-map-v5'
 
 
@@ -19,9 +19,9 @@ def parse_filename(name):
     return dict(tape=m[1], head=m[2], channel=int(m[3]), label=m[4], start=m[5], stop=m[6])
 
 
-def tape_map(tape, evidence, assessments, solution, model):
+def tape_map(tape, evidence, assessments, solution, model, *, tracks=None):
     """Machine-readable map for one tape. Keys of ``channels`` are delivered channel numbers."""
-    sh = sheet(evidence['recorder'])
+    sh = tracks if tracks is not None else sheet(evidence['recorder'])
     files = {int(d): parse_filename(p['source_filename']) for d, p in evidence['provenance'].items()}
     first = next(iter(files.values()), {})
     channels = {}
@@ -44,7 +44,7 @@ def tape_map(tape, evidence, assessments, solution, model):
     true_channels = true_view(sh, channels, solution.get('shared', {}).get('group_missing', []), irig)
     return dict(
         version=MAP_VERSION, created=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), model=model,
-        tape=tape, head=evidence['head'], recorder=evidence['recorder'], reel=f'510-{tape[-3:]}',
+        tape=tape, head=evidence['head'], recorder=evidence['recorder'], reel=f'510-{tape[-3:]}' if tape.startswith('A15_') else tape.split('_')[1],
         start=first.get('start'), stop=first.get('stop'),
         rule=solution['rule'], direction=solution['direction'], direction_posterior=solution['direction_posterior'],
         segments=solution['segments'], confidence=solution['confidence'],

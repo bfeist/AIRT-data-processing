@@ -182,8 +182,11 @@ def input_manifest(census_dir, originals=None, exclude=(), check_sources=True):
     originals = Path(originals or config['identity']['originals'])
     if check_sources and not originals.is_dir():
         raise AnalysisError(f'Originals root unavailable: {originals}. For an offline assessment use --no-source-check.')
-    found = {p.name for p in originals.glob('A15_T*') if p.is_dir()} if originals.is_dir() else set()
-    scheduled = {p.name for p in census_dir.glob('A15_T*') if p.is_dir()}
+    found = {p.name for p in originals.glob('[AG]*_T*') if p.is_dir()} if originals.is_dir() else set()
+    scheduled = {p.name for p in census_dir.glob('[AG]*_T*') if p.is_dir()}
+    if config['identity'].get('tag') in scheduled:
+        # Isolated tape jobs must not change identity as other originals arrive.
+        found = scheduled
     status_path = census_dir/'cluster'/'status.json'
     failures = read_json(status_path).get('failures', []) if status_path.is_file() else []
     failed = {str(f.get('key', '')).split('/')[0] for f in failures if f.get('key')}

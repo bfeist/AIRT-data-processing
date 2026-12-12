@@ -35,18 +35,22 @@ class FinalDeliveryTests(unittest.TestCase):
         self.options = dict(settings=Settings(), hum_db=6., presence_db=3., timing_only=False)
 
     def test_off_grid_hum_and_render_resume(self):
-        rec = final_delivery.finalize(self.source, self.out, **self.options)
-        info = sf.info(self.out / 'normalized.wav')
+        name = 'A15_T123_CH05_CAPCOM_RT_origCH03.wav'
+        options = dict(self.options, output_name=name)
+        rec = final_delivery.finalize(self.source, self.out, **options)
+        info = sf.info(self.out / name)
         self.assertEqual((info.frames, info.samplerate, info.subtype, info.channels), (len(self.wave), 8000, 'PCM_16', 1))
-        y, _ = sf.read(self.out / 'normalized.wav')
+        y, _ = sf.read(self.out / name)
         window = slice(10 * 8000, 20 * 8000)
         cut = 20 * np.log10(np.linalg.norm(self.wave[window]) / np.linalg.norm(y[window]))
         self.assertTrue(5.5 < cut < 6.1, cut)
         self.assertEqual(rec['analysis']['gain_db'], 0.)
-        self.assertTrue(final_delivery.matching(self.out, self.source, self.options))
+        self.assertEqual(rec['output']['file'], name)
+        self.assertEqual(json.loads((self.out / 'normalization.json').read_bytes())['output']['file'], name)
+        self.assertTrue(final_delivery.matching(self.out, self.source, options))
         self.assertEqual((self.out / 'transcript_times.tsv').read_bytes(), b'elapsed\n0.125\n')
         with self.assertRaisesRegex(ValueError, 'differs'):
-            final_delivery.matching(self.out, self.source, dict(self.options, presence_db=1.))
+            final_delivery.matching(self.out, self.source, dict(options, presence_db=1.))
 
     def test_timecode_from_measured_channel_keeps_waveform(self):
         (self.source.parents[1] / 'head_rows.json').write_text('{"timecode_channel":3}')
@@ -80,12 +84,13 @@ class ChannelKeyTests(unittest.TestCase):
             tape = 'A15_T510075'
             final = root / 'final'
             channels = {}
+            mapped_name = f'{tape}_CH15_CAPCOM_RT_origCH17.wav'
             for number, label, track in [(2, 'FD_OPS', None), (17, 'POS_EECOM', 15),
                                          (18, 'CSM_GNC', 14)]:
                 if number != 18:
                     folder = final / tape / f'CH{number:02d}'
                     folder.mkdir(parents=True)
-                    (folder / 'normalized.wav').touch()
+                    (folder / (mapped_name if number == 17 else 'normalized.wav')).touch()
                 channels[str(number)] = dict(
                     delivered_label=label, true_channel=track,
                     true_label={15: 'CAPCOM_RT', 14: 'CAPCOM_LT'}.get(track), confidence='high', posterior=0.98,
@@ -94,6 +99,7 @@ class ChannelKeyTests(unittest.TestCase):
                           head='HR1L', channels=channels)
             source = root / (tape + '.json')
             source.write_bytes(json.dumps(record).encode())
+            self.assertEqual(final_channel_key.delivery_name(record, 'CH02'), f'{tape}_unmapped_origCH02.wav')
             key = final_channel_key.publish_key(final, root)
             expected = key.read_bytes()
             self.assertNotIn(b'\r', expected)
@@ -103,7 +109,7 @@ class ChannelKeyTests(unittest.TestCase):
                              ('CH02', 'No track', ''))
             self.assertEqual((mapped['head'], mapped['original_filename_label'], mapped['mapped_track'],
                               mapped['mapped_channel_name'], mapped['final_wav']),
-                             ('HR1L', 'POS_EECOM', 'CH15', 'CAPCOM_RT', f'{tape}/CH17/normalized.wav'))
+                             ('HR1L', 'POS_EECOM', 'CH15', 'CAPCOM_RT', f'{tape}/CH17/{mapped_name}'))
             del channels['17']
             source.write_bytes(json.dumps(record).encode())
             with self.assertRaisesRegex(ValueError, 'Missing stage-10 entry'):

@@ -1,0 +1,413 @@
+"""Small real DSP renders with synthetic tape-clock and transcript evidence."""
+
+import io
+import json
+import shutil
+import sys
+import zipfile
+from pathlib import Path
+
+import numpy as np
+import pytest
+import soundfile as sf
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/30-track"))
+from _bootstrap import install
+
+install()
+from flutter_alignment import source_key
+from flutter_planning import inventory
+from hansen_zip import inspect_zip
+from one_tape import crosstalk, deliver, denoise, flutter, retime
+from tape_metadata import ROOT, Tape, digest, mission, put, read, rows
+
+
+def save(path, data):
+    put(path, json.dumps(data).encode())
+
+
+def pilot(tmp_path, name="G8_T42"):
+    tape = Tape(tmp_path / "meta", name)
+    original = tmp_path / "work/orig_concatenated" / name
+    audio = io.BytesIO()
+    sf.write(audio, np.random.default_rng(0).normal(0, 0.02, 24 * 8000), 8000, format="WAV")
+    archive = tmp_path / f"Hansen-Audio-{name}.zip"
+    with zipfile.ZipFile(archive, "w") as z:
+        z.writestr(f"Audio/{name}_HR2U_CH2_MD_296-08-47-00_296-08-47-24-0.wav", audio.getvalue())
+        z.writestr(f"Transcripts/{name}/sample.trs", "text")
+        z.writestr("Transcripts/A7_T1234/sample.trs", "other")
+    inspect_zip(archive, original.parent)
+    tape.ingest(original, [archive])
+    inv = inventory(original)
+    report = {
+        "tape": tape.name,
+        "source_key": source_key(inv),
+        "action": "reuse",
+        "channels": {"2": {"delayed_frames": 0}},
+    }
+    tape.capture(inv, report)
+    return tape, inv
+
+
+def test_resume_and_move(tmp_path):
+    for name in ("A7_T12", "A7_T123", "GT8_T42"):
+        tape, inv = pilot(tmp_path, name)
+        tape.ingest(Path(inv["input"]), [tmp_path / f"Hansen-Audio-{name}.zip"])
+        assert tape.aligned(inv)["channels"][0]["start_seconds"] == 0.0
+        with zipfile.ZipFile(tape.path / "source-records.zip") as z:
+            assert z.namelist() == [f"Transcripts/{name}/sample.trs"]
+    assert len(rows(tmp_path / "meta/Apollo_07/tapes.tsv")) == 2
+    assert mission("G8_T42") == "Gemini_08"
+    with pytest.raises(ValueError):
+        Tape(tmp_path, "../A7_T121")
+    with pytest.raises(ValueError), Tape(ROOT, "A15_T510073").update():
+        pytest.fail("historical root was writable")
+    with Path(inv["channels"][0]["path"]).open("ab") as f:
+        f.write(b"bad")
+    with pytest.raises(ValueError):
+        tape.aligned(inv)
+
+
+def synthetic_map(folder, aligned):
+    folder.mkdir()
+    x = np.linspace(0, 24, 2401)
+    np.save(folder / "tape_map.npy", np.asfortranarray(np.column_stack((x, x, x * 0, x * 0))))
+    save(folder / "selection.json", [])
+    save(folder / "evidence.json", {"working": str(folder.resolve())})
+
+    def spec(name):
+        return {"file": name, "sha256": digest(folder / name)}
+
+    plan = {
+        "schema": 3,
+        "methodology": "shared-tape-motion-v1",
+        "kind": "shared_tape_map",
+        "complete": True,
+        "tape_level": True,
+        "source_validation": "verified",
+        "cleanup_version": "v2",
+        "qualified": True,
+        "selection_depends_on_output_channel": False,
+        "inventory": aligned,
+        "full_tape": True,
+        "start_seconds": 0,
+        "end_seconds": 24,
+        "map": dict(spec("tape_map.npy"), rows=len(x)),
+        "selection": spec("selection.json"),
+        "evidence": spec("evidence.json"),
+    }
+    save(folder / "plan.json", plan)
+    return plan["map"]["sha256"]
+
+
+def test_dsp_replay_delivery_and_portability(tmp_path):
+    tape, inv = pilot(tmp_path)
+    work = tmp_path / "work"
+    aligned = tape.aligned(inv)
+    denoise(tape, work, inv)
+    denoise(tape, work, inv)
+    interrupted = work / "crosstalk_removed" / tape.name / "CH02"
+    save(interrupted / "crosstalk.json", {"status": "running"})
+    crosstalk(tape, work, inv, aligned)
+    assert list(interrupted.parent.glob(".interrupted-*/CH02/crosstalk.json"))
+    crosstalk(tape, work, inv, aligned)
+    assert tape.direction(2) is None
+    sha = synthetic_map(work / "plan", aligned)
+    tape.publish_flutter(work / "plan")
+    shutil.rmtree(work / "plan")
+    flutter(tape, work, aligned, None)
+    prefix = Path(tape.name) / "CH02"
+    post = work / "defluttered_shared" / prefix / "deflutter.wav"
+    np.testing.assert_allclose(
+        sf.read(post)[0], sf.read(work / "crosstalk_removed" / prefix / "crosstalk.wav")[0], atol=1e-6
+    )
+    tape.channel(
+        2,
+        "transcript",
+        {
+            "identity": {
+                "key": f"tape/{tape.name}/CH02",
+                "sample_rate": 8000,
+                "canonical_origin_s": 0.0,
+                "map_sha256": sha,
+                "content_sha256": digest(post),
+            },
+            "settings": {},
+            "state": {"chunks": 1, "aligned_chunks": 1},
+            "segments": [{"sf": 8000, "ef": 16000, "text": "Test"}],
+        },
+    )
+    solution = work / "solution"
+    solution.mkdir()
+    np.savez_compressed(
+        solution / "timing_map.npz",
+        input_seconds=[0.0, 24.0],
+        output_seconds=[0.0, 24.0],
+        recorded_speed_ratio=[1.0, 1.0],
+    )
+    save(
+        solution / "curve.json",
+        {
+            "anchors": [{"t": 0}],
+            "output_duration_seconds": 24.0,
+            "chosen_validation": {},
+            "support": {},
+            "kernel_sigma_seconds": 10.0,
+        },
+    )
+    save(
+        solution / "plan.json",
+        {
+            "schema": 2,
+            "tape": tape.name,
+            "method": "fixture",
+            "status": "complete",
+            "input_stage": "defluttered",
+            "complete_defluttered_coverage": True,
+            "input_duration_seconds": 24.0,
+            "origin_filename_seconds": inv["origin_filename_seconds"],
+            "references": [],
+            "targets": [dict(aligned["channels"][0], flutter_map_sha256=sha)],
+            "get_placement": {
+                "rule": "test",
+                "segments": [{"tape_start_s": 0, "tape_end_s": 24, "get_equals_output_plus_s": 100}],
+            },
+            "artifacts": {n: digest(solution / n) for n in ["curve.json", "timing_map.npz"]},
+        },
+    )
+    heads = work / "heads.json"
+    save(
+        heads,
+        {
+            "tape": tape.name,
+            "anchors": "measured",
+            "late_row_gap_s": 1.38,
+            "timecode_channel": 2,
+            "channels": {"2": {"knots": [[0.0, 0.0], [24.0, 0.0]]}},
+        },
+    )
+    tape.publish_timing(solution, heads)
+    save(
+        work / (tape.name + ".json"),
+        {
+            "version": "channelid-shared-v2",
+            "shared": {"grouping": "tape"},
+            "tape": tape.name,
+            "head": "HR2U",
+            "channels": {
+                "2": {
+                    "source_filename": Path(inv["channels"][0]["path"]).name,
+                    "delivered_label": "MD",
+                    "true_channel": 3,
+                    "true_label": "MD",
+                    "confidence": "high",
+                    "posterior": 1.0,
+                }
+            },
+        },
+    )
+    tape.mapping(work)
+    shutil.rmtree(solution)
+    (tmp_path / "meta").rename(tmp_path / "moved")
+    tape = Tape(tmp_path / "moved", tape.name)
+    retime(tape, work)
+    assert float(rows(work / "retimed" / prefix / "timed_transcript.tsv")[0]["get_start_s"]) == 101.0
+    deliver(tape, work, tmp_path / "final")
+    deliver(tape, work, tmp_path / "final")
+    shutil.rmtree(work)
+    from tape_metadata import archive
+
+    for _ in range(2):
+        archive(tape, tmp_path / "Hansen-Audio-G8_T42.zip", tmp_path / "final", tmp_path / "archive")
+    archived = tmp_path / "archive/Gemini_08_30-Track"
+    assert (archived / "metadata/Gemini_08/tapes/G8_T42/archive.json").is_file()
+    with zipfile.ZipFile(archived / "final/G8_T42.zip") as z:
+        assert "G8_T42/CH02/timed_transcript.tsv" in z.namelist()
+    assert rows(tape.base / "tapes.tsv")[0]["status"] == "Delivered"
+    assert tape.timing()[0]["method"] == "fixture"
+    assert tape.flutter()[2].shape == (2401, 4)
+    for file in tape.base.rglob("*"):
+        if file.is_file():
+            assert file.stat().st_nlink == 1
+            if file.suffix in (".json", ".tsv", ".md"):
+                assert b"\r" not in file.read_bytes()
+                assert str(tmp_path).replace("\\", "\\\\") not in file.read_text(encoding="utf8")
+    (tape.path / "flutter/tape_map.npy").write_bytes(b"bad")
+    with pytest.raises(ValueError):
+        tape.flutter()
+
+
+def test_sg_and_row_measurements(tmp_path):
+    import tape_sg
+    from head_rows import row_plan
+    from sg_inputs import words_from_rows
+
+    tape = Tape(tmp_path / "meta", "A7_T30")
+    rng = np.random.default_rng(6)
+    ts = np.arange(0, 5400, 0.75)
+    names = rng.choice(
+        [
+            "roger",
+            "copy",
+            "reactor",
+            "power",
+            "flight",
+            "landing",
+            "control",
+            "vehicle",
+            "station",
+            "houston",
+            "helium",
+            "pressure",
+            "engine",
+            "mission",
+            "orbit",
+            "range",
+            "vector",
+            "guidance",
+            "read",
+            "crew",
+            "oxygen",
+            "cabin",
+            "radio",
+            "antenna",
+            "signal",
+            "radar",
+            "ground",
+            "proceed",
+            "go",
+            "abort",
+        ],
+        len(ts),
+    )
+    channels = []
+    for ch, shift in [(2, 0.0), (4, 1.38)]:
+        items = [
+            {"w": str(name), "sf": round((time + shift) * 8000), "p": 1.0, "ap": 1.0}
+            for name, time in zip(names, ts)
+        ]
+        segments = [{"sf": 0, "flags": ["aligned"], "words": items}]
+        tape.channel(
+            ch,
+            "transcript",
+            {
+                "identity": {
+                    "key": f"tape/{tape.name}/CH{ch:02d}",
+                    "content_sha256": str(ch),
+                    "map_sha256": "common",
+                    "sample_rate": 8000,
+                    "canonical_origin_s": 0.0,
+                },
+                "segments": segments,
+                "state": {"chunks": 1, "aligned_chunks": 1},
+            },
+        )
+        review = tmp_path / f"review{ch}.json"
+        save(
+            review,
+            {
+                "map_sha256": "common",
+                "plan_sha256": "plan",
+                "audio": {"deflutter": {"sha256": str(ch)}},
+                "source": {"absolute_start": 100.0, "start_seconds": 0.0, "channel": ch},
+            },
+        )
+        channels.append(
+            {
+                "channel": ch,
+                "review_path": str(review),
+                "review_sha256": digest(review),
+                "origin_s": 0.0,
+                "duration_s": 5402.0,
+                "wav": str(review),
+                "problem": None,
+            }
+        )
+        if ch == 2:
+            words = words_from_rows(segments, 8000)
+    ref = tmp_path / "reference"
+    ref.mkdir()
+    np.savez_compressed(
+        ref / "reference.npz",
+        tok=words.tok,
+        s=words.s,
+        src=np.zeros(len(words), int),
+        seg=np.zeros(len(words), int),
+        get=words.s + 300.0,
+        p=words.p,
+        aligned=words.aligned,
+    )
+    save(
+        ref / "manifest.json",
+        {
+            "mission": "Apollo_07",
+            "source": "synthetic",
+            "edition": "fixture",
+            "status": "complete",
+            "segments": [{"kind": "nara", "source": "fixture", "key": "one"}],
+            "reference_sha256": digest(ref / "reference.npz"),
+        },
+    )
+    root = tmp_path / "timing"
+    stage, anchors = tape_sg.prepare(
+        tape,
+        root,
+        channels,
+        ref,
+        {"tape": tape.name, "rate": 1.0, "get_at_zero_s": 298.0, "source": "synthetic"},
+    )
+    fit = tape_sg.fit(stage, tape, root, anchors)
+    measured = row_plan(tape.name, [2, 4], 5402.0, root=root, maps_root=tmp_path, selected_anchors=anchors)
+    assert measured["channels"]["4"]["knots"][0][1] == pytest.approx(1.38, abs=0.01)
+    assert measured["channels"]["2"]["knots"][0][1] == 0
+    tape.publish_timing(fit, anchors=anchors)
+    save(tmp_path / "heads.json", measured)
+    tape.attach_rows(tmp_path / "heads.json")
+    assert tape.timing()[0]["get_placement"]["segments"][0]["get_equals_output_plus_s"] == pytest.approx(
+        300.0, abs=0.1
+    )
+
+
+def test_selected_channel_evidence(tmp_path):
+    import channelid_shared
+
+    tape, inv = pilot(tmp_path)
+    filename = Path(inv["channels"][0]["path"]).name
+    tape.channel(2, "flutter", {"source": {"path": filename}})
+    tape.channel(
+        2, "transcript", {"identity": {"content_sha256": "input"}, "state": {"sha256": "transcript"}}
+    )
+    evidence = {
+        "head": "HR2U",
+        "recorder": "test",
+        "version": "test",
+        "settings": {},
+        "channels": {"2": {"words": 10, "own_words": 8}},
+        "anchors": {"channel": None, "hits": 0, "share": 0, "hourly": [], "ranking": []},
+        "provenance": {
+            "2": {"source_filename": filename, "content_sha256": "input", "transcript_sha256": "transcript"}
+        },
+    }
+    source = tmp_path / "evidence.json"
+    save(
+        source,
+        {
+            "tape": tape.name,
+            "layout": "reverse-30-irig01-annotation30-odd-early",
+            "tracks": {
+                str(i): {"label": f"LABEL{i}", "position": "test", "sheet": "test"} for i in range(1, 31)
+            },
+            "evidence": evidence,
+            "assessments": {
+                "2": {
+                    "candidates": [{"channel": 29, "p": 0.99}],
+                    "summary": "test",
+                    "callsigns": [],
+                    "evidence": [],
+                }
+            },
+            "model": "fixture",
+        },
+    )
+    channelid_shared.identify_selected(tape, tmp_path / "work", source)
+    assert read(tape.path / "channel-map.json")["channels"]["2"]["true_label"] == "LABEL29"

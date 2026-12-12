@@ -12,6 +12,9 @@ def report_path(root, inv):
 
 
 def aligned_inventory(inv, root):
+    if (Path(root)/'tapes'/inv['tape']/'capture-offsets.json').is_file():
+        from tape_metadata import Tape
+        return Tape(Path(root).parent, inv['tape']).aligned(inv)
     path = report_path(root, inv)
     if not path.is_file():
         raise ValueError(f'Run flutter_alignment.py first; missing {path}')
@@ -51,6 +54,10 @@ def aligned_inventory(inv, root):
             path,raw,report=last,data,supplement
     if report['action'] not in ('reuse','retrace'):
         raise ValueError(f"Unresolved capture timing on {inv['tape']}: {report['unresolved']}")
+    return apply_offsets(inv, report, path, raw)
+
+
+def apply_offsets(inv, report, path, raw):
     rows = []
     for row in inv['channels']:
         delay = report['channels'][str(row['channel'])]['delayed_frames']

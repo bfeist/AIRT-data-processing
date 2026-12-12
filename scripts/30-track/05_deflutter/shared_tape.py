@@ -527,6 +527,11 @@ def load_tape_plan(path):
         stat = Path(row['path']).stat()
         if (stat.st_size, stat.st_mtime_ns) != (row['bytes'], row['mtime_ns']):
             raise ValueError('Original source identity changed since shared planning')
+    return checked_map(path, plan)
+
+
+def checked_map(path, plan):
+    # Archived maps can be inspected without any of the original WAVs.
     for name in ('map', 'selection', 'evidence'):
         spec = plan[name]
         checked_stream(path.parent, spec['file'], spec['sha256'])

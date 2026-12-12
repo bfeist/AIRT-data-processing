@@ -1,5 +1,7 @@
 # Pipeline overview
 
+For new Hansen ZIPs, use the [one-tape runner and portable records](27_portable_tape_metadata.md). The stage defaults below describe the historical Apollo 15 archive.
+
 `D:` means `D:/Apollo_15_30-Track`, `F:` means `F:/Apollo_15_30-Track`, and `P:`
 means `F:/Apollo_15_data/processing`. Run any script with
 `uv run python scripts/run.py <script> ...`. Per-stage storage, including the
@@ -41,7 +43,7 @@ and stops, naming the missing inputs, if it is absent.
 | 07a SG retime fit ([guide](20_2026-11-25_sg_retime_30track.md)) | 06 transcript + retimed SG set → one plan per tape | `D:stage_evidence/retiming` | (plans) |
 | 07i time-code retime ([guide](22_2026-11-26_irig_timecode_retime.md)) | 05b time-code track (+ 07a anchors for the hybrid) → one plan per time-code tape | `D:stage_evidence/retiming/irig` | (plans) |
 | 07b retime | 05b tracks + 06 transcript + 07i plan, else 07a plan → `retimed.wav`, `timed_transcript.tsv`, `transcript_times.tsv` ([transcript GET check](24_2026-11-27_transcript_times.md)) | `D:retimed` | 8 kHz, 32-bit float |
-| 07c/08 final delivery ([guide](05_2026-11-13_speech_normalization.md)) | 07b tracks → residual hum reduction, speech presence EQ and constant speech gain → `normalized.wav` and timed transcripts | `F:final` | **8 kHz, 16-bit PCM, TPDF dither** |
+| 07c/08 final delivery ([guide](05_2026-11-13_speech_normalization.md)) | 07b tracks → residual hum reduction, speech presence EQ and constant speech gain → named delivery WAVs and timed transcripts | `F:final` | **8 kHz, 16-bit PCM, TPDF dither** |
 | 09 IRIG | originals CH01–CH04 → IRIG decodes | `D:irig_search` | (reports) |
 | 10 channel ID ([guide](25_2026-11-29_channel_identification.md)) | 06 transcripts + GLM + time code + 07a head rows → per-tape channel maps and final WAV lookup | `D:channel_id/shared-v2`, `F:final/tape_channel_key.tsv` | (maps, labels) |
 

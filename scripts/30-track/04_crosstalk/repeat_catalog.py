@@ -104,6 +104,14 @@ def compile_channel(report, ch, output):
         gap = np.median(saved['main_tracking']['donor_minus_target_seconds'])-np.median(
             saved['echo_tracking']['donor_minus_target_seconds'])
         reserved.append((round((a-gap-.04)*8000), round((b-gap+.04)*8000)))
+    reviews = selected_reviews(spec, ch, events, chosen, reserved)
+    payload = dict(tape=spec['tape'], channel=ch, bindings=bindings, counts=data['counts'], reviews=reviews)
+    directions = {key:chosen} if chosen else {}
+    write_catalog(output, payload, directions, historical)
+
+
+def selected_reviews(spec, ch, events, chosen, reserved):
+    entries = {r['row']['channel']: r for r in spec['channels']}
     reviews = []
     if chosen:
         direction = chosen['remove']
@@ -133,8 +141,11 @@ def compile_channel(report, ch, output):
             if 'alignment' in spec:
                 review['donor_center_shift_frames'] = shift
             reviews.append(review)
-    payload = dict(tape=spec['tape'], channel=ch, bindings=bindings, counts=data['counts'], reviews=reviews)
-    directions = {key:chosen} if chosen else {}
+    return reviews
+
+
+def write_catalog(output, payload, directions, historical):
+    bindings = payload['bindings']
     if output.exists():
         if (json.loads((output/'reviews.json').read_bytes()) != payload
                 or json.loads((output/'directions.json').read_bytes()) != directions):

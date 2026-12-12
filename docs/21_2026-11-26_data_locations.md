@@ -1,5 +1,7 @@
 # Where each stage's data is stored
 
+For new Hansen ZIPs, use the [one-tape runner and portable records](27_portable_tape_metadata.md). The stage defaults below describe the historical Apollo 15 archive.
+
 Inventory of 2026-11-26. Large stage outputs are on the external data drives, laid out
 by stage. The checkout holds code, small committed catalogs, and a few path-bound
 evidence folders that saved records or hash-bound code name by exact path. Those
@@ -19,7 +21,7 @@ and audio formats, see the [pipeline overview](00_pipeline_overview.md).
 | 06 transcribe        | `D:/…/timing_transcripts`                                                                  | `D:/…/stage_evidence/timing_transcription` (sessions, hash cache)                                                                                                                     |
 | 07a SG retime fit    | `D:/…/stage_evidence/retiming` (`sg_reference`, `<tape>/sg_anchors`, `sg_quindar`, `sg_fit`) | repo `MISSION_DATA/15/catalog/sg_drift`, repo `research/readme_figures/inventory.json` (both hash-bound in `sg_inputs.py`) and the SG data below                                                    |
 | 07b retime           | `D:/…/retimed/<tape>/CHnn/` (`retimed.wav`, `timed_transcript.tsv`, `transcript_times.tsv`) | the 07a plan                                                                                                                                                                          |
-| 07c/08 final delivery | `F:/…/final/<tape>/CHnn/normalized.wav`                                               | -                                                                                                                                                                                     |
+| 07c/08 final delivery | `F:/…/final/<tape>/CHnn/<tape>_<mapped-track>_<label>_origCHnn.wav`                    | -                                                                                                                                                                                     |
 | 09 IRIG              | `D:/…/irig_search`, `D:/…/carrier_survey_v2` (defaults; not run in this archive)           | -                                                                                                                                                                                     |
 
 `D:/…/_to_delete` and `F:/Apollo_15_30-Track/_to_delete` hold retired editions

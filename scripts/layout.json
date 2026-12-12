@@ -1,4 +1,7 @@
 {
+  "tape_metadata.py": "30-track/tape_metadata.py",
+  "tape_sg.py": "30-track/07_retime/tape_sg.py",
+  "one_tape.py": "30-track/one_tape.py",
   "01_concatenate.py": "30-track/01_ingest/01_concatenate.py",
   "01a_zip_originals.py": "30-track/01_ingest/01a_zip_originals.py",
   "02_align_capture.py": "30-track/02_alignment/02_align_capture.py",

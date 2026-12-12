@@ -1314,7 +1314,7 @@ current editions.
 | `F:/Apollo_15_data/processing/sg_nara/`       | NARA IRIG surveys, alignment, maps and respeeded WAVs          |
 | `retimed/<tape>/CHnn/`                        | Stage-07b `retimed.wav`, `retime.json`, `timed_transcript.tsv`, `transcript_times.tsv`; `retimed/<tape>/head_rows.json` |
 | `retimed/.queue/`, `retimed/.logs/`           | Two-host tape queue (claims, done, failed, `hosts/<host>.json` status, `stop`) and coordinator logs |
-| `F:/…/final/<tape>/CHnn/`                     | Stage-08 `normalized.wav` (8 kHz, 16-bit), `normalization.json` |
+| `F:/…/final/<tape>/CHnn/`                     | Stage-08 `<tape>_<mapped-track>_<label>_origCHnn.wav` (8 kHz, 16-bit), `normalization.json` |
 
 Recordings and outputs are not distributed with the source. `reports/`, `runs/` and
 `archive/` are local, ignored artifacts. [Data locations](../../docs/21_2026-11-26_data_locations.md)

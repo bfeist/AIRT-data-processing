@@ -111,7 +111,7 @@ def _decode_job(args):
                review_sha256=row['review_sha256'], origin_s=row['origin_s'], decoded_s=round(total, 3),
                seconds=round(time.monotonic() - t0, 1), candidates=len(frames), strict=len(strict),
                time_domain='canonical tape seconds = origin_s + 05b file seconds (Pr leading edge)',
-               clock_basis='seconds since 1971-01-01 00:00 GMT (IRIG day 1 = Jan 1)',
+               clock_basis='seconds since Jan 1 00:00 GMT of the mission year (IRIG day 1 = Jan 1)',
                columns=['t_canonical_s', 'clock_s', 'quality'],
                frames=[[round(row['origin_s'] + f.t, 5), f.clock, round(f.quality, 3)] for f in strict])
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -306,7 +306,7 @@ def latest_anchors(tape, root=RETIMING_ROOT):
     return max(found, key=lambda p: p.stat().st_mtime) if found else None
 
 
-def hybrid_fit(tape, curve: IrigCurve, anchors: Path, duration, root=RETIMING_ROOT, log=print):
+def hybrid_fit(tape, curve: IrigCurve, anchors: Path, duration, root=RETIMING_ROOT, log=print, launch=None):
     """SG curve fitted with time-code positions; returns (Curve, b_irig, details)."""
     import sg_stage
     ev, manifest, used = sg_stage.tape_evidence(tape, anchors)
@@ -314,7 +314,7 @@ def hybrid_fit(tape, curve: IrigCurve, anchors: Path, duration, root=RETIMING_RO
         return None, None, dict(status='no SG curve', anchors=anchors.name)
     ref = read_json(Path(root) / 'sg_reference' / manifest['reference'] / 'manifest.json')
     bprior = sg_stage.bprior_of(ref['segments'])
-    launch = _nara()[1].RANGE_ZERO_S
+    launch = _nara()[1].RANGE_ZERO_S if launch is None else launch
     # The time code is on the earlier head row, which is the real-time row the 07a anchors are
     # placed on (docs/23): its GET applies to that row with no offset. What SG events show against
     # it is the IA reel offset (fitted as b_k) and is kept as a diagnostic only.
@@ -416,9 +416,9 @@ def hermite(x, x0, x1, y0, y1, d0, d1):
     return v, dv
 
 
-def build_rate(curve: IrigCurve, duration, sg=None, b_irig=0.0):
+def build_rate(curve: IrigCurve, duration, sg=None, b_irig=0.0, launch=None):
     """Rate dGET/dt on the grid and a per-grid label of where it came from."""
-    launch = _nara()[1].RANGE_ZERO_S
+    launch = _nara()[1].RANGE_ZERO_S if launch is None else launch
     grid = np.unique(np.r_[np.arange(0.0, duration, GRID_S), duration])
     rate = np.full(len(grid), np.nan)
     source = np.full(len(grid), 'hold', dtype=object)
@@ -468,9 +468,9 @@ def build_rate(curve: IrigCurve, duration, sg=None, b_irig=0.0):
     return grid, rate, source
 
 
-def placement(curve: IrigCurve, grid, output, duration):
+def placement(curve: IrigCurve, grid, output, duration, launch=None):
     """Segment table: GET = output + get_equals_output_plus_s (time-code track)."""
-    launch = _nara()[1].RANGE_ZERO_S
+    launch = _nara()[1].RANGE_ZERO_S if launch is None else launch
     cuts = cut_points(curve)
     bounds = [0.0, *cuts, float(duration)]
     rows = []
@@ -488,7 +488,7 @@ def placement(curve: IrigCurve, grid, output, duration):
 
 
 # ------------------------------------------------------------------------- plan
-def fit_tape(tape, root=RETIMING_ROOT, use_sg=True, log=print):
+def fit_tape(tape, root=RETIMING_ROOT, use_sg=True, log=print, *, channels=None, launch=None, selected_anchors=None):
     """Build (or reuse) the 07i plan of ``tape``. Returns the plan path or None when there is no time code."""
     import sg_stage
     irig_root = Path(root) / 'irig'
@@ -496,17 +496,23 @@ def fit_tape(tape, root=RETIMING_ROOT, use_sg=True, log=print):
     if track is None:
         log(f'{tape}: no time code on decoded channels {[r["channel"] for r in recs]}; use 07a')
         return None
-    channels = tape_channels(tape)
+    if launch is not None and use_sg and selected_anchors is None:
+        raise ValueError('Use a mission-qualified hybrid fit for SG references')
+    if launch is None and not tape.startswith('A15_'):
+        raise ValueError('Explicit mission range zero required')
+    launch = _nara()[1].RANGE_ZERO_S if launch is None else launch
+    channels = tape_channels(tape) if channels is None else channels
     by_ch = {c['channel']: c for c in channels}
     row = by_ch.get(track['channel'])
     if row is None or decode_current(decode_path(tape, track['channel'], irig_root), row) is None:
         raise ValueError(f'{tape}: time-code decode of CH{track["channel"]:02d} is stale; run decode')
-    anchors = latest_anchors(tape, root) if use_sg else None
+    anchors = selected_anchors or (latest_anchors(tape, root) if use_sg else None)
     payload = dict(version=PLAN_VERSION, tape=tape, code=code_sha(), decode=sha256_file(decode_path(tape, track['channel'], irig_root)),
                    channels=[(c['channel'], c['review_sha256'], c['origin_s']) for c in channels],
                    anchors=anchors.name if anchors else None,
                    settings=dict(bridge_s=BRIDGE_S, sample_s=SAMPLE_S, sigma_s=IRIG_SIGMA_S,
                                  offset_prior_s=IRIG_OFFSET_PRIOR_S, tail_decay_s=TAIL_DECAY_S, min_strict=MIN_STRICT))
+    payload['range_zero_s'] = launch
     name = sg_stage.edition_name('fit', payload, True)
     folder = irig_root / tape / name
     if sg_stage.complete(folder):
@@ -519,17 +525,17 @@ def fit_tape(tape, root=RETIMING_ROOT, use_sg=True, log=print):
         duration = max(c['origin_s'] + c['duration_s'] for c in channels)
         sg, b_irig, hybrid = (None, None, dict(status='no complete 07a anchors edition'))
         if anchors is not None:
-            sg, b_irig, hybrid = hybrid_fit(tape, curve, anchors, duration, root, log)
-        grid, rate, source = build_rate(curve, duration, sg, b_irig or 0.0)
+            sg, b_irig, hybrid = hybrid_fit(tape, curve, anchors, duration, root, log, launch)
+        grid, rate, source = build_rate(curve, duration, sg, b_irig or 0.0, launch)
         if not np.isfinite(rate).all() or rate.min() <= 0:
             raise ValueError(f'{tape}: invalid rate')
         output = np.r_[0.0, np.cumsum((rate[1:] + rate[:-1]) / 2 * np.diff(grid))]
-        segs = placement(curve, grid, output, duration)
+        segs = placement(curve, grid, output, duration, launch)
         for s in segs:
             s['timecode_track_get_equals_output_plus_s'] = s['get_equals_output_plus_s']
         shares = {k: float(np.sum(source == k) / len(source)) for k in ('timecode', 'bridge', 'hybrid_gap', 'hybrid_tail', 'hold')}
         np.savez_compressed(tmp / 'timing_map.npz', input_seconds=grid, output_seconds=output, recorded_speed_ratio=rate)
-        anchors_out = [dict(input_seconds=float(x), get_s=float(curve.gmt(k, x) - _nara()[1].RANGE_ZERO_S), kind='irig')
+        anchors_out = [dict(input_seconds=float(x), get_s=float(curve.gmt(k, x) - launch), kind='irig')
                        for k, s in enumerate(curve.segments) for a, b in s['covered'] for x in np.arange(a, b, SAMPLE_S)]
         support = dict(timecode_share=shares['timecode'], sources=shares,
                        covered_intervals_s=[iv for s in curve.segments for iv in s['covered']],
@@ -617,6 +623,10 @@ def irig_plan(tape, fit=None, root=RETIMING_ROOT):
 def timecode_positions(tape, root=IRIG_ROOT, step=SAMPLE_S):
     """Time-code positions for the 07a joint fit: (tape seconds, GET, recorder cuts) on the
     earlier (real-time) row, every ``step`` seconds inside covered spans; None without time code."""
+    # This helper serves the historical joint fit only. Production hybrid fits
+    # add their own measured positions with an explicit mission range zero.
+    if not tape.startswith('A15_') and root == IRIG_ROOT:
+        return None
     track, _ = timecode_track(tape, root)
     if track is None:
         return None

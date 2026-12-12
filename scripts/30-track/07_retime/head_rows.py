@@ -78,13 +78,13 @@ def _map_parity(tape, root):
 
 
 def row_plan(tape, channels, duration, timecode_channel=None, root=RETIMING_ROOT, maps_root=CHANNEL_MAPS,
-             *, reviewed=False):
+             *, reviewed=False, selected_anchors=None):
     """Per delivered channel: the row in every interval, its basis, and the shift knots.
 
     ``channels``: delivered channel numbers present on the tape. Returns a JSON-ready dict;
     ``channels[d]['knots']`` is [[canonical tape s, seconds to move earlier], ...] (piecewise
     linear, constant beyond the ends)."""
-    anchors = current_anchors(tape, root)
+    anchors = selected_anchors or current_anchors(tape, root)
     n_int = int(math.ceil(duration / INTERVAL_S))
     rows = {d: [None] * n_int for d in channels}
     basis = {d: [None] * n_int for d in channels}

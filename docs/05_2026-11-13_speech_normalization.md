@@ -1,6 +1,6 @@
 # Combined 07c/08 final delivery
 
-The final stage reads the active 07b channels, reduces residual historical hum, lifts presence on muffled speech, and measures one constant speech gain on the cleaned audio. Each delivered channel is a mono **8,000 Hz, 16-bit PCM WAV**. Find it at `F:/Apollo_15_30-Track/final/<tape>/CHnn/normalized.wav`, alongside `normalization.json` and the timing transcripts. The 07b WAV remains the timing master.
+The final stage reads the active 07b channels, reduces residual historical hum, lifts presence on muffled speech, and measures one constant speech gain on the cleaned audio. Each delivered channel is a mono **8,000 Hz, 16-bit PCM WAV**. The filename carries the tape ID, stage-10 mapped track and label, and original channel folder. For example, `F:/Apollo_15_30-Track/final/A15_T510075/CH17/A15_T510075_CH15_CAPCOM_RT_origCH17.wav`. Channels without an assigned track use `<tape>_unmapped_origCHnn.wav`. `normalization.json` and the timing transcripts are beside the WAV. The 07b WAV remains the timing master.
 
 The final root contains `tape_channel_key.tsv`, one row per published WAV. Each row identifies the tape's recorder/head, the delivered folder and original filename label, and the recorded track and channel name assigned by stage 10. Archive renders refresh the key on completion. See [channel identification and the final tape key](25_2026-11-29_channel_identification.md).
 
@@ -144,7 +144,7 @@ behavior is also unchanged.
 ## Delivery format
 
 Stage 08 writes the only final copy: **8,000 Hz, 16-bit PCM WAV**
-(`normalized.wav`). The earlier stages keep their 32-bit float working files.
+under its delivery filename. The earlier stages keep their 32-bit float working files.
 The source tapes are 8 kHz, so no full-rate or high-bit-depth final copy is kept.
 
 1. **Resampling.** An input that is not at 8 kHz is first resampled with

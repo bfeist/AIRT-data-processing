@@ -54,9 +54,9 @@ def anchors_edition(tape, root=RETIMING):
     return max(found)[2] if found else None
 
 
-def rows(tape, root=RETIMING):
+def rows(tape, root=RETIMING, *, anchors=None):
     """{delivered: dict(row 'E'/'L', share, intervals, sequence, changes)} from the 07a stagger."""
-    ed = anchors_edition(tape, root)
+    ed = anchors or anchors_edition(tape, root)
     if ed is None:
         return {}, None
     manifest = json.loads((ed / 'manifest.json').read_text(encoding='utf-8'))

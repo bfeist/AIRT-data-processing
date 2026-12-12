@@ -1,7 +1,7 @@
 """Finalize 07b channels with residual hum reduction, speech clarity EQ and one speech gain.
 
 Run --all-tapes --all-channels on Proprius for the two-host queue, or --dashboard to watch it.
-The only delivery WAV per channel is normalized.wav (mono 8000 Hz PCM_16) under F:/Apollo_15_30-Track/final.
+Delivery WAVs are named with the tape, mapped channel and original folder under F:/Apollo_15_30-Track/final.
 """
 import sys
 from pathlib import Path
@@ -17,7 +17,7 @@ import re
 import time
 
 import final_delivery
-from final_channel_key import publish_key
+from final_channel_key import delivery_name, load_tape_map, publish_key
 from head_rows import CHANNEL_MAPS
 import retime_cluster as cluster
 from retime_dashboard import Dashboard
@@ -55,14 +55,16 @@ def prepare_tape(tape, args, log=print):
     folders = sorted((args.input_root / tape).glob('CH[0-9][0-9]'))
     if not folders:
         raise ValueError(f'No retimed channels for {tape}')
-    return None, [(folder / 'retimed.wav', args.output_root / tape / folder.name, args.options)
+    channel_map = load_tape_map(tape, args.maps)
+    return None, [(folder / 'retimed.wav', args.output_root / tape / folder.name,
+                   dict(args.options, output_name=delivery_name(channel_map, folder.name)))
                   for folder in folders]
 
 
 def archive(args):
     if args.tapes:
         names = args.tapes.split(',')
-        if not all(re.fullmatch(r'A15_T[0-9]+', t) for t in names):
+        if not all(re.fullmatch(r'(?:A|GT?)[0-9]+_T[0-9]+', t) for t in names):
             raise ValueError('--tapes requires comma-separated canonical tape names')
     else:
         names = cluster.tapes_of(args)
@@ -93,7 +95,7 @@ def archive(args):
                     (queue.root / (tape + '.done')).unlink()
         result = cluster.run(args, prepare_tape, TAPE_DATA, **stream)
         if result == 0:
-            print(publish_key(args.output_root, CHANNEL_MAPS))
+            print(publish_key(args.output_root, args.maps))
         return result
 
 
@@ -101,6 +103,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--input', type=Path, help='One mono WAV or completed channel folder')
     p.add_argument('--output', type=Path, help='New destination for one channel')
+    p.add_argument('--maps', type=Path, default=CHANNEL_MAPS)
     p.add_argument('--input-root', type=Path, default=DEFAULT_RETIMED_ROOT, help='Retimed channels (07b); or the 05b root')
     p.add_argument('--output-root', type=Path, default=DEFAULT_NORMALIZED_ROOT)
     tapes = p.add_mutually_exclusive_group()
@@ -145,7 +148,7 @@ def main(argv=None):
             if args.output:
                 p.error('Batch output uses --output-root')
             # Older comparison commands can still normalize an explicit 05b archive.
-            if args.queue_worker or args.tapes or not any(args.input_root.glob('A15_T*/CH*/deflutter.wav')):
+            if args.queue_worker or args.tapes or not any(args.input_root.glob('[AG]*_T[0-9]*/CH*/deflutter.wav')):
                 return archive(args)
         if args.queue_worker or args.tapes:
             p.error('--queue-worker and --tapes require the all-tape archive render')
@@ -164,7 +167,7 @@ def main(argv=None):
                 p.error('Batch output uses --output-root')
             if args.exclude_tape and not args.all_tapes:
                 p.error('--exclude-tape requires --all-tapes')
-            folders = sorted(args.input_root.glob('A15_T*')) if args.all_tapes else [args.input_root/args.tape]
+            folders = sorted(args.input_root.glob('[AG]*_T[0-9]*')) if args.all_tapes else [args.input_root/args.tape]
             jobs = []
             for folder in folders:
                 if folder.name in args.exclude_tape:
@@ -175,10 +178,16 @@ def main(argv=None):
             if not jobs:
                 raise ValueError('No input channels found')
         failures = []
+        maps = {}
         for source, output, complete in jobs:
             try:
                 source, timing = resolve_source(source, complete)
                 options = dict(args.options, timing_only=args.timing_only or timing)
+                tape, folder = source.parent.parent.name, source.parent.name
+                if re.fullmatch(r'(?:A|GT?)[0-9]+_T[0-9]+', tape) and re.fullmatch(r'CH[0-9]{2}', folder):
+                    if tape not in maps:
+                        maps[tape] = load_tape_map(tape, args.maps)
+                    options['output_name'] = delivery_name(maps[tape], folder)
                 result = final_delivery.finalize(source, output, **options, dry_run=args.dry_run, scratch=args.scratch)
                 analysis = result['analysis']
                 print(json.dumps(dict(source=str(source), output=str(output), status=result['status'],
@@ -191,7 +200,7 @@ def main(argv=None):
         if failures:
             raise ValueError('; '.join(failures))
         if not (args.input or args.output or args.dry_run):
-            print(publish_key(args.output_root, CHANNEL_MAPS))
+            print(publish_key(args.output_root, args.maps))
         return 0
     except (OSError, ValueError, RuntimeError, KeyError, TypeError) as error:
         p.error(str(error))

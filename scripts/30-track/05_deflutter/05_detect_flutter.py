@@ -28,7 +28,7 @@ from capture_highband import check as audit
 def tape_folders(args):
     root = Path(args.originals)
     if args.all_tapes:
-        folders = sorted(p for p in root.glob('A15_T*') if p.is_dir() and p.name not in args.exclude_tape)
+        folders = sorted(p for p in root.glob('[AG]*_T[0-9]*') if p.is_dir() and p.name not in args.exclude_tape)
     elif args.tape:
         folders = [root/tape for tape in args.tape]
     else:

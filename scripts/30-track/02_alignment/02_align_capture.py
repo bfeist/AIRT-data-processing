@@ -14,12 +14,13 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--originals', type=Path, default=ORIGINALS)
     p.add_argument('--alignment-root', type=Path, default=ROOT)
+    p.add_argument('--metadata-root', type=Path)
     selection = p.add_mutually_exclusive_group(required=True)
     selection.add_argument('--tape', action='append')
     selection.add_argument('--all-tapes', action='store_true')
     p.add_argument('--exclude-tape', action='append', default=[])
     args = p.parse_args()
-    folders = sorted(args.originals.glob('A15_T*')) if args.all_tapes else [args.originals/t for t in args.tape]
+    folders = sorted(args.originals.glob('[AG]*_T[0-9]*')) if args.all_tapes else [args.originals/t for t in args.tape]
     if not folders:
         p.error('No original tapes found')
     held = []
@@ -27,6 +28,10 @@ def main():
         if folder.name in args.exclude_tape:
             continue
         path, report = check(folder,args.alignment_root)
+        if args.metadata_root:
+            from tape_metadata import Tape
+            from flutter_planning import inventory
+            Tape(args.metadata_root, folder.name).capture(inventory(folder), report)
         print(f"{folder.name} {report['action']} {path}",flush=True)
         if report['action']=='review':
             held.append((folder.name,report['unresolved']))

@@ -90,16 +90,20 @@ def load(root: Path, tape: str):
         answers[int(d)] = rec['parsed']
         model = rec['model']
     irig = cin.tape_irig(root, tape)
+    measured, edition = crow.rows(tape)
+    return combine(tape, ev, answers, model, irig, measured, edition,
+                   carrier_table(root, tape, irig, answers))
+
+
+def combine(tape, ev, answers, model, irig, measured, edition, carriers):
     lp, notes = cv.emissions(answers, ev, irig)
     # physical evidence (docs/23): measured head row -> parity of the true track; no 1 kHz carrier -> not CH01
-    measured, edition = crow.rows(tape)
     for d in lp:
         info = measured.get(d)
         if info and info['intervals'] >= crow.MIN_INTERVALS:
             lp[d] = lp[d] + crow.row_logp(info)
             notes[d] = (notes.get(d, '') + f" row {info['row']} {info['sequence']}"
                         + (' (row changes along the tape)' if info['changes'] else '')).strip()
-    carriers = carrier_table(root, tape, irig, lp)
     for d, db in carriers.items():
         if db is None or d not in lp:
             continue
@@ -415,6 +419,53 @@ def main(argv=None):
                     if sh['review'] else ''))
     con.print(t2)
     print(f'Wrote {Path(args.root) / OUT_NAME}')
+
+
+def identify_selected(tape, work, path):
+    """Use the v2 per-tape solver only for explicitly confirmed recorder conventions."""
+    from tape_metadata import read, put, encoded, digest
+    data = read(path)
+    if data['tape'] != tape.name or data['layout'] != 'reverse-30-irig01-annotation30-odd-early':
+        raise ValueError('Supply reviewed assignments for an unqualified recorder layout')
+    tracks = {int(k):v for k,v in data['tracks'].items()}
+    if set(tracks) != set(range(1,31)):
+        raise ValueError('Supply the recorder track sheet')
+    ev = data['evidence']
+    answers = {int(k):v for k,v in data['assessments'].items()}
+    if not answers or set(answers) != set(map(int,ev['channels'])):
+        raise ValueError('Need one assessment per delivered channel')
+    for ch in answers:
+        directory = tape.path/f'channels/CH{ch:02d}'
+        transcript = read(directory/'transcript.json')
+        source = ev['provenance'][str(ch)]
+        if (source['content_sha256'] != transcript['identity']['content_sha256']
+                or source['transcript_sha256'] != transcript['state']['sha256']
+                or source['source_filename'] != read(directory/'flutter.json')['source']['path']):
+            raise ValueError('Channel identification evidence differs from selected transcript')
+    anchors = tape.path/'timing/anchors'
+    measured, edition = crow.rows(tape.name,anchors=anchors) if anchors.exists() else ({},None)
+    irig = data.get('irig')
+    decoded = cv.irig_anchor(irig)
+    carriers = {d:crow.carrier(tape.name,d,root=work/'defluttered_shared')
+                for d in (28,29,30) if d in answers and d != decoded}
+    item = combine(tape.name,ev,answers,data['model'],irig,measured,edition,carriers)
+    sets = missing_sets()
+    item['S'] = tape_table(item,sets)
+    group = group_fit([item],sets)
+    solved = solve_tape(item,sets,group,tracks)
+    solution = as_solution(item,solved,'tape',tape.name,group,sets)
+    result = cr.tape_map(tape.name,ev,answers,solution,data['model'],tracks=tracks)
+    result.update(version=SHARED_VERSION,shared=solution['shared'],carrier_db=carriers,
+                  input_sha256=digest(path),row_measurements=measured)
+    maps = work/'maps'
+    dest = maps/(tape.name+'.json')
+    if dest.exists():
+        result['created'] = read(dest)['created']
+    put(dest, encoded(result))
+    with tape.update():
+        put(tape.base/'shared/channel-identification'/(ev['head']+'.json'),
+            encoded(dict(layout=data['layout'],tracks=data['tracks'])))
+    tape.mapping(maps)
 
 
 if __name__ == '__main__':

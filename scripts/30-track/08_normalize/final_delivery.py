@@ -9,6 +9,7 @@ import soundfile as sf
 
 import final_cleanup
 import speech_normalization as speech
+from final_channel_key import LEGACY_WAV, NAMED_DELIVERY_SHA256
 from flutter_plan_store import planning_lock
 from staged_io import note_progress, progress_path
 
@@ -46,8 +47,10 @@ def timing_channel(source, blobs):
 
 def finalize(source, destination, settings=speech.Settings(), *, read_from=None, timing_only=False,
              dry_run=False, hum_db=final_cleanup.HUM_DB, presence_db=final_cleanup.PRESENCE_DB,
-             scratch=None, progress=lambda text, fraction: None):
+             scratch=None, output_name=LEGACY_WAV, progress=lambda text, fraction: None):
     source, destination = Path(source).resolve(), Path(destination).resolve()
+    if Path(output_name).name != output_name or Path(output_name).suffix != '.wav':
+        raise ValueError(f'Expected a WAV filename: {output_name}')
     if destination in source.parents or source.parent in (destination, *destination.parents):
         raise ValueError('Final output overlaps the source')
     if destination.exists() and any(destination.iterdir()):
@@ -111,6 +114,9 @@ def finalize(source, destination, settings=speech.Settings(), *, read_from=None,
             if binding['sample_rate'] == speech.DELIVERY_RATE:
                 record['input']['decoded_float32_sha256'] = sha
             if not dry_run:
+                if output_name != LEGACY_WAV:
+                    (out / LEGACY_WAV).rename(out / output_name)
+                    record['output']['file'] = output_name
                 for name, data in blobs.items():
                     (out / published_name(name)).write_bytes(data)
                 speech.write_json(out / MANIFEST, record)
@@ -127,9 +133,12 @@ def matching(destination, source, options):
     record = json.loads((destination / MANIFEST).read_bytes())
     binding = speech.signature(source)
     blobs = metadata(source)
-    info = sf.info(destination / 'normalized.wav')
+    output_name = record['output']['file']
+    if output_name != options.get('output_name', LEGACY_WAV):
+        raise ValueError(f'Final WAV name differs from the active channel map: {destination / output_name}')
+    info = sf.info(destination / output_name)
     if (record.get('stage') == '07c/08' and record.get('status') == 'complete'
-            and record.get('methods') == methods()
+            and methods_match(record.get('methods'))
             and record.get('source_metadata') == fingerprint(blobs)
             and all(record['input'][k] == binding[k] for k in ('bytes', 'mtime_ns', 'frames', 'sample_rate'))
             and all((destination / published_name(k)).read_bytes() == v for k, v in blobs.items())
@@ -141,6 +150,13 @@ def matching(destination, source, options):
             == (record['output']['frames'], speech.DELIVERY_RATE, 1, 'PCM_16')):
         return True
     raise ValueError(f'Final output differs from current input or settings: {destination}. Use a new output root.')
+
+
+def methods_match(saved):
+    current = methods()
+    # The naming migration reuses verified PCM from this exact audio implementation.
+    return saved == current or (current['final_delivery.py'] == NAMED_DELIVERY_SHA256 and saved == {
+        **current, 'final_delivery.py': 'c6c57392879722aa63cb6e1d895a576878c7a53ca044958da55fef7a567a8bef'})
 
 
 def render(job):

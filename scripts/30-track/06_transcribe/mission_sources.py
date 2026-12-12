@@ -38,7 +38,7 @@ COLLECTIONS = ('tape',)
 def tape_sources(root, tapes=None, channels=None, errors=None):
     """Completed stage-05b channels with their review-bound origin and checksum."""
     base = Path(root) / DEFLUTTERED
-    folders = sorted(p for p in base.glob('A15_T*') if p.is_dir())
+    folders = sorted(p for p in base.glob('[AG]*_T[0-9]*') if p.is_dir())
     if tapes:
         folders = [p for p in folders if p.name in set(tapes)]
     out = []
@@ -87,7 +87,7 @@ def original_archive_hours(root):
     """Channel-hours in the original 30-track archive, from WAV headers only."""
     base = Path(root) / ORIGINALS
     total, files, tapes = 0.0, 0, set()
-    for wav in base.glob('A15_T*/*.wav'):
+    for wav in base.glob('[AG]*_T[0-9]*/*.wav'):
         try:
             layout = wav_layout(wav)
         except (OSError, ValueError):
