@@ -71,7 +71,7 @@ def _cell(value):
     return str(value).replace('\t', ' ').replace('\n', ' ')
 
 
-def write_timed_transcript(destination, source, progress=print, store=STORES['tape'], *, selected=None):
+def write_timed_transcript(destination, source, progress=print, store=STORES['tape'], *, selected=None, compare=True):
     """Write (or verify and reuse) ``timed_transcript.tsv/.json`` for one completed 07b channel."""
     destination, source = Path(destination), Path(source)
     record_path, review_path = destination/'retime.json', source.parent/'review.json'
@@ -112,7 +112,8 @@ def write_timed_transcript(destination, source, progress=print, store=STORES['ta
         if old.get('inputs') != inputs or not tsv.is_file() or sha256_file(tsv) != old.get('tsv_sha256'):
             raise ValueError(f'{destination}: the timed transcript inputs changed; write 07b to a new retimed root')
         progress(f'{destination}: reusing verified timed transcript')
-        check_times(destination, progress)
+        if compare:
+            check_times(destination, progress)
         return old
 
     rate = float(source_record['sample_rate'])
@@ -121,6 +122,9 @@ def write_timed_transcript(destination, source, progress=print, store=STORES['ta
     origin_out = float((record.get('shared_plan') or {}).get('output_start_seconds', 0.0))
     origin_in = float(source_record['canonical_origin_s'])
     segments, rule = get_rule(record)
+    synchronized = json.loads(review_path.read_bytes()).get('irig_frame_anchored')
+    if synchronized and (not segments or len(segments) != 1):
+        raise ValueError('Synchronized IRIG needs a single verified GET placement')
     knots = ((record.get('shared_plan') or {}).get('head_row_shift') or {}).get('knots')
 
     def place(frame):
@@ -130,7 +134,10 @@ def write_timed_transcript(destination, source, progress=print, store=STORES['ta
         out = float(np.interp(local, local_in, local_out))
         tape = origin_out+out
         get = None
-        if segments:
+        if synchronized:
+            # The local 07b map and output origin already include the stagger.
+            get = tape + segments[0]['get_equals_output_plus_s']
+        elif segments:
             canonical = origin_in+local
             if knots:  # the real-time (earlier-row) tape position of a later-row channel
                 from head_rows import shift_at
@@ -168,7 +175,8 @@ def write_timed_transcript(destination, source, progress=print, store=STORES['ta
     pending.write_text(json.dumps(out, indent=1, allow_nan=False)+'\n', encoding='utf-8', newline='\n')
     pending.replace(meta)
     progress(f"{destination}: timed transcript, {counts['segments']:,} segments, {counts['words']:,} words")
-    check_times(destination, progress)
+    if compare:
+        check_times(destination, progress)
     return out
 
 

@@ -411,3 +411,77 @@ def test_selected_channel_evidence(tmp_path):
     )
     channelid_shared.identify_selected(tape, tmp_path / "work", source)
     assert read(tape.path / "channel-map.json")["channels"]["2"]["true_label"] == "LABEL29"
+
+
+def test_irig_priority_and_coverage():
+    from one_tape import irig_order
+
+    for start in (1, 2):
+        channels = [{"channel": d} for d in range(30, start - 1, -1)]
+        assert [r["channel"] for r in irig_order(channels)] == [
+            *range(start, 4), 30, 29, 28, *range(4, 28)
+        ]
+
+
+@pytest.mark.parametrize("hit,coverage,expected", [
+    (1, "continuous", [1]),
+    (30, "partial", [1, 2, 3, 30, 29, 28]),
+    (3, "partial", [1, 2, 3, 4, 5]),
+    (None, "absent", [1, 2, 3, 30, 29, 28, *range(4, 28)]),
+])
+def test_adaptive_irig(monkeypatch, tmp_path, hit, coverage, expected):
+    import one_tape
+
+    monkeypatch.setattr(one_tape, "_decode", lambda row, *args: row["channel"])
+    monkeypatch.setattr(one_tape, "irig_coverage", lambda ch, *args: coverage if ch == hit else "absent")
+    items = [dict(channel=i, origin_s=0, duration_s=8000) for i in range(1, 31)]
+    assert list(one_tape.scan_irig(Tape(tmp_path, "A7_T121"), tmp_path, items)) == expected
+
+
+def test_frame_clock_overrides_recorded_duration():
+    from irig_motion import synchronize
+
+    t = np.arange(0, 220, .005)
+    ticks = np.arange(181.)
+    at = 10 + ticks * 1.01 + np.maximum(0, ticks - 100) * .006
+    speed = .01 * np.sin(2*np.pi*t*3)
+    data, _, edges = synchronize(t, speed, np.ones(len(t), bool), at, ticks, 220.)
+    assert edges["lead_rate"] == pytest.approx(1/1.01)
+    assert edges["tail_rate"] == pytest.approx(1/1.016)
+    np.testing.assert_allclose(np.interp(at, data[:, 0], data[:, 1]), ticks + 10/1.01, atol=1e-9)
+    assert data[-1, 1] == pytest.approx(10/1.01 + 180 + (220-at[-1])/1.016)
+    assert np.all(np.diff(data[:, 1]) > 0)
+    with pytest.raises(ValueError, match="discontinuity"):
+        synchronize(t, speed, np.ones(len(t), bool), at[[0, 120, 180]], ticks[[0, 120, 180]], 220.)
+
+
+def test_irig_render_changes_duration(tmp_path):
+    from shared_render import render_shared_channel
+    from shared_tape import load_tape_plan
+
+    tape, inv = pilot(tmp_path)
+    work = tmp_path / "work"
+    aligned = tape.aligned(inv)
+    denoise(tape, work, inv)
+    crosstalk(tape, work, inv, aligned)
+    folder = work / "shorter"
+    synthetic_map(folder, aligned)
+    path = folder / "plan.json"
+    plan = read(path)
+    array = np.load(folder / "tape_map.npy")
+    array[:, 1] *= .98
+    array[:, 2] = -.02
+    array[:, 3] = 1.
+    np.save(folder / "tape_map.npy", array)
+    plan["qualification_method"] = "irig-b-frame-anchored-v2"
+    plan["map"].update(frame_anchored=True, duration_anchored=False,
+                       output_duration_seconds=24*.98, sha256=digest(folder / "tape_map.npy"))
+    put(path, json.dumps(plan).encode(), replace=True)
+    result = render_shared_channel(path, 2, work / "crosstalk_removed" / tape.name / "CH02", work / "synced")
+    assert result["irig_frame_anchored"]
+    assert result["frames"] == sf.info(work / "synced/deflutter.wav").frames == 188160
+    assert result["input_frames"] == 192000
+    plan.pop("qualification_method")
+    put(path, json.dumps(plan).encode(), replace=True)
+    with pytest.raises(ValueError, match="endpoint anchoring"):
+        load_tape_plan(path)

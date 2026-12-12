@@ -1,0 +1,181 @@
+"""Exercise the actual run/resume dispatcher with isolated processing boundaries."""
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/30-track"))
+import one_tape as ot
+import flutter_planning
+import irig_motion
+import irig_waveform
+import irig_timing
+import tape_sg
+import verified_irig as vi
+
+
+def frames():
+    return dict(strict=1800, frames=[[i + .125, 10000 + i, 1] for i in range(1800)])
+
+
+def test_label_and_coverage():
+    rec = frames()
+    rec["frames"][777][1] += 86400
+    assert ot.irig_coverage(rec, 0, 1800) == "continuous"
+    assert ot.irig_coverage(rec, 0, 1880) == "partial"
+    assert ot.irig_coverage(rec, 0, 2200) == "uncovered"
+    ev = dict(first_clock=10000, stop_clock=11799, clock_at_output_zero_s=9999.875,
+              decoded_clocks=list(range(10000, 11800)))
+    assert vi.check_frames(rec, ev)["label_mismatches"] == 1
+    with pytest.raises(ValueError, match="placement"):
+        vi.check_frames(rec, dict(ev, clock_at_output_zero_s=9998.875))
+    for row in rec["frames"][900:]:
+        row[1] += 30
+    assert ot.irig_coverage(rec, 0, 1800) == "discontinuous"
+    with pytest.raises(ValueError, match="discontinuity"):
+        vi.check_frames(rec, ev)
+    rec = frames()
+    del rec["frames"][700:900]
+    rec["strict"] -= 200
+    assert ot.irig_coverage(rec, 0, 1800) == "gap"
+    assert ot.irig_coverage(dict(strict=0), 0, 1800) == "absent"
+
+
+def save(path, **data):
+    ot.put(path, ot.encoded(data))
+
+
+@pytest.mark.parametrize("primary", [True, False])
+def test_dispatch_resume(tmp_path, monkeypatch, primary):
+    work = tmp_path / "work"
+    tape = ot.Tape(tmp_path / "meta", "A7_T121")
+    (work / "orig_concatenated" / tape.name).mkdir(parents=True)
+    save(tape.path / "originals.tsv")
+    save(tape.path / "capture-offsets.json", action="reuse")
+    save(tape.path / "channel-map.json")
+    survey = work / "survey.json"
+    save(survey)
+    args = SimpleNamespace(stage="run", work=work, metadata_root=tmp_path / "meta",
+                           tape=tape.name, zip=None, records=[], final=None, maps=None,
+                           assessments=None, workers=1, backend="reference", irig_diagnostics=False,
+                           qualification=None, calibration=work / "zero.json", head_rows=None,
+                           sg_reference=work / "sg", prior=None, anchors=work / "anchors",
+                           solution=None, timecode=None)
+    save(args.calibration, mission=tape.base.name, source="test", range_zero_s=20)
+    calls = []
+    status = SimpleNamespace(stage=lambda label: None)
+
+    def mark(name, value=None):
+        def job(*args, **kwargs):
+            calls.append(name)
+            return value
+        return job
+
+    monkeypatch.setattr(ot.Tape, "ingest", mark("ingest"))
+    monkeypatch.setattr(flutter_planning, "inventory", mark("register", {}))
+    monkeypatch.setattr(ot, "original_irig", mark("scan", survey if primary else None))
+    monkeypatch.setattr(ot.Tape, "aligned", mark("align", {}))
+    monkeypatch.setattr(irig_motion, "build", mark("seed"))
+    monkeypatch.setattr(irig_waveform, "build", mark("waveform"))
+    monkeypatch.setattr(ot, "qualify", mark("census", work))
+    for name in ("denoise", "crosstalk", "retime", "deliver"):
+        monkeypatch.setattr(ot, name, mark(name))
+    def publish(*args):
+        save(tape.path / "flutter/plan.json", qualification_method=vi.METHOD if primary else "tone",
+             irig_survey_sha256=ot.digest(survey))
+    monkeypatch.setattr(ot.Tape, "publish_flutter", publish)
+    def render(*args):
+        publish()
+        calls.append("render")
+    monkeypatch.setattr(ot, "flutter", render)
+    review = work / "review.json"
+    save(review, audio={"deflutter": {"sha256": "corrected"}}, map_sha256="map")
+    monkeypatch.setattr(ot, "post_channels", lambda *a: [dict(channel=2, origin_s=0, review_path=str(review))])
+    monkeypatch.setattr(vi, "verify", mark("verify", (work, {})))
+    monkeypatch.setattr(vi, "validate_selection", mark("identity"))
+    monkeypatch.setattr(tape_sg, "prepare", lambda *a: pytest.fail("SG job queued"))
+    def fit(*args, **kwargs):
+        assert not kwargs["use_sg"] and not kwargs.get("selected_anchors")
+        calls.append("GET")
+        return work / "fit/plan.json"
+    monkeypatch.setattr(irig_timing, "fit_tape", fit)
+    def publish_timing(self, solution, heads, anchors, timecode):
+        assert anchors is None
+        (self.path / "timing").mkdir()
+    monkeypatch.setattr(ot.Tape, "publish_timing", publish_timing)
+    monkeypatch.setattr(ot.Tape, "timing", lambda self: (dict(artifacts={"head_rows.json": ""}), None))
+    if not primary:
+        monkeypatch.setattr(ot, "timing", mark("fallback"))
+    transcribe = ot.transcribe
+    def asr(*args):
+        calls.append("ASR")
+        save(tape.path / "channels/CH02/transcript.json",
+             identity=dict(key="tape/A7_T121/CH02", canonical_origin_s=0, map_sha256="map",
+                           content_sha256="corrected"), state=dict(chunks=1, aligned_chunks=1))
+    monkeypatch.setattr(ot, "transcribe", asr)
+    start = ["ingest", "register", "scan", "align", "denoise", "crosstalk"]
+    if primary:
+        calibration, args.calibration = args.calibration, None
+        with pytest.raises(ValueError, match="GET unresolved"):
+            ot.run(args, status)
+        assert calls == start + ["seed", "waveform", "render", "verify"]
+        assert not (tape.path / "timing").exists()
+        args.calibration = calibration
+        calls.clear()
+    ot.run(args, status)
+    route = ["render", "verify", "GET", "identity", "ASR"] if primary else [
+        "census", "render", "ASR", "fallback"]
+    assert calls == start + route + ["retime", "deliver"]
+    calls.clear()
+    args.stage = "resume"
+    args.calibration = None
+    monkeypatch.setattr(ot, "transcribe", transcribe)
+    ot.run(args, status)
+    assert calls == start + ["render"] + (["verify", "identity"] if primary else ["fallback"]) + [
+        "retime", "deliver"]
+
+
+def test_interleaved_rows_on_verified_clock(tmp_path):
+    import numpy as np
+    from head_rows import shifted_local_map
+    from tape_metadata import validate_heads
+    from timed_transcript import write_timed_transcript
+
+    source = tmp_path / "deflutter.wav"
+    dest = tmp_path / "placed"
+    dest.mkdir()
+    plan = tmp_path / "plan.json"
+    placement = dict(rule="verified", segments=[dict(tape_start_s=0, tape_end_s=12,
+                                                     get_equals_output_plus_s=100)])
+    save(plan, method="irig_timecode_frame_anchored", get_placement=placement, tape="A7_T121",
+         targets=[dict(channel=16), dict(channel=30)], evidence=dict(timecode_channel=30))
+    knots = [[0, 1.37], [12, 1.39]]
+    heads = dict(tape="A7_T121", anchors="measurements", late_row_gap_s=1.38,
+                 channels={"16": dict(knots=knots), "30": dict(knots=[[0, 0], [12, 0]])})
+    with pytest.raises(ValueError, match="earlier row"):
+        validate_heads(ot.read(plan), dict(heads, timecode_channel=16))
+    validate_heads(ot.read(plan), dict(heads, timecode_channel=30))
+    local = np.arange(11.)
+    grid = np.arange(13.)
+    output, _, _ = shifted_local_map(local, .25, knots, grid, grid, np.ones_like(grid))
+    np.savez(dest / "timing_map.npz", input_seconds=local, output_seconds=output-output[0])
+    # Keep the absolute path in the working receipt.
+    record = dict(status="complete", shared_plan=dict(path=str(plan), output_start_seconds=output[0],
+                                                      head_row_shift=dict(knots=knots)))
+    ot.put(dest / "retime.json", ot.json.dumps(record).encode())
+    save(tmp_path / "review.json", irig_frame_anchored=True, channel=16, tape="A7_T121",
+         start_seconds=.25, audio={"deflutter": {"sha256": "audio"}}, map_sha256="map")
+    transcript = tmp_path / "selected.json"
+    save(transcript, identity=dict(content_sha256="audio", canonical_origin_s=.25, map_sha256="map",
+                                   key="tape/A7_T121/CH16", sample_rate=8000),
+         state=dict(chunks=1, aligned_chunks=1),
+         segments=[dict(sf=0, ef=64000, text="test", words=[dict(sf=32000, ef=48000, w="test")])])
+    for _ in range(2):
+        write_timed_transcript(dest, source, selected=transcript, compare=False)
+    rows = ot.rows(dest / "timed_transcript.tsv")
+    assert len(rows) == 2
+    for row in rows:
+        for end in ("start", "end"):
+            t = .25 + float(row[f"source_{end}_s"])
+            assert float(row[f"get_{end}_s"]) == pytest.approx(100 + t - (1.37 + .02*t/12), abs=.00006)

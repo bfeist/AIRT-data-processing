@@ -536,6 +536,10 @@ def checked_map(path, plan):
         spec = plan[name]
         checked_stream(path.parent, spec['file'], spec['sha256'])
     data = np.load(path.parent/plan['map']['file'], mmap_mode='r', allow_pickle=False)
+    if plan.get('qualification_method') == 'irig-b-waveform-v3':
+        from irig_samples import validate
+        validate(data, plan)
+        return path, plan, data
     if (data.dtype != np.dtype('<f8') or data.shape != (plan['map']['rows'], 4)
             or not data.flags.f_contiguous):
         raise ValueError('Shared tape map shape or dtype changed')
@@ -546,7 +550,18 @@ def checked_map(path, plan):
                 or np.any((part[:, 3] < 0) | (part[:, 3] > 1))
                 or np.any(abs(part[part[:, 3] == 0, 2]) > 1e-12)):
             raise ValueError('Shared map failed timing/support integrity checks')
+    output_end = plan['end_seconds']
+    if plan.get('qualification_method') == 'irig-b-frame-anchored-v2':
+        if plan['map'].get('frame_anchored') is not True or plan['map'].get('duration_anchored') is not False:
+            raise ValueError('IRIG requires frame anchoring')
+        output_end = plan['map']['output_duration_seconds']
+        # The actual slope must agree with the bound speed, including bypass.
+        for begin in range(0, len(data)-1, 200000):
+            part = data[begin:begin+200001]
+            delta = np.diff(part[:, 1]) - np.diff(part[:, 0]) * (1 + part[:-1, 2])
+            if np.max(abs(delta)) > 1e-9:
+                raise ValueError('IRIG map disagrees with its speed')
     if (data[0, 0] != plan['start_seconds'] or data[-1, 0] != plan['end_seconds']
-            or data[0, 1] != data[0, 0] or data[-1, 1] != data[-1, 0]):
+            or data[0, 1] != data[0, 0] or data[-1, 1] != output_end):
         raise ValueError('Shared map canonical scope or endpoint anchoring changed')
     return path, plan, data

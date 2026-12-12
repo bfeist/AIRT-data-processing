@@ -559,6 +559,9 @@ def validate_heads(plan, measured):
         or measured["late_row_gap_s"] <= 0
     ):
         raise ValueError("Need measured head rows for this tape")
+    if (plan.get("method") == "irig_timecode_frame_anchored"
+            and measured.get("timecode_channel") != plan["evidence"]["timecode_channel"]):
+        raise ValueError("Measured earlier row must include the verified IRIG channel")
     for target in plan["targets"]:
         ch = target["channel"]
         knots = np.asarray(measured["channels"][str(ch)]["knots"], float)

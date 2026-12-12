@@ -513,6 +513,11 @@ def fit_tape(tape, root=RETIMING_ROOT, use_sg=True, log=print, *, channels=None,
                    settings=dict(bridge_s=BRIDGE_S, sample_s=SAMPLE_S, sigma_s=IRIG_SIGMA_S,
                                  offset_prior_s=IRIG_OFFSET_PRIOR_S, tail_decay_s=TAIL_DECAY_S, min_strict=MIN_STRICT))
     payload['range_zero_s'] = launch
+    synchronized = [bool(read_json(c['review_path']).get('irig_frame_anchored')) for c in channels]
+    if any(synchronized):
+        if not all(synchronized) or anchors is not None:
+            raise ValueError('Frame-anchored IRIG requires a single synchronized edition without a second fit')
+        payload['frame_anchored'] = True
     name = sg_stage.edition_name('fit', payload, True)
     folder = irig_root / tape / name
     if sg_stage.complete(folder):
@@ -526,11 +531,21 @@ def fit_tape(tape, root=RETIMING_ROOT, use_sg=True, log=print, *, channels=None,
         sg, b_irig, hybrid = (None, None, dict(status='no complete 07a anchors edition'))
         if anchors is not None:
             sg, b_irig, hybrid = hybrid_fit(tape, curve, anchors, duration, root, log, launch)
-        grid, rate, source = build_rate(curve, duration, sg, b_irig or 0.0, launch)
-        if not np.isfinite(rate).all() or rate.min() <= 0:
-            raise ValueError(f'{tape}: invalid rate')
-        output = np.r_[0.0, np.cumsum((rate[1:] + rate[:-1]) / 2 * np.diff(grid))]
+        if payload.get('frame_anchored'):
+            # Stage 05 already corrected the waveform. Only measure placement.
+            grid = np.unique(np.r_[np.arange(0.0, duration, GRID_S), duration])
+            output = grid.copy()
+            rate = np.ones_like(grid)
+            source = np.where(curve.covered_mask(grid)[0], 'timecode', 'hold')
+            hybrid = dict(status='disabled for synchronized audio')
+        else:
+            grid, rate, source = build_rate(curve, duration, sg, b_irig or 0.0, launch)
+            if not np.isfinite(rate).all() or rate.min() <= 0:
+                raise ValueError(f'{tape}: invalid rate')
+            output = np.r_[0.0, np.cumsum((rate[1:] + rate[:-1]) / 2 * np.diff(grid))]
         segs = placement(curve, grid, output, duration, launch)
+        if payload.get('frame_anchored') and (len(segs) != 1 or segs[0]['frame_residual_p99_ms'] > 1):
+            raise ValueError('Rendered IRIG clock needs review before GET placement')
         for s in segs:
             s['timecode_track_get_equals_output_plus_s'] = s['get_equals_output_plus_s']
         shares = {k: float(np.sum(source == k) / len(source)) for k in ('timecode', 'bridge', 'hybrid_gap', 'hybrid_tail', 'hold')}
@@ -552,6 +567,9 @@ def fit_tape(tape, root=RETIMING_ROOT, use_sg=True, log=print, *, channels=None,
                                   f'{TAIL_DECAY_S:g} s)') if sg is not None else 'rate held beyond the first/last frame',
                      gap_policy=(f'gaps over {BRIDGE_S:g} s: SG curve plus a cubic Hermite correction meeting value and '
                                  'rate at both edges') if sg is not None else 'cubic Hermite in GET between the edges')
+        if payload.get('frame_anchored'):
+            model.update(method='irig_timecode_frame_anchored', edge_policy='nearest IRIG mean already applied in 05',
+                         gap_policy='no second rate adjustment', smoothing_note='identity rate, GET placement only')
         write_json(tmp / 'curve.json', model)
         references, targets, origins = [], [], set()
         for c in channels:
@@ -565,7 +583,7 @@ def fit_tape(tape, root=RETIMING_ROOT, use_sg=True, log=print, *, channels=None,
         if len(origins) != 1:
             raise ValueError(f'{tape}: channels disagree on the tape-clock origin')
         flags = []
-        if anchors is None:
+        if anchors is None and not payload.get('frame_anchored'):
             flags.append('no current 07a anchors edition: gaps and ends are bridged from the time code alone')
         if shares['hold'] + shares['hybrid_tail'] > 0.05:
             flags.append(f"{shares['hold'] + shares['hybrid_tail']:.0%} of the tape is outside the time-code span")

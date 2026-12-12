@@ -69,10 +69,29 @@ def render_shared_channel(plan_path, channel, denoised, output, *, start=None, d
         raise ValueError('Render destination must be new; previous audio is immutable')
     # Prove the common inverse map stays within this channel, without clamping
     # its endpoints, fitting a local map, or changing the shared anchor.
-    query = np.array([start, last])
-    mapped = np.interp(query, data[:, 1], data[:, 0])
-    if mapped.min() < row['start_seconds']-1e-9 or mapped.max() > row['end_seconds']-1/sr+1e-9:
-        raise ValueError('Shared map reaches unavailable channel samples; no channel-specific reanchoring is allowed')
+    frame_anchored = plan.get('qualification_method') == 'irig-b-frame-anchored-v2'
+    waveform = plan.get('qualification_method') == 'irig-b-waveform-v3'
+    if waveform:
+        from irig_samples import interval
+        if offset or duration is not None or comparison or not crosstalk:
+            raise ValueError('IRIG waveform renders require complete stage 04 channels')
+        tick, stop = interval(data, plan['map'], row)
+        start, frames = tick/sr, stop-tick
+    elif frame_anchored:
+        if offset or duration is not None or comparison:
+            raise ValueError('Frame-anchored IRIG renders require whole channels')
+        if abs(np.interp(start, data[:, 0], data[:, 1])-start) > 1e-9:
+            raise ValueError('IRIG correction precedes the common acquisition interval')
+        # Slice one forward map at the last available sample. This deliberately
+        # changes length. No endpoint fit or stretching back to the input count.
+        output_last = np.interp(last, data[:, 0], data[:, 1])
+        frames = math.floor((output_last-start)*sr + 1e-7) + 1
+        last = start + (frames-1)/sr
+    if not waveform:
+        query = np.array([start, last])
+        mapped = np.interp(query, data[:, 1], data[:, 0])
+        if mapped.min() < row['start_seconds']-1e-9 or mapped.max() > row['end_seconds']-1/sr+1e-9:
+            raise ValueError('Shared map reaches unavailable channel samples; no channel-specific reanchoring is allowed')
     summary = dict(schema=3, status='preflight', methodology=METHODOLOGY,
         tape=plan['inventory']['tape'], channel=channel, source=row,
         start_seconds=start, duration_seconds=frames/sr, frames=frames, sample_rate=sr,
@@ -87,6 +106,11 @@ def render_shared_channel(plan_path, channel, denoised, output, *, start=None, d
                   else [saved['algorithm']])+['shared_tape_inverse_resampling'],
         comparison=comparison, experimental_transfer=False, listening_approved=False,
         production_accepted=False, implementation_sha256=sha256(__file__))
+    if waveform:
+        from irig_samples import __file__ as kernel
+        summary.update(irig_first_tick=tick, samples_sha256=sha256(kernel))
+    if frame_anchored or waveform:
+        summary.update(irig_frame_anchored=True, input_frames=row['frames'])
     if dry_run:
         return summary
     return render_audio(summary, source, plan_path.parent/plan['map']['file'], data, output,
@@ -124,10 +148,15 @@ def render_audio(summary, source, map_path, data, output, block_seconds, progres
             block = round(block_seconds*sr)
             for begin in range(0, frames, block):
                 stop = min(frames, begin+block)
-                times = row['start_seconds']+(offset+np.arange(begin, stop))/sr
-                lo = max(0, int(np.searchsorted(data[:, 1], times[0]))-1)
-                hi = min(len(data), int(np.searchsorted(data[:, 1], times[-1]))+2)
-                positions = (np.interp(times, data[lo:hi, 1], data[lo:hi, 0])-row['start_seconds'])*sr
+                if 'irig_first_tick' in summary:
+                    from irig_samples import resample, unpack
+                    tick = summary['irig_first_tick']
+                    positions = unpack(data, tick+begin, tick+stop)-row['start_seconds']*sr
+                else:
+                    times = row['start_seconds']+(offset+np.arange(begin, stop))/sr
+                    lo = max(0, int(np.searchsorted(data[:, 1], times[0]))-1)
+                    hi = min(len(data), int(np.searchsorted(data[:, 1], times[-1]))+2)
+                    positions = (np.interp(times, data[lo:hi, 1], data[lo:hi, 0])-row['start_seconds'])*sr
                 left = max(0, math.floor(float(positions[0]))-256)
                 right = min(row['frames'], math.ceil(float(positions[-1]))+257)
                 src.seek(left)
@@ -135,7 +164,9 @@ def render_audio(summary, source, map_path, data, output, block_seconds, progres
                 if len(samples) != right-left or not np.isfinite(samples).all():
                     raise ValueError('Denoised source became unreadable or nonfinite')
                 expected = offset+np.arange(begin, stop)
-                if np.max(abs(positions-expected)) < 1e-7:
+                if 'irig_first_tick' in summary:
+                    corrected = resample(samples, positions-left)
+                elif np.max(abs(positions-expected)) < 1e-7:
                     corrected = samples[offset+begin-left:offset+stop-left]
                 else:
                     corrected = resample_at(samples, positions-left)

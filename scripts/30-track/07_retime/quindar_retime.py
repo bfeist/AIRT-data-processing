@@ -335,14 +335,15 @@ def retime(source, destination, candidates_path=None, bandwidth=None, progress=p
                                    if p.name in {'curve.json', 'timing_map.npz', 'anchors.csv', 'markers.csv', 'candidates.json'}}
             record['status'] = 'complete'
             write_json(destination/'retime.json', record)
-            page = f'''<!doctype html><html lang="en"><meta charset="utf-8"><title>06 Quindar retiming</title>
-<style>body{{font:18px/1.5 system-ui;max-width:900px;margin:40px auto;padding:20px}}a{{color:#165d98}}</style>
-<h1>06 · Quindar-anchored retiming</h1><p>Input: {html.escape(str(source))}</p>
-<p>{record['anchor_count']} smoothed Quindar anchors. Playback speed multiplier: {min(record['playback_multiplier_range']):.6f}–{max(record['playback_multiplier_range']):.6f}.
-Duration: {duration:.3f} → {record['output_duration_seconds']:.3f} seconds. Removed {record['seconds_removed']:.3f} seconds.</p>
-<p><a href="retimed.wav">Open retimed audio</a> · <a href="curve.json">Speed curve</a> · <a href="anchors.csv">Anchors</a> · <a href="timing_map.npz">Timing map</a> · <a href="retime.json">Provenance and verification</a></p>
-<p>Retiming follows a smooth curve through locally averaged tone measurements. It preserves the input start, changes duration, and holds the nearest anchor speed beyond tone coverage. Nominal Quindar accuracy remains a systematic uncertainty; sparse spans are modeled. The input is unchanged. Use an audio editor for large WAV/RF64 files.</p></html>'''
-            (destination/'index.html').write_text(page, encoding='utf-8', newline='\n')
+            if model.get('method') != 'irig_timecode_frame_anchored':
+                page = f'''<!doctype html><html lang="en"><meta charset="utf-8"><title>06 Quindar retiming</title>
+    <style>body{{font:18px/1.5 system-ui;max-width:900px;margin:40px auto;padding:20px}}a{{color:#165d98}}</style>
+    <h1>06 · Quindar-anchored retiming</h1><p>Input: {html.escape(str(source))}</p>
+    <p>{record['anchor_count']} smoothed Quindar anchors. Playback speed multiplier: {min(record['playback_multiplier_range']):.6f}–{max(record['playback_multiplier_range']):.6f}.
+    Duration: {duration:.3f} → {record['output_duration_seconds']:.3f} seconds. Removed {record['seconds_removed']:.3f} seconds.</p>
+    <p><a href="retimed.wav">Open retimed audio</a> · <a href="curve.json">Speed curve</a> · <a href="anchors.csv">Anchors</a> · <a href="timing_map.npz">Timing map</a> · <a href="retime.json">Provenance and verification</a></p>
+    <p>Retiming follows a smooth curve through locally averaged tone measurements. It preserves the input start, changes duration, and holds the nearest anchor speed beyond tone coverage. Nominal Quindar accuracy remains a systematic uncertainty; sparse spans are modeled. The input is unchanged. Use an audio editor for large WAV/RF64 files.</p></html>'''
+                (destination/'index.html').write_text(page, encoding='utf-8', newline='\n')
             progress(f'Completed: {destination/"retimed.wav"}')
             return record
         except Exception as error:
