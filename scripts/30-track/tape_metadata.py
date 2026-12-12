@@ -7,11 +7,12 @@ import json
 import re
 import shutil
 import tempfile
+import time
 import zipfile
 from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
 
-ROOT = Path("D:/30-track-processing-metadata")
+ROOT = Path("F:/30-track-processing-metadata")
 TAPE = re.compile(r"(A|GT?)(\d+)_T(\d+)")
 INDEX = "tape status original_wavs source_fragments source_records final_channels timing capture_adjusted crosstalk_channels"
 README = """# Processing metadata
@@ -42,6 +43,7 @@ def protect_history(path):
     path = Path(path).resolve()
     for folder in (
         ROOT / "Apollo_15",
+        Path("D:/30-track-processing-metadata/Apollo_15"),
         Path("O:/30-track-audio/Apollo_15_30-Track"),
         Path("D:/Apollo_15_30-Track"),
         Path("F:/Apollo_15_30-Track"),
@@ -109,19 +111,79 @@ def put(path, data, *, replace=False):
         pending.replace(path)
 
 
+@contextmanager
+def shared_write_lock(path):
+    """Different tape jobs can briefly contend for the same mission index."""
+    from contextlib import ExitStack
+    from flutter_plan_store import planning_lock
+
+    deadline = time.monotonic() + 30
+    with ExitStack() as stack:
+        while True:
+            try:
+                stack.enter_context(planning_lock(path))
+                break
+            except ValueError as exc:
+                if not str(exc).startswith("Another planner") or time.monotonic() >= deadline:
+                    raise
+                time.sleep(0.05)
+        yield
+
+
+def processing_root(metadata):
+    return Path(metadata) / "_processing"
+
+
+def generation_root(work, stage, final=None):
+    return final if stage == "final" and final else Path(work) / stage
+
+
+def generation(work, stage, name, final=None):
+    return generation_root(work, stage, final) / name
+
+
 class Tape:
     def __init__(self, root, tape):
         self.name = tape
         self.base = Path(root) / mission(tape)
         self.path = self.base / "tapes" / tape
+        # Machine-local state is separate from portable, selected evidence.
+        self.processing = processing_root(self.base.parent) / self.base.name
+
+    def default_work(self, drive):
+        program, number = self.base.name.split("_")
+        return drive / f"{program}_{int(number)}_30-Track"
+
+    def receipts(self, stage):
+        if stage == ".denoise-staging":
+            return self.processing / "checkpoints" / self.name
+        return self.processing / "receipts" / stage / self.name
+
+    def audio(self, work, stage, final=None):
+        return generation(work, stage, self.name, final)
+
+    def development_root(self, override=None):
+        return override or self.base.parent.parent / "30-track-development"
+
+    def diagnostics(self, development=None):
+        return self.development_root(development) / self.base.name / "irig_diagnostics_v3" / self.name
+
+    def transcription(self, work):
+        return {"tape-root": work, "review-root": self.receipts("defluttered_shared").parent,
+                "transcript-root": self.processing / "timing_transcripts",
+                "evidence-root": self.processing / "asr_sessions"}
+
+    def census(self, original):
+        import flutter_detection
+
+        return flutter_detection.open_run(root=self.processing / "census", originals=original.parent,
+                                          tag=self.name, alignment_root=self.base)
 
     @contextmanager
     def update(self):
-        from flutter_plan_store import planning_lock
-
         protect_history(self.base)
         protect_history(self.path)
-        with planning_lock(self.base):
+        with shared_write_lock(self.base):
             put(self.base / "README.md", README.encode())
             (self.base / "shared").mkdir(parents=True, exist_ok=True)
             self.path.mkdir(parents=True, exist_ok=True)
@@ -189,7 +251,7 @@ class Tape:
             originals.append((name, wav.stat().st_size, item["sha256"]))
             for i, f in enumerate(item["sources"]):
                 fragments.append(
-                    (f["member"], f.get("bytes", sizes.get(f["member"])), name, i, f["frames"], f["crc32"])
+                    (f["member"], f.get("bytes", sizes.get(f["member"])), name, f.get("index", i), f["frames"], f["crc32"])
                 )
         with self.update():
             put(self.path / "source.json", encoded({k: data[k] for k in ("zip", "bytes")}))
@@ -208,6 +270,10 @@ class Tape:
                 put(target, table(columns, fragments), replace=True)
             else:
                 put(target, table(columns, fragments))
+            if data.get("gaps"):
+                fields = list(data["gaps"][0])
+                put(self.path / "hansen-replacements.tsv",
+                    table(fields, [[gap[k] for k in fields] for gap in data["gaps"]]))
             if archives:
                 self.records(archives)
 

@@ -457,7 +457,7 @@ def identify_selected(tape, work, path):
     result = cr.tape_map(tape.name,ev,answers,solution,data['model'],tracks=tracks)
     result.update(version=SHARED_VERSION,shared=solution['shared'],carrier_db=carriers,
                   input_sha256=digest(path),row_measurements=measured)
-    maps = work/'maps'
+    maps = tape.processing/'maps'
     dest = maps/(tape.name+'.json')
     if dest.exists():
         result['created'] = read(dest)['created']

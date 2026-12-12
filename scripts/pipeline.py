@@ -38,7 +38,7 @@ from crosstalk_stage import DEFAULT_CROSSTALK_ROOT, DEFAULT_EVIDENCE_ROOT as DEF
 from flutter_detection import DEFAULT_DETECTION_ROOT, WINDOWS_MAX_WORKERS as DETECT_MAX_LOCAL
 
 STAGES = [
-    ('01', 'Concatenate', '01_concatenate.py', 'Verify fragment order and join channels'),
+    ('01', 'Concatenate', '01a_concatenate.py', 'Verify fragment order and join channels'),
     ('02', 'Align capture clocks', '02_align_capture.py', 'Measure WAV start offsets from original tracks'),
     ('03', 'Denoise', '03_denoise.py',
      f'Remove tones and residual hum, then reduce broadband noise by up to {DEFAULT_BROADBAND_CAP_DB} dB'),

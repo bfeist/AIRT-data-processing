@@ -179,3 +179,86 @@ def test_interleaved_rows_on_verified_clock(tmp_path):
         for end in ("start", "end"):
             t = .25 + float(row[f"source_{end}_s"])
             assert float(row[f"get_{end}_s"]) == pytest.approx(100 + t - (1.37 + .02*t/12), abs=.00006)
+
+
+def test_tape_only_cli(tmp_path, monkeypatch):
+    from contextlib import nullcontext
+    import flutter_plan_store
+
+    incoming = tmp_path / "incoming"
+    incoming.mkdir()
+    archive = incoming / "Hansen-Audio-A7_T121.zip"
+    import zipfile
+    with zipfile.ZipFile(archive, "w") as z:
+        z.writestr("Audio/A7_T121_HR2U_CH2_MD_296-08-47-00_296-08-47-01-0.wav", bytes(16044))
+    catalog = tmp_path / "missions/7/catalog"
+    for name in ("range-zero.json", "timing/A7_T121/head_rows.json", "maps/A7_T121.json"):
+        save(catalog / name)
+    monkeypatch.setattr(ot, "INCOMING", incoming)
+    monkeypatch.setattr(ot, "WORK_ROOT", tmp_path)
+    monkeypatch.setattr(ot, "MISSIONS", catalog.parents[1])
+    monkeypatch.setattr(ot, "ROOT", tmp_path / "metadata")
+    monkeypatch.setattr(ot, "Job", lambda *a: SimpleNamespace(monitor=lambda stage: nullcontext()))
+    monkeypatch.setattr(flutter_plan_store, "planning_lock", lambda p: nullcontext())
+    calls = []
+    monkeypatch.setattr(ot, "run", lambda args, status: calls.append(args))
+    monkeypatch.setattr(sys, "argv", ["one_tape.py", "run", "A7_T121"])
+    ot.main()
+    args = calls.pop()
+    assert args.work == tmp_path / "Apollo_7_30-Track"
+    assert args.zip == archive and args.calibration == catalog / "range-zero.json"
+    assert args.maps == catalog / "maps"
+    assert args.head_rows == catalog / "timing/A7_T121/head_rows.json"
+    (args.work / "orig_concatenated/A7_T121").mkdir(parents=True)
+    archive.unlink()
+    monkeypatch.setattr(sys, "argv", ["one_tape.py", "resume", "A7_T121"])
+    ot.main()
+    assert calls.pop().zip is None
+    monkeypatch.setattr(sys, "argv", ["one_tape.py", "run", "--tape", "A7_T121", "--work", str(args.work)])
+    ot.main()
+    explicit = calls.pop()
+    assert explicit.calibration is explicit.maps is explicit.head_rows is None
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+def test_portable_original_survey(tmp_path, monkeypatch, legacy):
+    import nara_irig
+
+    tape = ot.Tape(tmp_path / "metadata", "A7_T121")
+    work = tmp_path / "work"
+    wav = tmp_path / "source.wav"
+    wav.write_bytes(b"original")
+    inv = dict(channels=[dict(channel=30, path=str(wav), start_seconds=0., frames=8000, sample_rate=8000)])
+    old = work / "irig-survey/original" / tape.name / "CH30.json"
+    saved = tape.path / "irig/original/CH30.json"
+    if legacy:
+        save(old, channel=30, sha256=ot.digest(wav), decoded_s=1., candidates=0, strict=0, frames=[])
+    else:
+        monkeypatch.setattr(nara_irig, "decode_stream", lambda *a: ([], 1.))
+    assert ot.original_irig(tape, work, inv, None) is None
+    assert ot.read(saved)["sha256"] == ot.digest(wav)
+    if legacy:
+        assert saved.read_bytes() == old.read_bytes()
+        old.unlink()
+    monkeypatch.setattr(nara_irig, "decode_stream", lambda *a: pytest.fail("unnecessary decode"))
+    assert ot.original_irig(tape, work, inv, None) is None
+    assert not old.exists()
+
+
+def test_verification_saved_without_get(tmp_path):
+    tape = ot.Tape(tmp_path / "metadata", "A7_T121")
+    folder = tape.path / "flutter"
+    evidence = folder / "evidence.json"
+    save(evidence, channel=30, method=vi.METHOD, first_clock=10000, stop_clock=11799,
+         clock_at_output_zero_s=9999.875, decoded_clocks=list(range(10000, 11800)))
+    save(folder / "plan.json", qualification_method=vi.METHOD, map={"sha256": "map"},
+         evidence={"sha256": ot.digest(evidence)}, irig_survey_sha256="survey")
+    review = tmp_path / "review.json"
+    save(review, map_sha256="map", irig_frame_anchored=True, crosstalk_removed=True)
+    channels = [dict(channel=30, review_path=str(review), review_sha256=ot.digest(review))]
+    for elapsed in (1, 2):
+        vi.verify(tape, tmp_path / "work", channels, lambda *a: dict(frames(), seconds=elapsed))
+    verified = tape.path / "irig/verified" / ot.digest(review)
+    assert ot.read(verified / "verification.json")["accepted"] == 1800
+    assert ot.read(verified / "CH30.json") == frames()
+    assert not (tape.path / "timing").exists()

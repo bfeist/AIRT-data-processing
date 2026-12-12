@@ -13,13 +13,13 @@ from flutter import resample_at
 from shared_tape import bound, load_tape_plan, verify_bindings, METHODOLOGY
 
 
-def prepared_source(row, folder):
+def prepared_source(row, folder, *, catalog=None):
     from tape_coordinates import acquisition_row
     row = acquisition_row(row)
     folder = Path(folder).resolve()
     if (folder/'crosstalk.json').is_file():
         from crosstalk_stage import prepared_crosstalk
-        return prepared_crosstalk(row, folder)
+        return prepared_crosstalk(row, folder, catalog=catalog)
     saved = json.loads((folder/'denoised.json').read_text(encoding='utf-8'))
     path = validate_binding(folder, saved, row, 0, row['frames'], version='v2')
     if saved['action'] != 'denoise_v2':
@@ -31,12 +31,12 @@ def prepared_source(row, folder):
 
 def render_shared_channel(plan_path, channel, denoised, output, *, start=None, duration=None,
                           comparison=False, dry_run=False, block_seconds=5., progress=print,
-                          loaded_plan=None):
+                          loaded_plan=None, catalog=None, prepare_header=None):
     plan_path, plan, data = loaded_plan or load_tape_plan(plan_path)
     row = next((r for r in plan['inventory']['channels'] if r['channel'] == channel), None)
     if row is None:
         raise ValueError('Requested channel is absent from the tape')
-    source, saved = prepared_source(row, denoised)
+    source, saved = prepared_source(row, denoised, catalog=catalog)
     crosstalk = saved.get('stage') == '04'
     source_bindings = ([bound(Path(denoised)/'crosstalk.json'), *saved['input_bindings']]
                        if crosstalk else [bound(Path(denoised)/'denoised.json'), bound(Path(denoised)/'cleanup.jsonl')])
@@ -114,10 +114,10 @@ def render_shared_channel(plan_path, channel, denoised, output, *, start=None, d
     if dry_run:
         return summary
     return render_audio(summary, source, plan_path.parent/plan['map']['file'], data, output,
-                        block_seconds, progress, lambda: verify_bindings(source_bindings))
+                        block_seconds, progress, lambda: verify_bindings(source_bindings), prepare_header)
 
 
-def render_audio(summary, source, map_path, data, output, block_seconds, progress, verify_evidence):
+def render_audio(summary, source, map_path, data, output, block_seconds, progress, verify_evidence, prepare_header=None):
     """Render a preflighted channel. A cluster coordinator verifies the D: evidence at publication."""
     started = time.monotonic()
     row, frames, sr = summary['source'], summary['frames'], summary['sample_rate']
@@ -205,6 +205,8 @@ def render_audio(summary, source, map_path, data, output, block_seconds, progres
                     verified.update(samples.tobytes())
             if verified.hexdigest() != digests[file].hexdigest():
                 raise ValueError('Written WAV differs from rendered samples')
+        if prepare_header:
+            prepare_header(pending)
         pending.replace(output/name)
         if comparison:
             baseline.replace(output/'A.wav')

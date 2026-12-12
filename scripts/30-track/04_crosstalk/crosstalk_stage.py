@@ -219,7 +219,7 @@ def process_event(raw, donor, event):
         fixed_coefficients=fits['fixed_coefficients'], fixed_accepted=fits['fixed_accepted'])
 
 
-def prepared_crosstalk(row, folder):
+def prepared_crosstalk(row, folder, *, catalog=None):
     """Validate a stage-04 product for downstream shared-map rendering."""
     folder = Path(folder).resolve()
     saved = json.loads((folder/'crosstalk.json').read_text(encoding='utf-8'))
@@ -229,6 +229,15 @@ def prepared_crosstalk(row, folder):
             or saved['start_seconds'] != row['start_seconds'] or saved['gain'] != 1.
             or saved['retimed']):
         raise ValueError('Incomplete, stale, or retimed stage-04 output')
+    # Pilot receipts bind a catalog that moved out of the audio workspace.
+    # Resolve by tape/channel and verify the original hashes before reuse.
+    if catalog is not None:
+        for binding in saved['input_bindings']:
+            old = Path(binding['path'])
+            if old.name in {'directions.json', 'reviews.json'}:
+                if old.parent.parts[-2:] != Path(catalog).parts[-2:]:
+                    raise ValueError('Different tape/channel catalog')
+                binding['path'] = str(Path(catalog) / old.name)
     verify_bindings(saved['input_bindings'])
     path = folder/'crosstalk.wav'
     info = sf.info(path)
@@ -238,7 +247,7 @@ def prepared_crosstalk(row, folder):
 
 
 def render_channel(inventory, channel, denoised_root, output, evidence_root=DEFAULT_EVIDENCE_ROOT,
-                   *, dry_run=False, progress=print, verified_audio=None):
+                   *, dry_run=False, progress=print, verified_audio=None, prepare_header=None):
     tape = inventory['tape']
     rows = {r['channel']: r for r in inventory['channels']}
     if channel not in rows:
@@ -397,6 +406,8 @@ def render_channel(inventory, channel, denoised_root, output, evidence_root=DEFA
                 verified.update(block.tobytes())
         if verified.hexdigest() != digest.hexdigest():
             raise ValueError('Stage-04 write verification failed')
+        if prepare_header:
+            prepare_header(temporary)
         temporary.replace(output/'crosstalk.wav')
         summary.update(status='complete', audio=dict(filename='crosstalk.wav', sha256=sha256(output/'crosstalk.wav'),
             decoded_float32_sha256=digest.hexdigest(), peak=peak),

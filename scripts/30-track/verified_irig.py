@@ -57,12 +57,22 @@ def verify(tape, work, channels, decoder, status=None):
                 or not review.get("crosstalk_removed")):
             raise ValueError("Expected one waveform map applied to all stage 04 outputs")
     row = next(c for c in channels if c["channel"] == evidence["channel"])
-    root = work / "retiming" / "waveform" / key / irig.code_sha()
+    # Leave space for atomic writes under the Windows path limit.
+    code = irig.code_sha()
+    root = tape.processing / "retiming" / "waveform" / key[:20] / code[:20]
+    put(root / "identity.json", encoded(dict(map_sha256=key, code_sha256=code)))
     rec = decoder(row, tape.name, root / "irig")
     report = check_frames(rec, evidence)
     report.update(channel=row["channel"], map_sha256=key, review_sha256=row["review_sha256"],
                   survey_sha256=plan["irig_survey_sha256"])
     put(root / tape.name / "verification.json", encoded(report))
+    # Preserve the measurement even if there is no mission reference yet.
+    # The portable decode omits workstation paths and survives cache removal.
+    with tape.update():
+        folder = tape.path / "irig/verified" / row["review_sha256"]
+        decode = {k: v for k, v in rec.items() if k != "seconds"}
+        put(folder / f"CH{row['channel']:02}.json", encoded(decode))
+        put(folder / "verification.json", encoded(report))
     print("Verified corrected IRIG", report, flush=True)
     return root, report
 

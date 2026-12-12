@@ -1,5 +1,7 @@
 # Apollo in Real Time data processing
 
+**[Start the 30-track pipeline and dashboard](scripts/30-track/README.md)** for a Hansen ZIP. The guide covers a local pilot, resuming a tape, timing and channel requirements, and verified archival on O:.
+
 Mission inputs, editorial decisions, and catalogs are organized by Apollo mission. The [website](https://github.com/bfeist/apolloinrealtime.org) consumes the published indexes and media.
 
 | Mission | Data and processing |

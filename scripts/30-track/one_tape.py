@@ -1,6 +1,8 @@
 """Run a selected tape locally. Resume by repeating the same command and inputs."""
 
 import argparse
+import zipfile
+import subprocess
 import json
 import tempfile
 import os
@@ -14,7 +16,8 @@ from _bootstrap import install
 
 install()
 from pipeline_status import Job
-from tape_metadata import ROOT, Tape, digest, encoded, protect_history, put, read, rows
+from processing_files import bind_peak_date, replay_peak_date
+from tape_metadata import ROOT, Tape, digest, encoded, generation_root, protect_history, put, read, rows
 
 # These reporting limits are the delivered v2 quality settings. They never affect DSP.
 LIMITS = {
@@ -74,10 +77,10 @@ def channels(function, context, rows, status, workers):
         tape, work = context[:2]
         for row in rows:
             stem = f"CH{row['channel']:02}"
-            if (work / "denoised" / tape.name / stem / "denoised.json").exists():
+            if (tape.audio(work, "denoised") / stem / "denoised.json").exists():
                 baseline += 1
             else:
-                path = work / "checkpoints" / tape.name / stem / "checkpoint.json"
+                path = tape.audio(work, ".denoise-staging") / stem / "checkpoint.json"
                 if path.exists():
                     baseline += read(path)["cursor"] / row["frames"]
     queue = iter(rows)
@@ -137,7 +140,7 @@ def denoise(tape, work, inv, job_status=None, workers=1, backend="reference"):
     from denoise_v2 import ALGORITHM, configuration
     from denoise_v2_gain import configuration as gain
 
-    root = work / "denoised"
+    root = generation_root(work, "denoised")
     settings = {
         "run_id": "production-v2",
         "algorithm": ALGORITHM,
@@ -146,14 +149,18 @@ def denoise(tape, work, inv, job_status=None, workers=1, backend="reference"):
         "normalization": gain(),
         "audio_naming": CHANNEL_WAV,
     }
-    put(root / MARKER, encoded({"cleanup_version": "v2", "run_id": settings["run_id"], "frozen": settings}))
-    channels(_denoise, (tape, work, settings, Path(inv["input"]).parent, backend), inv["channels"], job_status, workers)
+    from processing_files import denoise_marker
+
+    marker = encoded({"cleanup_version": "v2", "run_id": settings["run_id"], "frozen": settings})
+    with denoise_marker(tape, root / MARKER, marker):
+        channels(_denoise, (tape, work, settings, Path(inv["input"]).parent, backend),
+                 inv["channels"], job_status, workers)
 
 
 def frequency_hints(row, tape, work):
     from channel_review import cleanup_results
 
-    hint = work / "hints" / tape.name / f"CH{row['channel']:02d}" / "cleanup.jsonl"
+    hint = tape.processing / "hints" / tape.name / f"CH{row['channel']:02d}" / "cleanup.jsonl"
     # Same contextual blocks as v1. Only the frequency log is needed.
     source_hash = digest(Path(row["path"]))
     put(hint.with_suffix(".source"), (source_hash + "\n").encode())
@@ -170,8 +177,8 @@ def frequency_hints(row, tape, work):
 def _denoise(row, tape, work, settings, originals, backend):
     from denoise_v2_production import verify_completed
 
-    root = work / "denoised"
-    hints = work / "hints"
+    root = generation_root(work, "denoised")
+    hints = tape.processing / "hints"
     ch = row["channel"]
     key = Path(tape.name) / f"CH{ch:02d}"
     hint, source_hash = frequency_hints(row, tape, work)
@@ -188,7 +195,7 @@ def _denoise(row, tape, work, settings, originals, backend):
         job,
         settings,
         root,
-        work / "checkpoints",
+        generation_root(work, ".denoise-staging"),
         hints,
         LIMITS,
         resume=True,
@@ -203,7 +210,7 @@ def crosstalk(tape, work, inv, aligned, job_status=None, workers=1):
     from crosstalk_stage import denoised_source
     from shared_tape import bound
 
-    roots = work / "denoised"
+    roots = generation_root(work, "denoised")
     paths, entries = {}, {}
     for row in inv["channels"]:
         ch = row["channel"]
@@ -236,11 +243,11 @@ def _cross(row, tape, work, inv, spec, paths, entries, hashes):
 
     ch = row["channel"]
     source = paths[ch]
-    roots = work / "denoised"
+    roots = generation_root(work, "denoised")
     shifts, alignment = spec["clock_shift_frames"], spec["alignment"]
     stem = f"CH{ch:02d}"
-    output = work / "crosstalk_removed" / tape.name / stem
-    catalog = work / "catalog" / tape.name / stem
+    output = tape.audio(work, "crosstalk_removed") / stem
+    catalog = tape.processing / "catalog" / tape.name / stem
     selected = tape.path / "channels" / stem / "repeat-windows.json"
     if selected.exists():
         data = read(selected)
@@ -251,7 +258,7 @@ def _cross(row, tape, work, inv, spec, paths, entries, hashes):
             for k in review["sources"]:
                 review["sources"][k]["signature"] = entries[int(k)]["signature"]
     else:
-        with tempfile.TemporaryDirectory(dir=work) as tmp:
+        with tempfile.TemporaryDirectory(dir=tape.processing) as tmp:
             file = Path(tmp) / "hits.npy"
             np.save(file, scan(source), allow_pickle=False)
             result = validate(source, file, spec=spec, paths=paths)
@@ -278,12 +285,14 @@ def _cross(row, tape, work, inv, spec, paths, entries, hashes):
     write_catalog(catalog, payload, {key: chosen} if chosen else {}, [])
     recover(output, "crosstalk.json")
     if not output.exists():
-        render_channel(inv, ch, roots, output, catalog)
-    path, record = prepared_crosstalk(entries[ch]["row"], output)
+        render_channel(inv, ch, roots, output, catalog,
+                       prepare_header=replay_peak_date(tape, ch, "crosstalk"))
+    path, record = prepared_crosstalk(entries[ch]["row"], output, catalog=catalog)
     if digest(path) != record["audio"]["sha256"] or record["direction"] != (chosen or {}).get("remove"):
         raise ValueError("Inconsistent stage 04 output")
     with _publication:
         tape.channel(ch, "crosstalk", record)
+        bind_peak_date(tape, ch, path)
 
 
 def flutter(tape, work, aligned, qualification, job_status=None, workers=1):
@@ -292,7 +301,7 @@ def flutter(tape, work, aligned, qualification, job_status=None, workers=1):
     if not (tape.path / "flutter").exists():
         if not qualification:
             raise ValueError("Need the stage 05 qualified census for this tape")
-        plan = work / "deflutter_maps" / tape.name
+        plan = tape.processing / "deflutter_maps" / tape.name
         recover(plan, "plan.json")
         if not (plan / "plan.json").exists():
             build_tape_plan(None, None, plan, qualification_root=qualification, inventory=aligned)
@@ -311,6 +320,8 @@ def flutter(tape, work, aligned, qualification, job_status=None, workers=1):
             for done, future in enumerate(as_completed(pending), 1):
                 record = future.result()
                 tape.channel(record["channel"], "flutter", record)
+                bind_peak_date(tape, record["channel"], tape.audio(work, "defluttered_shared")
+                               / f"CH{record['channel']:02d}/deflutter.wav")
                 if job_status:
                     job_status.publish(done=done, total=len(pending),
                                        detail=f"CH{record['channel']:02} verified")
@@ -325,14 +336,15 @@ def _render(row, tape, work, aligned, loaded):
         loaded = tape.flutter(aligned)
     ch = row["channel"]
     key = Path(tape.name) / f"CH{ch:02d}"
-    source = work / "crosstalk_removed" / key
-    output = work / "defluttered_shared" / key
+    source = tape.audio(work, "crosstalk_removed") / key.name
+    output = tape.audio(work, "defluttered_shared") / key.name
     recover(output, "review.json")
     waveform = loaded[1].get("qualification_method") == "irig-b-waveform-v3"
     fresh = not output.exists()
     if fresh:
         render_shared_channel(loaded[0], ch, source, output, loaded_plan=loaded,
-                              block_seconds=30 if waveform else 5)
+                              block_seconds=30 if waveform else 5, catalog=tape.processing / "catalog" / key,
+                              prepare_header=replay_peak_date(tape, ch, "deflutter"))
     record = read(output / "review.json")
     if (
         record["source"] != row
@@ -355,6 +367,7 @@ def _render(row, tape, work, aligned, loaded):
         return record
     with _publication:
         tape.channel(ch, "flutter", record)
+        bind_peak_date(tape, ch, output / "deflutter.wav")
 
 
 def qualify(tape, work, original, job_status=None, workers=1):
@@ -363,9 +376,7 @@ def qualify(tape, work, original, job_status=None, workers=1):
     import flutter_followup as followup
     import flutter_qualification as qualification
 
-    folder, config = detection.open_run(
-        root=work / "census", originals=original.parent, tag=tape.name, alignment_root=tape.base
-    )
+    folder, config = tape.census(original)
     result = detection.coordinate(
         detection.Session(folder, config), [original], local_workers=workers, genus_workers=0, tape_limit=1,
         on_status=job_status.census if job_status else None,
@@ -374,7 +385,7 @@ def qualify(tape, work, original, job_status=None, workers=1):
         raise ValueError("Census unfinished")
     if job_status:
         job_status.stage("05 assessment")
-    bundle = analysis.assess(folder, root=work / "analysis", originals=original.parent, progress=print)
+    bundle = analysis.assess(folder, root=tape.processing / "analysis", originals=original.parent, progress=print)
     analysis_dir = bundle["dir"]
 
     def followup_progress(message):
@@ -418,12 +429,20 @@ def post_channels(tape, work):
     import re
 
     expected = {int(re.search(r"_CH(\d+)_", r["archived_wav"])[1]) for r in rows(tape.path / "originals.tsv")}
-    paths = sorted((work / "defluttered_shared" / tape.name).glob("CH[0-9][0-9]/review.json"))
+    audio_root = tape.audio(work, "defluttered_shared")
+    saved = tape.receipts("defluttered_shared")
+    paths = []
+    for folder in sorted(audio_root.glob("CH[0-9][0-9]")):
+        current = folder / "review.json"
+        receipt = saved / folder.name / "review.json"
+        if receipt.is_file() and current.is_file() and digest(receipt) != digest(current):
+            raise ValueError(f"Conflicting stage 05b review {current}")
+        paths.append(receipt if receipt.is_file() else current)
     if not expected or {int(path.parent.name[2:]) for path in paths} != expected:
         raise ValueError("Stage 05b channel coverage differs from verified originals")
     for path in paths:
         review = read(path)
-        audio = path.parent / "deflutter.wav"
+        audio = audio_root / path.parent.name / "deflutter.wav"
         if (
             review["channel"] != int(path.parent.name[2:])
             or review["status"] != "complete"
@@ -447,8 +466,8 @@ def transcribe(tape, work, job_status=None):
     from timed_transcript import transcript_identity
     from transcript_read import identity_chunks, identity_rows, identity_state
 
-    root = work / "timing_transcripts"
-    evidence = work / "asr_sessions"
+    storage = tape.transcription(work)
+    root, evidence = storage["transcript-root"], storage["evidence-root"]
     channels = list(post_channels(tape, work))
     if not channels:
         raise ValueError("No verified stage 05b channels")
@@ -475,12 +494,7 @@ def transcribe(tape, work, job_status=None):
             "run",
             "--tape",
             tape.name,
-            "--tape-root",
-            str(work),
-            "--transcript-root",
-            str(root),
-            "--evidence-root",
-            str(evidence),
+            *(arg for key, path in storage.items() for arg in ("--" + key, str(path))),
             *(arg for c in pending for arg in ("--channel", str(c["channel"]))),
         ]
     )
@@ -571,34 +585,45 @@ def original_irig(tape, work, aligned, status):
     """Survey original PCM once. Keep the strict frames for phase and clock checks."""
     import nara_irig
 
-    folder = work / "irig-survey/original" / tape.name
+    # Import legacy evidence byte for byte. Bind new plans to the portable copy.
+    legacy = work / "irig-survey/original" / tape.name
+    folder = tape.path / "irig/original"
     items = [dict(r, origin_s=r["start_seconds"], duration_s=r["frames"]/r["sample_rate"])
              for r in aligned["channels"]]
     paths = {}
 
-    def decode(row, name, root):
+    def decode(row, _name, _root):
         ch = row["channel"]
-        path = folder / f"CH{ch:02}.json"
+        saved = folder / f"CH{ch:02}.json"
+        old = legacy / saved.name
+        path = old if old.is_file() else saved
         wav = Path(row["path"])
         sha = digest(wav)
         version = digest(Path(nara_irig.__file__))
         if path.exists() and read(path).get("decoder_sha256", version) != version:
-            path = folder / version / path.name
+            saved = folder / version / saved.name
+            old = legacy / version / saved.name
+            path = old if old.is_file() else saved
         if not path.exists():
             frames, duration = nara_irig.decode_stream(wav, None, row["sample_rate"])
             if abs(duration-row["duration_s"]) > .001:
                 raise ValueError(f"Incomplete IRIG scan of {wav}")
             strict = [f.row() for f in frames if f.strict]
-            put(path, encoded(dict(channel=ch, sha256=sha, decoded_s=duration,
-                                   candidates=len(frames), strict=len(strict), frames=strict,
-                                   decoder_sha256=digest(Path(nara_irig.__file__)))))
-        rec = read(path)
+            rec = dict(channel=ch, sha256=sha, decoded_s=duration, candidates=len(frames),
+                       strict=len(strict), frames=strict, decoder_sha256=version)
+        else:
+            rec = read(path)
         if (rec.get("decoder_sha256", version) != version
                 or any(not f["strict"] for f in rec["frames"])
                 or rec["channel"] != ch or rec["sha256"] != sha or rec["strict"] != len(rec["frames"])
                 or abs(rec["decoded_s"]-row["duration_s"]) > .001):
             raise ValueError(f"Stale original IRIG survey {path}")
-        paths[ch] = path
+        if not saved.exists():
+            with tape.update():
+                put(saved, path.read_bytes() if path == old else encoded(rec))
+        elif path == old and digest(saved) != digest(old):
+            raise ValueError(f"Working survey differs from permanent evidence {saved}")
+        paths[ch] = saved
         print(f"CH{ch:02} original IRIG {rec['strict']} strict", flush=True)
         return dict(rec, frames=[[f["t"]+row["origin_s"], f["clock"], f["quality"]] for f in rec["frames"]])
 
@@ -632,7 +657,7 @@ def scan_irig(tape, work, items, status=None, decoder=None):
         ch = row["channel"]
         if status:
             status.progress(len(checked), len(checked) + 1 + len(pending), f"CH{ch:02}")
-        rec = (decoder or _decode)(row, tape.name, work / "retiming/irig")
+        rec = (decoder or _decode)(row, tape.name, tape.processing / "retiming/irig")
         result = irig_coverage(rec, start, end)
         checked[ch] = result
         if result == "continuous":
@@ -667,7 +692,7 @@ def fit_irig(tape, work, calibration, channels, anchors, status=None):
     import irig_timing as irig
 
     reference = mission_reference(tape, calibration)
-    root = work / "retiming"
+    root = tape.processing / "retiming"
     scan_irig(tape, work, channels, status)
     if status:
         status.stage("07i fit")
@@ -688,7 +713,7 @@ def timing(tape, work, args, status=None):
     import head_rows
     import verified_irig
 
-    root = work / "retiming"
+    root = tape.processing / "retiming"
     selected = tape.path / "timing"
     primary = verified_irig.selected(tape)
     if primary:
@@ -749,7 +774,7 @@ def timing(tape, work, args, status=None):
             plan["input_duration_seconds"],
             timecode_channel=plan.get("evidence", {}).get("timecode_channel"),
             root=root,
-            maps_root=args.maps or work / "maps",
+            maps_root=args.maps or tape.processing / "maps",
             selected_anchors=anchors,
         )
         path = root / tape.name / "head_rows.json"
@@ -768,11 +793,11 @@ def retime(tape, work, job_status=None):
     if "head_rows.json" not in plan["artifacts"]:
         raise ValueError("Timing retained. Missing measured --head-rows for 07b")
     heads = read(timing / "head_rows.json")
-    output = work / "retimed" / tape.name
+    output = tape.audio(work, "retimed")
     put(output / "head_rows.json", encoded(heads))
     # Rebind only the current audio identities. The selected map, GET segments
     # and measured shifts stay unchanged. Historical reference audio is optional.
-    local = work / "selected_timing" / tape.name
+    local = tape.processing / "selected_timing" / tape.name
     local.mkdir(parents=True, exist_ok=True)
     for name in plan["artifacts"]:
         if name not in ("timing_map.npz", "curve.json", "head_rows.json"):
@@ -833,7 +858,7 @@ def deliver(tape, work, final, job_status=None):
 
     maps = tape.base / "tapes"
     mapping = load_tape_map(tape.name, maps)
-    items = sorted((work / "retimed" / tape.name).glob("CH[0-9][0-9]/retimed.wav"))
+    items = sorted(tape.audio(work, "retimed").glob("CH[0-9][0-9]/retimed.wav"))
     if job_status:
         items = job_status.track(items, lambda path: path.parent.name)
     for source in items:
@@ -856,12 +881,7 @@ def deliver(tape, work, final, job_status=None):
 
 
 def run(args, status):
-    from capture_highband import check
-    from flutter_planning import inventory
-    hansen = import_module("hansen_zip")
-
-    import verified_irig
-
+    hansen = import_module("01_hansen_zip")
     if args.stage == "resume":
         args.stage = "run"
     work = args.work.resolve()
@@ -874,29 +894,45 @@ def run(args, status):
     if work == tape.base or work in tape.base.parents or tape.base in work.parents:
         raise ValueError("Choose separate working and metadata folders")
     protect_history(tape.base)
-    protect_history(args.final or work / "final")
-    original = work / "orig_concatenated" / tape.name
+    protect_history(generation_root(work, "final", args.final))
+    original = tape.audio(work, "orig_concatenated")
+    from processing_files import stage_receipts
+
+    if args.maps and args.assessments:
+        raise ValueError("Choose --maps or --assessments")
+    if args.stage == "mapping" and not (args.maps or args.assessments):
+        raise ValueError("Supply --maps or --assessments")
+    command = "restore" if args.stage == "run" else args.stage
+    if command in ("retime", "deliver", "transcribe", "irig", "timing", "mapping"):
+        return finish(args, status, tape, work)
+    with stage_receipts(tape, work, command, args.final):
+        process(args, status, tape, work, original)
+    if args.stage == "run" and getattr(args, "through", None) != "flutter":
+        finish(args, status, tape, work)
+
+
+def process(args, status, tape, work, original):
+    from capture_highband import check
+    from flutter_planning import inventory
+    import verified_irig
+
+    hansen = import_module("01_hansen_zip")
     if args.stage == "archive":
         from tape_metadata import archive
 
         if not args.archive_root or not args.zip:
             raise ValueError("Archiving requires --zip and --archive-root")
-        return archive(tape, args.zip, args.final or work / "final", args.archive_root)
-    if args.maps and args.assessments:
-        raise ValueError("Choose --maps or --assessments")
-    if args.stage == "mapping" and not (args.maps or args.assessments):
-        raise ValueError("Supply --maps or --assessments")
+        return archive(tape, args.zip, generation_root(work, "final", args.final), args.archive_root)
     if args.stage in ("run", "ingest"):
         status.stage("01 ingest")
         if not original.exists():
             if not args.zip:
                 raise ValueError("Supply the source ZIP")
-            hansen.inspect_zip(args.zip, original.parent)
+            hansen.inspect_zip(args.zip, original.parent, progress=status.progress)
         if args.zip:
             manifest = read(original / "ingest.json")
             if Path(manifest["zip"]).name != args.zip.name or manifest["bytes"] != args.zip.stat().st_size:
                 raise ValueError("Different ZIP from the existing ingest")
-            import zipfile
 
             with zipfile.ZipFile(args.zip) as archive:
                 grouped, _ = hansen.inventory(archive, tape.name)
@@ -909,24 +945,32 @@ def run(args, status):
         tape.ingest(original, ([args.zip] if args.zip else []) + args.records)
         if args.stage == "ingest":
             return
-    if args.stage in ("run", "align", "denoise", "crosstalk", "flutter", "irig-render", "irig-plan", "irig-scan"):
+    if args.stage in ("run", "align", "denoise", "crosstalk", "flutter", "irig-render", "irig-plan", "irig-scan", "genus-census"):
         if not (tape.path / "originals.tsv").is_file():
             tape.ingest(original, args.records)
         inv = inventory(original)
         survey = None
-        if args.stage in ("irig-scan", "run", "flutter", "irig-render", "irig-plan"):
+        if args.stage in ("irig-scan", "genus-census", "run", "flutter", "irig-render", "irig-plan"):
             survey = original_irig(tape, work, inv, status)
             if args.stage == "irig-scan":
                 print(f"Selected {survey}" if survey else "No usable IRIG track")
+                return
+            if args.stage == "genus-census" and survey:
+                status.stage("05 skipped (IRIG)")
+                print(f"Skipping tone census for {survey}")
                 return
         status.stage("02 align")
         if (
             not (tape.path / "capture-offsets.json").exists()
             or read(tape.path / "capture-offsets.json")["action"] == "review"
         ):
-            _, report = check(original, work / "deflutter_alignment")
+            _, report = check(original, tape.processing / "deflutter_alignment")
             tape.capture(inv, report)
         aligned = tape.aligned(inv)
+        if args.stage == "genus-census":
+            from genus_census import coordinate
+
+            return coordinate(tape, work, status, args.workers)
         if args.stage in ("irig-render", "irig-plan") and not survey:
             raise ValueError("IRIG render requested without usable original time code")
         if args.stage in ("run", "denoise"):
@@ -947,17 +991,23 @@ def run(args, status):
             status.stage("05 IRIG plan")
             import irig_waveform
 
-            seed = work / "irig_frame_maps_v2" / tape.name
+            seed = tape.processing / "irig_frame_maps_v2" / tape.name
             irig_motion.build(aligned, survey, seed)
-            plan = work / "irig_waveform_v3" / tape.name
+            plan = tape.processing / "irig_waveform_v3" / tape.name
             recover(plan, "plan.json")
             irig_waveform.build(seed, plan, args.workers)
             if args.irig_diagnostics:
                 from irig_diagnostics import generate
-                generate(plan, work / "irig_diagnostics_v3" / tape.name)
+                generate(plan, tape.diagnostics(args.development_root))
             if args.stage == "irig-plan":
                 return
-            tape.publish_flutter(plan)
+            if verified_irig.selected(tape):
+                selected = read(tape.path / "flutter/plan.json")
+                if (selected["irig_survey_sha256"] != digest(survey)
+                        or selected["map"]["sha256"] != read(plan / "plan.json")["map"]["sha256"]):
+                    raise ValueError("Diagnostics disagree with selected waveform map")
+            else:
+                tape.publish_flutter(plan)
             flutter(tape, work, aligned, None, status, args.workers)
         elif args.stage in ("run", "flutter"):
             if verified_irig.selected(tape):
@@ -968,10 +1018,18 @@ def run(args, status):
                 qualification = qualify(tape, work, original, status, args.workers)
             status.stage("05a plan")
             flutter(tape, work, aligned, qualification, status, args.workers)
+
+
+def finish(args, status, tape, work):
+    import verified_irig
+    from processing_files import stage_receipts
+
     primary = verified_irig.selected(tape)
     if primary and args.stage in ("run", "timing", "retime", "deliver"):
         status.stage("07 IRIG placement")
         timing(tape, work, args, status)
+        if getattr(args, "through", None) == "timing":
+            return
     elif primary and args.stage in ("transcribe", "irig"):
         verified_irig.verify(tape, work, list(post_channels(tape, work)), _decode, status)
     if args.stage in ("run", "transcribe"):
@@ -985,19 +1043,78 @@ def run(args, status):
     if not primary and args.stage in ("run", "timing"):
         status.stage("07 timing")
         timing(tape, work, args, status)
+        if getattr(args, "through", None) == "timing":
+            return
     if args.assessments:
         from channelid_shared import identify_selected
 
         status.stage("10 identify")
-        identify_selected(tape, work, args.assessments)
+        with stage_receipts(tape, work, "mapping"):
+            identify_selected(tape, work, args.assessments)
     if args.stage in ("run", "retime"):
         status.stage("07b retime")
-        retime(tape, work, status)
+        with stage_receipts(tape, work, "retime"):
+            retime(tape, work, status)
     if args.stage in ("run", "deliver"):
         status.stage("08 deliver")
         if not (tape.path / "channel-map.json").exists():
             raise ValueError("Need --maps or --assessments before delivery")
-        deliver(tape, work, args.final or work / "final", status)
+        with stage_receipts(tape, work, "deliver", args.final):
+            deliver(tape, work, generation_root(work, "final", args.final), status)
+
+
+INCOMING = Path("M:/stephen/Hansen Drive - Delivered Dec 10th 2026")
+WORK_ROOT = Path("F:/")
+MISSIONS = Path(__file__).resolve().parents[2] / "MISSION_DATA"
+
+
+def resolve_tape(args):
+    """Resolve the standard Hansen layout without changing explicit work editions."""
+    if args.tape_id:
+        if args.tape or args.zip:
+            raise ValueError("Choose a tape ID, --tape or --zip")
+        args.tape = args.tape_id
+    if args.zip:
+        match = import_module("01_hansen_zip").ARCHIVE.fullmatch(args.zip.name)
+        if not match:
+            raise ValueError("Expected Hansen-Audio-<tape>.zip")
+        key = match[1].upper()
+    elif args.tape:
+        args.tape = key = args.tape.upper()
+    else:
+        raise ValueError("Supply a mission-qualified tape ID such as A7_T121")
+
+    tape = Tape(args.metadata_root, key)
+    program, number = tape.base.name.split("_")
+    standard = args.work is None
+    if standard:
+        if not WORK_ROOT.is_absolute():
+            raise ValueError("Supply --work outside the Windows processing station")
+        args.work = tape.default_work(WORK_ROOT)
+    protect_history(args.work)
+    if not standard and not args.tape_id:
+        return key
+
+    original = tape.audio(args.work, "orig_concatenated")
+    if not args.zip and (args.stage == "archive" or
+                         (args.stage in ("run", "resume", "ingest") and not original.exists())):
+        args.zip = INCOMING / f"Hansen-Audio-{key}.zip"
+        if not args.zip.is_file():
+            raise ValueError(f"Missing {args.zip}. Supply --zip or choose an existing --work directory")
+    if args.stage == "archive" and not args.archive_root:
+        args.archive_root = Path("O:/30-track-audio")
+    if program == "Apollo" and args.stage in ("run", "resume", "timing", "retime", "deliver"):
+        catalog = MISSIONS / str(int(number)) / "catalog"
+        zero = catalog / "range-zero.json"
+        heads = catalog / "timing" / key / "head_rows.json"
+        if not args.calibration and not (tape.base / "shared/range-zero.json").exists() and zero.is_file():
+            args.calibration = zero
+        if not args.head_rows and not (tape.path / "timing/head_rows.json").exists() and heads.is_file():
+            args.head_rows = heads
+        if (args.stage in ("run", "resume", "deliver") and not args.maps and not args.assessments
+                and not (tape.path / "channel-map.json").exists() and (catalog / "maps" / f"{key}.json").is_file()):
+            args.maps = catalog / "maps"
+    return key
 
 
 def main():
@@ -1010,6 +1127,7 @@ def main():
             "ingest",
             "align",
             "denoise",
+            "genus-census",
             "crosstalk",
             "flutter",
             "transcribe",
@@ -1024,10 +1142,11 @@ def main():
             "archive",
         ],
     )
-    source = p.add_mutually_exclusive_group(required=True)
+    p.add_argument("tape_id", nargs="?", help="mission and tape, e.g. A7_T121")
+    source = p.add_mutually_exclusive_group()
     source.add_argument("--zip", type=Path)
     source.add_argument("--tape")
-    p.add_argument("--work", type=Path, required=True)
+    p.add_argument("--work", type=Path, help="override the mission work directory")
     p.add_argument("--metadata-root", type=Path, default=ROOT)
     p.add_argument("--archive-root", type=Path)
     p.add_argument("--records", type=Path, action="append", default=[])
@@ -1046,11 +1165,15 @@ def main():
         "final",
     ):
         p.add_argument("--" + option, type=Path)
+    p.add_argument("--development-root", type=Path)
     p.add_argument("--irig-diagnostics", action="store_true", help="write original-track correction and reference WAVs")
+    p.add_argument("--through", choices=["flutter", "timing"], help="stop after stage 05b or verified timing")
     p.add_argument("--backend", choices=("reference", "numba"), default="reference")
     p.add_argument("--workers", type=int, choices=range(1, 17), default=1,
                    help="local CPU slots for 03, 04, 05 and 05b")
     args = p.parse_args()
+    if args.through and args.stage not in ("run", "resume"):
+        p.error("--through is for run or resume")
     if args.workers > 1:
         for name in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
             os.environ[name] = "1"
@@ -1058,19 +1181,20 @@ def main():
         from flutter_plan_store import planning_lock
 
         # One local owner per working tape. Parallel tapes have independent locks.
-        key = args.tape
-        if args.zip:
-            match = import_module("hansen_zip").ARCHIVE.fullmatch(args.zip.name)
-            if not match:
-                raise ValueError("Expected Hansen-Audio-<tape>.zip")
-            key = match[1].upper()
-        protect_history(args.work)
-        protect_history(Tape(args.metadata_root, key).base)
-        with planning_lock(args.work / "jobs" / key):
-            status = Job(args.work, key)
+        key = resolve_tape(args)
+        from processing_files import preflight
+
+        tape = Tape(args.metadata_root.resolve(), key)
+        preflight(tape, args, INCOMING)
+        if args.stage == "genus-census":
+            # Read-only originals, with an independent lock on the census store.
+            key += "-census"
+        with planning_lock(tape.processing / "jobs" / key):
+            status = Job(tape.processing, key)
+            status.audio_root = args.work.resolve()
             with status.monitor(args.stage):
                 run(args, status)
-    except (ValueError, OSError, KeyError, RuntimeError) as error:
+    except (ValueError, OSError, KeyError, RuntimeError, zipfile.BadZipFile, subprocess.CalledProcessError) as error:
         p.exit(2, f"HOLD {error}\n")
 
 

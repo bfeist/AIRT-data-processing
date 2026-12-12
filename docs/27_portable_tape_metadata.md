@@ -1,8 +1,31 @@
 # Portable 30-track processing records
 
+Start with the [30-track pipeline and dashboard quickstart](../scripts/30-track/README.md) for a supervised pilot or a complete tape with prepared references.
+
+## What to keep for a Hansen tape
+
+Use `F:/30-track-processing-metadata/<mission>/tapes/<tape>/` as the permanent record. Mission-wide references live in the missionâ€™s `shared/` folder. Back up the whole metadata root while jobs are idle. The sibling `_processing/<mission>/` holds path-dependent job state, catalogs, ASR chunks, evidence, plans, checkpoints and working receipts. Keep it for resume. Only the portable mission folder goes into the mission metadata archive. Keep the source ZIP, mission records and processing code as well.
+
+The audio workspace holds original, denoised, crosstalk-removed, corrected and retimed WAVs as stages complete. Final delivery adds timed TSVs and the channel key. During a run, legacy processors can temporarily see adjacent receipts. Frozen denoise stages partial audio on the output volume for atomic publication. After a hard stop, resume against the same roots to recover these files. Never sweep directories by extension. See [Apollo 7 storage verification](33_apollo7_storage_verification.md) for the exact pilot inventory and recovery limits.
+
+- `irig/original/` holds original survey records, including negative results. Older surveys are imported byte for byte after the WAV identity and frame list pass validation.
+- `irig/verified/<review hash>/` holds the corrected decode and verification measurements even if GET is unresolved.
+- `flutter/` holds the selected shared map. `timing/` holds the selected GET solution and, when available, the measured head rows. The selected per-channel records live under `channels/`.
+- T121â€™s `audits/` holds the completed pilot qualification and audit reports. Keep waveform benchmarks, prototype maps and isolated replay outputs outside both production roots. A test selection must never replace the production selection.
+
+## Space and restart checks
+
+The one-tape commands use the same layout for individual stages and full runs. Supply `--work` and `--metadata-root` together for an independent edition. The default final folder is `<work>/final`. Choose a separate destination for a `--final` override. Keep incoming, metadata, work, development and archive stores separate. The dashboard can read a disconnected job from `--metadata-root` alone.
+
+Preflight groups paths by filesystem. It uses uncompressed ZIP members and known silent gaps or existing originals, budgets float WAVs for missing channels, and adds temporary space for concurrent renders. A WAV with its receipt can reduce the estimate. Stages still verify inputs, receipts and hashes before reuse. The check estimates free space at startup. Simultaneous jobs can consume it later. Genus checks staging space again before uploading originals.
+
+After a hard stop, leave the checkpoint WAV, receipts, marker and lock files in place. Resume the same tape. The operating system releases the writer lock when the process exits. The frozen writer verifies the committed prefix and truncates uncommitted data. The last active tape releases the shared denoise marker. Preserve a conflicting receipt for review. Use `--through flutter` to inspect restoration before continuing through timing and transcription.
+
+The optional `--irig-diagnostics` listening pair and its manifest live in `<development-root>/<mission>/irig_diagnostics_v3/<tape>`. The default is `30-track-development` next to the metadata root. Plans and verification evidence remain in metadata. Keep other research audio and experiments in development as well. See the [fixture recovery and Genus checks](35_storage_recovery_verification.md).
+
 ## Migration plan and retention audit
 
-The historical Apollo 15 selection covers 38 deliveries, an image-only tape and a duplicate feed. Use its tape folders as the unit of publication. Leave historical files intact. Keep the incoming ZIP in originals, named WAVs and timed text in final, and selected processing records in metadata. F: or a worker SSD holds reproducible audio generations. D: stages metadata for copying to O:.
+The historical Apollo 15 selection covers 38 deliveries, an image-only tape and a duplicate feed. Use its tape folders as the unit of publication. Leave historical files intact. Keep the incoming ZIP in originals, named WAVs and timed text in final, and selected processing records in metadata. F: or a worker SSD holds reproducible audio generations. F:/30-track-processing-metadata holds the selected records for copying to O:.
 
 | Stage | Scratch and dependencies to replace | Permanent records and consumers |
 | --- | --- | --- |
@@ -19,37 +42,44 @@ The historical Apollo 15 selection covers 38 deliveries, an image-only tape and 
 
 The rescue lacks explicit unadjusted capture results, complete original hashes, and a uniform per-tape applied head-row record. Retain these for new jobs. Historical listening bundles, frozen executables and unrelated DVD/PAO ASR trees are unnecessary for routine tape publication. Keep mission editorial sources under MISSION_DATA and copy only selected reference records into shared. Missing absolute timing is a hold. Never infer GET from filenames or another mission's calibration.
 
+## Hansen intake and monitoring
+
+Use 01_hansen_zip.py for Hansen ZIPs. The other two stage 01 tools serve older workflows. 01a_concatenate.py joins already extracted fragments and 01b_zip_originals.py archives assembled tapes. The original command names remain available through scripts/run.py.
+
+For a directory-only inspection, choose a new report filename for each scan.
+
+```powershell
+$incoming = 'M:/stephen/Hansen Drive - Delivered Dec 10th 2026'
+uv run python scripts/30-track/01_ingest/01_hansen_zip.py $incoming --report reports/hansen-scan.tsv
+```
+
+The scan lists replacement requests before extraction. The ingest command below streams the WAVs into one channel file per track. A positive clock gap receives exactly 8,000 zero samples per missing second. A missing prefix needs a matching clock from a peer channel. Different channel endpoints alone do not establish a missing final fragment. Unknown durations, duplicate indices, overlapping clocks and corrupt members require review. The ZIP and received fragments retain their original identities. The working ingest.json and portable tapes/<tape>/hansen-replacements.tsv record each gap and its half-open frame interval. Send the expected member name or the bounding member names and clock range to Hansen. Ingest a replacement into a separate edition to preserve prior results.
+
+Double-click 30-track-dashboard.cmd in the checkout or run the following in another terminal.
+
+```powershell
+uv run python scripts/30-track/dashboard.py
+```
+
+The monitor discovers `_processing/<mission>/jobs` on each refresh using the same metadata root as the runner. Override with `--metadata-root`. Repeat `--work` to filter for specific audio roots or inspect legacy worker directories. Repeat --cluster with the path to each independent stage 03 or 05 coordinator status.json to show busy workers and limits by host. Avoid adding the same census twice. Use --once for a snapshot. Ctrl+C exits the display without interrupting processing.
+
+The latest one_tape.py stage for each tape writes a heartbeat in jobs/<tape>/status.json every five seconds. The monitor marks silent jobs stale after 45 seconds. Rates use channels, census blocks or ASR channel-hours per wall hour. ETA covers the displayed stage and appears after measurable progress. An external cluster starts measuring when attached. Local jobs count as one runner each. The dashboard does not schedule jobs. The stage summary counts jobs. Delivery comes from O:/30-track-audio/<mission>_30-Track/final/<tape>.zip (override with --archive-root). The monitor checks ZIP directories for tape WAVs every 30 seconds, caching unchanged results. It shows unknown when storage is offline. Full payload verification remains part of archiving. The tracked counts refer to monitored tapes and archived totals cover all missions. Replacement counts include published records only.
+
 ## Local production commands
 
-Run from the checkout. Use a separate work root per mission. The local runner does not dispatch to Genus, start a server, invoke a channel-identification model or remove files after delivery. Use the existing cluster tools only for their documented historical workflows.
+Run one of these commands from the checkout. The second resumes the first.
 
 ```powershell
-$tool = 'scripts/30-track/one_tape.py'
-$work = 'F:/Apollo_7_30-Track'
-$incoming = 'M:/stephen/Hansen Drive - Delivered Dec 10th 2026'
-$zip = "$incoming/Hansen-Audio-A7_T121.zip"
-$meta = 'D:/30-track-processing-metadata'
-uv run python $tool ingest --zip $zip --records "$incoming/Hansen-Transcripts-A7.zip" --work $work
-uv run python $tool align --tape A7_T121 --work $work
+uv run python scripts/30-track/one_tape.py run A7_T121
+uv run python scripts/30-track/one_tape.py resume A7_T121
 ```
 
-These two commands can reuse a pre-existing Hansen ingest and stage-02 report. The original ingest and alignment CLIs also accept --metadata-root. Supply --records repeatedly for source ZIPs containing exact tape folders or tape-prefixed names. Reuse the same set when resuming. Do not infer an assignment for ambiguous images. The ZIP parser supports indexed mono 8 kHz PCM16 Hansen-Audio-<tape>.zip recordings, e.g. A7_T121, GT8_T42 or G8_T42. The 2026 delivery's indexed layout is required. The historical HANSEN G8.zip contains multiple reels and a different fragment convention. Separate source preparation is required for that collection.
-
-After checking storage and qualifying the recording setup, a complete job with prepared references can use the following form. These are example paths, not existing Apollo 7 timing or assignment decisions.
-
-```powershell
-$refs = 'MISSION_DATA/7/catalog'
-uv run python $tool run --zip $zip --work $work --metadata-root $meta `
-    --records "$incoming/Hansen-Transcripts-A7.zip" --maps "$refs/maps" `
-    --calibration "$refs/range-zero.json" --sg-reference "$refs/sg" --prior "$refs/A7_T121-prior.json"
-```
-
-The runner uses a local tape lock. Repeat the command to resume. Alternatively use denoise, crosstalk, flutter, transcribe, timing, retime, mapping or deliver with --tape and --work for the desired step. A hold exits with code 2. Resolve the missing inputs and rerun just the affected step and its dependents. Earlier completed records stay available. Do not reuse a work root across different editions of the same tape.
+Use a separate pair of work and metadata roots for a new edition. A hold exits with code 2 and identifies missing or inconsistent evidence. Restore the needed inputs and resume. For a clean replay, supply the same Hansen ZIP, portable selection and mission references. Keep old working receipts with their original audio workspace if switching machines. The indexed Hansen layout is required. Supply additional source documents with `--records` when needed. A source transcript is optional on the verified IRIG route.
 
 * Ingest verifies WAV hashes. Restore the same original ZIP to regenerate lost working WAVs. Alignment can then reapply saved offsets to these originals independently of original file paths or mtimes. A review or duplicate-feed decision stops processing.
 * Denoise creates local frequency hints with the original cleanup blocks and runs the frozen normalized v2 writer with all numbered channels. The delivered residual thresholds are diagnostic. There is no old canary or cluster inventory requirement. Never point the runner at historical work roots.
 * Crosstalk requires the denoised donor set for the tape. It measures repeat windows in the target and tracks both donor paths. Reuse the selected direction and windows only with the recorded audio hashes and measured shifts. Refit subtraction against the actual WAVs.
-* Flutter starts a one-tape local census and follow-up when there is no selected map. --qualification may supply a completed matching analysis directory. The single-tape job records the archive partition statistics, requires complete decisions, rejects leakage and failed sufficiently sampled partitions, and permits sparse held-out events. Only qualified support enters the shared map. Stage 05b always uses completed 04 outputs.
+* When neither usable IRIG nor a selected map is available, flutter starts a local census and follow-up. --qualification may supply a completed matching analysis directory. The single-tape job records the archive partition statistics, requires complete decisions, rejects leakage and failed sufficiently sampled partitions, and permits sparse held-out events. Only qualified support enters the shared map. Stage 05b always uses completed 04 outputs.
 * Transcribe requires the stage-06 model environment. Only a continuous, checksum-verified and aligned set of chunks is consolidated. The transcript JSON stores local frames, the canonical origin, model settings and segment/word records. Retime uses this file directly. Journal comparisons specific to Apollo 15 are omitted on other missions.
 * Timing accepts a selected --solution directory (plan.json, curve.json and timing_map.npz), optionally with --anchors and --timecode directories. Otherwise provide either or both of the timing references below. A tape without reliable anchors retains tape-relative results. A time solution without measured stagger stays held until timing is repeated with --head-rows pointing to the measured head_rows.json from stage 07. Never invent a universal stagger. Retime checks the map and channel origins, applies the saved row knots and places text on the same clock.
 * Mapping accepts --maps pointing to a folder of <tape>.json shared-v2 per-tape maps, plus an optional --label Markdown file. A missing track is represented explicitly by a null true_channel. Alternatively --assessments accepts an evidence bundle for a recorder confirmed to use the same layout as the v2 solver. It has tape, layout (reverse-30-irig01-annotation30-odd-early), model, tracks (the 30 track-sheet rows keyed by number, with label, sheet and position), evidence (stage-10 evidence including transcript and content hashes), assessments (parsed channel answers keyed by delivered number) and optional irig. The solver combines the answers with measured rows and carrier evidence, fits one tape and stores confidence. Do not apply that layout to an unqualified recorder.
@@ -66,7 +96,7 @@ Use --calibration with a JSON record containing mission (e.g. Apollo_07), source
 For a completed tape only, use the following explicit transfer. It verifies the original ZIP, final PCM, timed text and ZIP member hashes. A different pre-existing file is a conflict. No source or scratch files are deleted.
 
 ```powershell
-uv run python $tool archive --zip $zip --work $work --metadata-root $meta --archive-root O:/30-track-audio
+uv run python scripts/30-track/one_tape.py archive A7_T121
 ```
 
 This writes <mission>_30-Track/originals/<source ZIP>, final/<tape>.zip and metadata/<mission>/{README.md,tapes.tsv,shared,tapes}. Copying or independently moving the mission metadata folder is sufficient for inspection. Writes to the historical Apollo 15 staging and archive locations are refused. Recheck the durable copy before reclaiming scratch. Keep any held tape's audio until delivery is verified.

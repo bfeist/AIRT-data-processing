@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts/30-track/01_ingest/hansen_zip.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts/30-track/01_ingest/01_hansen_zip.py"
 
 
 def run_zip(source, *args):
@@ -53,3 +53,28 @@ def test_no_partial_publication(tmp_path, index, rate):
     result = run_zip(make_zip(tmp_path, index, rate), "--originals", root)
     assert result.returncode == 2
     assert not (root / "A7_T89").exists()
+
+
+def test_silence_and_replacement_request(tmp_path):
+    import csv
+
+    path = make_zip(tmp_path)
+    with zipfile.ZipFile(path) as src:
+        items = [(i.filename.replace("140-00-00-00_140-00-00-01-1", "140-00-00-02_140-00-00-03-3"),
+                  src.read(i)) for i in src.infolist()]
+    with zipfile.ZipFile(path, "w") as out:
+        for name, data in items:
+            out.writestr(name, data)
+    root, meta = tmp_path / "orig", tmp_path / "meta"
+    result = run_zip(path, "--originals", root, "--metadata-root", meta, "--report", tmp_path / "scan.tsv")
+    assert result.returncode == 0, result.stdout + result.stderr
+    with wave.open(str(next((root / "A7_T89").glob("*.wav")))) as wav:
+        assert wav.readframes(32000) == b"\x01\x00" * 8000 + bytes(32000) + b"\x02\x00" * 8000
+    folder = meta / "Apollo_07/tapes/A7_T89"
+    def read(file):
+        return list(csv.DictReader(file.read_text().splitlines(), delimiter="\t"))
+    gap, = read(folder / "hansen-replacements.tsv")
+    assert gap["missing_indices"] == "1-2"
+    assert (gap["start_frame"], gap["end_frame"]) == ("8000", "24000")
+    assert read(tmp_path / "scan.tsv")[0]["frames"] == "16000"
+    assert [r["index"] for r in read(folder / "source-fragments.tsv")] == ["0", "3"]

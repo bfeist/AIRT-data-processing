@@ -35,9 +35,11 @@ ORIGINALS = 'orig_concatenated'
 COLLECTIONS = ('tape',)
 
 
-def tape_sources(root, tapes=None, channels=None, errors=None):
+def tape_sources(root, tapes=None, channels=None, errors=None, *, review_root=None):
     """Completed stage-05b channels with their review-bound origin and checksum."""
-    base = Path(root) / DEFLUTTERED
+    from tape_metadata import generation_root
+
+    base = generation_root(root, DEFLUTTERED)
     folders = sorted(p for p in base.glob('[AG]*_T[0-9]*') if p.is_dir())
     if tapes:
         folders = [p for p in folders if p.name in set(tapes)]
@@ -49,6 +51,8 @@ def tape_sources(root, tapes=None, channels=None, errors=None):
                 continue
             review_path, wav = channel_dir / 'review.json', channel_dir / 'deflutter.wav'
             try:
+                if review_root is not None:
+                    review_path = Path(review_root) / folder.name / channel_dir.name / 'review.json'
                 raw = review_path.read_bytes()
                 review = json.loads(raw)
                 receipt = review['files']['deflutter.wav']
@@ -85,7 +89,9 @@ def tape_sources(root, tapes=None, channels=None, errors=None):
 
 def original_archive_hours(root):
     """Channel-hours in the original 30-track archive, from WAV headers only."""
-    base = Path(root) / ORIGINALS
+    from tape_metadata import generation_root
+
+    base = generation_root(root, ORIGINALS)
     total, files, tapes = 0.0, 0, set()
     for wav in base.glob('[AG]*_T[0-9]*/*.wav'):
         try:

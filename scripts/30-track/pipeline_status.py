@@ -1,4 +1,4 @@
-"""Live, disposable job telemetry kept in the work tree, outside portable evidence."""
+"""Live job telemetry in the mission processing directory, outside portable selections."""
 
 import json
 import socket
@@ -15,10 +15,13 @@ class Job:
         self.path = Path(work) / "jobs" / tape / "status.json"
         self.host = socket.gethostname()
         self.state = dict(tape=tape, host=self.host, status="running", started=time.time())
+        self.audio_root = None
         self.lock = threading.Lock()
 
     def publish(self, **changes):
         with self.lock:
+            if self.audio_root:
+                self.state["audio_root"] = str(self.audio_root)
             self.state.update(changes, updated=time.time())
             data = (json.dumps(self.state, ensure_ascii=False) + "\n").encode()
             try:

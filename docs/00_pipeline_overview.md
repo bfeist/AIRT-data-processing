@@ -1,13 +1,25 @@
 # Pipeline overview
 
-For new Hansen ZIPs, use the [one-tape runner and portable records](27_portable_tape_metadata.md). The stage defaults below describe the historical Apollo 15 archive.
+For new Hansen ZIPs, [start the 30-track pipeline and dashboard](../scripts/30-track/README.md). See [portable records](27_portable_tape_metadata.md) for reference formats. The [Apollo 7 storage report](33_apollo7_storage_verification.md) covers migration, tested commands and holds. One-tape jobs and dashboard state live under `F:/30-track-processing-metadata/_processing/<mission>`. Back up that working state with the portable mission records. The audio workspace holds WAV generations and final deliverables. The stage defaults below describe the historical Apollo 15 archive.
 
 `D:` means `D:/Apollo_15_30-Track`, `F:` means `F:/Apollo_15_30-Track`, and `P:`
 means `F:/Apollo_15_data/processing`. Run any script with
 `uv run python scripts/run.py <script> ...`. Per-stage storage, including the
 path-bound evidence kept in the checkout, is in [data locations](21_2026-11-26_data_locations.md).
 
-## Run order
+## Apollo 11 and 13 after Hansen
+
+Both missions already have restored 30-track audio. Finish the new Hansen tapes first. Then consider a separate pilot for each mission. Keep these legacy editions out of the Hansen backlog and preserve them as listening references.
+
+The [Apollo 11 archive](../MISSION_DATA/11/README.md#30-track-audio) and [Apollo 13 archive](../MISSION_DATA/13/README.md#30-track-audio) have different source ZIP layouts. Before building an importer, check whether the existing original WAVs can be traced to the delivery and preserve the channel start times needed for stage 02. The Hansen ZIP reader assumes a different delivery format.
+
+Start with **denoising**. Compare the manual denoise with stage 03 on matched excerpts from the same original recording, before flutter correction or other downstream processing. Include quiet speech, overlapping voices and noise-only intervals. Match duration and playback gain. Listen for lost words and processing artifacts as well as residual noise. If the new denoise clearly improves speech, check the full restoration against that mission’s legacy result before deciding on a mission-wide rerun.
+
+## Hansen one-tape run order
+
+`run` and `resume` check the original WAVs for IRIG immediately after registration. A verified waveform tape follows 02 → 03 → 04 → shared 05 waveform correction → independent IRIG verification and identity-rate GET → 06 transcription → 07b measured row placement and timestamp export → delivery. No SG or transcript timing inputs are needed. See [routing, evidence and holds](../scripts/30-track/README.md#irig-first-routing).
+
+## Historical Apollo 15 run order
 
 ```
 audio_inventory (catalogs, NARA downloads)

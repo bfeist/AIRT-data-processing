@@ -37,6 +37,7 @@ from transcribe_cli import Collection
 
 
 def add_selection(group):
+    group.add_argument('--review-root', type=Path)
     group.add_argument('--tape', action='append', default=[], help='Stage-05b tape folder; may be repeated')
     group.add_argument('--all-tapes', action='store_true', help='Every completed stage-05b tape')
     group.add_argument('--channel', type=int, action='append', default=[], help='Limit tape channels; may be repeated')
@@ -44,7 +45,7 @@ def add_selection(group):
 
 
 def select(args, cache, hash_external, errors):
-    return tape_sources(args.tape_root, None if args.all_tapes else args.tape, args.channel or None, errors)
+    return tape_sources(args.tape_root, None if args.all_tapes else args.tape, args.channel or None, errors, review_root=getattr(args, 'review_root', None))
 
 
 def inventory_note(args, by):

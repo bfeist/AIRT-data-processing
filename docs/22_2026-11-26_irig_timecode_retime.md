@@ -26,7 +26,9 @@ On the other tapes true CH01 falls past the last delivered channel (stage-10 map
 digitized. The 1 kHz carrier survives stages 03-05b, and deflutter makes it much easier to decode,
 so 07i decodes the 05b output, which is already on the canonical tape clock.
 
-**No IRIG deflutter.** Speed measured from the carrier's instantaneous frequency matches the blind
+**Apollo 15 historical method.** The December 12 Hansen runner now uses original IRIG-B for both speed and frame timing when available. See [the IRIG-first workflow](../scripts/30-track/README.md#irig-first-routing). The comparison below describes the completed Apollo 15 edition.
+
+**No IRIG deflutter on Apollo 15.** Speed measured from the carrier's instantaneous frequency matches the blind
 stage-05 map at correlation 0.89-0.99 in 60 s windows across all five reels. The difference integrates
 to 1-7 ms over a minute. The time code adds absolute rate and placement, not better flutter.
 

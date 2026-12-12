@@ -17,7 +17,9 @@ from _bootstrap import install
 install()
 from flutter_alignment import source_key
 from flutter_planning import inventory
-from hansen_zip import inspect_zip
+from importlib import import_module
+
+inspect_zip = import_module("01_hansen_zip").inspect_zip
 from one_tape import crosstalk, deliver, denoise, flutter, retime
 from tape_metadata import ROOT, Tape, digest, mission, put, read, rows
 
@@ -26,14 +28,18 @@ def save(path, data):
     put(path, json.dumps(data).encode())
 
 
-def pilot(tmp_path, name="G8_T42"):
+def pilot(tmp_path, name="G8_T42", seconds=24, samples=None):
     tape = Tape(tmp_path / "meta", name)
     original = tmp_path / "work/orig_concatenated" / name
     audio = io.BytesIO()
-    sf.write(audio, np.random.default_rng(0).normal(0, 0.02, 24 * 8000), 8000, format="WAV")
+    if samples is None:
+        samples = np.random.default_rng(0).normal(0, 0.02, seconds * 8000)
+    sf.write(audio, samples, 8000, format="WAV")
     archive = tmp_path / f"Hansen-Audio-{name}.zip"
     with zipfile.ZipFile(archive, "w") as z:
-        z.writestr(f"Audio/{name}_HR2U_CH2_MD_296-08-47-00_296-08-47-24-0.wav", audio.getvalue())
+        hour, minute = divmod(8 * 60 + 47 + seconds // 60, 60)
+        end = f"296-{hour:02}-{minute:02}-{seconds % 60:02}"
+        z.writestr(f"Audio/{name}_HR2U_CH2_MD_296-08-47-00_{end}-0.wav", audio.getvalue())
         z.writestr(f"Transcripts/{name}/sample.trs", "text")
         z.writestr("Transcripts/A7_T1234/sample.trs", "other")
     inspect_zip(archive, original.parent)
@@ -68,9 +74,9 @@ def test_resume_and_move(tmp_path):
         tape.aligned(inv)
 
 
-def synthetic_map(folder, aligned):
+def synthetic_map(folder, aligned, seconds=24):
     folder.mkdir()
-    x = np.linspace(0, 24, 2401)
+    x = np.linspace(0, seconds, seconds * 100 + 1)
     np.save(folder / "tape_map.npy", np.asfortranarray(np.column_stack((x, x, x * 0, x * 0))))
     save(folder / "selection.json", [])
     save(folder / "evidence.json", {"working": str(folder.resolve())})
@@ -91,7 +97,7 @@ def synthetic_map(folder, aligned):
         "inventory": aligned,
         "full_tape": True,
         "start_seconds": 0,
-        "end_seconds": 24,
+        "end_seconds": seconds,
         "map": dict(spec("tape_map.npy"), rows=len(x)),
         "selection": spec("selection.json"),
         "evidence": spec("evidence.json"),
@@ -104,18 +110,18 @@ def test_dsp_replay_delivery_and_portability(tmp_path):
     tape, inv = pilot(tmp_path)
     work = tmp_path / "work"
     aligned = tape.aligned(inv)
-    denoise(tape, work, inv)
+    denoise(tape, work, inv, workers=2)
     denoise(tape, work, inv)
     interrupted = work / "crosstalk_removed" / tape.name / "CH02"
     save(interrupted / "crosstalk.json", {"status": "running"})
-    crosstalk(tape, work, inv, aligned)
+    crosstalk(tape, work, inv, aligned, workers=2)
     assert list(interrupted.parent.glob(".interrupted-*/CH02/crosstalk.json"))
     crosstalk(tape, work, inv, aligned)
     assert tape.direction(2) is None
     sha = synthetic_map(work / "plan", aligned)
     tape.publish_flutter(work / "plan")
     shutil.rmtree(work / "plan")
-    flutter(tape, work, aligned, None)
+    flutter(tape, work, aligned, None, workers=2)
     prefix = Path(tape.name) / "CH02"
     post = work / "defluttered_shared" / prefix / "deflutter.wav"
     np.testing.assert_allclose(
@@ -210,15 +216,21 @@ def test_dsp_replay_delivery_and_portability(tmp_path):
     shutil.rmtree(solution)
     (tmp_path / "meta").rename(tmp_path / "moved")
     tape = Tape(tmp_path / "moved", tape.name)
-    retime(tape, work)
-    assert float(rows(work / "retimed" / prefix / "timed_transcript.tsv")[0]["get_start_s"]) == 101.0
-    deliver(tape, work, tmp_path / "final")
-    deliver(tape, work, tmp_path / "final")
+    from processing_files import stage_receipts
+    for _ in range(2):
+        with stage_receipts(tape, work, "retime"):
+            retime(tape, work)
+            assert float(rows(work / "retimed" / prefix / "timed_transcript.tsv")[0]["get_start_s"]) == 101.0
+        assert {p.suffix for p in (work / "retimed").rglob("*") if p.is_file()} == {".wav"}
+        with stage_receipts(tape, work, "deliver", tmp_path / "final"):
+            deliver(tape, work, tmp_path / "final")
+        assert {p.suffix for p in (tmp_path / "final").rglob("*") if p.is_file()} == {".wav", ".tsv"}
     shutil.rmtree(work)
     from tape_metadata import archive
 
     for _ in range(2):
-        archive(tape, tmp_path / "Hansen-Audio-G8_T42.zip", tmp_path / "final", tmp_path / "archive")
+        with stage_receipts(tape, work, "archive", tmp_path / "final"):
+            archive(tape, tmp_path / "Hansen-Audio-G8_T42.zip", tmp_path / "final", tmp_path / "archive")
     archived = tmp_path / "archive/Gemini_08_30-Track"
     assert (archived / "metadata/Gemini_08/tapes/G8_T42/archive.json").is_file()
     with zipfile.ZipFile(archived / "final/G8_T42.zip") as z:
@@ -485,3 +497,54 @@ def test_irig_render_changes_duration(tmp_path):
     put(path, json.dumps(plan).encode(), replace=True)
     with pytest.raises(ValueError, match="endpoint anchoring"):
         load_tape_plan(path)
+
+
+def test_cli_workspace_recovery(tmp_path, monkeypatch):
+    import one_tape as runner
+    from mission_sources import tape_sources
+
+    tape, inv = pilot(tmp_path)
+    work = tmp_path / "work"
+    archive = tmp_path / f"Hansen-Audio-{tape.name}.zip"
+    shutil.rmtree(work)
+    # Re-ingest from the actual ZIP. Reuse only the measured registration.
+    def invoke(stage):
+        monkeypatch.setattr(sys, "argv", ["one_tape.py", stage, "--zip", str(archive),
+                                          "--work", str(work), "--metadata-root", str(tmp_path / "meta")])
+        runner.main()
+        assert all(p.suffix == ".wav" for p in work.rglob("*") if p.is_file())
+
+    invoke("ingest")
+    aligned = tape.aligned(inventory(work / "orig_concatenated" / tape.name))
+    synthetic_map(tmp_path / "selected", aligned)
+    tape.publish_flutter(tmp_path / "selected")
+    invoke("denoise")
+    interrupted = work / "crosstalk_removed" / tape.name / "CH02"
+    save(interrupted / "crosstalk.json", {"status": "running"})
+    invoke("crosstalk")
+    invoke("flutter")
+    reviews = tape.processing / "receipts/defluttered_shared"
+    assert len(tape_sources(work, review_root=reviews)) == 1
+    wav = work / "defluttered_shared" / tape.name / "CH02/deflutter.wav"
+    checksum = digest(wav)
+    def hold(*args):
+        raise ValueError("test hold at ASR")
+    monkeypatch.setattr(runner, "transcribe", hold)
+    for stage in ("run", "resume", "resume"):
+        if stage == "run":
+            wav.unlink()
+        with pytest.raises(SystemExit) as error:
+            invoke(stage)
+        assert error.value.code == 2
+        assert "test hold at ASR" in (tape.processing / "jobs" / tape.name / "status.json").read_text()
+        assert digest(wav) == checksum
+        assert all(p.suffix == ".wav" for p in work.rglob("*") if p.is_file())
+        assert not list(tape.processing.rglob("*.wav"))
+        if stage == "run":
+            work = tmp_path / "other"
+            wav = work / "defluttered_shared" / tape.name / "CH02/deflutter.wav"
+    with wav.open("ab") as out:
+        out.write(b"bad")
+    with pytest.raises(SystemExit):
+        invoke("resume")
+    assert "test hold at ASR" not in (tape.processing / "jobs" / tape.name / "status.json").read_text()

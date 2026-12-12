@@ -8,7 +8,7 @@ from unittest import mock
 import zipfile
 
 
-archive = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'scripts/30-track/01_ingest/01a_zip_originals.py'))
+archive = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'scripts/30-track/01_ingest/01b_zip_originals.py'))
 
 
 class ZipOriginalsTests(unittest.TestCase):
@@ -64,7 +64,7 @@ class ZipOriginalsTests(unittest.TestCase):
 
     def test_cli_accepts_any_folder_name_without_delivery(self):
         self.tape.rename(self.tape.with_name('other-tape'))
-        with mock.patch('sys.argv', ['01a_zip_originals.py', '--input',
+        with mock.patch('sys.argv', ['01b_zip_originals.py', '--input',
                                     str(self.tape.parent), '--output', str(self.output)]):
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(archive['main'](), 0)

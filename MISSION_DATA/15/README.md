@@ -249,7 +249,7 @@ reels carry their own IRIG-B (07i). Stage 07b applied one plan per tape across t
 
 | Stage | Entry point (`scripts/30-track/`)      | Function                                                                  | Archive state                                                    |
 | ----- | -------------------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| 01    | `01_ingest/01_concatenate.py`          | Verify fragment order and continuity; assemble one WAV per track          | Done; originals ZIP-archived by `01a_zip_originals.py`           |
+| 01    | `01_ingest/01a_concatenate.py`          | Verify fragment order and continuity; assemble one WAV per track          | Done; originals ZIP-archived by `01b_zip_originals.py`           |
 | 02    | `02_alignment/02_align_capture.py`     | Measure fixed capture offsets between tracks                              | Done; 7 tapes corrected                                          |
 | 03    | `03_denoise/denoise_v2_console.py`     | Model-based hum subtraction, `apollo15-hum-subtraction-v2.16`             | Done; 1,169 tracks                                               |
 | 04    | `04_crosstalk/04_crosstalk.py`         | Subtract evidenced, weaker ~1.38 s repeats                                | Done; 1,169 tracks, 260 with subtraction                         |

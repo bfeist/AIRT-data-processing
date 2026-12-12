@@ -7,6 +7,7 @@ import importlib.machinery
 import importlib.util
 import json
 from pathlib import Path
+import os
 import shlex
 import sys
 
@@ -58,10 +59,11 @@ class _ArtifactLoader(importlib.machinery.SourceFileLoader):
             module.INVENTORY = REPO/'reports/denoise_v2_rollout_20261108/inventory.json'
             module.REVIEW = REPO/'reports/denoise_v2_late_hum_20261108'
         else:
-            from stage_storage import configure
-            configure(module)
-            from archive_storage import configure as configure_archive
-            configure_archive(module)
+            if os.environ.get("AIRT_PORTABLE_TAPE") != "1":
+                from stage_storage import configure
+                configure(module)
+                from archive_storage import configure as configure_archive
+                configure_archive(module)
             from script_relocation import configure as configure_relocation
             configure_relocation(module)
 
