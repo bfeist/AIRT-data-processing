@@ -1,0 +1,9 @@
+{
+  "tape": "A7_T121",
+  "date": "2026-12-12",
+  "decision": "accepted",
+  "reviewer": "project owner",
+  "scope": "T121 pilot audio quality based on listening to the Flight Director loop channels",
+  "feedback": "for T121, I have listened to the FD loop channels and it sounds spectacular. accepted.",
+  "channel_key_sha256": "adb5eac89811678a48e642ea61bb2183dbf06c65b2593cfdbe6c8c8ba68a1cb1"
+}

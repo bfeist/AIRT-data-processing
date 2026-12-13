@@ -1,0 +1,12 @@
+tape	source_tape	head	get_start	get_stop	utc_start	utc_stop	source	notes	details	original_get	decode	interleave	upload	duration_s	ref_seconds	ref_gmt	status
+A9_T305	T305	HR2U	-001:26:22	014:20:44	1969-03-03 14:33:38	1969-03-04 06:20:44	A9 Tape Data row 3	IRIG on CH30									Concat 2025-02-12
+A9_T306	T306	HR1L	009:35:03	026:14:24	1969-03-04 01:35:03	1969-03-04 18:14:24	A9 Tape Data row 4	IRIG on CH30									Concat 2025-02-12
+A9_T307	T307	HR2L	014:24:49	031:14:23	1969-03-04 06:24:49	1969-03-04 23:14:23	A9 Tape Data row 5	IRIG on CH30									Concat 2025-02-12
+A9_T308	T308	HR1U	026:09:39	042:44:58	1969-03-04 18:09:39	1969-03-05 10:44:58	A9 Tape Data row 6	IRIG on CH30									Concat 2025-02-12
+A9_T309	T309	HR2U	031:11:25	047:02:29	1969-03-04 23:11:25	1969-03-05 15:02:29	A9 Tape Data row 7	IRIG on CH30, weird initial time jump									Concat 2025-02-12
+A9_T323	T323	HR2L	135:37:08	151:03:55	1969-03-09 07:37:08	1969-03-09 23:03:55	A9 Tape Data row 8	IRIG on CH30									Concat 2025-02-12
+A9_T324	T324	HR1U	146:50:10	160:24:08	1969-03-09 18:50:10	1969-03-10 08:24:08	A9 Tape Data row 9	""" CH30"									Concat 2025-02-12
+A9_T326	T326	HR1L	163:17:13	177:26:51	1969-03-10 11:17:13	1969-03-11 01:26:51	A9 Tape Data row 10	""" CH30"									Concat 2025-02-12
+A9_T327	T327	HR2L	168:43:13	177:16:16	1969-03-10 16:43:44	1969-03-11 01:16:16	A9 Tape Data row 11	""" CH30. Suspiciously silent for 8 hours at end"									Concat 2025-02-12
+A9_T329	T329	HR2U	185:48:48	202:45:42	1969-03-11 09:48:48	1969-03-12 02:45:42	A9 Tape Data row 12	""" CH30"									Concat 2025-02-12
+A9_T336	T336	HR1U	241:23:13	241:56:39	1969-03-13 17:23:13	1969-03-13 17:56:39	A9 Tape Data row 13	""" CH30 Seems to only be a tape fragment"									Concat 2025-02-12

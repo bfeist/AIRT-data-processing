@@ -1,5 +1,7 @@
 {
   "tape": "A7_T121",
+  "head": "HR2U",
+  "layout": "reverse-30-irig01-annotation30-odd-early",
   "source": "Tape images.zip/Tape images/A7/A7_121_HR2U_heatmap.HEIC",
   "sha256": "2ecfe99deb6ff317e2180453228a22bf99172c4541aa0f0fc8bb525036e505d6",
   "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68",
@@ -26,7 +28,7 @@
       "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
     },
     "5": {
-      "label": "O + F OFFICER",
+      "label": "O + P OFFICER",
       "position": "POS 101",
       "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
     },
@@ -132,7 +134,7 @@
     },
     "26": {
       "label": "DOD ASST F?R COMM",
-      "position": "POS 76",
+      "position": "POS 78",
       "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
     },
     "27": {

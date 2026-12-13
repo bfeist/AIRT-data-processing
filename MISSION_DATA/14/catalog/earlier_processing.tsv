@@ -1,0 +1,2 @@
+tape	source_tape	head	get_start	get_stop	utc_start	utc_stop	source	notes	details	original_get	decode	interleave	upload	duration_s	ref_seconds	ref_gmt	status
+	T509	HR1U	-012:44:44	004:02:36			A14 row 3	IRIG-B on track 30. Tracks may need renumbering.									Concat TBD

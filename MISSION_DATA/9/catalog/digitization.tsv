@@ -1,0 +1,15 @@
+tape	source_tape	photo_head	window	basis	label_day	exif	images	caveat	evidence	files
+A9_T305	T305	HR2L	Around 2021-12-02	Scheduled finish		2021-12-02 | 2021-12-08	4	Reel label reads HR2U despite HR2L filename. Finish time on card suggests a run near photo date, possibly overnight.	A9_305_HR2U_note.jpg	A9_305_HR2L.jpg | A9_305_HR2L_heatmap.jpg | A9_305_HR2U_box.jpg | A9_305_HR2U_note.jpg
+A9_T306	T306	HR1L	Around 2021-12-08	Scheduled finish		2021-12-08	4	Finish time on card suggests a run near photo date, possibly overnight.	A9_306_HR1L_note.jpg	A9_306_HR1L.jpg | A9_306_HR1L_box.jpg | A9_306_HR1L_heatmap.jpg | A9_306_HR1L_note.jpg
+A9_T307	T307	HR2L	Around 2021-12-03	Scheduled finish		2021-12-03	4	Finish time on card suggests a run near photo date, possibly overnight.	A9_307_HR2L_note.jpg	A9_307_HR2L.jpg | A9_307_HR2L_box.jpg | A9_307_HR2L_heatmap.jpg | A9_307_HR2L_note.jpg
+A9_T308	T308	HR1U	Around 2021-12-09	Scheduled finish		2021-12-09	3	Finish time on card suggests a run near photo date, possibly overnight.	A9_308_HR1U_note.jpg	A9_308_HR1U.jpg | A9_308_HR1U_heatmap.jpg | A9_308_HR1U_note.jpg
+A9_T309	T309	HR2U	Around 2021-12-08	Scheduled finish		2021-12-08	3	Finish time on card suggests a run near photo date, possibly overnight.	A9_309_HR2U_note.jpg	A9_309_HR2U.jpg | A9_309_HR2U_heatmap.jpg | A9_309_HR2U_note.jpg
+A9_T323	T323	HR2L	Around 2023-03	Estimated session		2023-03-13	3	Photo session only. Transfer may be earlier.	A9_323_HR2L_note.HEIC	A9_323_HR2L.HEIC | A9_323_HR2L_heatmap.HEIC | A9_323_HR2L_note.HEIC
+A9_T324	T324	HR1U	Around 2023-03	Estimated session		2023-03-31	3	Photo session only. Transfer may be earlier.	A9_324_HR1U_note.HEIC	A9_324_HR1U.HEIC | A9_324_HR1U_heatmap.HEIC | A9_324_HR1U_note.HEIC
+A9_T325	T325	HR2U	Around 2023-03	Estimated session		2023-03-23	3	Photo session only. Transfer may be earlier.	A9_325_HR2U_note.HEIC	A9_325_HR2U.HEIC | A9_325_HR2U_heatmap.HEIC | A9_325_HR2U_note.HEIC
+A9_T326	T326	HR1L	Around 2023-03	Estimated session		2023-03-30	3	Photo session only. Transfer may be earlier.	A9_326_HR1L_note.HEIC	A9_326_HR1L.HEIC | A9_326_HR1L_heatmap.HEIC | A9_326_HR1L_note.HEIC
+A9_T327	T327	HR2L	Around 2023-03	Estimated session		2023-03-29	3	Photo session only. Transfer may be earlier.	A9_327_HR2L_note.jpg	A9_327_HR2L.jpg | A9_327_HR2L_heatmap.jpg | A9_327_HR2L_note.jpg
+A9_T328	T328	HR1U	Around 2023-03	Estimated session		2023-03-22	3	Photo session only. Transfer may be earlier.	A9_328_HR1U_note.HEIC	A9_328_HR1U.HEIC | A9_328_HR1U_heatmap.HEIC | A9_328_HR1U_note.HEIC
+A9_T329	T329	HR2U	Around 2023-03	Estimated session		2023-03-15	3	Photo session only. Transfer may be earlier.	A9_329_HR2U_note.HEIC	A9_329_HR2U.HEIC | A9_329_HR2U_heatmap.HEIC | A9_329_HR2U_note.HEIC
+A9_T331	T331	HR2L	Unknown	Photo only		2021-03-15	3		A9_331_HR2L.jpg	A9_331_HR2L.jpg | A9_331_HR2L_box.jpg | A9_331_HR2L_heatmap.jpg
+A9_T336	T336	HR1U	Around 2021-12-02	Scheduled finish		2021-12-02	4	Finish time on card suggests a run near photo date, possibly overnight.	A9_336_HR1U_note.jpg	A9_336_HR1U.jpg | A9_336_HR1U_box.jpg | A9_336_HR1U_heatmap.jpg | A9_336_HR1U_note.jpg
