@@ -136,7 +136,9 @@ def forecast(data, history, now):
                   "timing", "retime", "mapping", "deliver", "archive"]
         if route in ("detected", "partial", "verified"):
             stages.append("irig-rows")
-        elif route == "missing":
+        elif route in ("missing", "mixed"):
+            if route == "mixed":
+                stages.append("irig-rows")
             if data["limits"].get("genus"):
                 stages.append("genus-census")
             if item["summary"].get("candidates"):
@@ -145,7 +147,7 @@ def forecast(data, history, now):
             return learning
         chain = 0
         for stage in set(stages) - set(item["done"]) - set(item.get("bypass", [])):
-            records = samples[stage, route != "missing" if stage in ("flutter", "timing", "retime") else None]
+            records = samples[stage, route not in ("missing", "mixed") if stage in ("flutter", "timing", "retime") else None]
             if not records:
                 return learning
             seconds = median(t for t, _ in records) * size

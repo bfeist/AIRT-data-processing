@@ -63,7 +63,7 @@ def pulse_check(times, clock, nominal, supported):
     return dict(pairs=len(before), original=stats(before), mapped=stats(after))
 
 
-def synchronize(grid, speed, reliable, times, clock, duration):
+def synchronize(grid, speed, reliable, times, clock, duration, *, fade_to_unity=False):
     """Integrate carrier motion subject to each exact IRIG frame interval.
 
     The low-frequency part comes from reliable code markers. Fade the carrier
@@ -80,6 +80,8 @@ def synchronize(grid, speed, reliable, times, clock, duration):
     right = max(0, np.searchsorted(clock, clock[-1]-60, side="right")-1)
     lead = (clock[left]-clock[0]) / (times[left]-times[0])
     tail = (clock[-1]-clock[right]) / (times[-1]-times[right])
+    if fade_to_unity:
+        lead = tail = 1.0
     anchor = times[0]*lead
     x = np.unique(np.r_[grid[grid < duration], duration, times])
     indices = np.searchsorted(x, times)

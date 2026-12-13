@@ -70,7 +70,7 @@ def render_shared_channel(plan_path, channel, denoised, output, *, start=None, d
     # Prove the common inverse map stays within this channel, without clamping
     # its endpoints, fitting a local map, or changing the shared anchor.
     frame_anchored = plan.get('qualification_method') == 'irig-b-frame-anchored-v2'
-    waveform = plan.get('qualification_method') == 'irig-b-waveform-v3'
+    waveform = plan.get('qualification_method') in ('irig-b-waveform-v3', 'irig-tone-v1')
     if waveform:
         from irig_samples import interval
         if offset or duration is not None or comparison or not crosstalk:
@@ -110,7 +110,7 @@ def render_shared_channel(plan_path, channel, denoised, output, *, start=None, d
         from irig_samples import __file__ as kernel
         summary.update(irig_first_tick=tick, samples_sha256=sha256(kernel))
     if frame_anchored or waveform:
-        summary.update(irig_frame_anchored=True, input_frames=row['frames'])
+        summary.update(irig_frame_anchored=plan.get('qualification_method') != 'irig-tone-v1', input_frames=row['frames'])
     if dry_run:
         return summary
     return render_audio(summary, source, plan_path.parent/plan['map']['file'], data, output,

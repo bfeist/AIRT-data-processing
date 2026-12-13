@@ -221,7 +221,9 @@ def launch(args, evidence, job):
                       metadata=str(evidence.tapes[k].base.parent),
                       work=str(evidence.work), archive=str(evidence.archive),
                       roots={p: str(evidence.tapes[p].base.parent) for p in refs},
-                      workers=job["resources"]["local"], select=args.select_companion)
+                      workers=job["resources"]["local"], select=args.select_companion,
+                      sg_reference=str(args.sg_reference) if args.sg_reference else None,
+                      prior=str(args.prior / (k + ".json")) if args.prior else None)
         put(request, local_json(config))
         cmd = [str(Path(__file__).with_name("mission_match.py")), str(request)]
     else:

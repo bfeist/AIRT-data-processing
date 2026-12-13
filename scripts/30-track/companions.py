@@ -145,6 +145,8 @@ def route(a, b):
         return "independent"
     if any(v in ("unknown", "detected") for v in (a, b)):
         return "survey"
+    if "mixed" in (a, b):
+        return "interval matching"
     if a == b == "verified":
         return "cross-check"
     if "verified" in (a, b):

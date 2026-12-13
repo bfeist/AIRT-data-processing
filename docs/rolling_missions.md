@@ -38,7 +38,7 @@ Repeat the execution command after a restart. The worker limits may change. A co
 | Original IRIG | Reuse current full surveys. Screen the first 30 minutes starting with CH30. After three misses Genus can check lossless excerpts in parallel. Fully verify promising tracks. Search entire recordings for late code only after opening checks fail. Preserve partial-clock neighbor checks. |
 | 02 registration | One local worker. Preserve acquisition times and use measured offsets for subsequent stages. |
 | 03 and 04 | Local and Genus pools share channel work. Complete all denoised donors before repeat scans. Local processing permits also cover validation, subtraction and local fallback. |
-| 05 census | After alignment on a tape lacking usable IRIG. The independent Genus lock allows overlap with 03 and 04. Validate transferred blocks before planning. Local 05 can perform the survey when Genus is unavailable. |
+| 05 census | After alignment on tapes with missing IRIG or mixed coverage. The independent Genus lock allows overlap with 03 and 04. Validate transferred blocks before planning. Local 05 can perform the survey when Genus is unavailable. |
 | 05 and 05b | After stage 04 and any active census. The existing scientific code selects one qualified tape map and renders channels locally and on Genus. |
 | Native timing and 06 | Verify corrected IRIG and GET first for a native waveform edition. Otherwise transcribe corrected audio before reference fitting. ASR uses its own GPU slot and bounded preparation. |
 | Reference fitting | A verified native clock also needs usable transcripts and measured rows or a verified archive. Read local 05b or matched archived windows. Hold the reference against archival transition or cleanup during fitting. |
@@ -47,9 +47,11 @@ Repeat the execution command after a restart. The worker limits may change. A co
 | Archive and cleanup | One archive operation at a time. Check the original ZIP, copy and hash delivery files, verify the archive and record the journal. Finalization rechecks that edition and local hashes before deleting allowlisted files. |
 | Native cross-check | Once both independent archives exist, compare shared speech and clock placement. Reuse evidence bound to both clocks and the solver. The check can use archive audio after cleanup. |
 
+A [mixed tape](../scripts/30-track/README.md#partial-irig-and-mixed-processing) advances through full ASR independently. Its row job verifies native intervals before any companion fit. Two mixed companions can each use the other’s independently verified spans. The resulting timing candidate remains separate from selected delivery metadata.
+
 A missing original clock promotes outstanding companion surveys, prioritizing assigned recorders and then estimated overlap. Pause the recipient until there is a promising native reference or all relevant surveys have resolved. A positive survey lets both restorations advance. Before fitting, wait for relevant pending surveys and independent native verification, transcripts and measured rows. Multiple validated references can contribute to a fit. Missing or held sources remain explicit. Two missing clocks never wait on one another. A derived clock cannot lend authority. If no fit is usable, the existing timing path can use configured external evidence or retain tape-relative work.
 
-**Leave `--select-companion` off.** Validation of an experimental fit does not qualify it for release. The [pilot report](39_companion_queue.md) describes the failed independent test and the `--sg-reference` and `--prior` options. Long gaps, conflicting IRIG chains, missing calibration, unresolved rows or identification still require the existing review process.
+**Leave `--select-companion` off.** Validation of an experimental fit does not qualify it for release. The [pilot report](39_companion_queue.md) describes the failed independent test and the `--sg-reference` and `--prior` options. Review unresolved timing after restoration. Conflicting IRIG chains still stop at survey.
 
 ## Admission and priorities
 

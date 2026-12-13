@@ -400,7 +400,7 @@ class Frame:
             review = s.get("review")
             decision = review or ("Native verified" if verified else s.get("confidence") or
                                   {"detected":"Potential reference", "partial":"Check coverage",
-                                   "unknown":"Not surveyed", "missing":"No usable IRIG"}.get(survey, "Pending"))
+                                   "mixed":"IRIG + gap tones", "unknown":"Not surveyed", "missing":"No usable IRIG"}.get(survey, "Pending"))
             if t["state"] in ("waiting", "ready", "held", "failed"):
                 decision = t["reason"] or decision
             if (tape, "companion") in self.jobs:

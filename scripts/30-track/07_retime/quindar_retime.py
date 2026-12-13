@@ -335,7 +335,7 @@ def retime(source, destination, candidates_path=None, bandwidth=None, progress=p
                                    if p.name in {'curve.json', 'timing_map.npz', 'anchors.csv', 'markers.csv', 'candidates.json'}}
             record['status'] = 'complete'
             write_json(destination/'retime.json', record)
-            if model.get('method') not in ('irig_timecode_frame_anchored', 'companion_speech_v1'):
+            if model.get('method') not in ('irig_timecode_frame_anchored', 'companion_speech_v1', 'interval_timing_v1'):
                 page = f'''<!doctype html><html lang="en"><meta charset="utf-8"><title>06 Quindar retiming</title>
     <style>body{{font:18px/1.5 system-ui;max-width:900px;margin:40px auto;padding:20px}}a{{color:#165d98}}</style>
     <h1>06 · Quindar-anchored retiming</h1><p>Input: {html.escape(str(source))}</p>

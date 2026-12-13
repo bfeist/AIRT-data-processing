@@ -400,7 +400,7 @@ def flutter(tape, work, aligned, qualification, job_status=None, workers=1):
     loaded = tape.flutter(aligned)
     if job_status:
         job_status.stage("05b render")
-    if loaded[1].get("qualification_method") == "irig-b-waveform-v3":
+    if loaded[1].get("qualification_method") in ("irig-b-waveform-v3", "irig-tone-v1"):
         # Native kernels release the GIL. Share the checked, read-only map and
         # serialize just the portable metadata commits on this thread.
         def submit(pool, row, remote):
@@ -436,7 +436,7 @@ def _render(row, tape, work, aligned, loaded, remote=False):
     source = tape.audio(work, "crosstalk_removed") / key.name
     output = tape.audio(work, "defluttered_shared") / key.name
     recover(output, "review.json")
-    waveform = loaded[1].get("qualification_method") == "irig-b-waveform-v3"
+    waveform = loaded[1].get("qualification_method") in ("irig-b-waveform-v3", "irig-tone-v1")
     fresh = not output.exists()
     if fresh and remote:
         from shared_tape import verify_bindings
@@ -479,7 +479,7 @@ def _render(row, tape, work, aligned, loaded, remote=False):
         if (record.get("samples_sha256") != loaded[1]["samples_sha256"]
                 or record.get("irig_first_tick") != first or record["frames"] != stop-first
                 or record["start_seconds"] != first/row["sample_rate"]
-                or not record.get("irig_frame_anchored")
+                or record.get("irig_frame_anchored") != (loaded[1]["qualification_method"] == "irig-b-waveform-v3")
                 or record["plan_sha256"] != digest(loaded[0])):
             raise ValueError("Waveform renderer differs from selected edition")
         return record
@@ -779,7 +779,10 @@ def select_survey(results, paths):
     if "discontinuous" in results.values():
         raise ValueError("IRIG clock discontinuity. Review recorder segments separately from bad labels.")
     if "continuous" not in results.values() and {"gap", "uncovered"} & set(results.values()):
-        raise ValueError("Partial IRIG with a long gap or uncoded end. Review adjacent clock evidence.")
+        hits = [ch for ch, kind in results.items() if kind in ("partial", "gap", "uncovered")]
+        if len(hits) != 1 or "inconsistent" in results.values():
+            raise ValueError("Multiple partial or inconsistent IRIG channels need handoff review")
+        return paths[hits[0]]
     for result in ("continuous", "partial"):
         hits = [ch for ch, value in results.items() if value == result]
         if result == "partial" and len(hits) > 1:
@@ -1083,7 +1086,8 @@ def retime(tape, work, job_status=None, *, workers=1):
             reference = Tape(tape.base.parent, clock["tape"])
             if not reference.path.exists():
                 reference = Tape(Path("O:/30-track-audio") / (tape.base.name + "_30-Track") / "metadata", clock["tape"])
-            if native(reference) != clock:
+            import interval_timing
+            if (interval_timing.reference(reference) or native(reference)) != clock:
                 raise ValueError("Stale companion selection")
     if "head_rows.json" not in plan["artifacts"]:
         raise ValueError("Timing retained. Missing measured --head-rows for 07b")
@@ -1318,13 +1322,16 @@ def process(args, status, tape, work, original):
         if not (tape.path / "originals.tsv").is_file():
             tape.ingest(original, args.records)
         inv = inventory(original)
-        survey = None
+        survey = mixed = None
         if args.stage in ("irig-scan", "genus-census", "run", "flutter", "irig-render", "irig-plan"):
             survey = original_irig(tape, work, inv, status)
             if args.stage == "irig-scan":
                 print(f"Selected {survey}" if survey else "No usable IRIG track")
                 return
-            if args.stage == "genus-census" and survey:
+            import hybrid_motion
+
+            mixed = survey and hybrid_motion.required(survey, inv)
+            if args.stage == "genus-census" and survey and not mixed:
                 status.stage("05 skipped (IRIG)")
                 print(f"Skipping tone census for {survey}")
                 return
@@ -1348,7 +1355,30 @@ def process(args, status, tape, work, original):
         if args.stage in ("run", "crosstalk"):
             status.stage("04 crosstalk")
             crosstalk(tape, work, inv, aligned, status, args.workers)
-        if survey and verified_irig.selected(tape) and args.stage != "irig-plan" and not args.irig_diagnostics:
+        if mixed:
+            if args.irig_diagnostics:
+                raise ValueError("Whole-clock diagnostics require continuous IRIG")
+            plan = tape.processing / "hybrid_maps" / tape.name
+            recover(plan, "plan.json")
+            selected = tape.path / "flutter/plan.json"
+            if not selected.exists():
+                if not (plan / "plan.json").exists():
+                    status.stage("05 gap tone census")
+                    qualification = args.qualification or qualify(tape, work, original, status, args.workers)
+                    status.stage("05 mixed IRIG and tone plan")
+                    hybrid_motion.build(aligned, survey, qualification, plan, args.workers)
+                saved = read(plan / "plan.json")
+                if saved["inventory"] != aligned or saved["irig_survey_sha256"] != digest(survey):
+                    raise ValueError("Changed mixed map registration or survey")
+                if args.stage != "irig-plan":
+                    tape.publish_flutter(plan)
+            else:
+                saved = read(selected)
+            if saved.get("qualification_method") != hybrid_motion.METHOD or saved["irig_survey_sha256"] != digest(survey):
+                raise ValueError("Different partial IRIG selection")
+            if args.stage != "irig-plan":
+                flutter(tape, work, aligned, None, status, args.workers)
+        elif survey and verified_irig.selected(tape) and args.stage != "irig-plan" and not args.irig_diagnostics:
             # Portable selections survive removal of the working seed and map.
             saved = read(tape.path / "flutter/plan.json")
             if saved["irig_survey_sha256"] != digest(survey):
@@ -1394,6 +1424,14 @@ def finish(args, status, tape, work):
     from processing_files import stage_receipts
 
     primary = verified_irig.selected(tape)
+    if not primary and args.stage in ("irig-rows", "timing", "run") and not args.solution:
+        import interval_timing
+
+        if interval_timing.selected(tape) and not (tape.path / "timing/plan.json").is_file():
+            if args.stage == "run":
+                status.stage("06 ASR")
+                transcribe(tape, work, status)
+            return interval_timing.prepare(tape, work, args, status)
     if args.stage == "irig-rows" and not primary:
         raise ValueError("Need selected IRIG waveform edition")
     if primary and args.stage in ("run", "timing", "retime", "deliver", "irig-rows"):

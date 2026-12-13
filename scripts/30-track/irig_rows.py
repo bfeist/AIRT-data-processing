@@ -25,7 +25,7 @@ def inventory(tape, channels, *, relative=False):
         flutter = read(tape.path / "flutter/plan.json")
         plan = dict(targets=[dict(channel=c["channel"], flutter_map_sha256=flutter["map"]["sha256"])
                              for c in flutter["inventory"]["channels"]],
-                    evidence=dict(timecode_channel=None),
+                    evidence=dict(timecode_channel=flutter.get("interval_clock_channel")),
                     input_duration_seconds=max(c["origin_s"]+c["duration_s"] for c in channels),
                     artifacts={"timing_map.npz": flutter["map"]["sha256"]})
     else:
@@ -569,7 +569,7 @@ def measure(tape, channels, workers, status=None, *, relative=False):
             ),
         )
     print(f"Measured gap {gap} s. Evidence {folder}", flush=True)
-    if relative and any(p["row"] == "?" for parts in rows.values() for p in parts):
+    if relative and data["clock"] is None and any(p["row"] == "?" for parts in rows.values() for p in parts):
         issues["unresolved"] = ["Need measured recipient rows"]
     if issues:
         labels = ", ".join(f"CH{int(c):02}" if c.isdigit() else c for c in issues)

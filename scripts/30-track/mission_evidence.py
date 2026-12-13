@@ -117,7 +117,8 @@ def survey(tape, inventory, state=None):
     else:
         selected = one_tape.select_survey(results, paths)
         evidence["survey"] = "missing" if not selected else (
-            "detected" if "continuous" in results.values() else "partial"
+            "detected" if "continuous" in results.values() else
+            "mixed" if {"gap", "uncovered"} & set(results.values()) else "partial"
         )
     return evidence
 
@@ -459,11 +460,23 @@ class Evidence:
                     or not flutter["complete"] or not flutter["tape_level"]
                     or flutter["cleanup_version"] != "v2" or not flutter["full_tape"]):
                 raise ValueError(f"Invalid shared selection {plan_file}")
-            info["flutter_coverage"] = flutter["map"].get("high_confidence_fraction")
+            info["flutter_coverage"] = flutter["map"].get("coverage", flutter["map"].get("high_confidence_fraction"))
         if summary["survey"] in NATIVE:
             info["bypass"].append("genus-census")
-        elif flutter or (summary["survey"] == "missing" and "align" in finished and census_ready(tape, self.work)):
+        elif flutter or (summary["survey"] in ("mixed", "missing") and "align" in finished and census_ready(tape, self.work)):
             finished.append("genus-census")
+        if flutter and flutter.get("qualification_method") == "irig-tone-v1":
+            import interval_timing
+
+            summary["survey"] = "mixed"
+            if "transcribe" in finished and "deliver" not in finished:
+                clock = interval_timing.reference(tape)
+                if clock:
+                    info["interval_clock"] = clock
+                    finished.append("irig-rows")
+                    if clock["intervals"]:
+                        summary.update(verification="verified intervals", authority="intervals",
+                                       verified_span_s=sum(b-a for a, b, _ in clock["intervals"]))
         self._timing(tape, state, info, flutter)
 
     def _timing(self, tape, state, info, flutter):
@@ -487,6 +500,16 @@ class Evidence:
             if "deliver" in info["done"]:
                 raise ValueError("Selected waveform timing lacks independent corrected IRIG verification")
             return
+        elif plan["method"] == "sg_text_audio_pspline" and info["delivered"]:
+            from interval_timing import reviewed_sg
+
+            sg = reviewed_sg(tape)
+            if sg:
+                info["interval_clock"] = sg
+                summary.update(authority="independent-sg", verification="verified intervals",
+                               verified_span_s=sum(b-a for a, b, _ in sg["intervals"]))
+            else:
+                summary["authority"] = plan["method"]
         elif plan["method"] == "companion_speech_v1":
             evidence = plan["evidence"]
             references = [r["clock"]["tape"] for r in [evidence, *evidence.get("additional", [])]]
@@ -519,6 +542,8 @@ class Evidence:
 
     def _reference(self, key):
         info = self.info[key]
+        if info.get("interval_clock"):
+            return bool(info["interval_clock"]["intervals"]) and not info["hold"]
         return key in self.clocks and not info["hold"] and (
             info["delivered"] or {"flutter", "transcribe", "irig-rows"} <= set(info["done"])
         )
@@ -532,7 +557,7 @@ class Evidence:
         summary.update(
             candidates=", ".join(edges),
             estimated=", ".join(f"{p} {e['seconds']}" for p, e in edges.items() if e["seconds"] is not None),
-            dependencies=", ".join(p for p in edges if p not in self.clocks and self.status(p) != "missing"),
+            dependencies=", ".join(p for p in edges if not self._reference(p) and self.status(p) != "missing"),
         )
         state["unavailable"] = {p: blocked[p] for p in edges if p in blocked and not self._reference(p)}
         summary.pop("review", None)
@@ -600,7 +625,7 @@ class Evidence:
         requested, pending, native, references = (defaultdict(list) for _ in range(4))
         for k, edges in self.graph.items():
             self._describe(k, blocked)
-            if (k in blocked or self.status(k) != "missing" or "timing" in self.info[k]["done"]):
+            if (k in blocked or self.status(k) not in ("missing", "mixed") or "timing" in self.info[k]["done"]):
                 continue
             for rank, p in enumerate(edges):
                 if self._reference(p):
@@ -609,7 +634,7 @@ class Evidence:
                     if self.status(p) == "unknown":
                         pending[k].append(p)
                         requested[p].append((2, rank, k))
-                    elif self.status(p) in NATIVE:
+                    elif self.status(p) in NATIVE or (self.status(p) == "mixed" and "irig-rows" not in self.info[p]["done"]):
                         native[k].append(p)
                         requested[p].append((3, rank, k))
                 elif p not in blocked and p in self.clocks:
@@ -659,7 +684,7 @@ class Evidence:
                 offer("ingest")
             elif "irig-scan" not in done:
                 offer("irig-scan")
-            elif pending[k] and not (native[k] or references[k]):
+            elif self.status(k) != "mixed" and pending[k] and not (native[k] or references[k]):
                 stage = next((s for s in RESTORED if s not in done), "timing")
                 offer(stage, "waiting", f"Waiting for {', '.join(pending[k])} original IRIG survey")
             elif "align" not in done:
@@ -681,6 +706,8 @@ class Evidence:
                 offer("timing", why=reason if requested[k] else "Verify corrected native clock and GET")
             elif "transcribe" not in done:
                 offer("transcribe")
+            elif self.status(k) == "mixed" and "irig-rows" not in done:
+                offer("irig-rows", why="Verify independent IRIG intervals and measure head rows")
             elif info.get("needs_rows"):
                 offer("timing", why="Finish selected timing with measured head rows")
             elif "timing" not in done:

@@ -96,12 +96,29 @@ def shift(heads, ch, t):
     return float(np.interp(t, *np.array(knots).T))
 
 
+def resolved(heads, ch, t):
+    rows = heads["channels"][str(ch)].get("rows")
+    if not rows or not heads.get("interval_s"):
+        return True
+    index = int(t // heads["interval_s"])
+    return 0 <= index < len(rows) and rows[index] != "?"
+
+
+def placement(clock, position):
+    if "intervals" in clock:
+        return next((position+offset for a, b, offset in clock["intervals"] if a <= position <= b), None)
+    get = clock["offset"] + position
+    return get if clock["start"] <= get <= clock["stop"] else None
+
+
 def match(
     candidates, local, reference, heads, clock, rates=(1.0,), reference_heads=None
 ):
     """Recipient times are canonical post-05b. Reference times are local file seconds."""
     events = []
     for x, y, i, j in candidates:
+        if not resolved(heads, i, x):
+            continue
         path, origin = local[i]
         ref, offset = reference[j]
         a = clip(path, x - origin - 0.25, 4000)
@@ -111,10 +128,13 @@ def match(
         hits = [v for rate in rates if (v := correlate(a, b, rate))]
         if hits:
             lag, score = max(hits, key=lambda v: v[1])
-            get = clock["offset"] + offset + y + lag
+            position = offset + y + lag
             if reference_heads is not None:
-                get -= shift(reference_heads, j, offset + y + lag)
-            if clock["start"] <= get <= clock["stop"]:
+                if not resolved(reference_heads, j, position):
+                    continue
+                position -= shift(reference_heads, j, position)
+            get = placement(clock, position)
+            if get is not None:
                 events.append([x - shift(heads, i, x), get, score, i, j])
     return events
 
@@ -218,9 +238,9 @@ def solve(events, duration, *, raw=False):
     )
 
 
-def map_arrays(result, duration):
+def map_arrays(result, duration, *, review=False):
     """Hold unity rate at unsupported edges. Never interpolate across a break."""
-    if not result["validated"] or result.get("nominal", 1) != 1:
+    if not review and (not result["validated"] or result.get("nominal", 1) != 1):
         raise ValueError("Unverified companion timing requires review")
     from scipy.interpolate import CubicHermiteSpline
 
@@ -253,7 +273,8 @@ def map_arrays(result, duration):
                 last_get_s=float(y[-1]),
             )
         )
-    if np.min(rate) < 0.98 or np.max(rate) > 1.02 or np.any(np.diff(output) <= 0):
+    limit = .05 if review else .02
+    if not np.isfinite(output).all() or np.max(abs(rate-1)) > limit or np.any(np.diff(output) <= 0):
         raise ValueError("Unsafe companion rate")
     return grid, output, rate, segments
 
@@ -289,7 +310,7 @@ def combine(solutions):
 
 def guard(tape, clock):
     if (
-        clock.get("authority") != "native"
+        clock.get("authority") not in ("native", "independent-sg")
         or clock.get("reference")
         or clock["tape"] == tape.name
         or clock["tape"].split("_")[0] != tape.name.split("_")[0]
@@ -333,10 +354,10 @@ def archived(reference, archive, clock):
             for word in csv.DictReader(stream, delimiter="\t"):
                 if word["kind"] == "word" and word["get_start_s"] and word["start_s"]:
                     t = float(word["start_s"])
-                    if (
-                        abs(float(word["get_start_s"]) - clock["offset"] - offset - t)
-                        > 0.002
-                    ):
+                    expected = placement(clock, offset+t)
+                    if expected is None:
+                        continue
+                    if abs(float(word["get_start_s"]) - expected) > 0.002:
                         raise ValueError(
                             "Archive transcript disagrees with reference clock"
                         )
@@ -356,9 +377,10 @@ def align(tape, work, reference, archive, workers, head_path=None):
     import one_tape
     import companions
     import irig_rows
+    import interval_timing
 
-    clock = companions.native(reference)
-    if not clock:
+    clock = interval_timing.reference(reference) or companions.native(reference)
+    if not clock or ("intervals" in clock and not clock["intervals"]):
         raise ValueError("No verified reference")
     guard(tape, clock)
     import shutil
@@ -370,6 +392,9 @@ def align(tape, work, reference, archive, workers, head_path=None):
     channels = list(one_tape.post_channels(tape, work))
     duration = max(c["origin_s"] + c["duration_s"] for c in channels)
     data = irig_rows.inventory(tape, channels, relative=True)
+    mixed = interval_timing.selected(tape)
+    if mixed:
+        head_path = interval_timing.folder(tape) / "head_rows.json"
     if not head_path:
         head_path = irig_rows.measure(tape, channels, workers, relative=True)
     heads = read(head_path)
@@ -392,14 +417,22 @@ def align(tape, work, reference, archive, workers, head_path=None):
         / "archive.json"
     )
     reference_heads = None
-    if receipt.exists():
+    if receipt.exists() and "timing" in clock:
         right, paths, hashes, files = archived(reference, archive, clock)
     else:
         ref_channels = list(one_tape.post_channels(reference, work))
-        ref_data = irig_rows.inventory(reference, ref_channels)
-        reference_heads = read(reference.path / "timing/head_rows.json")
-        if "head_rows.json" not in reference.timing()[0]["artifacts"]:
-            raise ValueError("Missing selected reference rows")
+        if clock.get("authority") == "independent-sg":
+            raise ValueError("Reviewed SG clock needs its verified retimed archive")
+        if "intervals" in clock:
+            ref_data = irig_rows.inventory(reference, ref_channels, relative=True)
+            if irig_rows.key(ref_data) != clock["inputs"]:
+                raise ValueError("Changed partial reference audio or transcripts")
+            reference_heads = read(interval_timing.folder(reference) / "head_rows.json")
+        else:
+            ref_data = irig_rows.inventory(reference, ref_channels)
+            reference_heads = read(reference.path / "timing/head_rows.json")
+            if "head_rows.json" not in reference.timing()[0]["artifacts"]:
+                raise ValueError("Missing selected reference rows")
         hashes = {
             "inventory": irig_rows.key(ref_data),
             "heads": irig_rows.key(reference_heads),
@@ -433,6 +466,7 @@ def align(tape, work, reference, archive, workers, head_path=None):
         inputs=data,
         rows=digest(head_path),
         solver=digest(Path(__file__)),
+        interval_solver=digest(Path(interval_timing.__file__)) if mixed else None,
     )
     root = tape.processing / "companion" / tape.name / irig_rows.key(binding)[:20]
     checkpoint = root / "matches.json"
@@ -443,7 +477,8 @@ def align(tape, work, reference, archive, workers, head_path=None):
             raise ValueError("Stale companion matches")
     else:
         events = match(
-            candidates, local, paths, heads, clock, reference_heads=reference_heads
+            candidates, local, paths, heads, clock, reference_heads=reference_heads,
+            rates=np.arange(.96, 1.041, .005) if mixed else (1.,)
         )
         put(
             checkpoint,
@@ -451,20 +486,24 @@ def align(tape, work, reference, archive, workers, head_path=None):
                 dict(binding=binding, events=events, checksum=irig_rows.key(events))
             ),
         )
-    result = solve(events, duration)
+    if mixed:
+        result = interval_timing.check_matches(events, duration, interval_timing.reference(tape)["intervals"])
+    else:
+        result = solve(events, duration)
     result["events"] = events
     put(root / "result.json", encoded(result))
     return result, binding, head_path, channels
 
 
-def solution(tape, result, binding, head_path, channels):
+def solution(tape, result, binding, head_path, channels, *, candidate=None):
     """Create a single stage 07 edition. The normal publisher checks every target."""
     import tempfile
 
-    for item in [binding, *binding.get("additional", [])]:
-        guard(tape, item["clock"])
+    if candidate is None:
+        for item in [binding, *binding.get("additional", [])]:
+            guard(tape, item["clock"])
     duration = binding["inputs"]["duration"]
-    x, y, rate, segments = map_arrays(result, duration)
+    x, y, rate, segments = map_arrays(result, duration, review=candidate is not None)
     targets, origins = [], set()
     for c in channels:
         review = read(Path(c["review_path"]))
@@ -481,7 +520,7 @@ def solution(tape, result, binding, head_path, channels):
         unsupported=result["unsupported"],
     )
     model = dict(
-        method="companion_speech_v1",
+        method="interval_timing_v1" if candidate else "companion_speech_v1",
         anchors=[
             dict(input_seconds=t, get_s=g)
             for group in result["groups"]
@@ -489,7 +528,7 @@ def solution(tape, result, binding, head_path, channels):
         ],
         kernel_sigma_seconds=0,
         output_duration_seconds=float(y[-1]),
-        chosen_validation=result["residual_ms"],
+        chosen_validation=result.get("residual_ms", result.get("fit")),
         support=support,
         binding=binding,
         validation=result,
@@ -527,7 +566,12 @@ def solution(tape, result, binding, head_path, channels):
             artifacts={k: digest(root / k) for k in ("curve.json", "timing_map.npz")},
         )
         put(root / "plan.json", encoded(plan))
-        tape.publish_timing(root, head_path)
+        if candidate is None:
+            tape.publish_timing(root, head_path)
+        else:
+            for name in ("timing_map.npz", "curve.json", "plan.json"):
+                put(candidate / name, (root / name).read_bytes())
+            put(candidate / "head_rows.json", head_path.read_bytes())
 
 
 def cross_check(left, right, archive):

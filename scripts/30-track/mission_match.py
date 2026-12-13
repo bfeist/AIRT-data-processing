@@ -15,7 +15,9 @@ from mission_queue import local_json
 
 def solve(request, tape, references, status):
     import one_tape
+    import interval_timing
 
+    attempts = []
     state = dict(alignments={}, holds={}, summary={})
     verified = []
     best = None
@@ -29,6 +31,7 @@ def solve(request, tape, references, status):
         except (OSError, KeyError, ValueError) as error:
             state["holds"][key] = str(error)
             continue
+        attempts.append(attempt)
         result, binding, _, _ = attempt
         state["alignments"][key] = dict(result=result, binding=binding)
         if result["validated"]:
@@ -38,6 +41,18 @@ def solve(request, tape, references, status):
     summary = state["summary"]
     if state["holds"]:
         summary["review"] = str(state["holds"])
+    if interval_timing.selected(tape):
+        clock = interval_timing.reference(tape)
+        channels = attempts[0][3] if attempts else list(one_tape.post_channels(tape, Path(request["work"])))
+        try:
+            summary.update(reference=", ".join(state["alignments"]), confidence="review",
+                           anchors=sum(v[0]["anchors"] for v in verified))
+            state["hold"] = summary["review"] = interval_timing.propose(
+                tape, channels, clock, request.get("sg_reference"), request.get("prior"),
+                request["workers"], attempts)
+        except (ValueError, OSError) as exc:
+            state["hold"] = summary["review"] = str(exc)
+        return state
     if verified:
         best = fit.combine(verified)
     if best:

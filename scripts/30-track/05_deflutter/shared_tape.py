@@ -536,7 +536,7 @@ def checked_map(path, plan):
         spec = plan[name]
         checked_stream(path.parent, spec['file'], spec['sha256'])
     data = np.load(path.parent/plan['map']['file'], mmap_mode='r', allow_pickle=False)
-    if plan.get('qualification_method') == 'irig-b-waveform-v3':
+    if plan.get('qualification_method') in ('irig-b-waveform-v3', 'irig-tone-v1'):
         from irig_samples import validate
         validate(data, plan)
         return path, plan, data

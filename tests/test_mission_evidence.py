@@ -157,6 +157,31 @@ def verify(e, k):
     e.clocks[k] = dict(tape=k, start=0, stop=42, authority="native")
 
 
+def test_partial_peers_restore_and_measure_before_borrowing(build):
+    e = fixture_graph(build)
+    e.graph = {k: {} for k in e.graph}
+    e.graph[A][B] = e.graph[B][A] = dict(assigned=True, seconds=1200)
+    advance(e, A, "mixed", "ingest", "irig-scan", "align")
+    assert {j["stage"] for j in e.decisions({}) if j["tape"] == A} == {"denoise", "genus-census"}
+    for k in (A, B):
+        advance(e, k, "mixed", *RESTORED)
+    jobs = e.decisions({})
+    assert all(step(k, jobs)["stage"] == "transcribe" for k in (A, B))
+    for k in (A, B):
+        advance(e, k, "mixed", *RESTORED, "transcribe")
+    jobs = e.decisions({})
+    assert all(step(k, jobs)["stage"] == "irig-rows" for k in (A, B))
+    for k in (A, B):
+        e.info[k]["interval_clock"] = dict(intervals=[[0, 800, 900]])
+        e.info[k]["done"].append("irig-rows")
+    jobs = e.decisions({})
+    assert step(A, jobs)["references"] == [B]
+    assert step(B, jobs)["references"] == [A]
+    assert not e.clocks
+    e.info[B]["interval_clock"]["intervals"] = []
+    assert step(A, e.decisions({}))["stage"] == "timing"
+
+
 def test_multiple_candidates_promote_only_surveys_then_resume(build):
     e = fixture_graph(build)
     advance(e, A, "missing", "ingest", "irig-scan")
@@ -350,15 +375,15 @@ def test_protected_history_requires_exact_archived_channel_inventory(build, monk
     assert before == set(tmp_path.rglob("*"))
 
 
-def test_ambiguous_survey_retains_provisional_coverage(build, monkeypatch):
+def test_long_gap_reuses_scan_before_alignment(build, monkeypatch):
     tape, (path,) = register(A)
     scan(tape, path, 2)
     monkeypatch.setattr(mission_queue, "inspect", lambda *_: dict(
         survey="partial", coverage=93.0, scans={"CH02.json": digest(tape.path / "irig/original/CH02.json")}))
     monkeypatch.setattr(one_tape, "irig_coverage", lambda *_: "gap")
     e = build({A: {}})
-    assert step(A, e.decisions({}))["state"] == "held"
+    assert step(A, e.decisions({}))["stage"] == "align"
     assert e.states[A]["summary"]["coverage"] == 93.0
-    assert e.states[A]["incomplete_survey"]
+    assert e.status(A) == "mixed"
     assert e.states[A]["summary"]["verification"] == "unverified" and A not in e.clocks
-    assert "irig-scan" not in e.info[A]["done"]
+    assert "irig-scan" in e.info[A]["done"]
