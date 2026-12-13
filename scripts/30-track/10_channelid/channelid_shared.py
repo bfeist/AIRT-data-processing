@@ -159,12 +159,16 @@ def group_fit(members, msets):
                 margin=float(score[best] - score[runner]))
 
 
-def solve_tape(t, msets, group, sh):
+def solve_tape(t, msets, group, sh, *, conditional=False):
     """Primary map under the group's M, posteriors marginalized over M (group posterior) and d0."""
     ds = sorted(t['lp'])
     S = t['S']
     # joint posterior over (M, d0) for this tape given the group's posterior on M
     logw = np.log(np.maximum(group['post'], 1e-300))[:, None] + S
+    if conditional:
+        # P(M | data) already includes this tape. Multiply by P(d0 | M, data)
+        # without counting its marginal likelihood twice. Keep legacy replay intact.
+        logw -= logsumexp(S, axis=1, keepdims=True)
     logw -= logsumexp(logw)
     w = np.exp(logw)
     mb = group['best']

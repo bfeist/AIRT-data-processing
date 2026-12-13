@@ -1,0 +1,127 @@
+"""Publish a delivered tape and reclaim only proven working files."""
+import json
+from pathlib import Path
+import re
+
+import mission_catalog
+from processing_files import AUDIO, remove_empty, stage_receipts
+from tape_metadata import Tape, archive, digest, put, read, rows
+
+
+def journal(tape):
+    return tape.processing / "jobs" / tape.name / "cleanup.json"
+
+
+def verify_archive(tape, target, destination, receipt):
+    if read(target.path / "archive.json") != receipt:
+        raise ValueError("Changed archive receipt")
+    if (receipt["original"] != read(tape.path / "source.json")["zip"]
+            or receipt["final"] != tape.name):
+        raise ValueError("Wrong tape in archive receipt")
+    for key, folder in (("files", destination / "final" / tape.name),
+                        ("delivery_receipts", target.path / "delivery")):
+        for name, expected in receipt[key].items():
+            path = folder / name
+            if (not path.resolve().is_relative_to(folder) or path.resolve() != path.absolute()
+                    or digest(path) != expected):
+                raise ValueError(f"Archive verification failed at {path}")
+    for folder in (tape.path, tape.base / "shared"):
+        for path in folder.rglob("*"):
+            if not path.is_file() or (path.parent == tape.base / "shared" and
+                    path.name in {mission_catalog.BOOK, mission_catalog.KEY, mission_catalog.SUMMARY}):
+                continue
+            copy = target.base / path.relative_to(tape.base)
+            if digest(path) != digest(copy):
+                raise ValueError(f"Archived metadata differs at {copy}")
+
+
+def cleanup_files(tape, work, final, delivery):
+    """Derive the allowlist from selected evidence, never from a directory sweep."""
+    original = tape.audio(work, "orig_concatenated")
+    for item in rows(tape.path / "originals.tsv"):
+        name = item["archived_wav"]
+        if Path(name).name != name or not name.lower().endswith(".wav"):
+            raise ValueError(f"Unexpected original {name}")
+        yield original / name, item["sha256"], False
+    for row in rows(tape.path / "channels.tsv"):
+        ch = row["delivered_channel"]
+        if not re.fullmatch(r"CH[0-9]{2}", ch):
+            raise ValueError(f"Unexpected channel {ch}")
+        records = tape.path / "channels" / ch
+        for stage, record in (("denoised", "denoised"), ("crosstalk_removed", "crosstalk"),
+                              ("defluttered_shared", "flutter"), ("retimed", "retime")):
+            path = tape.audio(work, stage) / ch / AUDIO[stage].format(ch=ch)
+            if path.exists():
+                audio = read(records / (record + ".json"))["audio"]
+                if stage == "defluttered_shared":
+                    audio = audio["deflutter"]
+                decoded = stage == "retimed"
+                yield path, audio["decoded_float32_sha256" if decoded else "sha256"], decoded
+    for name, expected in delivery.items():
+        if not re.fullmatch(r"channels[.]tsv|summary[.]md|CH[0-9]{2}/([^/\\]+[.]wav|timed_transcript[.]tsv|transcript_times[.]tsv)", name):
+            raise ValueError(f"Unexpected archive member {name}")
+        yield final / tape.name / name, expected, False
+
+
+def identity(path):
+    if path.resolve() != path.absolute() or not path.is_file() or path.is_symlink():
+        raise ValueError(f"Unsafe cleanup path {path}")
+    stat = path.stat()
+    return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns
+
+
+def reclaim(tape, work, final, delivery, status):
+    from quindar_retime import verify_audio
+
+    checked = {}
+    for path, expected, decoded in cleanup_files(tape, work, final, delivery):
+        if not path.exists():
+            continue
+        before = identity(path)
+        actual = verify_audio(path)["decoded_float32_sha256"] if decoded else digest(path)
+        if actual != expected or identity(path) != before:
+            raise ValueError(f"Changed working file {path}")
+        checked[path] = before
+    status.stage("Cleanup")
+    for index, (path, before) in enumerate(checked.items(), 1):
+        if identity(path) != before:
+            raise ValueError(f"Working file changed during cleanup {path}")
+        path.unlink()
+        if path.parent.name != tape.name:
+            remove_empty(path.parent)
+        status.progress(index, len(checked), path.name, unit="files")
+    for stage in ("orig_concatenated", *AUDIO, "final"):
+        remove_empty(tape.audio(work, stage, final))
+    print(f"Reclaimed {len(checked)} verified files ({sum(v[2] for v in checked.values()) / 2**30:.2f} GiB)")
+
+
+def finalize(tape, work, final, source, root, status, *, keep=False):
+    destination = root.resolve() / (tape.base.name + "_30-Track")
+    target = Tape(destination / "metadata", tape.name)
+    for path in (destination / "final", target.path, target.base / "shared"):
+        if path.resolve() != path:
+            raise ValueError(f"Redirected archive path {path}")
+    marker = journal(tape)
+    locations = dict(work=str(work.resolve()), final=str(final.resolve()), archive=str(destination))
+    if marker.exists():
+        saved = read(marker)
+        if saved["locations"] != locations:
+            raise ValueError("Cleanup belongs to different working or archive roots")
+        receipt = saved["receipt"]
+    else:
+        status.stage("Archive")
+        with stage_receipts(tape, work, "archive", final):
+            archive(tape, source, final, root)
+        receipt = read(target.path / "archive.json")
+    status.stage("Verify archive")
+    verify_archive(tape, target, destination, receipt)
+    status.stage("Archive catalog")
+    mission_catalog.publish(target, destination / "final", archived=True)
+    if keep:
+        return
+    # Persist before the first unlink. A retry verifies the same archive again
+    # and can continue even if the working delivery is now incomplete.
+    data = json.dumps(dict(locations=locations, receipt=receipt), indent=2) + "\n"
+    put(marker, data.encode())
+    status.stage("Verify working files")
+    reclaim(tape, work, final, receipt["files"], status)

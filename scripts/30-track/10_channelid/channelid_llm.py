@@ -1,7 +1,7 @@
 """HGX model assessment of one delivered channel's distinctive speech.
 
 Transport follows ``scripts/00_common/md_ai.py``: OpenAI-compatible streamed
-``chat/completions`` with ``HGX_URL``/``HGX_API_KEY``/``HGX_MODEL`` from the repository
+``chat/completions`` with ``HGX_URL``/``HGX_API_KEY`` and ``HGX_MODEL`` from the repository
 ``.env``. A response is accepted only when it finishes with ``finish_reason: stop`` and
 parses against the schema. Each streamed token is passed to ``on_delta`` so the dashboard
 can show the reasoning and answer live.
@@ -21,6 +21,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 PROMPT_VERSION = 'channelid-v1'
+DEFAULT_MODEL = 'thinkingmachines/Inkling-2-Small'
 
 SYSTEM = (
     'You are an expert on Apollo-era Mission Control (MOCR) voice loops and console positions. '
@@ -65,10 +66,17 @@ def load_env(path: Path = REPO / '.env') -> dict:
     return values
 
 
+def model_id(env=None):
+    """Use the shared HGX setting for both cache keys and inference."""
+    if env is None:
+        env = load_env()
+    return env.get('HGX_MODEL', '').strip() or DEFAULT_MODEL
+
+
 def settings():
     env = load_env()
     url, key = env.get('HGX_URL', ''), env.get('HGX_API_KEY', '')
-    model = env.get('HGX_MODEL', 'thinkingmachines/Inkling-2-Small')
+    model = model_id(env)
     if not url or not key:
         raise BackendError('HGX_URL and HGX_API_KEY must be set in .env')
     return url.rstrip('/'), key, model
@@ -194,7 +202,7 @@ def parse(content: str) -> dict:
 
 def assess(prompt: str, cache_path: Path, *, on_delta=None, retries=3, model=None):
     """Cached assessment. The cache file holds prompt, reasoning, answer and parse."""
-    model = model or settings()[2]
+    model = model or model_id()
     key = prompt_key(prompt, model)
     if cache_path.is_file():
         cached = json.loads(cache_path.read_text(encoding='utf-8'))
@@ -204,6 +212,8 @@ def assess(prompt: str, cache_path: Path, *, on_delta=None, retries=3, model=Non
     for attempt in range(retries):
         try:
             content, reasoning, meta = stream(prompt, on_delta=on_delta)
+            if meta['model'] != model:
+                raise BackendError('HGX model changed during assessment')
             if meta['finish_reason'] != 'stop':
                 raise BackendError(f'finish_reason {meta["finish_reason"]}')
             parsed = parse(content)
@@ -211,7 +221,7 @@ def assess(prompt: str, cache_path: Path, *, on_delta=None, retries=3, model=Non
                           prompt=prompt, reasoning=reasoning, content=content, parsed=parsed)
             cache_path.parent.mkdir(parents=True, exist_ok=True)
             tmp = cache_path.with_suffix('.tmp')
-            tmp.write_text(json.dumps(record, ensure_ascii=False, indent=1), encoding='utf-8')
+            tmp.write_text(json.dumps(record, ensure_ascii=False, indent=1), encoding='utf-8', newline='\n')
             tmp.replace(cache_path)
             return record, False
         except (BackendError, ValueError, KeyError, json.JSONDecodeError, urllib.error.URLError, OSError) as exc:

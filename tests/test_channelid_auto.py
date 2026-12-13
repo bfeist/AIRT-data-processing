@@ -1,0 +1,184 @@
+"""Automatic stage 10 tests with no live model or mission store."""
+import json
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/30-track"))
+import one_tape as ot
+from tape_metadata import table
+import channelid_auto as auto
+from final_channel_key import delivery_name
+
+
+def fixture():
+    tracks = {d: dict(label=f"Loop + {d}", position=f"POS {d}") for d in range(1, 31)}
+    truth = auto.shared.mapping(3, [7, 26], range(2, 31))
+    ev = dict(tape="A7_T9", version="fixture", settings={}, head="HR2U", recorder="HR2",
+              channels={}, provenance={}, anchors=dict(channel=3, hits=20, ranking=[[3, 20]], share=1, hourly=[]))
+    heads = dict(timecode_channel=30, anchors="example", interval_s=900, channels={})
+    answers = {}
+    for d, track in truth.items():
+        name = f"A7_T9_HR2U_CH{d}_WRONG_296-08-47-00_296-12-23-26.wav"
+        ev["provenance"][str(d)] = dict(source_filename=name, transcript_sha256="x", content_sha256="y")
+        ev["channels"][str(d)] = dict(words=100, own_words=20)
+        answers[d] = dict(candidates=[dict(channel=track if d not in (25, 30) else 29, p=.95)],
+                          summary="", callsigns=[], evidence=[])
+        heads["channels"][str(d)] = dict(rows=("E" if track % 2 else "L") * 4,
+                                         basis=["measured"] * 4)
+    heads["channels"]["25"]["basis"] = ["mixed-dominant"] * 4
+    return ev, answers, tracks, heads
+
+
+def test_reverse_gaps_clock_and_mixed():
+    result = auto.solve(*fixture(), 30, "fixture")
+    auto.validate(result, 30)
+    assert result["shared"]["group_missing"] == [7, 26]
+    assert result["true_channels_not_delivered"] == [7, 26]
+    assert result["delivered_channels_without_true_track"] == [2]
+    assert result["channels"]["30"]["true_channel"] == 1
+    assert delivery_name(result, "CH30") == "A7_T9_CH01_Loop_1_origCH30.wav"
+    assert delivery_name(result, "CH02") == "A7_T9_unmapped_origCH02.wav"
+    mixed = result["channels"]["25"]
+    assert mixed["confidence"] == "low" and mixed["alternatives"][0][0] == 7
+    assert result["true_channels"][5]["confidence"] == "low"
+    result["confirmed"] = 0
+    with pytest.raises(ValueError):
+        auto.validate(result, 30)
+
+
+def test_inferred_is_not_a_direct_vote():
+    ev, answers, tracks, heads = fixture()
+    heads["channels"]["25"]["basis"] = ["inferred"] * 4
+    heads["channels"]["8"]["rows"] = "LLEE"
+    result = auto.solve(ev, answers, tracks, heads, 30, "fixture")
+    assert abs(result["channels"]["25"]["posterior"] - .5) < .02
+    assert "row conflict" in result["channels"]["8"]["warnings"]
+    with pytest.raises(ValueError, match="Clock"):
+        auto.solve(ev, answers, tracks, heads, 29, "fixture")
+
+
+def test_non_irig_needs_annotation():
+    data = fixture()
+    result = auto.solve(*data, None, "fixture", {30: -10})
+    assert result["channels"]["30"]["true_channel"] != 1
+    result["anchor"]["consistent"] = None
+    with pytest.raises(ValueError):
+        auto.validate(result, None)
+
+
+def test_inkling_default_and_global_setting(monkeypatch):
+    env = dict(HGX_URL="http://test", HGX_API_KEY="test")
+    monkeypatch.setattr(auto.llm, "load_env", lambda: env)
+    assert auto.llm.model_id() == auto.llm.settings()[2] == "thinkingmachines/Inkling-2-Small"
+    env["HGX_MODEL"] = "fixture"
+    assert auto.llm.model_id() == auto.llm.settings()[2] == "fixture"
+
+
+def test_cached_assessment_integrity(tmp_path, monkeypatch):
+    calls = []
+    content = json.dumps(dict(candidates=[dict(channel=6, p=.8)]))
+
+    def stream(prompt, **kwargs):
+        calls.append(prompt)
+        return content, "", dict(finish_reason="stop", model="fixture")
+
+    monkeypatch.setattr(auto.llm, "stream", stream)
+    dest = tmp_path / "answer.json"
+    for _ in range(2):
+        assert auto.assess("speech", dest, "fixture")["candidates"][0]["channel"] == 6
+    assert calls == ["speech"]
+    assert b"\r" not in dest.read_bytes()
+    for text, model in [("new", "fixture"), ("speech", "other")]:
+        with pytest.raises(ValueError):
+            auto.assess(text, dest, model)
+    record = ot.read(dest)
+    record["parsed"]["summary"] = "replacement"
+    dest.write_bytes(ot.encoded(record))
+    with pytest.raises(ValueError):
+        auto.assess("speech", dest, "fixture")
+
+
+def test_mapping_dispatch_and_resume(tmp_path, monkeypatch):
+    tape = ot.Tape(tmp_path, "A7_T9")
+    sheet = tmp_path / "7/catalog/A7_T9-track-sheet.json"
+    ev, answers, tracks, heads = fixture()
+    ot.put(sheet, ot.encoded(dict(tracks=tracks)))
+    ot.put(tape.path / "timing/head_rows.json", ot.encoded(heads))
+    ot.put(tape.path / "originals.tsv", table("archived_wav", [[x["source_filename"]]
+                                                               for x in ev["provenance"].values()]))
+    plan = dict(method="irig_timecode_frame_anchored", evidence=dict(timecode_channel=30, strict_frames=1200))
+    monkeypatch.setattr(tape, "timing", lambda: (plan, None))
+    monkeypatch.setattr(ot, "MISSIONS", tmp_path)
+    monkeypatch.setattr("verified_irig.selected", lambda tape: True)
+    calls = []
+    manifest = dict(sheet=ot.read(sheet), rows="before")
+
+    def prepare(*args):
+        calls.append("assess")
+        files = {}
+        for d, answer in answers.items():
+            files[str(d)] = tmp_path / f"{d}.json"
+            ot.put(files[str(d)], ot.encoded(dict(model="fixture", key="", prompt_version="v1",
+                                                  prompt="", content="", meta={}, parsed=answer)))
+        ot.put(tmp_path / "evidence.json", ot.encoded(ev))
+        return tmp_path, manifest, ev, answers, files
+
+    monkeypatch.setattr(auto, "prepare", prepare)
+    monkeypatch.setattr(auto, "inputs", lambda *args: manifest)
+    args = SimpleNamespace(stage="mapping", workers=2, maps=None, assessments=None)
+    for _ in range(2):
+        ot.finish(args, ot.Job(tape.processing, tape.name), tape, tmp_path)
+    assert calls == ["assess"]
+    manifest["rows"] = "after"
+    with pytest.raises(ValueError, match="Changed"):
+        ot.finish(args, ot.Job(tape.processing, tape.name), tape, tmp_path)
+
+
+def test_run_orders_identification_after_retime(tmp_path, monkeypatch):
+    tape = ot.Tape(tmp_path, "A7_T9")
+    calls = []
+    monkeypatch.setattr("verified_irig.selected", lambda tape: True)
+    monkeypatch.setattr(tape, "timing", lambda: (dict(artifacts={"head_rows.json": "x"}), None))
+    for name in ("timing", "transcribe", "retime", "deliver"):
+        monkeypatch.setattr(ot, name, lambda *a, step=name, **kw: calls.append(step))
+
+    def identify(t, *args):
+        calls.append("identify")
+        ot.put(t.path / "channel-map.json", b"{}")
+
+    monkeypatch.setattr(auto, "identify", identify)
+    args = SimpleNamespace(stage="run", workers=2, maps=None, assessments=None, final=None)
+    ot.finish(args, ot.Job(tape.processing, tape.name), tape, tmp_path / "audio")
+    assert calls == ["timing", "transcribe", "retime", "identify", "deliver"]
+
+
+def test_identical_quiet_prompts_and_changed_sheet(tmp_path, monkeypatch):
+    tape = ot.Tape(tmp_path, "A7_T9")
+    status = ot.Job(tape.processing, tape.name)
+    sheet = dict(sheet="recorder", tracks={"1": dict(label="time", position="")})
+    stats = dict(words=0, own_words=0, local_shared_words=0, broadcast_words=0, excerpt=[])
+    channels = dict.fromkeys(["2", "3"], stats)
+    monkeypatch.setattr(auto, "inputs", lambda t, s: dict(sheet=s, sources=channels))
+    monkeypatch.setattr(auto, "evidence", lambda *args: dict(tape=tape.name, channels=channels))
+    monkeypatch.setattr(auto.llm, "load_env", lambda: dict(HGX_MODEL="fixture"))
+    calls = []
+
+    def stream(prompt, **kwargs):
+        calls.append(prompt)
+        return '{"candidates":[{"channel":0,"p":1}]}', "", dict(model="fixture", finish_reason="stop")
+
+    monkeypatch.setattr(auto.llm, "stream", stream)
+    for _ in range(2):
+        root, _, _, answers, _ = auto.prepare(tape, sheet, 6, status)
+        assert set(answers) == {2, 3}
+    assert len(calls) == 1
+    sheet["tracks"]["1"]["position"] = "new"
+    assert auto.prepare(tape, sheet, 6, status)[0] != root
+    assert len(calls) == 2
+    (root / "evidence.json").write_bytes(b"{}")
+    sheet["tracks"]["1"]["position"] = ""
+    with pytest.raises(ValueError):
+        auto.prepare(tape, sheet, 6, status)

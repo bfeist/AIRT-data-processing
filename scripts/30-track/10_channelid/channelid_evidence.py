@@ -142,6 +142,11 @@ def build(transcript_root: Path, tape: str, log=print):
         segs[ch] = [s for s in out if freq[s['text'].lower()] <= 25 or len(s['text']) > 40]
         log(f'  {tape} CH{ch:02d}: {len(segs[ch])} segments')
 
+    return from_segments(tape, head, provenance, segs)
+
+
+def from_segments(tape, head, provenance, segs):
+    """Score synchronized segments from either stage 06 or the selected 07b export."""
     # word index: (word, time bin) -> set of channels
     binw = SHARE_WINDOW_S
     index = collections.defaultdict(set)
