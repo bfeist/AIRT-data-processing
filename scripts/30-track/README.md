@@ -76,6 +76,12 @@ For a restoration-only run, add `--through flutter` to run or resume. This stops
 
 Explicit `--zip` or `--tape` with `--work` retains the previous manual configuration for alternate editions. See `--help` for overrides. Historical Apollo 15 data remains protected. See the [Apollo 11 and 13 comparison plan](../../docs/00_pipeline_overview.md#apollo-11-and-13-after-hansen) before using legacy archives.
 
+## Capture alignment recovery
+
+When the standard stage 02 searches remain inconclusive, the runner tests the measured WAV end differences as possible capture delays. It checks ten independent broadband passages against distinct reference channels. For weak tracks it combines cross spectra over three separate 640-second passages and requires a stable peak within eight samples of the proposed position. File length alone cannot authorize a shift. Conflicting or insufficient evidence retains a review hold.
+
+The next mission start retries older alignment holds once. Successful recovery preserves the prior report and adds measured evidence to `capture-offsets.json`. Stage 02 retains acquisition times and supplies one registered tape clock to later stages. A running scheduler retains its current holds until restart.
+
 ## IRIG-first routing
 
 The original survey and the separate `irig` search on rendered audio reuse current full decodes first. For new work, check the first 30 minutes of delivered CH30, CH01, CH02, CH03, CH29 and CH28, then the other available tracks in ascending order. Skip absent tracks. For a recording of 30 minutes or less, one decode covers the whole recording. A promising opening (at least 1,000 strict frames) triggers full verification of that candidate. A continuous clock ends the search. Partial coverage restricts subsequent checks to available neighbors within two channels. Multiple partial hits or a clock discontinuity require review.

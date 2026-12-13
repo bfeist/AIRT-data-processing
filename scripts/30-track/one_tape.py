@@ -1340,8 +1340,16 @@ def process(args, status, tape, work, original):
             not (tape.path / "capture-offsets.json").exists()
             or read(tape.path / "capture-offsets.json")["action"] == "review"
         ):
-            _, report = check(original, tape.processing / "deflutter_alignment")
+            store = tape.processing / "deflutter_alignment"
+            _, report = check(original, store)
+            if report["action"] == "review":
+                from capture_recovery import recover as recover_capture
+
+                status.stage("02 confirm capture offsets across the tape")
+                report = recover_capture(inv, report, store)
             tape.capture(inv, report)
+            if report["action"] == "review":
+                raise ValueError(f"Capture timing still unresolved on channels {report['unresolved']}")
         aligned = tape.aligned(inv)
         if args.stage == "genus-census":
             from genus_census import coordinate

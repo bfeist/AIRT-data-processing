@@ -117,6 +117,20 @@ def test_changed_survey_is_a_local_hold(build, change):
     assert step(B, jobs)["state"] == "ready"
 
 
+def test_inconclusive_capture_retries_once_on_restart(build):
+    tape, (path,) = register(A)
+    scan(tape, path, 2)
+    record = dict(tape=A, action="review", unresolved=[2], channels={"2": {"delayed_frames": None}})
+    dest = tape.path / "capture-offsets.json"
+    put(dest, encoded(record))
+    e = build({A: {}})
+    assert step(A, e.decisions({}))["stage"] == "align"
+    assert not e.info[A]["hold"]
+    put(dest, encoded(dict(record, recovery_method="boundary-audio-v1")), replace=True)
+    e.refresh(A)
+    assert e.info[A]["hold"]
+
+
 def test_replay_requires_neighbors_before_accepting_partial(build, monkeypatch):
     from flutter_planning import inventory
 

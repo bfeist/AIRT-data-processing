@@ -441,6 +441,10 @@ class Evidence:
             if alignment.is_file():
                 capture = read(alignment)
                 shifts = [capture["channels"][str(ch)]["delayed_frames"] for ch in info["channels"]]
+                if (capture["tape"] == k and capture["action"] == "review" and not flutter
+                        and capture.get("unresolved") and not capture.get("recovery_method")):
+                    # Only the alignment worker may measure and publish the new evidence.
+                    return
                 if (capture["tape"] != k or capture["action"] not in ("reuse", "retrace")
                         or any(type(s) is not int for s in shifts)
                         or (capture["action"] == "retrace") != any(shifts)):

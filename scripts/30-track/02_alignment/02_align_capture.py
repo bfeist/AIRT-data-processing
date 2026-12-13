@@ -31,7 +31,11 @@ def main():
         if args.metadata_root:
             from tape_metadata import Tape
             from flutter_planning import inventory
-            Tape(args.metadata_root, folder.name).capture(inventory(folder), report)
+            inv = inventory(folder)
+            if report["action"] == "review":
+                from capture_recovery import recover
+                report = recover(inv, report, args.alignment_root)
+            Tape(args.metadata_root, folder.name).capture(inv, report)
         print(f"{folder.name} {report['action']} {path}",flush=True)
         if report['action']=='review':
             held.append((folder.name,report['unresolved']))

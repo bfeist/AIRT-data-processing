@@ -341,6 +341,10 @@ class Tape:
         report = read(path)
         if report["tape"] != self.name or report["action"] not in ("reuse", "retrace"):
             raise ValueError("Missing or unresolved capture alignment")
+        if "recovery_method" in report:
+            from capture_recovery import verify
+
+            verify(inv, report)
         if "windows" in report:
             from flutter_alignment import decide
 
