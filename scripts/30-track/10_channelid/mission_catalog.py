@@ -265,6 +265,9 @@ def workbook(tapes, channels):
 
 def publish(tape, final, *, archived=False, workbook_only=False):
     """Serialize the complete snapshot with other writers of this mission's index."""
+    from contextlib import ExitStack
+    from flutter_plan_store import planning_lock
+
     protect_history(tape.base)
     protect_history(final)
     shared = tape.base / "shared"
@@ -298,9 +301,23 @@ def publish(tape, final, *, archived=False, workbook_only=False):
             files[KEY] = table(COLUMNS, [[r[k] for k in COLUMNS] for r in channels])
             files[SUMMARY] = table(FIELDS, [[r[k] for k in FIELDS] for r in tapes])
         for folder, data in summaries.items():
-            put(folder / "summary.md", data, replace=True)
-            if (final / folder.name / "channels.tsv").is_file():
-                put(final / folder.name / "summary.md", data, replace=True)
+            # Don't rewrite a summary under archive verification or recreate
+            # one after cleanup. Never wait for an archive under the index lock.
+            owner = tape.processing / "jobs" / folder.name
+            if (owner / "cleanup.json").exists():
+                continue
+            with ExitStack() as stack:
+                try:
+                    stack.enter_context(planning_lock(owner / "archive"))
+                except ValueError as exc:
+                    if not str(exc).startswith("Another planner"):
+                        raise
+                    continue
+                if (owner / "cleanup.json").exists():
+                    continue
+                put(folder / "summary.md", data, replace=True)
+                if (final / folder.name / "channels.tsv").is_file():
+                    put(final / folder.name / "summary.md", data, replace=True)
         for root in (shared, final):
             for name, data in files.items():
                 put(root / name, data, replace=True)

@@ -1,5 +1,6 @@
 """Publish a delivered tape and reclaim only proven working files."""
 import json
+import os
 from pathlib import Path
 import re
 
@@ -12,22 +13,29 @@ def journal(tape):
     return tape.processing / "jobs" / tape.name / "cleanup.json"
 
 
-def verify_archive(tape, target, destination, receipt):
+def verify_archive(tape, target, destination, receipt, status=None):
     if read(target.path / "archive.json") != receipt:
         raise ValueError("Changed archive receipt")
     if (receipt["original"] != read(tape.path / "source.json")["zip"]
             or receipt["final"] != tape.name):
         raise ValueError("Wrong tape in archive receipt")
+    count = 0
+    total = len(receipt["files"]) + len(receipt["delivery_receipts"])
     for key, folder in (("files", destination / "final" / tape.name),
                         ("delivery_receipts", target.path / "delivery")):
         for name, expected in receipt[key].items():
+            if status:
+                status.progress(count, total, name, unit="files")
+            count += 1
             path = folder / name
             if (not path.resolve().is_relative_to(folder) or path.resolve() != path.absolute()
                     or digest(path) != expected):
                 raise ValueError(f"Archive verification failed at {path}")
+    if status:
+        status.stage("Verify archived metadata")
     for folder in (tape.path, tape.base / "shared"):
         for path in folder.rglob("*"):
-            if not path.is_file() or (path.parent == tape.base / "shared" and
+            if not path.is_file() or (folder == tape.base / "shared" and
                     path.name in {mission_catalog.BOOK, mission_catalog.KEY, mission_catalog.SUMMARY}):
                 continue
             copy = target.base / path.relative_to(tape.base)
@@ -74,7 +82,9 @@ def reclaim(tape, work, final, delivery, status):
     from quindar_retime import verify_audio
 
     checked = {}
-    for path, expected, decoded in cleanup_files(tape, work, final, delivery):
+    candidates = list(cleanup_files(tape, work, final, delivery))
+    for index, (path, expected, decoded) in enumerate(candidates):
+        status.progress(index, len(candidates), path.name, unit="files")
         if not path.exists():
             continue
         before = identity(path)
@@ -83,13 +93,15 @@ def reclaim(tape, work, final, delivery, status):
             raise ValueError(f"Changed working file {path}")
         checked[path] = before
     status.stage("Cleanup")
+    reclaimed = 0
     for index, (path, before) in enumerate(checked.items(), 1):
         if identity(path) != before:
             raise ValueError(f"Working file changed during cleanup {path}")
         path.unlink()
         if path.parent.name != tape.name:
             remove_empty(path.parent)
-        status.progress(index, len(checked), path.name, unit="files")
+        reclaimed += before[2]
+        status.publish(done=index, total=len(checked), detail=path.name, unit="files", reclaimed=reclaimed)
     for stage in ("orig_concatenated", *AUDIO, "final"):
         remove_empty(tape.audio(work, stage, final))
     print(f"Reclaimed {len(checked)} verified files ({sum(v[2] for v in checked.values()) / 2**30:.2f} GiB)")
@@ -111,17 +123,18 @@ def finalize(tape, work, final, source, root, status, *, keep=False):
     else:
         status.stage("Archive")
         with stage_receipts(tape, work, "archive", final):
-            archive(tape, source, final, root)
+            archive(tape, source, final, root, status)
         receipt = read(target.path / "archive.json")
     status.stage("Verify archive")
-    verify_archive(tape, target, destination, receipt)
+    verify_archive(tape, target, destination, receipt, status)
     status.stage("Archive catalog")
     mission_catalog.publish(target, destination / "final", archived=True)
-    if keep:
+    if keep and os.environ.get('AIRT_MISSION_STAGE') != 'archive':
         return
     # Persist before the first unlink. A retry verifies the same archive again
     # and can continue even if the working delivery is now incomplete.
     data = json.dumps(dict(locations=locations, receipt=receipt), indent=2) + "\n"
     put(marker, data.encode())
-    status.stage("Verify working files")
-    reclaim(tape, work, final, receipt["files"], status)
+    if not keep:
+        status.stage("Verify working files")
+        reclaim(tape, work, final, receipt["files"], status)

@@ -254,151 +254,6 @@ def test_real_shared_render(tmp_path):
     assert not list((tmp_path / "out").glob("*.html"))
 
 
-def test_queue_interrupted_pair_and_missing_zip(tmp_path, monkeypatch):
-    import subprocess
-    from collections import defaultdict
-
-    meta = tmp_path / "metadata"
-    incoming = tmp_path / "incoming"
-    monkeypatch.setattr(queue, "ROOT", meta)
-    monkeypatch.setattr(ot, "WORK_ROOT", tmp_path)
-    monkeypatch.setattr(ot, "INCOMING", incoming)
-    monkeypatch.setattr(master_catalog, "ARCHIVE", tmp_path / "archive")
-    monkeypatch.setattr(master_catalog, "publish", lambda: None)
-    records = {
-        f"A7_T{i}": {
-            "Head": head,
-            "GET start (s)": str(start),
-            "GET stop (s)": str(start + 10),
-        }
-        for i, head, start in [
-            (1, "HR1", 0),
-            (2, "HR2", 2),
-            (3, "HR1", 30),
-            (4, "HR2", 32),
-        ]
-    }
-    monkeypatch.setattr(p, "catalog_rows", lambda *_: records)
-    for k in ("A7_T1", "A7_T2", "A7_T3"):
-        t = ot.Tape(meta, k)
-        t.audio(t.default_work(tmp_path), "orig_concatenated").mkdir(parents=True)
-    monkeypatch.setattr(
-        queue, "inspect", lambda *_: dict(scans={}, survey="missing", coverage=0)
-    )
-    monkeypatch.setattr(
-        queue.shutil, "disk_usage", lambda _: SimpleNamespace(free=100 * queue.GIB)
-    )
-    calls = defaultdict(list)
-
-    def fake(command, check):
-        stage, k = command[2:4]
-        if stage == "align" and k == "A7_T1":
-            assert "irig-scan" in calls["A7_T2"]
-        calls[k].append(stage)
-        if (k == "A7_T2" and stage == "irig-scan") or stage == "timing":
-            raise subprocess.CalledProcessError(2, command)
-
-    monkeypatch.setattr(queue.subprocess, "run", fake)
-    args = SimpleNamespace(
-        tape_id="7",
-        execute=True,
-        workers=1,
-        jobs=1,
-        backend="reference",
-        sg_reference=None,
-    )
-    with pytest.raises(ValueError, match="Mission holds"):
-        queue.run(args)
-    assert "timing" not in calls["A7_T1"]
-    assert "flutter" in calls["A7_T3"]
-    assert not calls["A7_T4"]
-    assert p.summary(meta / "Apollo_07", "A7_T4")["survey"] == "unavailable"
-
-
-def test_reference_order_and_preliminary_evidence(tmp_path, monkeypatch):
-    records = {
-        "A7_T120": {"Head": "HR1U", "Possible companion": "A7_T121"},
-        "A7_T121": {"Head": "HR2U", "Possible companion": "A7_T120"},
-    }
-    monkeypatch.setattr(queue, "ROOT", tmp_path / "metadata")
-    monkeypatch.setattr(ot, "WORK_ROOT", tmp_path)
-    monkeypatch.setattr(ot, "INCOMING", tmp_path / "incoming")
-    monkeypatch.setattr(master_catalog, "ARCHIVE", tmp_path / "archive")
-    monkeypatch.setattr(master_catalog, "publish", lambda: None)
-    monkeypatch.setattr(p, "catalog_rows", lambda *_: records)
-    monkeypatch.setattr(
-        queue.shutil, "disk_usage", lambda _: SimpleNamespace(free=100 * queue.GIB)
-    )
-    for k in records:
-        tape = ot.Tape(queue.ROOT, k)
-        tape.audio(tape.default_work(tmp_path), "orig_concatenated").mkdir(parents=True)
-    ot.put(
-        tape.base / "shared/range-zero.json",
-        ot.encoded(dict(utc="1968-10-11T15:02:45Z")),
-    )
-    calls = []
-
-    def native(t):
-        if t.name == "A7_T121" and ("timing", t.name) in calls:
-            return dict(tape=t.name, start=10, stop=900, authority="native")
-
-    def survey(tape, complete):
-        return dict(
-            scans={},
-            coverage=0,
-            survey="missing" if tape.name == "A7_T120" else "detected",
-        )
-
-    def fake(command, check):
-        stage, k = command[2:4]
-        if stage == "genus-census":
-            assert k == "A7_T120"
-            assert command[command.index("--workers") + 1] == "2"
-        if stage in ("irig-scan", "denoise", "crosstalk", "flutter", "irig-rows", "retime", "deliver"):
-            slots = int(command[command.index("--genus-workers")+1])
-            if k == "A7_T120" and stage in ("denoise", "crosstalk"):
-                assert slots in (4, 6)
-            else:
-                assert slots == 6
-        else:
-            assert "--genus-workers" not in command
-        calls.append((stage, k))
-        if k == "A7_T120" and stage == "timing":
-            raise queue.subprocess.CalledProcessError(2, command)
-
-    def align(*args):
-        assert ("deliver", "A7_T121") in calls
-        calls.append(("match", "A7_T120"))
-        raise ValueError("insufficient anchors")
-
-    monkeypatch.setattr(queue.subprocess, "run", fake)
-    monkeypatch.setattr(queue, "inspect", survey)
-    monkeypatch.setattr(p, "native", native)
-    monkeypatch.setattr(fit, "align", align)
-    args = SimpleNamespace(
-        tape_id="7",
-        execute=True,
-        workers=1,
-        jobs=1,
-        backend="reference",
-        sg_reference=None,
-        head_rows=None,
-    )
-    with pytest.raises(ValueError, match="Mission holds"):
-        args.genus_workers = 6
-        queue.run(args)
-    assert (
-        calls.index(("align", "A7_T120"))
-        < calls.index(("genus-census", "A7_T120"))
-        < calls.index(("flutter", "A7_T120"))
-    )
-    assert ("genus-census", "A7_T121") not in calls
-    assert calls[:2] == [("irig-scan", k) for k in records]
-    assert calls.index(("deliver", "A7_T121")) < calls.index(("denoise", "A7_T120"))
-    assert calls.index(("transcribe", "A7_T120")) < calls.index(("match", "A7_T120"))
-    assert p.summary(tape.base, "A7_T120")["authority"] == "tape-relative"
-
-
 def test_no_clock_followup_worker_limit(tmp_path, monkeypatch):
     import flutter_detection as detection
     import flutter_analysis as analysis
@@ -423,3 +278,40 @@ def test_no_clock_followup_worker_limit(tmp_path, monkeypatch):
         lambda *_: dict(qualification_complete=True, partitions={}),
     )
     assert ot.qualify(tape, tmp_path, tmp_path / "original", workers=8) == tmp_path
+
+def test_scheduler_preserves_experimental_hold(tmp_path, monkeypatch):
+    from mission_match import solve
+    from pipeline_status import Job
+
+    tape = ot.Tape(tmp_path / "metadata", "A7_T119")
+    ref = ot.Tape(tmp_path / "metadata", "A7_T121")
+    # Independently verified reference, with the recipient's original flutter
+    # and transcript evidence represented by the solver fixture.
+    calls = []
+
+    def align(t, work, peer, archive, workers):
+        calls.append((peer.name, workers))
+        result = dict(validated=True, coverage_s=700, anchors=55, residual_ms={"p99": 11})
+        return result, dict(clock=dict(tape=peer.name)), None, []
+
+    monkeypatch.setattr(fit, "align", align)
+    monkeypatch.setattr(fit, "solution", lambda *_: pytest.fail("experimental solution selected"))
+    status = Job(tape.processing, tape.name, "companion")
+    result = solve(dict(archive=str(tmp_path), work=str(tmp_path), workers=3, select=False),
+                   tape, [ref], status)
+    assert "Experimental" in result["hold"]
+    assert result["summary"]["reference"] == ref.name
+    assert calls == [(ref.name, 3)]
+    assert not (tape.path / "timing").exists()
+
+
+def test_interrupted_pair_and_missing_zip_remain_portable(tmp_path):
+    tape = ot.Tape(tmp_path / "metadata", "A7_T119")
+    reason = "Source ZIP unavailable M:/incoming reels/Hansen-Audio-A7_T120.zip"
+    state = dict(tape=tape.name, summary=dict(survey="missing", review=reason),
+                 unavailable={"A7_T120": reason}, incomplete_survey=True)
+    queue.snapshot(tape, state)
+    stored = ot.read(tape.base / "companions" / (tape.name + ".json"))
+    assert "M:" not in str(stored)
+    assert stored["unavailable"]["A7_T120"].startswith("Source ZIP unavailable")
+    assert state["summary"]["review"] == reason

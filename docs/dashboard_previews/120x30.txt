@@ -1,0 +1,30 @@
+APOLLO 07   30-TRACK   Overview    RUNNING                                                   21:42:18    Uptime 23:59:59
+MISSION  ██████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 18.8%   3/16 verified    16 sources
+6 active   7 stages   0 ready   6 waiting   1 held   0 failed   4 unstarted
+ATTENTION  1   A7_T122 held  Review discontinuous IRIG
+RESOURCES  /  measured load and assigned slots ─────────────────────────────────────────────────────────────────────────
+Proprius  CPU ███████░░  81%   Slots 6/6    RAM 42.0/126 GiB     A7_T89 Dns 3   /   A7_T94 Map 2   /   A7_T98 Aln 1
+Genus     CPU ████████░  91%   Slots 6/6    RAM 38.0/64 GiB  last 21:42:06   A7_T89 Dns 4   /   A7_T89 Cen 2
+GPU       GPU ███████░░  76%   Slots 1/1    VRAM 14.0/24 GiB     A7_T119 GPU group 8 complete CH22 36.4x audio
+HGX       Requests  2/2   Allocated 2/2   Assessing   A7_T94 10 assess CH19 CH20
+WORK      █████░░░░  Free 1,874/3,880   Reserved 720   Uncommitted 1,054 GiB   Est. need 1,370 GiB
+I/O       Ingest 1/1   Archive 1/1   Transfer 0/2   Disk 4/4   Source online   Metadata online   Archive online
+ACTIVE PROCESSING  /  7 stages ─────────────────────────────────────────────────────────────────────────────────────────
+Tape      Operation          Host        Progress      Done         Rate          Elapsed   ETA       Activity
+A7_T89    03 Denoise         P3 G4       █████░░░  62% 18/29        4.6 ch/h      3:55:20   2:23:49   CH19 CH20 CH21 CH…
+A7_T89    05 Tone census     G2          ██████░░  71% 346/488      1.5 blk/min   3:47:32   1:33:23   CH24 block 16
+A7_T119   06 Transcribe      GPU1        █████░░░  64% 72/113       36.4x audio   1:58:49   1:07:40   GPU group 8 compl…
+A7_T94    10 Channel ID/map  P2 HGX2     █████░░░  62% 18/29        103.8 ch/h    0:10:24   0:06:21   10 assess  CH19 C…
+A7_T98    02 Alignment       P1          ██░░░░░░  31% 9/29         62.9 ch/h     0:08:35   0:19:04   CH10
+A7_T121   Archive + verify   I/O         █████░░░  62% 18/29        2.8 files/m   0:06:26   0:03:56   Verifying delivery
+A7_T100   01 Ingest          I/O         ████░░░░  52% 15/29        290.3 ch/h    0:03:06   0:02:54   CH16
+MISSION PIPELINE  /  1-2 of 16 ─────────────────────────────────────────────────────────────────────────────────────────
+Tape      HR   ZIP IRIG  Aln  Dns  Xtk  Cen Fltr  ASR  Fit Time  Row  Rtm  Map  WAV Arch  Cln  Chk    State / next depe…
+A7_T89    1U    ✓    ✓    ✓   62%   ·   71%   ·    ·    ·    ·    ·    ·    ·    ·    ·    ·    ·     03 Denoise + 05 T…
+A7_T94    2U    ✓    ✓    ✓    ✓    ✓    –    ✓    ✓    –    ✓    ✓    ✓   62%   ·    ·    ·    ·     10 Channel ID/map
+READY & WAITING  /  7 ──────────────────────────────────────────────────────────────────────────────────────────────────
+Rank Tape      Next stage         State    Requirement
+2    A7_T101   02 Alignment       waiting  Awaiting A7_T100 original IRIG survey
+RECENT EVENTS ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+21:41:38  A7_T122   Held for IRIG review
+ARCHIVED FINALS   Apollo 07  3    Apollo 15  38                   1-7 Views   ↑↓ Select   Enter Detail   H Help   Q Quit

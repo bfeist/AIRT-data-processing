@@ -15,6 +15,7 @@ from _bootstrap import install
 
 install()
 import flutter_detection as detection
+from genus_jobs import renew, supervised, transfer_slot
 from flutter_plan_store import planning_lock
 from tape_metadata import digest, read, rows, mission
 
@@ -95,8 +96,9 @@ def transfer(tape, session, record, pending, status, workers):
     cfg = detection.GENUS
     folder = session.run_dir
     remote = remote_directory(tape, folder)
-    ssh = ["ssh", "-o", "BatchMode=yes", "-o", "ServerAliveInterval=20", cfg["ssh"]]
-    scp = ["scp", "-q", "-B"]
+    options = ["-o", "ConnectTimeout=15", "-o", "ServerAliveInterval=20"]
+    ssh = ["ssh", "-o", "BatchMode=yes", *options, cfg["ssh"]]
+    scp = ["scp", "-q", "-B", *options]
     status.stage("05 Genus transfer")
     scripts = Path(__file__).resolve().parents[1]
     files = [*scripts.rglob("*.py"), scripts / "layout.json"]
@@ -123,8 +125,10 @@ def transfer(tape, session, record, pending, status, workers):
     for i, (stem, path) in enumerate(paths.items()):
         status.progress(i, len(paths), stem)
         if existing.get(stem) != hashes[stem]:
-            subprocess.run(scp + [str(path), target + "/staged/" + stem + ".partial"], check=True)
-            subprocess.run(ssh + [f"cd {remote}/staged && mv {stem}.partial {stem}"], check=True)
+            with transfer_slot("upload", path):
+                subprocess.run(scp + [str(path), target + "/staged/" + stem + ".partial"], check=True)
+                subprocess.run(ssh + [f"cd {remote} && flock -n census.lock mv staged/{stem}.partial staged/{stem}"],
+                               check=True)
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
         request = Path(tmp) / "request.json"
         request.write_bytes(json.dumps(dict(versions=detection.versions(), sources=hashes,
@@ -136,13 +140,18 @@ def transfer(tape, session, record, pending, status, workers):
             for path in (folder / "config.json", folder / tape.name / "inventory.json"):
                 archive.add(path, arcname=path.relative_to(folder).as_posix())
             archive.add(request, arcname=request.name)
-        subprocess.run(scp + [str(bundle), target + "/worker.tar"], check=True)
+        with transfer_slot("upload", bundle):
+            subprocess.run(scp + [str(bundle), target + "/worker.tar.partial"], check=True)
     command = shlex.join([cfg["uv"], "run", "--no-project", "--python", cfg["python"], "python",
                           "-u", "repo/scripts/30-track/genus_census.py", tape.name, str(workers)])
     env = "AIRT_PORTABLE_TAPE=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1"
     total = len(pending)
-    with subprocess.Popen(ssh + [f"cd {remote} && tar -xf worker.tar && exec env {env} {command}"],
-                          stdout=subprocess.PIPE, text=True) as proc:
+    # Lock extraction as well as computation. A retry must never overwrite
+    # the code or request of a previous worker still unwinding on Genus.
+    script = f"mv worker.tar.partial worker.tar && tar -xf worker.tar && exec env {env} {command}"
+    lease = supervised("exec flock -n census.lock sh -c " + shlex.quote(script))
+    with subprocess.Popen(ssh + [f"cd {remote} && exec {lease}"],
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as proc, renew(proc.stdin):
         for line in proc.stdout:
             result = json.loads(line)
             if "verified" in result:
@@ -156,7 +165,8 @@ def transfer(tape, session, record, pending, status, workers):
                     with tempfile.TemporaryDirectory(dir=inbox.parent) as tmp:
                         staged = Path(tmp) / block
                         staged.mkdir()
-                        subprocess.run(scp + [f"{target}/{tape.name}/blocks/{block}/*", str(staged)], check=True)
+                        with transfer_slot("download", block):
+                            subprocess.run(scp + [f"{target}/{tape.name}/blocks/{block}/*", str(staged)], check=True)
                         if detection.verify_block(staged, job, session.config)[1] != result["sha"]:
                             raise ValueError("Genus block transfer changed")
                         staged.rename(inbox)

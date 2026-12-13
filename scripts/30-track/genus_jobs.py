@@ -10,14 +10,133 @@ import subprocess
 import sys
 import tarfile
 import tempfile
-from contextlib import contextmanager, redirect_stdout
+import threading
+import time
+from contextlib import ExitStack, contextmanager, redirect_stdout
 
 ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = ROOT / "research/benchmarks/denoise_fused_20261114"
 slots = 0
 
 
-def distribute(items, workers, submit, *, processes=False):
+@contextmanager
+def transfer_slot(direction, name):
+    """Lease a wire slot across stage subprocesses, not during remote compute.
+
+    OS locks survive telemetry failure and are released on process death. The
+    JSON is only a display hint, never a condition for admission or recovery.
+    """
+    root = os.environ.get("AIRT_MISSION_JOBS")
+    if not root:
+        yield
+        return
+    from flutter_plan_store import planning_lock
+    from tape_metadata import put, encoded
+
+    limit = int(os.environ.get("AIRT_GENUS_TRANSFERS", 2))
+    if limit < 1:
+        raise ValueError("Need a positive Genus transfer limit")
+    with ExitStack() as stack:
+        while True:
+            for index in range(limit):
+                path = Path(root) / "transfers" / f"{index}.json"
+                try:
+                    stack.enter_context(planning_lock(path))
+                except ValueError as exc:
+                    if not str(exc).startswith("Another planner"):
+                        raise
+                else:
+                    break
+            else:
+                time.sleep(0.2)
+                continue
+            break
+        record = dict(tape=os.environ["AIRT_MISSION_TAPE"], stage=os.environ["AIRT_MISSION_STAGE"],
+                      direction=direction, file=Path(name).name, since=time.time(), pid=os.getpid())
+        try:
+            put(path, encoded(record), replace=True)
+        except OSError:
+            pass
+        try:
+            yield
+        finally:
+            try:
+                path.unlink(missing_ok=True)
+            except OSError:
+                pass
+
+
+def active_transfers(processing):
+    from mission_store import pid_alive
+    from tape_metadata import read
+
+    active = []
+    for path in (Path(processing) / "jobs/transfers").glob("*.json"):
+        try:
+            record = read(path)
+            if pid_alive(record["pid"]):
+                active.append(record)
+        except (OSError, ValueError, KeyError):
+            continue
+    return active
+
+
+@contextmanager
+def renew(stream):
+    """Bound remote compute lifetime even if a lost network never delivers EOF."""
+    stop = threading.Event()
+
+    def heartbeat():
+        while not stop.wait(15):
+            try:
+                stream.write("." if isinstance(stream, io.TextIOBase) else b".")
+                stream.flush()
+            except (OSError, ValueError):
+                break
+
+    sender = threading.Thread(target=heartbeat, daemon=True)
+    sender.start()
+    try:
+        yield
+    finally:
+        stop.set()
+        sender.join(timeout=1)
+
+
+def supervised(command):
+    """Use SSH stdin as a lifetime lease on the remote process group.
+
+    SSH sessions without a PTY can leave Python grandchildren running after
+    disconnection. Keep stdin open after the tar end markers and kill only
+    this session's process group when SSH closes the other end of the pipe
+    or the coordinator misses two minutes of renewals.
+    """
+    watcher = """
+import os, select, signal, subprocess, sys, time
+def disconnect(*args):
+    raise SystemExit('Genus coordinator disconnected')
+signal.signal(signal.SIGHUP, disconnect)
+signal.signal(signal.SIGTERM, disconnect)
+p = subprocess.Popen(sys.argv[1], shell=True, stdin=subprocess.DEVNULL, start_new_session=True)
+try:
+    last = time.monotonic()
+    while p.poll() is None:
+        if select.select([0], [], [], 1)[0]:
+            if not os.read(0, 65536):
+                disconnect()
+            last = time.monotonic()
+        elif time.monotonic() - last > 120:
+            disconnect()
+finally:
+    if p.poll() is None:
+        os.killpg(p.pid, signal.SIGKILL)
+        p.wait()
+sys.exit(p.returncode)
+"""
+    return shlex.join(["python3", "-c", watcher, command])
+
+
+def distribute(items, workers, submit, *, processes=False, status=None):
     """Let the next available host take a job, with independent concurrency caps."""
     from concurrent.futures import (
         ThreadPoolExecutor,
@@ -25,7 +144,6 @@ def distribute(items, workers, submit, *, processes=False):
         wait,
         FIRST_COMPLETED,
     )
-    from contextlib import ExitStack
     from collections import deque
 
     queue = deque(items)
@@ -39,6 +157,15 @@ def distribute(items, workers, submit, *, processes=False):
             for _ in range(min(limit, len(queue))):
                 item = queue.pop() if remote else queue.popleft()
                 pending[submit(pool, item, remote)] = (pool, item, remote)
+        completed = []
+
+        def report():
+            if status:
+                status.publish(channel_hosts={f"CH{row['channel']:02}": "Genus" if remote else status.host
+                                              for _, row, remote in pending.values()},
+                               completed_channels=list(completed))
+
+        report()
         while pending:
             for task in wait(pending, return_when=FIRST_COMPLETED)[0]:
                 pool, item, remote = pending.pop(task)
@@ -46,6 +173,9 @@ def distribute(items, workers, submit, *, processes=False):
                 if queue:
                     next_item = queue.pop() if remote else queue.popleft()
                     pending[submit(pool, next_item, remote)] = (pool, next_item, remote)
+                if status:
+                    completed.append(f"CH{item['channel']:02}")
+                    report()
                 yield item, result, sum(r for _, _, r in pending.values()), len(pending)
 
 
@@ -126,10 +256,12 @@ mkdir -p ~/.local/share/airt
 d=$(mktemp -d ~/.local/share/airt/job.XXXXXXXXXX)
 trap 'rm -rf -- "$d"' EXIT
 cd "$d"
-tar xf -
+# Python tarfile pads the stream to whole 10 KiB records. Read those records
+# without waiting for EOF, leaving the SSH input open for the watchdog.
+tar -B -b 20 -xf -
 export AIRT_PORTABLE_TAPE=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
 """
-        + cmd
+        + supervised(cmd)
     )
     files = {
         name: dict(sha=sha(path), mtime=path.stat().st_mtime_ns)
@@ -167,9 +299,9 @@ export AIRT_PORTABLE_TAPE=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THR
         folder.mkdir()
         with subprocess.Popen(
             command, stdin=subprocess.PIPE, stdout=subprocess.PIPE
-        ) as proc:
+        ) as proc, ExitStack() as lease:
             with (
-                proc.stdin,
+                transfer_slot("upload", next(iter(inputs.values()))),
                 tarfile.open(fileobj=proc.stdin, mode="w|", bufsize=1 << 20) as upload,
             ):
                 for path in code:
@@ -177,9 +309,15 @@ export AIRT_PORTABLE_TAPE=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THR
                 send_json(upload, dict(task=task, files=files, args=args))
                 for name, path in inputs.items():
                     upload.add(path, "in/" + name)
-            with tarfile.open(
-                fileobj=proc.stdout, mode="r|", bufsize=1 << 20
-            ) as download:
+            proc.stdin.flush()
+            lease.enter_context(renew(proc.stdin))
+            # Wait for the first result bytes without tying up a transfer slot.
+            if not proc.stdout.peek(1):
+                raise RuntimeError(f"Genus {task} returned no output")
+            with (
+                transfer_slot("download", next(iter(inputs.values()))),
+                tarfile.open(fileobj=proc.stdout, mode="r|", bufsize=1 << 20) as download,
+            ):
                 for member in download:
                     if (
                         not member.isfile()
@@ -188,6 +326,12 @@ export AIRT_PORTABLE_TAPE=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THR
                     ):
                         raise ValueError("Invalid Genus result name")
                     download.extract(member, folder, filter="data")
+                # The tar reader can stop at its first end marker. Drain any
+                # remaining padding before waiting for SSH: on Windows the
+                # writer can otherwise be blocked by a 4 KiB stdout pipe.
+                while padding := proc.stdout.read(65536):
+                    if padding.strip(b"\0"):
+                        raise ValueError("Unexpected bytes after Genus result archive")
             if proc.wait():
                 raise RuntimeError(f"Genus {task} failed")
         receipt = folder / "_hashes.json"

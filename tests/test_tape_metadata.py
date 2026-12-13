@@ -222,6 +222,11 @@ def test_dsp_replay_delivery_and_portability(tmp_path, monkeypatch):
             retime(tape, work)
             assert float(rows(work / "retimed" / prefix / "timed_transcript.tsv")[0]["get_start_s"]) == 101.0
         assert {p.suffix for p in (work / "retimed").rglob("*") if p.is_file()} == {".wav"}
+        from mission_evidence import channel_receipts
+
+        originals = {r["archived_wav"]: r for r in rows(tape.path / "originals.tsv")}
+        stages = channel_receipts(tape, work, [2], originals, read(tape.path / "flutter/plan.json"))
+        assert stages == {s: [2] for s in ("denoise", "crosstalk", "flutter", "transcribe", "retime")}
         with stage_receipts(tape, work, "deliver", tmp_path / "final"):
             deliver(tape, work, tmp_path / "final")
         final = tmp_path / "final"
@@ -260,7 +265,10 @@ def test_dsp_replay_delivery_and_portability(tmp_path, monkeypatch):
     put(cache, b"keep")
     local = list(work.glob("*/G8_T42/**/*.wav")) + list(final.rglob("*.wav"))
     assert len(local) == 6
-    command("archive")
+    with monkeypatch.context() as scheduled:
+        scheduled.setenv("AIRT_MISSION_STAGE", "archive")
+        command("archive")
+    assert (tape.processing / "jobs" / tape.name / "cleanup.json").is_file()
     assert all(p.exists() for p in local)
     for name in ("tape_summary.tsv", "tape_channel_key.xlsx", "tape_channel_key.tsv"):
         assert (archived / "final" / name).read_bytes() == (final / name).read_bytes()

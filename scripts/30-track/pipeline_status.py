@@ -1,6 +1,7 @@
 """Live job telemetry in the mission processing directory, outside portable selections."""
 
 import json
+import os
 import socket
 import threading
 import time
@@ -11,10 +12,12 @@ from tape_metadata import put
 
 
 class Job:
-    def __init__(self, work, tape):
-        self.path = Path(work) / "jobs" / tape / "status.json"
+    def __init__(self, work, tape, command=None):
+        directory = Path(work) / "jobs" / tape
+        self.path = directory / "stages" / f"{command}.json" if command else directory / "status.json"
         self.host = socket.gethostname()
-        self.state = dict(tape=tape, host=self.host, status="running", started=time.time())
+        self.state = dict(tape=tape, host=self.host, status="running", started=time.time(),
+                          pid=os.getpid(), command=command)
         self.audio_root = None
         self.lock = threading.Lock()
 
@@ -31,7 +34,9 @@ class Job:
                 pass
 
     def stage(self, name):
-        self.publish(stage=name, since=time.time(), done=0, total=0, unit="ch", detail="", hosts=None, baseline=0, assigned={})
+        self.publish(stage=name, since=time.time(), done=0, total=0, unit="ch", detail="", hosts=None,
+                     baseline=0, assigned={}, channel_hosts={}, completed_channels=[],
+                     request_count=0, latency_seconds=None)
 
     def progress(self, done, total, detail="", unit="ch"):
         self.publish(done=done, total=total, detail=detail, unit=unit)
@@ -44,10 +49,15 @@ class Job:
 
     def track(self, items, label):
         items = list(items)
+        completed = []
         for i, item in enumerate(items):
-            self.progress(i, len(items), label(item))
+            channel = label(item)
+            self.publish(done=i, total=len(items), detail=channel, channel_hosts={channel: self.host},
+                         completed_channels=list(completed))
             yield item
-        self.progress(len(items), len(items), "verifying")
+            completed.append(channel)
+        self.publish(done=len(items), total=len(items), detail="verifying", channel_hosts={},
+                     completed_channels=completed)
 
     @contextmanager
     def monitor(self, stage):
@@ -63,10 +73,10 @@ class Job:
         try:
             yield
         except BaseException as error:
-            self.publish(status="held", detail=str(error) or type(error).__name__)
+            self.publish(status="held", detail=str(error) or type(error).__name__, channel_hosts={}, hosts={})
             raise
         else:
-            self.publish(status="complete", done=self.state["total"], detail="")
+            self.publish(status="complete", done=self.state["total"], detail="", channel_hosts={}, hosts={})
         finally:
             stop.set()
             thread.join()

@@ -1,4 +1,4 @@
-"""Monitor one_tape jobs and optional 03/05 cluster coordinators without starting work."""
+"""Read-only Rich monitor for rolling missions, standalone jobs and 03/05 clusters."""
 
 import argparse
 import os
@@ -17,52 +17,13 @@ from rich.progress_bar import ProgressBar
 from rich.table import Table
 from rich.text import Text
 
-from tape_metadata import ROOT, TAPE, mission, read, rows, processing_root, generation
+from tape_metadata import ROOT, TAPE, mission, read, rows, processing_root
 
 
-def clock(seconds):
-    if seconds is None:
-        return "-"
-    minutes, seconds = divmod(max(0, round(seconds)), 60)
-    hours, minutes = divmod(minutes, 60)
-    return f"{hours}:{minutes:02}:{seconds:02}"
-
-
-def denoise_progress(work, job):
-    """Count committed frames on assigned channels, excluding resumed work."""
-    for stem, frames in job.get("assigned", {}).items():
-        path = work / "checkpoints" / job["tape"] / stem / "checkpoint.json"
-        if job.get("audio_root"):
-            active = generation(job["audio_root"], ".denoise-staging", job["tape"]) / stem / "checkpoint.json"
-            if active.exists():
-                path = active
-        try:
-            cursor = read(path)["cursor"]
-        except (OSError, ValueError, KeyError):
-            continue
-        if 0 < cursor <= frames:
-            job["done"] += cursor / frames
-    job["done"] = round(job["done"], 4)
-
-
-def asr(work, job):
-    # Match the current tape and invocation. Old sessions may share this work tree.
-    for path in sorted((work / "asr_sessions/sessions").glob("*/session.json"), reverse=True):
-        session = read(path)
-        if session["started_ns"] / 1e9 < job["since"]:
-            break
-        if job["tape"] not in session["scope"].get("tape", []):
-            continue
-        job.update(unit="ch-h", total=session["pending_channel_hours"], detail="GPU preparation")
-        progress = path.with_name("progress.jsonl")
-        if progress.exists():
-            with progress.open("rb") as stream:
-                for line in stream:
-                    if line.endswith(b"\n"):
-                        group = json.loads(line)
-                        if "done_hours" in group:
-                            job.update(done=group["done_hours"], detail=f"GPU group {group['group'] + 1}")
-        break
+from dashboard_progress import enrich_progress, measure
+from dashboard_stats import Health, clock, stage_stats
+from dashboard_telemetry import DiskRates, Samples, capacity, details, genus, gpu
+from dashboard_view import Frame, Navigation
 
 
 def cluster_job(record, path):
@@ -86,19 +47,6 @@ def cluster_job(record, path):
                 updated=record["updated"], since=record["updated"] - record.get("elapsed_seconds", 0),
                 status="complete" if done == len(jobs) else state, detail=detail,
                 unit=unit, done=done, total=len(jobs), hosts=hosts, baseline=0)
-
-
-def measure(job, now):
-    state = job["status"]
-    if state == "running" and now - job["updated"] > 45:
-        state = "stale"
-    end = now if state == "running" else job["updated"]
-    elapsed = max(0, end - job["since"])
-    done = job["done"] - job.get("baseline", 0)
-    rate = done * 3600 / elapsed if elapsed and done > 0 else 0
-    remaining = job["total"] - job["done"]
-    eta = remaining * 3600 / rate if rate and remaining > 0 and state == "running" else None
-    return state, elapsed, rate, eta
 
 
 class FinalArchive:
@@ -191,10 +139,7 @@ class Monitor:
                     if job["tape"] in seen:
                         continue
                     seen.add(job["tape"])
-                    if job["stage"] == "06 ASR" and job["status"] == "running":
-                        asr(root, job)
-                    if job["stage"].startswith("03 ") and job["status"] == "running":
-                        denoise_progress(root, job)
+                    enrich_progress(root, job)
                     jobs.append(job)
                 except (OSError, KeyError, ValueError) as error:
                     warnings.append(f"{path}  {error}")
@@ -232,12 +177,38 @@ class Monitor:
                 warnings.append(f"{base}  {error}")
         return jobs, inventory, warnings
 
-    def display(self, width=120):
+    def display(self, width=120, height=45, legacy=False):
+        if not legacy:
+            state = self.mission()
+            if state:
+                state["alerts"] = Health().alerts(state, time.time())
+                return Frame(state, Navigation(), width, height, time.time()).render()
+        return self.standalone(width)
+
+    def mission(self, number=None):
+        root = processing_root(self.metadata)
+        files = [root / f"Apollo_{number:02}/mission.json"] if number else root.glob("*/mission.json")
+        if number and not files[0].exists():
+            return None
+        paths = sorted(files, key=lambda p: p.stat().st_mtime, reverse=True)
+        for path in paths:
+            state = read(path)
+            if self.work and Path(state["paths"]["work"]) not in self.work:
+                continue
+            # A partially copied or incompatible snapshot should leave the previous frame visible.
+            for key in ("mission", "paths", "tapes", "state", "storage", "limits", "used", "history",
+                        "events", "queue", "started", "updated", "performance", "active"):
+                if key not in state:
+                    raise ValueError(f"Missing {key} in {path}")
+            return state
+        return None
+
+    def standalone(self, width):
         now = time.time()
         jobs, inventory, warnings = self.snapshot(now)
         table = Table(box=box.SIMPLE_HEAD, expand=True, header_style="bold cyan", padding=(0, 1 if width >= 95 else 0))
         wide = width >= 105
-        for col in ["Tape", "Stage", "State", "Progress", "Rate/h", "ETA"] + (["Elapsed", "Activity"] if wide else []):
+        for col in ["Tape", "Stage", "State", "Progress", "Rate", "ETA"] + (["Elapsed", "Activity"] if wide else []):
             table.add_column(col, no_wrap=True, overflow="ellipsis", ratio=1 if col == "Activity" else None)
         workers, limits, speeds = Counter(), Counter(), Counter()
         states = Counter()
@@ -264,7 +235,7 @@ class Monitor:
             if state in ("held", "stale") or "failed or interrupted" in activity:
                 warnings.append(f"{job['tape']}  {state}  {activity}")
             table.add_row(Text(job["tape"]), job["stage"], Text(state, color), progress,
-                          f"{rate:.1f}" if rate else "-", clock(eta),
+                          stage_stats(dict(started=job["since"], progress=job), now)[2], clock(eta),
                           *([clock(elapsed), Text(activity)] if wide else []))
         summary = "    ".join(f"{states[k]} {k}" for k in ("running", "held", "stale", "complete"))
         hosts = "    ".join(f"{k} {v}" + (f"/{limits[k]}" if k in limits else "")
@@ -282,10 +253,14 @@ class Monitor:
                     seen_devices.add(device)
             except OSError:
                 continue  # Job metadata remains available during an audio outage.
-        body = [Text("Stages    " + summary, style="bold"), Text("Busy workers   " + hosts, style="cyan"),
+        body = [Text("Standalone stage reports    " + summary, style="bold"), Text("Busy workers   " + hosts, style="cyan"),
                 Text("    ".join(disks)), table if jobs else Text("Waiting for jobs", style="dim")]
         for name, count, delivered, gaps in inventory:
             body.append(Text(f"{name}    {count} tracked    {delivered} delivered    {gaps} replacement request{'' if gaps == 1 else 's'}"))
+        evidence = Table(box=None, expand=True, header_style="bold cyan")
+        for label in ("Tape", "Survey", "Verification", "Authority", "Candidates", "Decision"):
+            evidence.add_column(label, no_wrap=True, ratio=1 if label == "Decision" else None,
+                                max_width=16 if label != "Decision" else None)
         for path in sorted(self.metadata.glob("Apollo_*/companions/*.json")):
             try:
                 state = json.loads(path.read_bytes())["summary"]
@@ -293,8 +268,11 @@ class Monitor:
                 warnings.append(f"Unreadable companion record {path}")
                 continue
             if state.get("review") or state.get("candidates") or state.get("survey"):
-                body.append(Text(path.stem+"  "+"   ".join(f"{k} {v}" for k,v in state.items()
-                                                          if v is not None and v!="")))
+                evidence.add_row(path.stem, *(Text(str(state.get(k) or "-"))
+                                  for k in ("survey", "verification", "authority", "candidates")),
+                                 Text(state.get("review") or state.get("confidence") or "-"))
+        if evidence.row_count:
+            body.append(evidence)
         if self.archive.tapes:
             totals = "    ".join(f"{name} {len(tapes)}" for name, tapes in sorted(self.archive.tapes.items()))
             body.append(Text(f"Archived finals    {totals}", style="green"))
@@ -303,48 +281,146 @@ class Monitor:
                      subtitle="Stage ETA  |  Ctrl+C closes monitor only", border_style="blue")
 
 
+class Operations:
+    def __init__(self, monitor, number=None, remote=True):
+        self.monitor, self.number, self.remote = monitor, number, remote
+        self.nav, self.health = Navigation(), Health()
+        self.samples, self.rates = Samples(), DiskRates()
+        self.state = None
+        self.updated = None
+
+    def archive_counts(self):
+        archive = self.monitor.archive
+        archive.scan(time.time())
+        if archive.tapes is None:
+            raise OSError("Archive unavailable")
+        return {k: len(v) for k, v in archive.tapes.items()}
+
+    def refresh(self, once=False):
+        samples, monitor = self.samples, self.monitor
+        samples.refresh("scheduler", 0, monitor.mission, self.number)
+        samples.wait(1.0 if once else .025)
+        state = samples.get("scheduler")
+        if not state:
+            if self.state:
+                self.updated = time.time()
+                self.state["alerts"] = ["Snapshot unavailable. Showing last good state"]
+            return
+        paths = state["paths"]
+        periods = dict(local=3, gpu=10, metadata=30, archive=30, source=30, work=30)
+        samples.refresh("local", 3, self.rates.local, paths["work"])
+        samples.refresh("gpu", 10, gpu)
+        for key in ("metadata", "archive", "source", "work"):
+            samples.refresh(key, periods[key], capacity, paths[key])
+        if self.remote and state["limits"].get("genus") and state["state"] in ("running", "draining") and time.time() - state["updated"] < 45:
+            periods["genus"] = 90
+            samples.refresh("genus", 90, genus)
+        samples.refresh("finals", 30, self.archive_counts)
+        if self.nav.detail:
+            samples.refresh(self.nav.detail, 15, details, paths, state["mission"], self.nav.detail)
+        if once:
+            samples.wait(1.5)
+        now = time.time()
+        current = dict(state, events=state["events"] + list(samples.events),
+                       archives=samples.get("finals", {}), telemetry=samples.snapshot(now, periods),
+                       detail={self.nav.detail: samples.get(self.nav.detail, {})})
+        alerts = self.health.alerts(current, now)
+        if "scheduler" in samples.errors:
+            alerts.insert(0, "Snapshot unreadable. Showing last good state")
+        if "finals" in samples.errors:
+            current.update(archives={}, archive_status="unavailable")
+        current["alerts"] = alerts + monitor.archive.warnings
+        self.state, self.updated = current, now
+
+    def display(self, width, height, ascii_only=False, once=False):
+        if self.state:
+            return Frame(self.state, self.nav, width, height, self.updated).render(ascii_only)
+        if "scheduler" in self.samples.errors:
+            return Text("Scheduler offline   " + self.samples.errors["scheduler"], "yellow")
+        if self.number:
+            return Text("Waiting for mission snapshot", "cyan")
+        if once:
+            return self.monitor.standalone(width)
+        self.samples.refresh("standalone", 1, self.monitor.standalone, width)
+        return self.samples.get("standalone", Text("Reading standalone stage reports", "cyan"))
+
+
+def keystroke():
+    if os.name != "nt":
+        return ""
+    import msvcrt
+    if not msvcrt.kbhit():
+        return ""
+    key = msvcrt.getwch()
+    if key in ("\x00", "\xe0"):
+        return {"H": "up", "P": "down", "I": "prior", "Q": "next"}.get(msvcrt.getwch(), "")
+    return {"\r": "enter", "\x1b": "esc"}.get(key, key.lower())
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--work", type=Path, action="append", help="repeat for each mission or shared worker directory")
+    p.add_argument("--work", type=Path, action="append", help="filter mission or standalone working roots")
     p.add_argument("--cluster", type=Path, action="append", default=[], help="03 or 05 coordinator status.json")
     p.add_argument("--metadata-root", type=Path, default=ROOT)
     p.add_argument("--archive-root", type=Path, default=Path("O:/30-track-audio"))
+    p.add_argument("--mission", type=int, help="Apollo mission number (default most recently updated)")
+    p.add_argument("--standalone", action="store_true", help="show legacy and standalone stage reports")
+    p.add_argument("--no-remote", action="store_true", help="disable periodic Genus hardware samples")
+    p.add_argument("--ascii", action="store_true")
+    p.add_argument("--view", type=int, default=1, choices=range(1, 8))
     p.add_argument("--once", action="store_true")
     args = p.parse_args()
     work = args.work or []
-    if not work and not processing_root(args.metadata_root).is_dir():
+    if not work and not processing_root(args.metadata_root).is_dir() and args.metadata_root == ROOT:
         work = [jobs.parent for drive in ("F:/", "D:/")
                 for pattern in ("*_30-Track/jobs", "30-track-work/*/jobs")
                 for jobs in Path(drive).glob(pattern) if jobs.is_dir()]
     monitor = Monitor(work, args.cluster, args.metadata_root, args.archive_root)
-    # A desktop launcher can inherit TERM=dumb and NO_COLOR from a background
-    # task. Only override these for a real interactive Windows console.
+    ops = Operations(monitor, args.mission, not args.no_remote)
+    ops.nav.tab = args.view
+    standalone = args.standalone or args.cluster
     if os.name == "nt" and sys.stdout.isatty() and not args.once:
         if os.environ.get("TERM") == "dumb":
             os.environ["TERM"] = "xterm-256color"
         for key in ("COLUMNS", "LINES"):
             os.environ.pop(key, None)
-    console = Console()
+    console = Console(legacy_windows=False if args.once or os.getenv("WT_SESSION") else None)
+    fallback = args.ascii or "utf" not in (sys.stdout.encoding or "").lower()
     if args.once or not console.is_terminal:
-        console.print(monitor.display(console.width))
+        if not standalone:
+            ops.refresh(once=True)
+        console.print(ops.display(console.width, console.height, fallback, once=True))
         return
     try:
         console.set_window_title("AiRT | 30-track dashboard")
+        console.show_cursor(False)
+        due, previous = 0, None
         while True:
-            width, height = os.get_terminal_size(sys.stdout.fileno())
-            console.width = max(20, width - 1)
-            frame = monitor.display(console.width)
-            with console.capture() as output:
-                console.print(frame)
-            lines = output.get().splitlines()
-            if len(lines) >= height:
-                lines = lines[:max(1, height - 2)] + ["More rows available with --once"]
-            # Overwrite in place, erasing old lines when the job list shrinks.
-            sys.stdout.write("\033[H" + "\033[K\n".join(lines) + "\033[J")
-            sys.stdout.flush()
-            time.sleep(2)
+            key = keystroke()
+            if key == "q":
+                break
+            if key and ops.state:
+                ops.nav.key(key, ops.state)
+            size = os.get_terminal_size(sys.stdout.fileno())
+            refresh = key in ("r", "d", "enter") or (not ops.nav.paused and time.monotonic() >= due)
+            if refresh or key or size != previous:
+                if refresh and not standalone:
+                    ops.refresh()
+                if refresh:
+                    due = time.monotonic() + 2
+                previous = size
+                console.width = max(1, size.columns - 1)
+                frame = ops.display(console.width, size.lines, fallback)
+                with console.capture() as output:
+                    console.print(frame)
+                lines = output.get().splitlines()[:size.lines]
+                sys.stdout.write("\033[H" + "\033[K\n".join(lines) + "\033[K\033[J")
+                sys.stdout.flush()
+            time.sleep(.08)
     except KeyboardInterrupt:
         pass
+    finally:
+        console.show_cursor(True)
 
 
 if __name__ == "__main__":

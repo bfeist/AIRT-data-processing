@@ -62,11 +62,22 @@ def recover(folder, receipt):
 
 
 _publication = nullcontext()
+_cpu = nullcontext()
 
 
-def _init_worker(lock):
-    global _publication
+def _init_worker(lock, cpu):
+    global _publication, _cpu
     _publication = lock
+    _cpu = cpu
+
+
+def _channel(function, row, context, remote):
+    # Genus helpers transfer and validate files here. When their task needs
+    # local DSP (especially repeat validation), it must share the same permits.
+    if remote:
+        return function(row, *context, remote=True)
+    with _cpu:
+        return function(row, *context)
 
 
 def channels(function, context, rows, status, workers):
@@ -97,13 +108,15 @@ def channels(function, context, rows, status, workers):
     queue = deque(rows)
     with ExitStack() as stack:
         lock = ctx.Lock()
+        cpu = ctx.BoundedSemaphore(workers)
         pools = {}
         for host, limit in ((status.host if status else "local",workers),("Genus",extra)):
             if limit:
                 pool = stack.enter_context(ProcessPoolExecutor(max_workers=limit, mp_context=ctx,
-                             initializer=_init_worker, initargs=(lock,)))
+                             initializer=_init_worker, initargs=(lock, cpu)))
                 pools[host] = (pool,limit)
         done = 0
+        completed = []
         owners = {}
         while done < len(rows):
             hosts = {}
@@ -112,7 +125,7 @@ def channels(function, context, rows, status, workers):
                 while queue and active < limit:
                     remote = host == "Genus"
                     row = queue.pop() if remote else queue.popleft()
-                    task = pool.submit(function,row,*context,**({"remote":True} if remote else {}))
+                    task = pool.submit(_channel, function, row, context, remote)
                     owners[task] = host
                     pending[task] = row
                     active += 1
@@ -121,15 +134,19 @@ def channels(function, context, rows, status, workers):
                 status.publish(done=done, total=len(rows),
                                hosts=hosts,
                                baseline=baseline,
+                               channel_hosts={f"CH{r['channel']:02}": owners[t] for t, r in pending.items()},
+                               completed_channels=list(completed),
                                assigned={f"CH{r['channel']:02}": r["frames"] for r in pending.values() if function is _denoise},
                                detail=" ".join(f"{r['channel']:02}" for r in pending.values()))
             ready, _ = wait(pending, return_when=FIRST_COMPLETED)
             for future in ready:
                 future.result()
+                completed.append(f"CH{pending[future]['channel']:02}")
                 del owners[future], pending[future]
                 done += 1
         if status:
-            status.publish(done=done, total=len(rows), hosts={}, assigned={}, detail="verified")
+            status.publish(done=done, total=len(rows), hosts={}, assigned={}, detail="verified",
+                           completed_channels=completed, channel_hosts={})
 
 
 def qualified_writer(backend, machine="windows"):
@@ -248,6 +265,10 @@ def _denoise(row, tape, work, settings, originals, backend, remote=False):
         with _publication:
             tape.channel(ch, "denoised", dict(result,original_sha256=source_hash))
         return
+    if remote:
+        # A checkpoint must resume locally, even when the remote queue found it.
+        with _cpu:
+            return _denoise(row, tape, work, settings, originals, backend)
     hint, source_hash = frequency_hints(row, tape, work)
     job = denoise_job(row,tape.name,digest(hint))
     write_channel = qualified_writer(backend)
@@ -329,7 +350,8 @@ def _cross(row, tape, work, inv, spec, paths, entries, hashes, remote=False):
                     np.save(file,hits,allow_pickle=False)
             else:
                 np.save(file, scan(source), allow_pickle=False)
-            result = validate(source, file, spec=spec, paths=paths)
+            with (_cpu if remote else nullcontext()):
+                result = validate(source, file, spec=spec, paths=paths)
         prior = tape.direction(ch)
         chosen = direction_for(result["events"], {"remove": prior} if prior else None)
         reviews = selected_reviews(spec, ch, result["events"], chosen, [])
@@ -353,8 +375,9 @@ def _cross(row, tape, work, inv, spec, paths, entries, hashes, remote=False):
     write_catalog(catalog, payload, {key: chosen} if chosen else {}, [])
     recover(output, "crosstalk.json")
     if not output.exists():
-        render_channel(inv, ch, roots, output, catalog,
-                       prepare_header=replay_peak_date(tape, ch, "crosstalk"))
+        with (_cpu if remote else nullcontext()):
+            render_channel(inv, ch, roots, output, catalog,
+                           prepare_header=replay_peak_date(tape, ch, "crosstalk"))
     path, record = prepared_crosstalk(entries[ch]["row"], output, catalog=catalog)
     if digest(path) != record["audio"]["sha256"] or record["direction"] != (chosen or {}).get("remove"):
         raise ValueError("Inconsistent stage 04 output")
@@ -384,7 +407,8 @@ def flutter(tape, work, aligned, qualification, job_status=None, workers=1):
             return pool.submit(_render, row, tape, work, aligned, loaded, remote)
 
         items = aligned["channels"]
-        for done, (_, record, active, pending) in enumerate(genus_jobs.distribute(items,workers,submit),1):
+        tasks = genus_jobs.distribute(items, workers, submit, status=job_status)
+        for done, (_, record, active, pending) in enumerate(tasks, 1):
             tape.channel(record["channel"], "flutter", record)
             bind_peak_date(tape, record["channel"], tape.audio(work, "defluttered_shared")
                            / f"CH{record['channel']:02d}/deflutter.wav")
@@ -588,6 +612,7 @@ def transcribe(tape, work, job_status=None):
             "run",
             "--tape",
             tape.name,
+            *(["--prep-workers", "1"] if os.environ.get("AIRT_MISSION_STAGE") else []),
             *(arg for key, path in storage.items() for arg in ("--" + key, str(path))),
             *(arg for c in pending for arg in ("--channel", str(c["channel"]))),
         ]
@@ -741,6 +766,11 @@ def original_irig(tape, work, aligned, status):
     from concurrent.futures import ThreadPoolExecutor
     with (ThreadPoolExecutor(genus_jobs.slots) if genus_jobs.slots else nullcontext()) as pool:
         results = scan_irig(tape, work, items, status, decode)
+    return select_survey(results, paths)
+
+
+def select_survey(results, paths):
+    """The same acceptance checks apply to live and recovered surveys."""
     if "discontinuous" in results.values():
         raise ValueError("IRIG clock discontinuity. Review recorder segments separately from bad labels.")
     if "continuous" not in results.values() and {"gap", "uncovered"} & set(results.values()):
@@ -1025,7 +1055,7 @@ def retime(tape, work, job_status=None, *, workers=1):
                 options["stream_renderer"] = genus_jobs.retime_stream
             return pool.submit(render,**options)
 
-        tasks = genus_jobs.distribute(channels,slots,submit,processes=True)
+        tasks = genus_jobs.distribute(channels, slots, submit, processes=True, status=job_status)
         for done,(c,record,active,pending) in enumerate(tasks,1):
             publish(c,record)
             if job_status:
@@ -1052,7 +1082,8 @@ def _deliver(row, final, remote=False):
         raise ValueError("Missing timed transcript")
     if not final_delivery.matching(dest, source, options):
         if not remote or dest.exists():
-            final_delivery.finalize(source, dest, **options)
+            with (_cpu if remote else nullcontext()):
+                final_delivery.finalize(source, dest, **options)
             return
         key = source.parent.name
         inputs = {key+"/"+name: source.parent/name for name in final_delivery.metadata(source)}
@@ -1140,6 +1171,7 @@ def publish_delivery(args, status, tape, work):
     from flutter_plan_store import planning_lock
     from processing_files import preflight
     from tape_finalize import finalize, journal
+    from tape_metadata import shared_write_lock
 
     options = copy(args)
     options.stage = "archive"
@@ -1148,7 +1180,9 @@ def publish_delivery(args, status, tape, work):
     if not options.archive_root:
         raise ValueError("Supply --archive-root for this edition")
     preflight(tape, options, INCOMING)
-    with planning_lock(tape.processing / "jobs" / (tape.name + "-census")):
+    jobs = tape.processing / "jobs"
+    with (planning_lock(jobs / (tape.name + "-census")),
+          shared_write_lock(jobs / tape.name / "archive")):
         finalize(tape, work, generation_root(work, "final", args.final).resolve(),
                  options.zip, options.archive_root, status, keep=args.stage == "archive")
 
@@ -1386,6 +1420,8 @@ def resolve_tape(args):
 
 
 def main():
+    import mission_queue
+
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument(
         "stage",
@@ -1447,8 +1483,8 @@ def main():
                    help="local CPU slots for 03, 04, 05, 05b, IRIG rows, IRIG 07b, identification (max 2 model calls) and 08")
     p.add_argument("--genus-workers", type=int, choices=range(1, 7), metavar="1-6",
                    help="additional Genus CPU slots for mission restoration and delivery")
-    p.add_argument("--execute", action="store_true", help="run the mission queue (default prints candidates)")
-    p.add_argument("--jobs", type=int, choices=(1,2), default=1, help="concurrent mission restorations")
+    p.add_argument("--execute", action="store_true", help="run the mission queue (default prints a read-only plan)")
+    mission_queue.add_options(p)
     p.add_argument("--select-companion",action="store_true",help="allow validated companion selections after qualification")
     args = p.parse_args()
     if args.genus_workers and args.stage not in ("mission","irig-scan","denoise","crosstalk","flutter","irig-rows","retime","deliver"):
@@ -1456,8 +1492,11 @@ def main():
     genus_jobs.slots = args.genus_workers or 0
     if args.through and args.stage not in ("run", "resume"):
         p.error("--through is for run or resume")
-    if args.workers > 1:
-        for name in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+    scheduled = os.environ.get("AIRT_MISSION_STAGE")
+    if scheduled and scheduled != args.stage:
+        p.error("Mission worker stage and requested command differ")
+    if args.workers > 1 or scheduled or args.stage == "mission":
+        for name in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NUMBA_NUM_THREADS"):
             os.environ[name] = "1"
     try:
         from flutter_plan_store import planning_lock
@@ -1466,7 +1505,6 @@ def main():
             if (not args.tape_id or args.zip or args.tape or args.work or args.final or args.local_only
                     or args.archive_root or args.metadata_root != ROOT or args.head_rows):
                 p.error("mission requires a mission number and standard locations")
-            import mission_queue
             return mission_queue.run(args)
         if args.stage == "master-catalog":
             if (args.tape_id or args.tape or args.zip or args.work or args.final or args.local_only
@@ -1485,7 +1523,16 @@ def main():
             # Read-only originals, with an independent lock on the census store.
             key += "-census"
         with planning_lock(tape.processing / "jobs" / key):
-            status = Job(tape.processing, key)
+            if scheduled:
+                os.environ["AIRT_MISSION_JOBS"] = str(tape.processing / "jobs")
+                os.environ["AIRT_MISSION_TAPE"] = tape.name
+                status = Job(tape.processing, tape.name, scheduled)
+            else:
+                # Acquiring the tape first closes the race with the mission's
+                # startup probe. Neither contender can start conflicting work.
+                with planning_lock(tape.processing / "jobs/mission-queue"):
+                    pass
+                status = Job(tape.processing, key)
             status.audio_root = args.work.resolve()
             with status.monitor(args.stage):
                 run(args, status)

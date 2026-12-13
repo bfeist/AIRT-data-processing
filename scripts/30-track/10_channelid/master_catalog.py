@@ -123,18 +123,20 @@ def collect(root=ROOT):
                 selected = {p.parent.name for p in base.glob("tapes/*/channels.tsv")}
                 if not selected.issubset({r["tape"] for r in delivered}):
                     raise ValueError(f"Rebuild the mission catalog first at {shared}")
+            # Read timing selections and the delivery indexes in one snapshot.
+            # Another stage can publish a clock while the workbook is rendered.
+            zero = None
+            if (shared / "range-zero.json").exists():
+                ref = read(shared / "range-zero.json")
+                if ref.get("mission") == base.name and ref.get("utc"):
+                    zero = datetime.fromisoformat(ref["utc"])
+            items = catalog.inventory(base, delivered, zero)
         names = {r["tape"] for r in delivered}
         if (names != {r["tape"] for r in key} or (number == 15 and not names)
                 or len({(r["tape"], r["delivered_channel"]) for r in key}) != len(key)
                 or any(int(r["channels"]) != sum(c["tape"] == r["tape"] for c in key)
                        for r in delivered if "channels" in r)):
             raise ValueError(f"Inconsistent delivery index at {shared}")
-        zero = None
-        if (shared / "range-zero.json").exists():
-            ref = read(shared / "range-zero.json")
-            if ref.get("mission") == base.name and ref.get("utc"):
-                zero = datetime.fromisoformat(ref["utc"])
-        items = catalog.inventory(base, delivered, zero)
         links = rows(directory / "tape_identities.tsv")
         identities = {r["tape"]: r for r in links}
         if not links or len(identities) != len(links):

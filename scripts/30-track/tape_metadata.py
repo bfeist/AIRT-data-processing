@@ -694,7 +694,7 @@ def copy_verified(src, dest):
     return expected
 
 
-def archive(tape, source, final, root):
+def archive(tape, source, final, root, status=None):
     """Publish delivery and metadata. The incoming ZIP is read only for provenance."""
     # Normalize mapped drive letters to the same UNC root used by the path checks.
     mission_root = root.resolve() / (tape.base.name + "_30-Track")
@@ -706,6 +706,8 @@ def archive(tape, source, final, root):
     identity = read(tape.path / "source.json")
     if identity["zip"] != source.name or identity["bytes"] != source.stat().st_size:
         raise ValueError("Different delivery ZIP")
+    if status:
+        status.stage("Archive source ZIP CRC")
     with zipfile.ZipFile(source) as z:
         expected = {r["delivered_path"]: r["crc32"] for r in rows(tape.path / "source-fragments.tsv")}
         if (
@@ -716,6 +718,8 @@ def archive(tape, source, final, root):
             raise ValueError("Invalid source ZIP")
     # The owner transfers originals separately in bulk. Keep the source digest
     # in the receipt without creating or accessing an archive originals folder.
+    if status:
+        status.stage("Archive source SHA-256")
     source_hash = digest(source)
     dest = mission_root / "final" / tape.name
     files = {}
@@ -737,6 +741,10 @@ def archive(tape, source, final, root):
     # Publish channels.tsv last so interrupted transfers stay off the dashboard.
     files["channels.tsv"] = tape.path / "channels.tsv"
     manifests = {}
+    if status:
+        status.stage("Publish final and receipts")
+        total = sum(path.stat().st_size for path in (*files.values(), *receipts.values()))
+        done = written = 0
     for label, folder, sources in (("delivery_receipts", target.path / "delivery", receipts),
                                    ("files", dest, files)):
         manifests[label] = {}
@@ -744,12 +752,26 @@ def archive(tape, source, final, root):
             output = folder / name
             if output.resolve() != output.absolute() or output.is_symlink():
                 raise ValueError(f"Redirected archive output {output}")
+            if status:
+                status.progress(done, total, name, unit="bytes")
+                new = not output.exists()
             manifests[label][name] = copy_verified(path, output)
+            if status:
+                size = path.stat().st_size
+                done += size
+                if new:
+                    written += size
+                status.publish(done=done, written=written)
+    if status:
+        status.stage("Publish archive metadata")
+    # Enumerate immutable mission records between local index publications.
+    # Release the local lock before copying anything over the network.
+    with shared_write_lock(tape.base):
+        shared = [p for p in (tape.base / "shared").rglob("*") if p.is_file()
+                  and p.name not in {"tape_channel_key.tsv", "tape_channel_key.xlsx", "tape_summary.tsv"}]
     with target.update():
-        for path in (tape.base / "shared").rglob("*"):
-            # Mutable mission indexes do not belong to an immutable tape snapshot.
-            if path.is_file() and path.name not in {"tape_channel_key.tsv", "tape_channel_key.xlsx", "tape_summary.tsv"}:
-                copy_verified(path, target.base / path.relative_to(tape.base))
+        for path in shared:
+            copy_verified(path, target.base / path.relative_to(tape.base))
         for path in sorted(tape.path.rglob("*"), key=lambda p: p.name == "channels.tsv"):
             if path.is_file():
                 copy_verified(path, target.path / path.relative_to(tape.path))

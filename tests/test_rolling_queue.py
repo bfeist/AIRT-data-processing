@@ -1,0 +1,345 @@
+"""The same admission and process loop used by mission --execute, on isolated fixtures."""
+
+import argparse
+from collections import Counter
+import json
+import os
+from pathlib import Path
+import sys
+import time
+from types import SimpleNamespace
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/30-track"))
+import one_tape
+import master_catalog
+import mission_queue as q
+from mission_resources import Allocator, GIB, identity, remaining
+from mission_process import Stage
+
+
+def options(**limits):
+    parser = argparse.ArgumentParser()
+    q.add_options(parser)
+    args = parser.parse_args([])
+    vars(args).update(execute=True, workers=6, genus_workers=6, backend="numba",
+                      tape_id="7", sg_reference=None, prior=None, select_companion=False)
+    vars(args).update(limits)
+    return args
+
+
+def offer(tape, stage, priority=4, **extra):
+    return dict(tape=tape, stage=stage, state="ready", priority=priority, reason="Eligible", **extra)
+
+
+def info(started=True):
+    return dict(done=["ingest"] if started else [], size=10 * GIB, source=True,
+                started=started, delivered=False, disk={}, channels=list(range(2, 31)))
+
+
+def disk(free=1500):
+    return SimpleNamespace(free=free * GIB, total=2000 * GIB)
+
+
+def test_simulation():
+    """Event-driven schedule. Each new decision uses only unallocated resources."""
+    planner = Allocator(options(disk_operations=4))
+    paths = {
+        "A7_T1": [("denoise", 8), ("crosstalk", 5)],
+        "A7_T2": [("denoise", 3), ("crosstalk", 4)],
+        "A7_T3": [("transcribe", 2), ("irig-rows", 3)],
+        "A7_T4": [("ingest", 1), ("irig-scan", 2)],
+        "A7_T5": [("transcribe", 4)],
+        "A7_T6": [("mapping", 2), ("deliver", 5)],
+    }
+    records = {k: info(k != "A7_T4") for k in paths}
+    for k in ("A7_T3", "A7_T5", "A7_T6"):
+        records[k]["done"].extend(["irig-scan", "align", "denoise", "crosstalk", "flutter"])
+    running, timeline = [], []
+    t = 0
+    while any(paths.values()):
+        for j in list(running):
+            if j["end"] == t:
+                running.remove(j)
+                k = j["tape"]
+                records[k]["done"].append(paths[k].pop(0)[0])
+                records[k]["started"] = True
+        decisions = [offer(k, path[0][0]) for k, path in paths.items() if path]
+        starts, _, _ = planner.plan(decisions, running, records, disk(), t)
+        for j in starts:
+            j["end"] = t + paths[j["tape"]][0][1]
+            running.append(j)
+        assert len(set(map(identity, running))) == len(running)
+        used = sum((j["resources"] for j in running), Counter())
+        assert used <= Counter(planner.limits)
+        # No further eligible stage fits until a resource is released.
+        assert not planner.plan(decisions, running, records, disk(), t)[0]
+        timeline.append((t, [(j["tape"], j["stage"]) for j in starts], used))
+        print(t, " ".join(j["tape"] + "/" + j["stage"] for j in starts), dict(used))
+        if running:
+            t = min(j["end"] for j in running)
+        else:
+            assert not any(paths.values())
+    assert timeline[0][2]["genus"] == timeline[0][2]["local"] == 6
+    assert timeline[0][1][:2] == [("A7_T1", "denoise"), ("A7_T2", "denoise")]
+    assert ("A7_T5", "transcribe") in next(row for t, row, _ in timeline if t == 2)
+    assert ("A7_T2", "crosstalk") in next(row for t, row, _ in timeline if t == 3)
+
+
+def test_same_tape_budget_reallocation_and_recovery():
+    scheduler = Allocator(options())
+    records = {"a": info(), "b": info()}
+    census, render = offer("a", "genus-census"), offer("a", "denoise")
+    starts, _, _ = scheduler.plan([census, render], [], records, disk(), 0)
+    assert starts[0]["resources"]["genus"] + starts[1]["resources"]["genus"] == 6
+    assert starts[1]["resources"]["local"] == 6
+    assert not scheduler.plan([offer("a", "flutter")], starts[:1], records, disk(), 1)[0]
+    starts, _, _ = scheduler.plan([offer("b", "denoise")], starts[:1], records, disk(), 2)
+    assert 0 < starts[0]["resources"]["genus"] < 6
+    starts, _, _ = scheduler.plan([offer("b", "denoise")], [], records, disk(), 3)
+    assert starts[0]["resources"]["genus"] == 6
+
+
+def test_ingest_pressure_lookahead_and_recovery():
+    records = {"a": info(), "b": info(False), "c": info(False)}
+    scheduler = Allocator(options(max_ingests=2, ingest_lookahead=2))
+    jobs = [offer("b", "ingest", 5), offer("a", "irig-scan"), offer("c", "ingest", 5)]
+    starts, waits, stats = scheduler.plan(jobs, [], records, disk(250), 0)
+    assert [j["tape"] for j in starts] == ["a"]
+    assert stats["reserved"] == remaining(records["a"])
+    assert "disk space" in waits[1]["reason"]
+    starts, waits, _ = scheduler.plan(jobs, starts, records, disk(), 2)
+    assert [j["tape"] for j in starts] == ["b"]
+    assert "lookahead" in waits[-1]["reason"]
+    # Discovery bypasses speculative lookahead, never the actual space budget.
+    jobs[2]["priority"] = 2
+    assert scheduler.plan(jobs, starts, records, disk(), 3)[0][0]["tape"] == "c"
+    records["a"]["delivered"] = True
+    assert scheduler.plan([offer("a", "finalize")], [], records, disk(2), 4)[0]
+
+
+def test_fit_pins_reference_and_catalog_age():
+    scheduler = Allocator(options(workers=1))
+    records = {"a": info(), "b": info()}
+    active = [dict(offer("a", "companion", references=["b"]), resources=Counter(local=1))]
+    assert not scheduler.plan([offer("b", "finalize")], active, records, disk(), 0)[0]
+    scheduler.plan([offer("b", "align")], active, records, disk(), 1)
+    starts, _, _ = scheduler.plan([offer("a", "align", 3), offer("b", "align")], [], records, disk(), 7500)
+    assert starts[0]["tape"] == "b"
+
+
+def test_duplicate_runner_and_standalone_detection(tmp_path):
+    from flutter_plan_store import planning_lock
+
+    with q.owner(tmp_path, ["A7_T1"]):
+        with pytest.raises(ValueError, match="Another planner"):
+            with q.owner(tmp_path, []):
+                pytest.fail("duplicate owner")
+    with planning_lock(tmp_path / "jobs/A7_T1-census"):
+        with pytest.raises(ValueError, match="Another planner"):
+            with q.owner(tmp_path, ["A7_T1"]):
+                pytest.fail("concurrent standalone")
+
+
+class FixtureMission:
+    def __init__(self, root, paths):
+        self.work = root
+        self.archive = self.dest = root / "archive"
+        self.paths = paths
+        self.records = list(paths)
+        self.states = {k: dict(summary=dict(survey="missing", authority="tape-relative")) for k in paths}
+        self.info = {k: info() for k in paths}
+
+    def decisions(self, failures):
+        return [offer(k, path[0]) for k, path in self.paths.items() if path and k not in failures]
+
+    def refresh(self, k):
+        stage = self.paths[k][0]
+        if (self.work / f"{k}-{stage}.done").is_file():
+            self.info[k]["done"].append(self.paths[k].pop(0))
+            if not self.paths[k]:
+                self.info[k]["delivered"] = True
+
+
+@pytest.fixture
+def worker(tmp_path, monkeypatch):
+    monkeypatch.setattr(q, "ROOT", tmp_path / "meta")
+    monkeypatch.setattr(master_catalog, "publish", lambda: None)
+    monkeypatch.setattr(q, "storage", lambda _: disk())
+    script = tmp_path / "stage.py"
+    script.write_text("""
+import sys, time
+from pathlib import Path
+k, stage = sys.argv[1:]
+root = Path(__file__).parent
+def mark(ext):
+    (root / f'{k}-{stage}.{ext}').write_text(str(time.time()))
+mark("start")
+if k == "A7_T3":
+    raise RuntimeError("isolated fixture failure")
+if k == "A7_T1" and stage == "denoise":
+    for _ in range(100):
+        if (root / "A7_T2-crosstalk.start").exists():
+            break
+        time.sleep(.05)
+    else:
+        raise RuntimeError("second tape never advanced")
+time.sleep(.15)
+mark("done")
+""", newline="\n")
+
+    def launch(args, evidence, job):
+        return Stage([str(script), job["tape"], job["stage"]], os.environ.copy(), Path(job["log"]))
+
+    monkeypatch.setattr(q, "launch", launch)
+    return launch
+
+
+def test_real_process_overlap_failure_isolation_and_event_recovery(tmp_path, worker):
+    evidence = FixtureMission(tmp_path, {"A7_T1": ["denoise"], "A7_T2": ["denoise", "crosstalk"],
+                                         "A7_T3": ["align"]})
+    scheduler = q.Dispatcher(options(), evidence, tmp_path / "processing")
+    with pytest.raises(ValueError, match="isolated fixture failure"):
+        scheduler.run()
+    frame = q.read(scheduler.path)
+    assert frame["state"] == "completed with holds"
+    assert frame["tapes"]["A7_T3"]["state"] == "failed"
+    assert frame["tapes"]["A7_T1"]["state"] == frame["tapes"]["A7_T2"]["state"] == "complete"
+    def stamp(name):
+        return float((tmp_path / name).read_text())
+    assert stamp("A7_T1-denoise.start") < stamp("A7_T2-crosstalk.start") < stamp("A7_T1-denoise.done")
+    assert q.Dispatcher(options(), evidence, scheduler.processing).history == frame["history"]
+
+
+def test_drain_then_restart_with_new_limits(tmp_path, worker, monkeypatch):
+    evidence = FixtureMission(tmp_path, {"A7_T2": ["denoise", "crosstalk"]})
+    scheduler = q.Dispatcher(options(), evidence, tmp_path / "processing")
+    def drain(*args):
+        child = worker(*args)
+        scheduler.interrupt()
+        return child
+    monkeypatch.setattr(q, "launch", drain)
+    with pytest.raises(SystemExit, match="130"):
+        scheduler.run()
+    assert evidence.paths["A7_T2"] == ["crosstalk"]
+    monkeypatch.setattr(q, "launch", worker)
+    next_run = q.Dispatcher(options(workers=2, genus_workers=1), evidence, scheduler.processing)
+    next_run.run()
+    frame = json.loads(next_run.path.read_text(encoding="utf8"))
+    assert frame["state"] == "completed"
+    assert [r["resources"]["local"] for r in frame["history"]] == [6, 2]
+
+
+def test_fast_stop_terminates_stage(tmp_path, worker):
+    child = worker(None, None, dict(tape="A7_T1", stage="denoise", log=tmp_path / "run.log"))
+    child.stop()
+    assert child.poll() is not None
+    assert not (tmp_path / "A7_T1-denoise.done").exists()
+
+
+def test_readonly_mission_and_historical_protection(tmp_path, monkeypatch, capsys):
+    import mission_evidence
+    monkeypatch.setattr(q, "ROOT", tmp_path / "meta")
+    fixture = FixtureMission(tmp_path, {"A7_T1": ["irig-scan"], "A7_T2": ["ingest"]})
+    fixture.graph = {"A7_T1": {}, "A7_T2": {}}
+    fixture.info["A7_T2"] = info(False)
+    monkeypatch.setattr(mission_evidence, "Evidence", lambda args: fixture)
+    monkeypatch.setattr(q, "storage", lambda _: disk())
+    q.run(options(execute=False))
+    assert "Proposed first dispatch A7_T1 irig-scan, A7_T2 ingest" in capsys.readouterr().out
+    with pytest.raises(ValueError, match="protected"):
+        q.run(options(tape_id="15"))
+    assert not list(tmp_path.iterdir())
+
+
+def test_subprocess_budget_arguments_and_local_delivery():
+    jobs = [offer("a", "denoise"), offer("a", "genus-census"), offer("b", "mapping")]
+    args = options(hgx_requests=1)
+    jobs, _, _ = Allocator(args).plan(jobs, [], {"a": info(), "b": info()}, disk(), 0)
+    local = remote = 0
+    for job in jobs:
+        cmd = q.command(args, job)
+        workers = int(cmd[cmd.index("--workers") + 1])
+        if job["stage"] == "genus-census":
+            remote += workers
+            assert "--genus-workers" not in cmd
+        else:
+            local += workers
+            if job["stage"] == "mapping":
+                assert workers == job["resources"]["hgx"] == 1
+            else:
+                remote += int(cmd[cmd.index("--genus-workers") + 1])
+    assert local == remote == 6
+    assert "--local-only" in q.command(args, dict(jobs[0], stage="deliver"))
+
+
+def test_storage_only_wait_has_terminal_diagnostic(tmp_path, monkeypatch):
+    monkeypatch.setattr(q, "ROOT", tmp_path / "meta")
+    monkeypatch.setattr(master_catalog, "publish", lambda: None)
+    monkeypatch.setattr(q, "storage", lambda _: disk(10))
+    evidence = FixtureMission(tmp_path, {"A7_T1": ["denoise"]})
+    scheduler = q.Dispatcher(options(), evidence, tmp_path / "processing")
+    with pytest.raises(ValueError, match="GiB more"):
+        scheduler.run()
+    assert q.read(scheduler.path)["state"] == "waiting for resources"
+
+
+def test_transport_retry_uses_local_census_only_after_crosstalk(tmp_path):
+    log = tmp_path / "worker.log"
+    log.write_text("HOLD Changed Genus transfer")
+    assert not q.transport_failure(dict(log=log))
+    log.write_text("ssh: connect to host genus port 22: Connection timed out")
+    assert q.transport_failure(dict(log=log))
+    scheduler = Allocator(options())
+    records = {"a": info()}
+    census = offer("a", "genus-census")
+    jobs, _, _ = scheduler.plan([census, offer("a", "denoise")], [], records, disk(), 0, remote=False)
+    assert [j["stage"] for j in jobs] == ["denoise"]
+    assert jobs[0]["resources"]["genus"] == 0
+    records["a"]["done"] += ["denoise", "crosstalk"]
+    jobs, _, _ = scheduler.plan([census], [], records, disk(), 1, remote=False)
+    assert jobs[0]["stage"] == "flutter"
+    assert not jobs[0]["resources"]["genus"]
+    assert not scheduler.plan([census], jobs, records, disk(), 2, remote=False)[0]
+
+def test_preflight_shortage_waits_then_recovers(tmp_path, monkeypatch):
+    evidence = FixtureMission(tmp_path, {"A7_T1": ["denoise"]})
+    scheduler = q.Dispatcher(options(), evidence, tmp_path / "processing")
+    log = tmp_path / "preflight.log"
+    log.write_text(f"HOLD 03 denoise requires {300*GIB} bytes, available {250*GIB} bytes")
+    scheduler.finish(dict(offer("A7_T1", "denoise"), resources=Counter(local=1),
+                          started=time.time(), log=str(log)), 2)
+    monkeypatch.setattr(q, "storage", lambda _: disk(250))
+    assert scheduler.plan(1)[1][0]["state"] == "waiting"
+    monkeypatch.setattr(q, "storage", lambda _: disk(400))
+    assert scheduler.plan(2)[0][0]["stage"] == "denoise"
+
+
+def test_stop_after_worker_spawn(tmp_path):
+    from mission_store import pid_alive
+
+    script = tmp_path / "spawn.py"
+    script.write_text("""
+from pathlib import Path
+import subprocess, sys
+p = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(10)"])
+Path(__file__).with_suffix(".pid").write_text(str(p.pid))
+p.wait()
+""", newline="\n")
+    job = Stage([str(script)], os.environ.copy(), tmp_path / "worker.log")
+    pid = script.with_suffix(".pid")
+    try:
+        for _ in range(100):
+            if pid.exists() and pid.stat().st_size:
+                break
+            time.sleep(.05)
+        child = int(pid.read_text())
+        assert pid_alive(child)
+    finally:
+        job.stop()
+    for _ in range(40):
+        if not pid_alive(child):
+            break
+        time.sleep(.05)
+    assert not pid_alive(child)

@@ -4,15 +4,22 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from hashlib import sha256
 from pathlib import Path
+from collections import Counter
+from contextlib import contextmanager
+from copy import deepcopy
+from importlib import import_module
+import json
+import os
+import re
 import shutil
-import subprocess
+import signal
 import sys
+import time
 import zipfile
 
-import companions as pair
+from mission_process import Stage
+from mission_resources import Allocator, GIB, identity, remaining
 from tape_metadata import Tape, ROOT, read, digest, encoded, put, rows
-
-GIB = 1 << 30
 
 
 def budget(items, free, slots):
@@ -30,7 +37,6 @@ def inspect(tape, complete=False):
     import nara_irig
     import irig_timing
     import one_tape
-    import re
 
     folder = tape.path / "irig/original"
     decoder = digest(Path(nara_irig.__file__))
@@ -97,8 +103,23 @@ def inspect(tape, complete=False):
     )
 
 
+def portable_decision(record):
+    """Keep diagnostic paths in local logs. Never alter scientific bindings."""
+    def diagnostic(value):
+        return re.sub(r"(?:[a-zA-Z]:[\\/]|\\\\|//).*$", "[local path]", value, flags=re.S)
+
+    record = dict(record)
+    for name in ("holds", "unavailable"):
+        if name in record:
+            record[name] = {k: diagnostic(v) for k, v in record[name].items()}
+    summary = record.get("summary", {})
+    if summary.get("review"):
+        record["summary"] = dict(summary, review=diagnostic(summary["review"]))
+    return record
+
+
 def snapshot(tape, record, archive=None):
-    data = encoded(record)
+    data = encoded(portable_decision(record))
     folder = tape.base / "companions"
     key = sha256(data).hexdigest()
     put(folder / "history" / tape.name / (key + ".json"), data)
@@ -126,480 +147,573 @@ def bounds(base, start, stop):
     )
 
 
-def run(args):
-    import one_tape as runner
-    import master_catalog
-    from flutter_plan_store import planning_lock
-    from tape_finalize import journal
-    from importlib import import_module
-    import companion_fit as fit
-
-    if not args.tape_id or bool(args.sg_reference) != bool(
-        getattr(args, "prior", None)
+def add_options(parser):
+    group = parser.add_argument_group("mission-wide limits")
+    for option, default, help_text in (
+        ("max-active-tapes", 6, "simultaneous tapes (--jobs is an alias)"),
+        ("max-ingests", 1, "concurrent ZIP extractions"),
+        ("ingest-lookahead", 3, "speculative tapes ahead of denoise"),
+        ("min-free-gib", 64, "protected working-drive headroom"),
+        ("disk-operations", 3, "concurrent heavy readers and writers"),
+        ("transcriptions", 1, "concurrent ASR sessions on the GPU"),
+        ("hgx-requests", 2, "concurrent model requests"),
+        ("genus-transfers", 2, "concurrent Genus transfers"),
     ):
-        raise ValueError(
-            "Supply a mission number and pair --sg-reference with a --prior directory"
-        )
+        alias = ["--jobs"] if option == "max-active-tapes" else []
+        group.add_argument("--" + option, *alias, type=int, default=default,
+                           help=f"{help_text} (default {default})")
+
+
+def size(tape, work):
+    """Read only the central directory of a new ZIP, no sample extraction."""
+    import one_tape
+
+    original = tape.audio(work, "orig_concatenated")
+    if original.is_dir():
+        return 0, sum(p.stat().st_size for p in original.glob("*.wav"))
+    source = one_tape.INCOMING / f"Hansen-Audio-{tape.name}.zip"
+    if not source.is_file():
+        return None
+    with zipfile.ZipFile(source) as archive:
+        gaps = []
+        groups, _ = import_module("01_hansen_zip").inventory(archive, tape.name, gaps)
+        total = sum(i.file_size for group in groups.values() for i in group)
+        total += sum(g["frames"] * 2 for g in gaps)
+        return total, total
+
+
+def local_json(record):
+    # These records intentionally include local paths, unlike portable evidence.
+    return (json.dumps(record, ensure_ascii=False, allow_nan=False) + "\n").encode()
+
+
+def storage(work):
+    while not work.exists() and work != work.parent:
+        work = work.parent
+    return shutil.disk_usage(work)
+
+
+def command(args, job):
+    import one_tape
+
+    stage = job["stage"]
+    resources = job["resources"]
+    workers = resources.get("genus" if stage == "genus-census" else "local") or 1
+    cmd = [str(Path(one_tape.__file__)), stage, job["tape"], "--workers", str(workers),
+           "--backend", args.backend]
+    if stage != "genus-census" and resources.get("genus"):
+        cmd.extend(["--genus-workers", str(resources["genus"])])
+    if stage == "deliver":
+        cmd.append("--local-only")
+    if stage == "timing" and args.sg_reference:
+        cmd.extend(["--sg-reference", str(args.sg_reference), "--prior",
+                    str(args.prior / (job["tape"] + ".json"))])
+    return cmd
+
+
+def launch(args, evidence, job):
+    stage, k = job["stage"], job["tape"]
+    log = Path(job["log"])
+    if stage in ("cross-check", "companion"):
+        request = log.with_suffix(".request")
+        refs = [job["peer"]] if stage == "cross-check" else job["references"]
+        config = dict(tape=k, stage=stage, processing=str(Tape(ROOT, k).processing),
+                      metadata=str(evidence.tapes[k].base.parent),
+                      work=str(evidence.work), archive=str(evidence.archive),
+                      roots={p: str(evidence.tapes[p].base.parent) for p in refs},
+                      workers=job["resources"]["local"], select=args.select_companion)
+        put(request, local_json(config))
+        cmd = [str(Path(__file__).with_name("mission_match.py")), str(request)]
+    else:
+        cmd = command(args, job)
+        if stage == "ingest" and evidence.info[k]["source"]:
+            cmd[2:3] = ["--zip", evidence.info[k]["source_path"]]
+    env = dict(os.environ, AIRT_MISSION_STAGE=stage, AIRT_GENUS_TRANSFERS=str(args.genus_transfers),
+               PYTHONUTF8="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
+    return Stage(cmd, env, log)
+
+
+def apply_match(evidence, job):
+    k = job["tape"]
+    result = read(Path(job["log"]).with_suffix(".result"))
+    if job["stage"] == "companion":
+        state = evidence.states[k]
+        state["summary"].update(result.pop("summary"))
+        hold = result.pop("hold", None)
+        state.update(result, companion_attempted=job["references"])
+        return hold
+    p = job["peer"]
+    for (source, peer), info in zip([(k, p), (p, k)], result["agreement"], strict=True):
+        state = evidence.states[source]
+        state.setdefault("checks", {})[peer] = dict(evidence=result["check"], agreement=info)
+        summary = state["summary"]
+        summary.update(anchors=info["anchors"], residual=str(info["residual"]),
+                       confidence="verified" if info["verified"] else "review")
+        if info["companion_intervals"]:
+            summary.update(reference=peer, authority="native + companion on checked edges")
+        if not info["verified"]:
+            summary["review"] = f"Insufficient clock agreement with {peer}"
+
+
+def current_progress(processing, job):
+    from dashboard_progress import enrich_progress
+
+    path = processing / "jobs" / job["tape"] / "stages" / (job["stage"] + ".json")
+    try:
+        data = read(path)
+        if data["started"] >= job["started"]:
+            enrich_progress(processing, data)
+            return data
+    except (OSError, ValueError, KeyError):
+        pass
+    return job.get("progress") or dict(tape=job["tape"], stage=job["stage"],
+                                       updated=job["started"], since=job["started"], done=0,
+                                       total=0, status="running", unit="", detail="Preflight")
+
+
+def last_error(job, code):
+    try:
+        with Path(job["log"]).open("rb") as f:
+            f.seek(max(0, f.seek(0, 2) - 4096))
+            text = f.read().decode("utf8", "replace").strip().splitlines()
+            if text:
+                return text[-1][:500]
+    except OSError:
+        pass
+    return f"Unexpected worker exit {code}"
+
+
+def transport_failure(job):
+    # Only explicit connection failures allow a local retry. Do not silently
+    # bypass qualification errors, provenance conflicts or failed hash checks.
+    try:
+        with Path(job["log"]).open("rb") as f:
+            f.seek(max(0, f.seek(0, 2) - 16384))
+            tail = f.read().lower()
+    except OSError:
+        return False
+    return any(marker in tail for marker in (
+        b"ssh: connect to host", b"ssh: could not resolve hostname",
+        b"connection reset by peer", b"connection timed out", b"broken pipe",
+        b"closed by remote host",
+    ))
+
+
+def check_owners(processing, keys):
+    from flutter_plan_store import planning_lock
+
+    for k in keys:
+        for suffix in ("", "-census"):
+            with planning_lock(processing / "jobs" / (k + suffix)):
+                pass
+
+
+@contextmanager
+def owner(processing, keys):
+    from flutter_plan_store import planning_lock
+
+    with planning_lock(processing / "jobs/mission-queue"):
+        check_owners(processing, keys)
+        yield
+
+
+class Dispatcher:
+    """One writer owns all scheduling decisions. Children own their stage receipts."""
+
+    def __init__(self, args, evidence, processing):
+        self.args = args
+        self.evidence = evidence
+        self.processing = processing
+        self.path = processing / "mission.json"
+        self.started = time.time()
+        self.resources = Allocator(args)
+        self.active = {}
+        self.failures = {}
+        self.holds = {}
+        self.interrupts = 0
+        self.events, self.history = [], []
+        self.accounted = self.started
+        self.performance = dict(local_seconds=0, genus_seconds=0, gpu_seconds=0,
+                                reclaimed=0, archived=0, delivered=0)
+        self.previous = {}
+        self.saved = {}
+        self.promoted = set()
+        self.warnings = {}
+        self.pending_saves = []
+        self.remote_retry = 0
+        self.shortages = {}
+        self.next_probe = self.started + 60
+        self.probe = None
+        if args.execute and self.path.is_file():
+            try:
+                old = read(self.path)
+                self.events = old["events"][-2000:]
+                self.history = old["history"][-2000:]
+                self.previous = old["tapes"]
+            except (ValueError, KeyError, OSError):
+                self.event("", "Previous telemetry unreadable, recovering from receipts")
+
+    def interrupt(self, *_):
+        self.interrupts += 1
+
+    def event(self, tape, message):
+        now = time.time()
+        self.events.append(dict(time=now, tape=tape, message=message))
+        del self.events[:-2000]
+        print(time.strftime("%H:%M:%S", time.localtime(now)), tape, message, flush=True)
+
+    def check_storage(self, pool, now):
+        # The stage preflights remain authoritative. Revisit disconnected
+        # shares while other work runs, without polling the NAS on each tick.
+        e = self.evidence
+        if self.probe and self.probe.done():
+            found, ready = self.probe.result()
+            for k in ready:
+                self.shortages.pop(k, None)
+                self.event(k, "Archive capacity recovered")
+            for k in found:
+                if not any(j[0] == k for j in self.active):
+                    e.refresh(k)
+                    self.event(k, "Storage reconnected · evidence refreshed")
+                    self.saved.pop(k, None)
+            self.probe = None
+        if self.probe or now < self.next_probe or self.interrupts:
+            return
+        self.next_probe = now + 60
+        offline = [k for k, d in e.info.items() if not d.get("archive_online", True)]
+        missing = {k: Path(d["source_path"]) for k, d in e.info.items()
+                   if not d["source"] and not d["delivered"] and d.get("source_path")}
+
+        archive_waits = {k: wait["bytes"] for k, wait in self.shortages.items() if wait["archive"]}
+
+        def connected():
+            try:
+                found = set(offline) if offline and e.archive.is_dir() else set()
+                ready = set()
+                if archive_waits:
+                    free = shutil.disk_usage(e.archive).free
+                    ready = {k for k, size in archive_waits.items() if size <= free}
+                return found | {k for k, path in missing.items() if path.is_file()}, ready
+            except OSError:
+                return set(), set()
+
+        if offline or missing or archive_waits:
+            self.probe = pool.submit(connected)
+
+    def plan(self, now):
+        evidence = self.evidence
+        disk = storage(evidence.work)
+        for k, wait in list(self.shortages.items()):
+            if not wait["archive"] and disk.free >= wait["bytes"]:
+                del self.shortages[k]
+                self.event(k, "Working capacity recovered")
+        blocked = self.failures | self.holds
+        decisions = [j for j in evidence.decisions(blocked) if j["tape"] not in blocked]
+        for k, reason in blocked.items():
+            decisions.append(dict(tape=k, stage=reason.partition(" ")[0], priority=9,
+                                  reason=reason, state="failed" if k in self.failures else "held"))
+        for row in decisions:
+            wait = self.shortages.get(row["tape"])
+            if wait and row["state"] == "ready":
+                row.update(state="waiting", reason=wait["reason"], resource_wait=True)
+            if row["priority"] == 2 and row["state"] == "ready":
+                key = identity(row)
+                if key not in self.promoted and self.args.execute:
+                    self.event(row["tape"], f"Promoted {row['stage']} · {row['reason']}")
+                    self.promoted.add(key)
+        active = [j for j, _ in self.active.values()]
+        if self.remote_retry and now >= self.remote_retry:
+            self.remote_retry = 0
+            self.event("", "Genus retry window open")
+        return self.resources.plan(decisions, active, evidence.info, disk, now,
+                                   remote=not self.remote_retry)
+
+    def start(self, row):
+        now = time.time()
+        k, stage = row["tape"], row["stage"]
+        path = self.processing / "jobs" / k / "logs" / f"{time.time_ns()}-{stage}.log"
+        job = dict(row, started=now, log=str(path))
+        try:
+            process = launch(self.args, self.evidence, job)
+        except (OSError, ValueError) as error:
+            self.failures[k] = f"{stage} launch failed: {error}"
+            self.event(k, self.failures[k])
+            return
+        self.active[identity(job)] = job, process
+        self.resources.since.pop(identity(job), None)
+        slots = ", ".join(f"{v} {r}" for r, v in job["resources"].items() if v)
+        self.event(k, f"{stage} started · {slots}")
+
+    def finish(self, job, code):
+        k, stage = job["tape"], job["stage"]
+        e = self.evidence
+        before = e.info[k]
+        problem = last_error(job, code) if code else None
+        hold = False
+        try:
+            if not code and stage in ("companion", "cross-check"):
+                problem = apply_match(e, job)
+                hold = bool(problem)
+            if stage != "cross-check" and (stage != "companion" or self.args.select_companion):
+                e.refresh(k)
+            after = e.info[k]
+            if code and problem.startswith("HOLD "):
+                hold = True
+            if not problem and after.get("hold"):
+                hold, problem = True, after["hold"]
+            if not problem and stage not in ("companion", "cross-check") and stage not in after["done"]:
+                problem = "Stage exited without complete verified receipts"
+        except (ValueError, RuntimeError, OSError, KeyError, TypeError) as exc:
+            problem = f"Evidence refresh failed: {exc}"
+        after = e.info[k]
+        amount = 0
+        progress = current_progress(self.processing, job)
+        if not before["delivered"] and after["delivered"]:
+            self.performance["delivered"] += 1
+        if stage == "archive":
+            amount = progress.get("written", 0)
+            self.performance["archived"] += amount
+        if stage == "finalize":
+            amount = progress.get("reclaimed", 0)
+            self.performance["reclaimed"] += amount
+        status = "complete"
+        deficit = re.search(r"requires (\d+) bytes, available (\d+) bytes", problem or "")
+        if code and deficit and int(deficit[1]) > int(deficit[2]):
+            self.shortages[k] = dict(bytes=int(deficit[1]), archive=problem.startswith("HOLD archive "),
+                                     reason=f"Waiting for disk space · {problem}")
+            self.event(k, self.shortages[k]["reason"])
+            status = "waiting"
+        elif code and job["resources"].get("genus") and transport_failure(job) and not self.interrupts:
+            self.remote_retry = time.time() + 600
+            self.event(k, f"{stage} lost Genus · retrying from receipts locally, remote paused for 10 min")
+            status = "interrupted"
+        elif problem:
+            status = "held" if hold else "failed"
+            reason = f"{stage} {status} · {problem}"
+            (self.holds if hold else self.failures)[k] = reason
+            self.event(k, reason)
+        else:
+            detail = ""
+            if stage in ("archive", "finalize"):
+                detail = f" · {amount / GIB:.2f} GiB " + ("reclaimed" if stage == "finalize" else "written and verified")
+            if stage in ("irig-scan", "timing", "companion", "cross-check"):
+                s = e.states[k]["summary"]
+                detail = " · " + str(s.get("review") or s.get("confidence") or
+                                     s.get("authority" if stage == "timing" else "survey"))
+            self.event(k, f"{stage} complete{detail}")
+        self.history.append(dict(tape=k, stage=stage, started=job["started"], ended=time.time(),
+                                 status=status, resources=job["resources"], bytes=amount, log=job["log"]))
+        del self.history[:-2000]
+
+    def save_decisions(self, writer):
+        e = self.evidence
+        for k, state in e.states.items():
+            # Persist each distinct decision once, in order, outside tape trees.
+            record = dict(state, summary=state["summary"].copy())
+            if k in self.holds or k in self.failures:
+                record["summary"]["review"] = self.holds.get(k) or self.failures[k]
+            if self.saved.get(k) == record:
+                continue
+            record = self.saved[k] = deepcopy(record)
+            self.pending_saves.append((k, writer.submit(snapshot, Tape(ROOT, k), record, e.dest)))
+        self.collect_saves()
+
+    def collect_saves(self):
+        pending = []
+        for k, future in self.pending_saves:
+            if not future.done():
+                pending.append((k, future))
+            elif future.exception():
+                message = f"Companion metadata pending: {future.exception()}"
+                self.warnings[k] = message
+                self.event(k, message)
+            elif k in self.warnings:
+                self.warnings.pop(k)
+                self.event(k, "Companion metadata recovered")
+        self.pending_saves = pending
+
+    def frame(self, queue, disk, now):
+        import genus_jobs
+        import one_tape
+
+        e = self.evidence
+        used = Counter()
+        active = []
+        for job, _ in self.active.values():
+            used.update(job["resources"])
+            job["progress"] = current_progress(self.processing, job)
+            active.append(job)
+        transfers = genus_jobs.active_transfers(self.processing)
+        used["transfers"] = len(transfers)
+        records = {}
+        for k, info in e.info.items():
+            jobs = [j["stage"] for j in active if j["tape"] == k]
+            next_job = next((d for d in queue if d["tape"] == k), None)
+            if jobs:
+                state, reason = "active", " + ".join(jobs)
+            elif next_job:
+                state, reason = next_job["state"], next_job["reason"]
+            elif info["delivered"]:
+                state, reason = "complete", "Verified archive"
+            else:
+                state, reason = "held", info.get("hold") or "No eligible stage"
+            summary = e.states[k]["summary"]
+            if state == "complete" and summary.get("review"):
+                state, reason = "held", summary["review"]
+            records[k] = dict(info, state=state, reason=reason, summary=summary)
+            previous = self.previous.get(k, {})
+            if state != previous.get("state"):
+                if state in ("held", "failed") and k not in self.holds | self.failures:
+                    self.event(k, reason)
+                if state == "active" and previous.get("state") in ("held", "failed"):
+                    self.event(k, "Retrying from checked receipts")
+        self.previous = records
+        status = "running"
+        if self.interrupts:
+            status = "draining" if active else "idle"
+        elif not active:
+            if any(q.get("resource_wait") for q in queue):
+                status = "waiting for resources"
+            elif any(q["state"] == "waiting" for q in queue):
+                status = "waiting for dependencies"
+            elif self.warnings or any(r["state"] != "complete" for r in records.values()):
+                status = "completed with holds"
+            else:
+                status = "completed"
+        return dict(mission=self.processing.name, started=self.started, updated=now, pid=os.getpid(),
+                    state=status, active=active, tapes=records, order=list(e.records), queue=queue,
+                    storage=disk, limits=self.resources.limits, used=dict.fromkeys(self.resources.limits, 0) | dict(used),
+                    transfers=transfers, performance=self.performance, events=self.events, history=self.history,
+                    warnings=self.warnings | ({"genus": "Genus transport unavailable. Retrying locally"}
+                                              if self.remote_retry else {}),
+                    paths=dict(work=str(e.work), archive=str(e.archive),
+                                                     source=str(one_tape.INCOMING), metadata=str(ROOT)))
+
+    def publish(self, queue, disk, now):
+        frame = self.frame(queue, disk, now)
+        try:
+            put(self.path, local_json(frame), replace=True)
+        except OSError as error:
+            print(f"Scheduler telemetry pending: {error}", file=sys.stderr)
+        return frame
+
+    def run(self):
+        import master_catalog
+
+        self.event("", "Mission scheduler started")
+        handler = signal.signal(signal.SIGINT, self.interrupt)
+        try:
+            with ThreadPoolExecutor(1) as writer:
+                frame = self.loop(writer)
+            self.collect_saves()
+            if not self.interrupts:
+                try:
+                    master_catalog.publish()
+                except (OSError, ValueError, RuntimeError) as exc:
+                    self.warnings["catalog"] = f"Retry one_tape.py master-catalog: {exc}"
+                    self.event("", self.warnings["catalog"])
+            self.event("", "Scheduler stopped" if self.interrupts else "Scheduling finished")
+            frame = self.publish(frame["queue"], frame["storage"], time.time())
+        finally:
+            for _, process in self.active.values():
+                process.stop()
+            signal.signal(signal.SIGINT, handler)
+        if self.interrupts:
+            raise SystemExit(130)
+        problems = {k: d["reason"] for k, d in frame["tapes"].items() if d["state"] != "complete"}
+        problems.update(self.warnings)
+        if problems:
+            raise ValueError(f"Mission holds {problems}")
+
+    def loop(self, writer):
+        last_interrupt = 0
+        while True:
+            now = time.time()
+            for job, _ in self.active.values():
+                for host in ("local", "genus", "gpu"):
+                    self.performance[host + "_seconds"] += (
+                        job["resources"].get(host, 0) * (now - max(self.accounted, job["started"])))
+            self.accounted = now
+            if self.interrupts != last_interrupt:
+                last_interrupt = self.interrupts
+                if last_interrupt == 1:
+                    self.event("", "Draining active stages. Press Ctrl+C again to stop worker trees.")
+                else:
+                    self.event("", "Fast stop requested. Recheck receipts on restart.")
+                    for _, process in self.active.values():
+                        process.stop()
+            for key, (job, process) in list(self.active.items()):
+                code = process.poll()
+                if code is not None:
+                    del self.active[key]
+                    self.finish(job, code)
+            self.check_storage(writer, time.time())
+            selected, queue, disk = self.plan(time.time())
+            self.save_decisions(writer)
+            for row in selected:
+                if self.interrupts:
+                    break
+                self.start(row)
+                queue.remove(row)
+            frame = self.publish(queue, disk, time.time())
+            if not self.active:
+                if self.interrupts or not selected:
+                    return frame
+                continue
+            # Wait for any child or a heartbeat. No join on a batch of stages.
+            for _ in range(10):
+                if last_interrupt != self.interrupts or any(p.poll() is not None for _, p in self.active.values()):
+                    break
+                time.sleep(.15)
+
+
+def preview(dispatcher):
+    evidence = dispatcher.evidence
+    selected, queue, disk = dispatcher.plan(time.time())
+    print(f"{dispatcher.processing.name} · read-only plan after exclusive takeover")
+    now = time.time()
+    files = [*dispatcher.processing.glob("jobs/*/status.json"),
+             *dispatcher.processing.glob("jobs/*/stages/*.json")]
+    for path in files:
+        try:
+            record = read(path)
+            if record["status"] == "running" and now - record["updated"] < 45:
+                print(f"Live work observed: {record['tape']} {record['stage']} · "
+                      "replan after it stops, before execution")
+        except (ValueError, KeyError, OSError):
+            continue
+    print(f"{len(evidence.info)} known, {sum(i['source'] for i in evidence.info.values())} available ZIPs, "
+          f"{sum(i['delivered'] for i in evidence.info.values())} verified archives")
+    print("Limits", dispatcher.resources.limits)
+    print("Work GiB", {k: round(v / GIB, 2) for k, v in disk.items() if isinstance(v, int)})
+    for k, info in evidence.info.items():
+        summary = evidence.states[k]["summary"]
+        print(f"{k} ZIP {'yes' if info['source'] else 'no'} · reuse {', '.join(info['done']) or 'none'} · "
+              f"{remaining(info) / GIB:.1f} GiB remaining · {summary['survey']} · {summary['authority']} · "
+              f"candidates {', '.join(evidence.graph[k]) or 'none'}")
+    for row in queue:
+        allocation = dict(row.get("resources", {}))
+        print(f"{row['priority']} {row['tape']} {row['stage']} {row['state']} {row['reason']}",
+              allocation or "")
+    print("Proposed first dispatch", ", ".join(f"{r['tape']} {r['stage']}" for r in selected) or "none")
+
+
+def run(args):
+    from mission_evidence import Evidence
+
+    if not args.tape_id or bool(args.sg_reference) != bool(args.prior):
+        raise ValueError("Supply a mission number and pair --sg-reference with a --prior directory")
     number = int(args.tape_id)
     if number == 15 and args.execute:
         raise ValueError("Historical Apollo 15 is protected")
-    archive = master_catalog.ARCHIVE
-    book = archive / "tape_channel_key.xlsx"
-    records = pair.catalog_rows(book, number)
-    graph = pair.discover(records)
+    if args.min_free_gib < 0 or min(args.max_active_tapes, args.max_ingests, args.disk_operations,
+                                    args.transcriptions, args.hgx_requests, args.genus_transfers,
+                                    args.ingest_lookahead) < 1:
+        raise ValueError("Use positive resource limits and a nonnegative disk reserve")
+    processing = Tape(ROOT, f"A{number}_T0").processing
     if not args.execute:
-        for k, edges in graph.items():
-            print(k, edges)
-        return
-    tapes = {k: Tape(ROOT, k) for k in records}
-    active = next(iter(tapes.values()))
-    work = active.default_work(runner.WORK_ROOT)
-    dest = archive / (active.base.name + "_30-Track")
-    states, clocks, failures, finished = {}, {}, {}, set()
-
-    from threading import Lock
-
-    remote_slot = Lock()
-    genus_workers = getattr(args, "genus_workers", None)
-
-    def stage(k, name, *extra, capacity=None):
-        slots = genus_workers if capacity is None else capacity
-        command = [
-            sys.executable,
-            str(Path(runner.__file__)),
-            name,
-            k,
-            "--workers",
-            str(slots if name == "genus-census" else args.workers),
-            "--backend",
-            args.backend,
-            *extra,
-        ]
-        if slots and name in (
-            "irig-scan",
-            "denoise",
-            "crosstalk",
-            "flutter",
-            "irig-rows",
-            "retime",
-            "deliver",
-        ):
-            command.extend(["--genus-workers", str(slots)])
-        subprocess.run(command, check=True)
-
-    def size(k):
-        tape = tapes[k]
-        original = tape.audio(work, "orig_concatenated")
-        if original.is_dir():
-            return 0, sum(p.stat().st_size for p in original.glob("*.wav"))
-        source = runner.INCOMING / f"Hansen-Audio-{k}.zip"
-        if not source.is_file():
-            return None
-        with zipfile.ZipFile(source) as z:
-            gaps = []
-            groups, _ = import_module("01_hansen_zip").inventory(z, k, gaps)
-            total = sum(i.file_size for group in groups.values() for i in group) + sum(
-                g["frames"] * 2 for g in gaps
-            )
-            return total, total
-
-    checked = set()
-
-    def cross_check(k, p):
-        key = tuple(sorted((k, p)))
-        if key in checked or not {k, p} <= finished or not {k, p} <= clocks.keys():
-            return
-        checked.add(key)
-        try:
-            check = fit.cross_check(tapes[k], tapes[p], archive)
-            for side, (source, peer) in enumerate(((k, p), (p, k))):
-                info = fit.agreement(check, side)
-                states[source].setdefault("checks", {})[peer] = dict(
-                    evidence=check, agreement=info
-                )
-                summary = states[source]["summary"]
-                summary.update(
-                    anchors=info["anchors"],
-                    residual=str(info["residual"]),
-                    confidence="verified" if info["verified"] else "review",
-                )
-                if info["companion_intervals"]:
-                    summary.update(
-                        reference=peer, authority="native + companion on checked edges"
-                    )
-                if not info["verified"]:
-                    summary["review"] = f"Insufficient clock agreement with {peer}"
-        except (OSError, ValueError, KeyError) as exc:
-            for source in (k, p):
-                states[source]["summary"]["review"] = f"Clock comparison pending {exc}"
-
-    def save(k):
-        tape = tapes[k]
-        state = states[k]
-        edges = graph[k]
-        summary = state["summary"]
-        summary.update(
-            candidates=", ".join(edges),
-            estimated=", ".join(f"{p} {e['seconds']}" for p, e in edges.items()),
-            review=failures.get(k, summary.get("review", "")),
-        )
-        state["routes"] = {p: pair.route(status(k), status(p)) for p in edges}
-        if k in clocks:
-            c = clocks[k]
-            summary.update(
-                verification="verified",
-                authority="native + companion on checked edges"
-                if summary.get("reference")
-                else "native",
-                **bounds(tape.base, c["start"], c["stop"]),
-            )
-            overlaps = {
-                p: min(c["stop"], clocks[p]["stop"])
-                - max(c["start"], clocks[p]["start"])
-                for p in edges
-                if p in clocks
-            }
-            summary.update(
-                confirmed=", ".join(p for p, v in overlaps.items() if v > 0),
-                measured=", ".join(f"{p} {v}" for p, v in overlaps.items() if v > 0),
-            )
-            if any(v <= 0 for v in overlaps.values()):
-                summary["review"] = "Native clocks do not overlap"
-            for peer in edges:
-                other = states.get(peer, {}).get("summary", {})
-                if k in other.get("confirmed", "").split(", ") and peer not in clocks:
-                    summary["confirmed"] = ", ".join(
-                        filter(None, [summary["confirmed"], peer])
-                    )
-                    summary["measured"] = ", ".join(
-                        filter(
-                            None,
-                            [summary["measured"], f"{peer} {other.get('measured')}"],
-                        )
-                    )
-            state["clock"] = c
-        summary["dependencies"] = ", ".join(
-            peer
-            for peer in edges
-            if peer not in clocks
-            and peer not in summary.get("confirmed", "").split(", ")
-        )
-        snapshot(Tape(ROOT, k), state, dest)
-
-    def status(k):
-        return (
-            "verified"
-            if k in clocks
-            else states.get(k, {}).get("summary", {}).get("survey", "unknown")
-        )
-
-    def survey(k):
-        if k in states:
-            return
-        tape = tapes[k]
-        state = states[k] = dict(
-            tape=k,
-            catalog={
-                field: records[k].get(field)
-                for field in (
-                    "Head",
-                    "Possible companion",
-                    "Label date",
-                    "Label start",
-                    "Label stop",
-                    "GET start (s)",
-                    "GET stop (s)",
-                    "UTC start",
-                    "UTC stop",
-                    "First IRIG (UTC)",
-                    "Last IRIG (UTC)",
-                )
-            },
-            edges=graph[k],
-            summary=dict(
-                survey="unknown", authority="tape-relative", verification="unverified"
-            ),
-        )
-        try:
-            if journal(tape).exists() and any(
-                tape.audio(work, s).exists()
-                for s in (
-                    "orig_concatenated",
-                    "denoised",
-                    "crosstalk_removed",
-                    "defluttered_shared",
-                    "retimed",
-                    "final",
-                )
-            ):
-                stage(k, "finalize")
-            archived = Tape(dest / "metadata", k)
-            if not tape.path.exists() and (archived.path / "archive.json").exists():
-                tape = tapes[k] = archived
-            clock = pair.native(tape)
-            if clock:
-                clocks[k] = clock
-            if (tape.path / "channels.tsv").exists():
-                if not (archived.path / "archive.json").exists():
-                    stage(k, "finalize")
-                finished.add(k)
-            if k not in finished:
-                item = size(k)
-                if not item:
-                    state["summary"]["survey"] = "unavailable"
-                    return
-                budget([item], shutil.disk_usage(runner.WORK_ROOT).free, 1)
-                source = runner.INCOMING / f"Hansen-Audio-{k}.zip"
-                if source.is_file():
-                    command = [
-                        sys.executable,
-                        str(Path(runner.__file__)),
-                        "ingest",
-                        "--zip",
-                        str(source),
-                    ]
-                    subprocess.run(command, check=True)
-                try:
-                    stage(k, "irig-scan")
-                except subprocess.CalledProcessError:
-                    evidence = inspect(tape)
-                    state["scans"] = evidence.pop("scans")
-                    state["summary"].update(evidence)
-                    state["incomplete_survey"] = True
-                    raise
-            evidence = inspect(tape, True)
-            state["scans"] = evidence.pop("scans")
-            state["summary"].update(evidence)
-            if status(k) == "unknown" and k not in finished:
-                failures[k] = "Original survey is incomplete or ambiguous"
-            if (tape.path / "timing/plan.json").exists() and not clock:
-                plan, _ = tape.timing()
-                state["summary"]["authority"] = plan["method"]
-                if plan["method"] == "companion_speech_v1":
-                    state["summary"]["reference"] = ", ".join(
-                        r["clock"]["tape"]
-                        for r in [
-                            plan["evidence"],
-                            *plan["evidence"].get("additional", []),
-                        ]
-                    )
-                    solution = read(tape.path / "timing/curve.json")["validation"]
-                    state["summary"].update(
-                        confirmed=state["summary"]["reference"],
-                        authority="companion",
-                        confidence="validated",
-                        anchors=solution["anchors"],
-                        measured=solution["coverage_s"],
-                        residual=str(solution["residual_ms"]),
-                        **bounds(
-                            tape.base,
-                            solution["groups"][0][0][1],
-                            solution["groups"][-1][-1][1],
-                        ),
-                    )
-        except (
-            ValueError,
-            OSError,
-            KeyError,
-            subprocess.CalledProcessError,
-            zipfile.BadZipFile,
-        ) as exc:
-            failures[k] = str(exc)
-        finally:
-            save(k)
-
-    def remote_census(k, slots):
-        # One remote transfer and worker pool even with two local tape jobs.
-        with remote_slot:
-            stage(k, "genus-census", capacity=slots)
-
-    def restore(k):
-        slots = allocation[k]
-        try:
-            stage(k, "align")
-            if (
-                slots
-                and status(k) == "missing"
-                and not (tapes[k].path / "flutter/plan.json").exists()
-            ):
-                with ThreadPoolExecutor(1) as pool:
-                    census_slots = max(1, slots // 3)
-                    survey_job = pool.submit(remote_census, k, census_slots)
-                    for name in ("denoise", "crosstalk"):
-                        stage(
-                            k,
-                            name,
-                            capacity=slots
-                            if survey_job.done()
-                            else slots - census_slots,
-                        )
-                    # The Genus coordinator verifies and publishes every block.
-                    # Never start the local assessment against a partial transfer.
-                    survey_job.result()
-            else:
-                stage(k, "denoise", capacity=slots)
-                stage(k, "crosstalk", capacity=slots)
-            stage(k, "flutter", capacity=slots)
-            if status(k) in ("partial", "detected", "verified"):
-                stage(k, "timing", capacity=slots)
-                clock = pair.native(tapes[k])
-                if not clock:
-                    raise ValueError("No independently verified clock")
-                clocks[k] = clock
-            if k in clocks:
-                stage(k, "transcribe")
-                stage(k, "irig-rows", capacity=slots)
-                clocks[k] = pair.native(tapes[k])
-        except (ValueError, OSError, KeyError, subprocess.CalledProcessError) as exc:
-            failures[k] = str(exc)
-
-    def complete(k):
-        if k in failures or k in finished or status(k) in ("unknown", "unavailable"):
-            return
-        tape = tapes[k]
-        summary = states[k]["summary"]
-        try:
-            if k not in clocks:
-                stage(k, "transcribe")
-            if k not in clocks and not (tape.path / "timing").exists():
-                if any(
-                    status(p) == "unknown" or states[p].get("incomplete_survey")
-                    for p in graph[k]
-                ):
-                    raise ValueError("Awaiting original companion survey")
-                candidates = [p for p in graph[k] if p in clocks]
-                best = None
-                verified = []
-                for p in candidates:
-                    try:
-                        result, binding, heads, channels = fit.align(
-                            tape, work, tapes[p], archive, args.workers, args.head_rows
-                        )
-                        states[k].setdefault("alignments", {})[p] = dict(
-                            result=result, binding=binding
-                        )
-                        if result["validated"]:
-                            verified.append((result, binding, heads, channels))
-                        if not best or (result["validated"], result["coverage_s"]) > (
-                            best[0]["validated"],
-                            best[0]["coverage_s"],
-                        ):
-                            best = result, binding, heads, channels
-                    except (OSError, KeyError, ValueError) as exc:
-                        states[k].setdefault("holds", {})[p] = str(exc)
-                if states[k].get("holds"):
-                    summary["review"] = str(states[k]["holds"])
-                if verified:
-                    best = fit.combine(verified)
-                if best:
-                    result, binding, heads, channels = best
-                    p = binding["clock"]["tape"]
-                    summary.update(
-                        reference=", ".join(s[1]["clock"]["tape"] for s in verified)
-                        or p,
-                        confidence="validated" if result["validated"] else "review",
-                        anchors=result["anchors"],
-                        residual=str(result["residual_ms"]),
-                        measured=result["coverage_s"],
-                    )
-                    if result["validated"]:
-                        summary["confirmed"] = summary["reference"]
-                        if not args.select_companion:
-                            raise ValueError(
-                                "Experimental solution retained for validation"
-                            )
-                        with planning_lock(tape.processing / "jobs" / k):
-                            runner.mission_reference(
-                                tape, tapes[p].base / "shared/range-zero.json"
-                            )
-                            fit.solution(tape, *best)
-                        a, b = result["groups"][0][0][1], result["groups"][-1][-1][1]
-                        summary.update(authority="companion", **bounds(tape.base, a, b))
-                if not (tape.path / "timing").exists():
-                    options = []
-                    if args.sg_reference and args.prior:
-                        options = [
-                            "--sg-reference",
-                            str(args.sg_reference),
-                            "--prior",
-                            str(args.prior / f"{k}.json"),
-                        ]
-                    stage(k, "timing", *options)
-                    summary["authority"] = tape.timing()[0]["method"]
-            save(k)
-            for command in ("retime", "mapping", "deliver"):
-                stage(k, command)
-            finished.add(k)
-        except (
-            ValueError,
-            OSError,
-            KeyError,
-            RuntimeError,
-            subprocess.CalledProcessError,
-        ) as exc:
-            failures[k] = str(exc)
-        save(k)
-
-    with planning_lock(active.processing / "jobs" / "mission-queue"):
-        restored = set()
-        for k, edges in graph.items():
-            group = [
-                k,
-                *sorted(
-                    edges,
-                    key=lambda p: (
-                        not edges[p]["assigned"],
-                        -(edges[p]["seconds"] or 0),
-                    ),
-                ),
-            ]
-            for p in group:
-                survey(p)
-            pending = [
-                p
-                for p in group
-                if p not in restored | finished
-                and p not in failures
-                and status(p) not in ("unknown", "unavailable")
-            ]
-            # In serial mode finish a potential clock before starting the
-            # recipient. In parallel only restoration can run ahead.
-            rank = {"verified": 0, "detected": 1, "partial": 2, "missing": 3}
-            pending.sort(key=lambda p: rank[status(p)])
-            for i in range(0, len(pending), args.jobs):
-                batch = pending[i : i + args.jobs]
-                try:
-                    budget(
-                        [size(p) for p in batch],
-                        shutil.disk_usage(runner.WORK_ROOT).free,
-                        len(batch),
-                    )
-                    allocation = {
-                        p: len(range(j, genus_workers or 0, len(batch)))
-                        for j, p in enumerate(batch)
-                    }
-                    with ThreadPoolExecutor(len(batch)) as pool:
-                        list(pool.map(restore, batch))
-                except (OSError, ValueError) as exc:
-                    for p in batch:
-                        failures[p] = str(exc)
-                restored.update(batch)
-                for p in batch:
-                    if p in clocks and p not in finished:
-                        complete(p)
-            if k not in clocks:
-                complete(k)
-            for p in edges:
-                cross_check(k, p)
-            for p in group:
-                save(p)
-        for k in states:
-            save(k)
-        try:
-            master_catalog.publish()
-        except PermissionError:
-            failures["catalog"] = (
-                "Close the master workbook and run one_tape.py master-catalog"
-            )
-    if failures:
-        raise ValueError(f"Mission holds {failures}")
+        return preview(Dispatcher(args, Evidence(args), processing))
+    with owner(processing, ()):
+        evidence = Evidence(args)
+        check_owners(processing, evidence.records)
+        return Dispatcher(args, evidence, processing).run()

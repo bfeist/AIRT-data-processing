@@ -13,12 +13,14 @@ Both phases are resumable chunk by chunk and stop cleanly on ``stop``.
 from __future__ import annotations
 
 import math
+import os
 import queue
 import threading
 import time
 import traceback
 from collections import Counter, defaultdict, deque
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack, contextmanager
 
 import numpy as np
 
@@ -124,6 +126,8 @@ def groups_of(specs, group_hours):
 
 def default_recognizer(settings):
     from mission_asr import WhisperRecognizer
+    if os.environ.get('AIRT_MISSION_STAGE') == 'transcribe':
+        return WhisperRecognizer(settings, cpu_threads=1)
     return WhisperRecognizer(settings)
 
 
@@ -135,15 +139,39 @@ class _Stop(Exception):
     pass
 
 
+@contextmanager
+def writer(store, settings, sources):
+    """Keep tape cleanup inside the tape locks, including standalone batch runs."""
+    if sources and all(source.collection == 'tape' for source in sources):
+        from flutter_plan_store import planning_lock
+        from tape_metadata import mission, shared_write_lock
+
+        tapes = sorted({source.tape for source in sources})
+        with ExitStack() as locks:
+            for tape in tapes:
+                mission(tape)
+                locks.enter_context(planning_lock(store.evidence / ('transcribe-' + tape)))
+            # The first writer creates the shared settings once. Check the old
+            # global lock as well, before recovery in a pre-migration store.
+            with shared_write_lock(store.evidence / 'settings'), store.lock():
+                settings_id = store.resolve_settings(settings)
+                store.register_settings(settings_id, settings.describe())
+            removed = sum(store.clean_temporaries(settings_id, tape=tape) for tape in tapes)
+            yield settings_id, removed
+    else:
+        with store.lock():
+            settings_id = store.resolve_settings(settings)
+            store.register_settings(settings_id, settings.describe())
+            yield settings_id, store.clean_temporaries(settings_id) if sources else 0
+
+
 def run(store: Store, settings: Settings, sources, *, windows=None, recognizer_factory=None, aligner_factory=None,
         group_hours=5.0, prep_workers=8, max_hours=None, max_chunks=None, scope=None, log=print, detector=None):
     """Transcribe and align pending chunks, then align published chunks that are not yet aligned."""
     settings.validate()
-    settings_id = store.resolve_settings(settings)
     description = settings.describe()
-    store.register_settings(settings_id, description)
-    with store.lock():
-        removed = store.clean_temporaries(settings_id)
+    sources = list(sources)
+    with writer(store, settings, sources) as (settings_id, removed):
         for source in sources:
             store.register_source(settings_id, source)
         pending, reused = plan(store, settings, sources, windows, settings_id=settings_id)

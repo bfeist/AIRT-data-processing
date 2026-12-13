@@ -236,10 +236,12 @@ class Store:
         shutil.rmtree(old, ignore_errors=True)
         return receipt
 
-    def clean_temporaries(self, settings_id):
+    def clean_temporaries(self, settings_id, *, tape=None):
         """Remove unpublished temporaries and restore a chunk whose replacement was interrupted."""
         removed = 0
         base = self.settings_dir(settings_id)
+        if tape:
+            base = base / 'sources' / 'tape' / tape
         if base.is_dir():
             for old in base.rglob('.old-c*'):
                 final = old.parent / old.name.split('-')[1]

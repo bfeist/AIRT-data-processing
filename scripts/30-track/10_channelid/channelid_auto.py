@@ -2,6 +2,7 @@
 import hashlib
 import json
 import re
+import time
 from collections import Counter
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 
@@ -134,18 +135,32 @@ def prepare(tape, sheet, workers, status):
     reused = len(answers)
     limit = min(2, workers)
     pending = {}
+    starts = {}
+    latency = []
+
+    def live_metrics():
+        return dict(request_count=len(latency),
+                    latency_seconds=sum(latency) / len(latency) if latency else None)
+
     with ThreadPoolExecutor(limit) as pool:
         while todo or pending:
             while todo and len(pending) < limit:
                 keys, prompt, path = todo.pop(0)
-                pending[pool.submit(assess, prompt, path, model)] = keys
+                started = time.monotonic()
+                job = pool.submit(assess, prompt, path, model)
+                starts[job] = started
+                pending[job] = keys
             status.publish(done=len(answers), total=len(files), baseline=reused,
-                           hosts={status.host: dict(active=len(pending), limit=limit)},
-                           detail=" ".join(f"CH{int(keys[0]):02}" for keys in pending.values()))
+                           hosts={"HGX": dict(active=len(pending), limit=limit)},
+                           channel_hosts={f"CH{int(k):02}": "HGX" for keys in pending.values() for k in keys},
+                           completed_channels=[f"CH{int(k):02}" for k in answers],
+                           detail=" ".join(f"CH{int(keys[0]):02}" for keys in pending.values()), **live_metrics())
             ready, _ = wait(pending, return_when=FIRST_COMPLETED)
             for job in ready:
+                latency.append(time.monotonic() - starts.pop(job))
                 answers.update(dict.fromkeys(pending.pop(job), job.result()))
-    status.publish(done=len(files), total=len(files), hosts={}, detail="verified")
+    status.publish(done=len(files), total=len(files), hosts={}, detail="verified", channel_hosts={},
+                   completed_channels=[f"CH{int(k):02}" for k in answers], **live_metrics())
     return root, manifest, ev, {int(k): answers[k] for k in files}, files
 
 

@@ -1,35 +1,18 @@
-# Companion-aware mission runs
+# Rolling mission scheduling and companion evidence
 
-**Experimental.** The Apollo 9 excerpt test below failed independent validation. Leave companion selection disabled. A positive original scan alone never authorizes clock transfer.
+See the [rolling pipeline guide](rolling_missions.md) for migration, limits, restart and a scheduling simulation. See the [monitor guide](rolling_dashboard.md) for controls and rendered examples.
+
+**Companion transfer remains experimental.** The Apollo 9 excerpt below failed independent validation. Leave companion selection disabled. A positive original scan alone never authorizes clock transfer.
 
 ## Commands
 
-Run from the repository in PowerShell. The first command reads the Tapes worksheet and lists provisional pairs without opening ZIPs. The second executes the rolling queue. A production mission run can archive completed deliveries and reclaim verified working audio, just like the standard one-tape run.
+Run the read-only assessment first. The second command executes the rolling queue, publishes verified deliveries and reclaims working audio. Omit `--genus-workers` to use local processing only. Open the dashboard in another terminal.
 
 ```powershell
-uv run python scripts/30-track/one_tape.py mission 7
-uv run python scripts/30-track/one_tape.py mission 7 --execute --workers 6 --jobs 1
-uv run python scripts/30-track/dashboard.py --once
-uv run python scripts/30-track/one_tape.py master-catalog
-```
-
-For an overnight run with six local slots and up to six on Genus, open two PowerShell windows in the repository. Start the dashboard in one window.
-
-```powershell
+uv run python scripts/30-track/one_tape.py mission 7 --backend numba --workers 6 --genus-workers 6
+uv run python scripts/30-track/one_tape.py mission 7 --execute --backend numba --workers 6 --genus-workers 6
 .\30-track-dashboard.cmd
 ```
-
-Run the mission in the other window.
-
-```powershell
-uv run python scripts/30-track/one_tape.py mission 7 --execute --backend numba --workers 6 --jobs 1 --genus-workers 6
-```
-
-The Genus limit is shared across simultaneous tape restorations. After three original IRIG probes the runner can decode additional tracks ahead on Genus, preserving the search order. Genus shares v2 denoising and its frequency hints, repeat scans, rendering through the selected tape map, head-row measurement blocks, retiming and final normalization. For a tape without usable IRIG or a selected plan, two of six Genus slots run the tone census alongside restoration. The queue checks the census before selecting a plan.
-
-Windows keeps ingest, registration, donor validation and subtraction, shared clock and map decisions, verification and publication. Speech transcription and channel identification keep their configured accelerators. The dashboard shows assigned slots. Counts can include transfers and local verification. SSH needs noninteractive access to Genus and the qualified Numba environment. The coordinator checks returned hashes before publication. An interrupted remote channel can restart from its input. Completed channels and local checkpoints are reused.
-
-Repeat the same mission command after interruption. Use the existing single-tape stages for targeted recovery. The queue uses standard roots, including incoming Hansen ZIPs on M:, work and metadata on F: and verified deliveries on O:. Apollo 15 remains read-only. Use `--jobs 2` to overlap independent restoration where the machine can support two sets of workers. The workspace check reserves additional originals, up to twelve PCM-equivalents per active restoration and 2 GiB of scratch per worker group. Each subprocess runs the existing live preflight for its stage. Held tapes keep their evidence and working files. They can still consume enough space to hold subsequent jobs.
 
 A mission can supply `--sg-reference` and `--prior` together. The latter is a directory containing one prior JSON per tape, named by mission-qualified ID. Missing calibration, unresolved channel or head assignments, contradictory IRIG, insufficient space and other review holds remain visible. A failed tape does not cancel the rest of the queue. The command reports remaining holds after processing the mission.
 
@@ -37,7 +20,7 @@ A mission can supply `--sg-reference` and `--prior` together. The latter is a di
 
 The starting point is `O:/30-track-audio/tape_channel_key.xlsx`. Within each mission use worksheet order, the recorder family, explicit assignments, recording dates and clock times, GET, UTC and IRIG frame ranges. A label crossing midnight advances its stop by one day. Overlaps are pairwise, so staggered changes can leave more than one opposite recorder in scope. Estimated overlaps in the workbook are seconds per candidate. Split historical bounds may span a gap. Digitization timestamps never enter the match.
 
-The runner surveys each available tape in the current group before restoration. Completed clocks are checked against the original survey, corrected frame decode, selected waveform map, identity-rate placement and mission calibration. A clock with an unresolved GET cannot lend authority. Unknown surveys stay pending. Missing sources leave open dependencies. Native timing takes priority. Two verified deliveries get a speech cross-check using their separately applied head rows. A companion can corroborate an uncoded native edge when the reference clock covers it and the measured placement agrees. Conflicting edges, discontinuities and long original gaps still require review. The runner does not rewrite a selected native curve to force agreement.
+Each tape advances independently. A missing original clock promotes relevant unsurveyed companions, and unrelated work continues while their evidence is gathered. Completed clocks are checked against the original survey, corrected frame decode, selected waveform map, identity-rate placement and mission calibration. A clock with an unresolved GET cannot lend authority. Unknown surveys stay pending. Missing sources leave open dependencies. Native timing takes priority. Two verified deliveries get a speech cross-check using their separately applied head rows. A companion can corroborate an uncoded native edge when the reference clock covers it and the measured placement agrees. Conflicting edges, discontinuities and long original gaps still require review. The runner does not rewrite a selected native curve to force agreement.
 
 A recipient without native IRIG keeps its own stage 02 offsets, stage 03/04 processing and shared 05b map. Stage 06 identifies shared four-word sequences across available channels. The solver measures recipient head rows without forcing any time-code channel. For an archived delivery it checks transcript hashes, GET placement and matched WAV identities, then reads windows directly from the archive. A retained local 05b reference uses its measured head shifts. Neither route imports reference transport corrections.
 

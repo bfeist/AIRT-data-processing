@@ -1,6 +1,13 @@
 # 30-track pipeline
 
-Preview a mission with `uv run python scripts/30-track/one_tape.py mission 7`. The [mission queue and pilot results](../../docs/39_companion_queue.md) describe execution, storage, resumption and timing review. Companion transfer remains experimental after the Apollo 9 excerpt test failed independent validation.
+The [rolling mission scheduler](../../docs/rolling_missions.md) overlaps independent stages and shares the worker limits across tapes. Run the first command for a read-only inventory and dispatch plan. The second executes the mission, including verified publication and cleanup.
+
+```powershell
+uv run python scripts/30-track/one_tape.py mission 7 --backend numba --workers 6 --genus-workers 6
+uv run python scripts/30-track/one_tape.py mission 7 --execute --backend numba --workers 6 --genus-workers 6
+```
+
+The [companion pilot results](../../docs/39_companion_queue.md) describe timing review. Companion transfer remains experimental after the Apollo 9 excerpt test failed independent validation.
 
 From PowerShell at the repository root, give the runner a mission and tape ID. **Standard production runs archive to O: and remove verified working audio and local delivery files from F:.** Add `--local-only` to stop for review and retain them.
 
@@ -92,8 +99,6 @@ For non-IRIG tapes the optional genus-census stage can run after alignment along
 
 ## Dashboard details
 
-The dashboard can attach before or after processing starts. Ctrl+C closes only the monitor. Add `--once` for a snapshot. It discovers missions under `_processing` on every refresh, including when audio is offline. Use `--metadata-root` for a different store. Optional `--work` filters by audio location and also reads legacy jobs.
+Double-click [30-track-dashboard.cmd](../../30-track-dashboard.cmd) or run `uv run python scripts/30-track/dashboard.py --once`. It follows the latest rolling mission in `_processing` and falls back to standalone reports for earlier runs. Use `--mission 7` to pin Apollo 7, `--standalone` for individual recovery jobs and `--metadata-root` for an alternate store. Ctrl+C closes only the monitor.
 
-- **Stages** shows the latest stage per tape. Complete means that stage succeeded. The rate is in the displayed units per wall hour. ETA covers that stage. A stale job has missed 45 seconds of heartbeats.
-- **Busy workers** counts local runners by machine. Add `--cluster <path-to-status.json>` for each independent stage 03 or 05 coordinator to see active workers and limits on Windows and Genus.
-- **Archived finals** counts tape folders with a channel key and all listed WAVs, plus historical tape ZIPs containing audio, in `O:/30-track-audio/<mission>_30-Track/final/`. The dashboard refreshes this every 30 seconds and shows unknown if the archive is unavailable. Local metadata does not establish delivery.
+The [operations guide and rendered previews](../../docs/rolling_dashboard.md) cover keyboard views, worker and hardware measurements, evidence markers, forecast limits and offline diagnostics.
