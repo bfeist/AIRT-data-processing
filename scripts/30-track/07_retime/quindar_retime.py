@@ -203,7 +203,7 @@ def render_stream(source, output, input_times, output_times, speed, *, block_sec
 
 
 def retime(source, destination, candidates_path=None, bandwidth=None, progress=print, *, shared_plan=None,
-           row_shift=None, read_from=None):
+           row_shift=None, read_from=None, stream_renderer=None):
     """Render at unity gain; stage 08 sets the one delivery gain.
 
     ``row_shift``: head-row knots of this channel (head_rows.row_plan), applied through the tape map.
@@ -301,7 +301,7 @@ def retime(source, destination, candidates_path=None, bandwidth=None, progress=p
                           implementation_sha256=hashlib.sha256(Path(__file__).read_bytes()+Path(__file__).with_name('quindar_speed.py').read_bytes()).hexdigest())
             progress(f'{len(model["anchors"])} Quindar anchors; {model["kernel_sigma_seconds"]/60:g}-minute smoothing; output {nominal[-1]:.3f}s')
             temporary = destination/'retimed.partial.wav'
-            record['render'] = render_stream(audio_path, temporary, tt, nominal, speed, progress=progress)
+            record['render'] = (stream_renderer or render_stream)(audio_path, temporary, tt, nominal, speed, progress=progress)
             audio = verify_audio(temporary)
             if audio['frames'] != round(nominal[-1]*signature['sample_rate']):
                 raise ValueError('Rendered frame count disagrees with timing map')
@@ -335,7 +335,7 @@ def retime(source, destination, candidates_path=None, bandwidth=None, progress=p
                                    if p.name in {'curve.json', 'timing_map.npz', 'anchors.csv', 'markers.csv', 'candidates.json'}}
             record['status'] = 'complete'
             write_json(destination/'retime.json', record)
-            if model.get('method') != 'irig_timecode_frame_anchored':
+            if model.get('method') not in ('irig_timecode_frame_anchored', 'companion_speech_v1'):
                 page = f'''<!doctype html><html lang="en"><meta charset="utf-8"><title>06 Quindar retiming</title>
     <style>body{{font:18px/1.5 system-ui;max-width:900px;margin:40px auto;padding:20px}}a{{color:#165d98}}</style>
     <h1>06 · Quindar-anchored retiming</h1><p>Input: {html.escape(str(source))}</p>
