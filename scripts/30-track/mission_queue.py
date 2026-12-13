@@ -149,6 +149,7 @@ def bounds(base, start, stop):
 
 def add_options(parser):
     group = parser.add_argument_group("mission-wide limits")
+    group.add_argument("--no-parking", action="store_true", help="leave held working WAVs on F")
     for option, default, help_text in (
         ("max-active-tapes", 6, "simultaneous tapes (--jobs is an alias)"),
         ("max-ingests", 1, "concurrent ZIP extractions"),
@@ -214,7 +215,9 @@ def command(args, job):
 def launch(args, evidence, job):
     stage, k = job["stage"], job["tape"]
     log = Path(job["log"])
-    if stage in ("cross-check", "companion"):
+    if stage == "park":
+        cmd = [str(Path(__file__).with_name("tape_parking.py")), "park", k, "--reason", job["reason"]]
+    elif stage in ("cross-check", "companion"):
         request = log.with_suffix(".request")
         refs = [job["peer"]] if stage == "cross-check" else job["references"]
         config = dict(tape=k, stage=stage, processing=str(Tape(ROOT, k).processing),
@@ -332,6 +335,7 @@ class Dispatcher:
         self.active = {}
         self.failures = {}
         self.holds = {}
+        self.parking_attempts = set()
         self.interrupts = 0
         self.events, self.history = [], []
         self.accounted = self.started
@@ -384,7 +388,7 @@ class Dispatcher:
         self.next_probe = now + 60
         offline = [k for k, d in e.info.items() if not d.get("archive_online", True)]
         missing = {k: Path(d["source_path"]) for k, d in e.info.items()
-                   if not d["source"] and not d["delivered"] and d.get("source_path")}
+                   if not d["source"] and not d["delivered"] and not d.get("parking") and d.get("source_path")}
 
         archive_waits = {k: wait["bytes"] for k, wait in self.shortages.items() if wait["archive"]}
 
@@ -424,6 +428,18 @@ class Dispatcher:
                     self.event(row["tape"], f"Promoted {row['stage']} · {row['reason']}")
                     self.promoted.add(key)
         active = [j for j, _ in self.active.values()]
+        if not self.args.no_parking and self.args.tape_id != "15":
+            for row in decisions:
+                k = row["tape"]
+                info = evidence.info[k]
+                if (row["state"] == "held" and k not in self.parking_attempts
+                        and not info["delivered"] and k not in getattr(evidence, "clocks", {})
+                        and not info.get("interval_clock")
+                        and (info.get("parking") == "park" or (
+                            not info.get("parking") and "ingest" in info["done"]
+                            and (not info.get("hold") or info.get("alignment_review"))
+                            and info["disk"].get("orig_concatenated")))):
+                    row.update(stage="park", state="ready", priority=1)
         if self.remote_retry and now >= self.remote_retry:
             self.remote_retry = 0
             self.event("", "Genus retry window open")
@@ -433,6 +449,8 @@ class Dispatcher:
     def start(self, row):
         now = time.time()
         k, stage = row["tape"], row["stage"]
+        if stage == "park":
+            self.parking_attempts.add(k)
         path = self.processing / "jobs" / k / "logs" / f"{time.time_ns()}-{stage}.log"
         job = dict(row, started=now, log=str(path))
         try:
@@ -459,16 +477,23 @@ class Dispatcher:
             if stage != "cross-check" and (stage != "companion" or self.args.select_companion):
                 e.refresh(k)
             after = e.info[k]
-            if code and problem.startswith("HOLD "):
-                hold = True
-            if not problem and after.get("hold"):
-                hold, problem = True, after["hold"]
-            if not problem and stage not in ("companion", "cross-check") and stage not in after["done"]:
-                problem = "Stage exited without complete verified receipts"
+            if stage == "park" and not code:
+                if after.get("parking") != "parked":
+                    raise ValueError("Missing parked inventory")
+                self.holds[k] = after["hold"]
+            else:
+                if code and problem.startswith("HOLD "):
+                    hold = True
+                if not problem and after.get("hold"):
+                    hold, problem = True, after["hold"]
+                if not problem and stage not in ("companion", "cross-check") and stage not in after["done"]:
+                    problem = "Stage exited without complete verified receipts"
         except (ValueError, RuntimeError, OSError, KeyError, TypeError) as exc:
             problem = f"Evidence refresh failed: {exc}"
         after = e.info[k]
         amount = 0
+        if stage == "park" and not problem:
+            amount = after["parked_bytes"]
         progress = current_progress(self.processing, job)
         if not before["delivered"] and after["delivered"]:
             self.performance["delivered"] += 1
@@ -496,6 +521,8 @@ class Dispatcher:
             self.event(k, reason)
         else:
             detail = ""
+            if stage == "park":
+                detail = f" · {amount / GIB:.2f} GiB on D · {job['reason']}"
             if stage in ("archive", "finalize"):
                 detail = f" · {amount / GIB:.2f} GiB " + ("reclaimed" if stage == "finalize" else "written and verified")
             if stage in ("irig-scan", "timing", "companion", "cross-check"):
@@ -510,6 +537,8 @@ class Dispatcher:
     def save_decisions(self, writer):
         e = self.evidence
         for k, state in e.states.items():
+            if e.info[k].get("parking"):
+                continue
             # Persist each distinct decision once, in order, outside tape trees.
             record = dict(state, summary=state["summary"].copy())
             if k in self.holds or k in self.failures:

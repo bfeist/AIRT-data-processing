@@ -1663,6 +1663,9 @@ def main():
         from processing_files import preflight
 
         tape = Tape(args.metadata_root.resolve(), key)
+        from tape_parking import marker as parking_marker
+        if parking_marker(tape).exists():
+            raise ValueError(f"Check {parking_marker(tape)} and finish parking or restore with tape_parking.py")
         preflight(tape, args, INCOMING)
         if args.stage == "genus-census":
             # Read-only originals, with an independent lock on the census store.

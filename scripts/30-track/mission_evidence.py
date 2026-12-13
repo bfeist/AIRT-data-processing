@@ -16,6 +16,7 @@ import companions
 import one_tape
 from processing_files import AUDIO
 from tape_finalize import cleanup_files, journal
+from tape_parking import marker as parking_marker
 from tape_metadata import Tape, digest, read, rows
 
 
@@ -306,6 +307,14 @@ class Evidence:
         state.pop("clock", None)
         state.pop("incomplete_survey", None)
         try:
+            if parking_marker(tape).exists():
+                record = read(parking_marker(tape))
+                phase = record["state"]
+                info.update(started=True, parking=phase, parked_bytes=sum(
+                    item[0] for item in record["files"].values()))
+                message = "Parked on D" if phase == "parked" else f"Interrupted {phase}"
+                info["hold"] = f"{message} · {record['reason']}"
+                return info
             if "checks" not in state:
                 file = tape.base / "companions" / f"{k}.json"
                 previous = read(file) if file.is_file() else {}
@@ -448,6 +457,7 @@ class Evidence:
                 if (capture["tape"] != k or capture["action"] not in ("reuse", "retrace")
                         or any(type(s) is not int for s in shifts)
                         or (capture["action"] == "retrace") != any(shifts)):
+                    info["alignment_review"] = capture["tape"] == k and capture["action"] == "review"
                     raise ValueError(f"Capture alignment needs review at {alignment}")
                 finished.append("align")
             done = info["channel_done"] = channel_receipts(

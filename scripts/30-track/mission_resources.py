@@ -7,11 +7,11 @@ GENERATIONS = ("denoise", "crosstalk", "flutter", "retime", "deliver")
 REMOTE = {*GENERATIONS, "irig-scan", "irig-rows"}
 PARALLEL = {*GENERATIONS, "irig-rows", "mapping", "companion"}
 IO = {"ingest", "archive", "finalize"}
-HEAVY = {*GENERATIONS, *IO, "genus-census", "companion", "cross-check"}
+HEAVY = {*GENERATIONS, *IO, "genus-census", "companion", "cross-check", "park"}
 LABELS = {
     "local": "Proprius workers", "genus": "Genus workers", "disk": "disk operations",
     "gpu": "GPU transcription", "ingest": "ingest", "archive": "archive",
-    "hgx": "HGX requests", "network": "source/archive network",
+    "hgx": "HGX requests", "network": "source/archive network", "parking": "D transfer",
 }
 
 
@@ -19,7 +19,7 @@ def capacity(args):
     return dict(local=args.workers, genus=args.genus_workers or 0,
                 gpu=args.transcriptions, hgx=args.hgx_requests, ingest=args.max_ingests,
                 disk=args.disk_operations, archive=1, network=args.max_ingests + 1,
-                transfers=args.genus_transfers)
+                transfers=args.genus_transfers, parking=1)
 
 
 def remaining(info):
@@ -42,7 +42,9 @@ def minimum(stage):
     demand = Counter()
     if stage in HEAVY:
         demand["disk"] = 1
-    if stage in IO:
+    if stage == "park":
+        demand["parking"] = 1
+    elif stage in IO:
         demand["archive" if stage != "ingest" else "ingest"] = 1
         demand["network"] = 1
     elif stage == "genus-census":
@@ -141,6 +143,9 @@ class Allocator:
         self.since = {key: self.since.get(key, now) for key in pending}
         floor = int(args.min_free_gib * GIB)
         needs = {k: remaining(v) for k, v in info.items()}
+        for job in [*active, *queue]:
+            if job["stage"] == "park":
+                needs[job["tape"]] = 0
         # Reserve the entire downstream path for work in flight, including
         # intervals between stages. Held data already reduces measured free.
         eligible = {k for k, _, _ in pending}

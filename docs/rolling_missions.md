@@ -28,6 +28,41 @@ uv run python scripts/30-track/one_tape.py mission 7 --execute --backend numba -
 
 Repeat the execution command after a restart. The worker limits may change. A completed run exits zero. Remaining failures, dependencies and review holds produce a nonzero exit and a list of reasons. If only unavailable resources remain, restore capacity or connectivity and repeat the command. Use the [single-tape recovery commands](../scripts/30-track/README.md) after the mission releases its lock. The historical Apollo 15 release is available only for planning.
 
+## Parking held tapes
+
+The rolling queue keeps active processing and metadata on F. When a registered tape
+stops for review, the queue can move its original and intermediate working WAVs
+to `D:/30-track-parking/<tape>/`. This frees space for other tapes. The queue
+leaves deliveries, active references, unregistered audio, checkpoints and
+unrecognized files in place. Missing inputs, ordinary resource waits and
+failed workers do not trigger parking. An unresolved alignment eligible for
+another recovery attempt gets that attempt first. Use `--no-parking` to
+disable new transfers for a run. Existing parked tapes stay held.
+
+One parking job consumes one heavy disk slot. Parking and restore share an
+exclusive lock across missions. Keep unrelated D workloads separate. The
+transfer reads or writes one file at a time, checks source SHA-256 and reads
+back the destination before removing any source WAVs. The destination must
+have room for the transfer plus 64 GiB. No transfer scratch is placed on C.
+The striped array is temporary storage. Retain the incoming ZIPs and archive.
+
+The local transfer record lives under
+`F:/30-track-processing-metadata/_processing/<mission>/parking/<tape>.json`.
+Keep it with the working metadata. A parked tape stays out of ingest and
+processing until explicitly restored. When ready to address the hold, wait
+for the mission to release its lock, then restore the tape and repeat the
+normal mission command. For example, for a parked A7_T100 run
+
+```powershell
+uv run python scripts/30-track/tape_parking.py restore A7_T100
+```
+
+The restore verifies the F copies before clearing their D counterparts.
+Repeat the same command after an interrupted restore. The next mission run
+resumes interrupted parking automatically. A conflicting file or checksum
+failure stops the transfer for inspection. Keep the transfer record and both
+copies until the conflict is resolved.
+
 ## How work advances
 
 `mission_evidence.py` reconstructs each tape from artifacts and produces candidate stages and explicit waits. The Tapes worksheet supplies provisional recorder relationships and order. Local mission records provide a fallback if the archive share is unavailable. Extra deliveries, ingests and sources can extend the list. Historical job status never authorizes a stage skip. The inventory checks identity, size, receipt consistency and coverage. Full WAV hashing stays in processing, matched reference checks, archive verification and cleanup. Startup avoids a full reread of all archive audio.

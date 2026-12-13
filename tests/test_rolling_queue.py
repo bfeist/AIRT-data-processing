@@ -142,6 +142,25 @@ def test_duplicate_runner_and_standalone_detection(tmp_path):
                 pytest.fail("concurrent standalone")
 
 
+def test_held_parking_serialized_even_under_pressure(tmp_path, monkeypatch):
+    evidence = FixtureMission(tmp_path, {"A7_T1": ["align"], "A7_T2": ["align"]})
+    monkeypatch.setattr(q, "storage", lambda _: disk(40))
+    scheduler = q.Dispatcher(options(), evidence, tmp_path / "processing")
+    for k, item in evidence.info.items():
+        item["disk"]["orig_concatenated"] = item["size"]
+        item.update(hold="Capture alignment needs review", alignment_review=True)
+        scheduler.holds[k] = "align held"
+    selected, _, storage = scheduler.plan(1)
+    assert len(selected) == 1 and selected[0]["stage"] == "park"
+    assert storage["reserved"] == 0
+    job = selected[0]
+    scheduler.active[identity(job)] = job, None
+    assert not scheduler.plan(2)[0]
+    scheduler.active.clear()
+    scheduler.args.no_parking = True
+    assert not scheduler.plan(3)[0]
+
+
 class FixtureMission:
     def __init__(self, root, paths):
         self.work = root
