@@ -683,7 +683,7 @@ def copy_verified(src, dest):
     if dest.exists():
         if digest(dest) != expected:
             raise ValueError(f"Archive conflict at {dest}")
-        return
+        return expected
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
         pending = Path(tmp) / dest.name
@@ -691,11 +691,13 @@ def copy_verified(src, dest):
         if digest(pending) != expected:
             raise ValueError(f"Transfer failed at {dest}")
         pending.rename(dest)
+    return expected
 
 
 def archive(tape, source, final, root):
-    """Archive a verified delivery and its original ZIP. Never reclaim working data."""
-    mission_root = root / (tape.base.name + "_30-Track")
+    """Publish delivery and metadata. The incoming ZIP is read only for provenance."""
+    # Normalize mapped drive letters to the same UNC root used by the path checks.
+    mission_root = root.resolve() / (tape.base.name + "_30-Track")
     protect_history(mission_root)
     target = Tape(mission_root / "metadata", tape.name)
     if target.base.resolve() == tape.base.resolve():
@@ -712,44 +714,41 @@ def archive(tape, source, final, root):
             or z.testzip()
         ):
             raise ValueError("Invalid source ZIP")
-    copy_verified(source, mission_root / "originals" / source.name)
-    dest = mission_root / "final" / (tape.name + ".zip")
+    # The owner transfers originals separately in bulk. Keep the source digest
+    # in the receipt without creating or accessing an archive originals folder.
+    source_hash = digest(source)
+    dest = mission_root / "final" / tape.name
     files = {}
+    receipts = {}
     for row in rows(tape.path / "channels.tsv"):
         wav = final / row["final_wav"]
-        files[wav.relative_to(final).as_posix()] = wav
-        for name in (
-            "normalization.json",
-            "source_retime.json",
-            "timed_transcript.tsv",
-            "timed_transcript.json",
-            "transcript_times.tsv",
-            "transcript_times.json",
-            "markers.csv",
-        ):
+        ch = row["delivered_channel"]
+        if not re.fullmatch(r"CH[0-9]{2}", ch) or wav.parent != final / tape.name / ch:
+            raise ValueError(f"Unexpected delivery path {wav}")
+        files[f"{ch}/{wav.name}"] = wav
+        for name in ("timed_transcript.tsv", "transcript_times.tsv", "normalization.json",
+                     "source_retime.json", "timed_transcript.json", "transcript_times.json", "markers.csv"):
             path = wav.parent / name
             if path.exists():
-                files[path.relative_to(final).as_posix()] = path
-    files[tape.name + "/channels.tsv"] = tape.path / "channels.tsv"
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
-        pending = dest if dest.exists() else Path(tmp) / dest.name
-        if not pending.exists():
-            with zipfile.ZipFile(pending, "x", zipfile.ZIP_DEFLATED, compresslevel=3) as z:
-                for name, path in files.items():
-                    z.write(path, name)
-        with zipfile.ZipFile(pending) as z:
-            if sorted(z.namelist()) != sorted(files):
-                raise ValueError("Final archive member list differs")
-            for name, path in files.items():
-                with z.open(name) as f:
-                    if hashlib.file_digest(f, "sha256").hexdigest() != digest(path):
-                        raise ValueError(f"Final archive conflict at {name}")
-        if pending != dest:
-            pending.rename(dest)
+                group = files if path.suffix == ".tsv" else receipts
+                group[f"{ch}/{name}"] = path
+    if (tape.path / "summary.md").is_file():
+        files["summary.md"] = tape.path / "summary.md"
+    # Publish channels.tsv last so interrupted transfers stay off the dashboard.
+    files["channels.tsv"] = tape.path / "channels.tsv"
+    manifests = {}
+    for label, folder, sources in (("delivery_receipts", target.path / "delivery", receipts),
+                                   ("files", dest, files)):
+        manifests[label] = {}
+        for name, path in sources.items():
+            output = folder / name
+            if output.resolve() != output.absolute() or output.is_symlink():
+                raise ValueError(f"Redirected archive output {output}")
+            manifests[label][name] = copy_verified(path, output)
     with target.update():
         for path in (tape.base / "shared").rglob("*"):
-            if path.is_file() and path.name != "tape_channel_key.tsv":
+            # Mutable mission indexes do not belong to an immutable tape snapshot.
+            if path.is_file() and path.name not in {"tape_channel_key.tsv", "tape_channel_key.xlsx", "tape_summary.tsv"}:
                 copy_verified(path, target.base / path.relative_to(tape.base))
         for path in sorted(tape.path.rglob("*"), key=lambda p: p.name == "channels.tsv"):
             if path.is_file():
@@ -759,9 +758,9 @@ def archive(tape, source, final, root):
             encoded(
                 {
                     "original": source.name,
-                    "original_sha256": digest(source),
+                    "original_sha256": source_hash,
                     "final": dest.name,
-                    "final_sha256": digest(dest),
+                    **manifests,
                 }
             ),
         )

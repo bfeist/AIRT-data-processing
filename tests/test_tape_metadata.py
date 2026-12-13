@@ -106,7 +106,7 @@ def synthetic_map(folder, aligned, seconds=24):
     return plan["map"]["sha256"]
 
 
-def test_dsp_replay_delivery_and_portability(tmp_path):
+def test_dsp_replay_delivery_and_portability(tmp_path, monkeypatch):
     tape, inv = pilot(tmp_path)
     work = tmp_path / "work"
     aligned = tape.aligned(inv)
@@ -224,8 +224,12 @@ def test_dsp_replay_delivery_and_portability(tmp_path):
         assert {p.suffix for p in (work / "retimed").rglob("*") if p.is_file()} == {".wav"}
         with stage_receipts(tape, work, "deliver", tmp_path / "final"):
             deliver(tape, work, tmp_path / "final")
-        assert {p.suffix for p in (tmp_path / "final").rglob("*") if p.is_file()} == {".wav", ".tsv"}
-    shutil.rmtree(work)
+        final = tmp_path / "final"
+        assert {p.suffix for p in final.rglob("*") if p.is_file()} == {".wav", ".tsv", ".xlsx", ".md"}
+        for name in ("tape_channel_key.xlsx", "tape_channel_key.tsv", "tape_summary.tsv"):
+            assert (final / name).read_bytes() == (tape.base / "shared" / name).read_bytes()
+        assert "000:01:40 to 000:02:04" in (final / tape.name / "summary.md").read_text()
+    work.rename(tmp_path / "offline")
     from tape_metadata import archive
 
     for _ in range(2):
@@ -233,8 +237,66 @@ def test_dsp_replay_delivery_and_portability(tmp_path):
             archive(tape, tmp_path / "Hansen-Audio-G8_T42.zip", tmp_path / "final", tmp_path / "archive")
     archived = tmp_path / "archive/Gemini_08_30-Track"
     assert (archived / "metadata/Gemini_08/tapes/G8_T42/archive.json").is_file()
-    with zipfile.ZipFile(archived / "final/G8_T42.zip") as z:
-        assert "G8_T42/CH02/timed_transcript.tsv" in z.namelist()
+    assert not (archived / "originals").exists()
+    receipt = read(archived / "metadata/Gemini_08/tapes/G8_T42/archive.json")
+    assert receipt["original_sha256"] == digest(tmp_path / "Hansen-Audio-G8_T42.zip")
+    assert not (archived / "final/G8_T42.zip").exists()
+    assert (archived / "final/G8_T42/CH02/timed_transcript.tsv").is_file()
+    assert (archived / "final/G8_T42/summary.md").is_file()
+    assert (archived / "metadata/Gemini_08/tapes/G8_T42/delivery/CH02/normalization.json").is_file()
+    (tmp_path / "offline").rename(work)
+    import one_tape
+
+    def command(stage):
+        monkeypatch.setattr(sys, "argv", [
+            "one_tape.py", stage, "--zip", str(tmp_path / "Hansen-Audio-G8_T42.zip"),
+            "--metadata-root", str(tape.base.parent), "--work", str(work),
+            "--final", str(final), "--archive-root", str(tmp_path / "archive")])
+        one_tape.main()
+
+    other = work / "retimed/G8_T43/CH02/retimed.wav"
+    put(other, b"another tape")
+    cache = final / prefix / "audition.pkf"
+    put(cache, b"keep")
+    local = list(work.glob("*/G8_T42/**/*.wav")) + list(final.rglob("*.wav"))
+    assert len(local) == 6
+    command("archive")
+    assert all(p.exists() for p in local)
+    for name in ("tape_summary.tsv", "tape_channel_key.xlsx", "tape_channel_key.tsv"):
+        assert (archived / "final" / name).read_bytes() == (final / name).read_bytes()
+    audio = post.read_bytes()
+    post.write_bytes(b"changed")
+    with pytest.raises(SystemExit):
+        command("finalize")
+    assert all(p.exists() for p in local)
+    post.write_bytes(audio)
+    delivery = next((archived / "final/G8_T42/CH02").glob("*.wav"))
+    payload = delivery.read_bytes()
+    delivery.write_bytes(b"corrupt")
+    with pytest.raises(SystemExit):
+        command("finalize")
+    assert all(p.exists() for p in local)
+    delivery.write_bytes(payload)
+    unlink = Path.unlink
+
+    def interrupt(path, *args, **kwargs):
+        if path == post:
+            raise PermissionError("open file")
+        return unlink(path, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "unlink", interrupt)
+        with pytest.raises(SystemExit):
+            command("finalize")
+    assert post.exists() and not all(p.exists() for p in local)
+    command("resume")
+    command("run")
+    assert not any(p.exists() for p in local)
+    assert list((final / tape.name).rglob("*.*")) == [cache]
+    assert other.read_bytes() == b"another tape"
+    assert (tmp_path / "Hansen-Audio-G8_T42.zip").is_file()
+    assert not (archived / "originals").exists()
+    assert delivery.read_bytes() == payload
     assert rows(tape.base / "tapes.tsv")[0]["status"] == "Delivered"
     assert tape.timing()[0]["method"] == "fixture"
     assert tape.flutter()[2].shape == (2401, 4)
