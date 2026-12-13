@@ -83,6 +83,15 @@ def test_done_uses_published_zip_and_handles_offline_archive(tmp_path):
             z.writestr("A7_T119/CH01/audio.wav", bytes(100))
         assert monitor.snapshot(62)[1][0][2] == 1
         assert monitor.archive.tapes == {"Apollo_07": {"A7_T119"}}
+        (final / "A7_T119.zip").unlink()
+        channel = final / "A7_T119/CH02"
+        channel.mkdir(parents=True)
+        (channel / "audio.wav").write_bytes(bytes(100))
+        assert monitor.snapshot(93)[1][0][2] == 0
+        (channel.parent / "channels.tsv").write_bytes(b"final_wav\nA7_T119/CH02/audio.wav\n")
+        assert monitor.snapshot(124)[1][0][2] == 1
+        (channel / "audio.wav").unlink()
+        assert monitor.snapshot(155)[1][0][2] == 0
 
 
 def test_mixed_workers_and_committed_frames(tmp_path):

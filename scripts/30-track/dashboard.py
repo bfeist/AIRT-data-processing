@@ -102,7 +102,7 @@ def measure(job, now):
 
 
 class FinalArchive:
-    """Use the published ZIP namespace. Never read audio payloads on refresh."""
+    """Recognize delivered channel folders and historical ZIPs without reading PCM."""
 
     def __init__(self, root):
         self.root = root
@@ -128,7 +128,17 @@ class FinalArchive:
                     continue
                 for path in paths:
                     tape = path.stem.upper()
-                    if path.suffix.lower() != ".zip" or not TAPE.fullmatch(tape) or mission(tape) != name:
+                    if not TAPE.fullmatch(tape) or mission(tape) != name:
+                        continue
+                    if path.name == tape and path.is_dir():
+                        key = path / "channels.tsv"
+                        items = rows(key)
+                        if items and all(self.has_wav(path, item) for item in items):
+                            found.setdefault(name, set()).add(tape)
+                        elif key.is_file():
+                            self.warnings.append(f"Incomplete final delivery  {path.name}")
+                        continue
+                    if path.suffix.lower() != ".zip":
                         continue
                     stat = path.stat()
                     key = (stat.st_size, stat.st_mtime_ns)
@@ -147,6 +157,15 @@ class FinalArchive:
         except OSError as error:
             self.tapes = None
             self.warnings.append(f"Delivery status unknown  {self.root}  {error}")
+
+    @staticmethod
+    def has_wav(folder, item):
+        relative = Path(item.get("final_wav") or "")
+        if (relative.anchor or len(relative.parts) != 3 or relative.parts[0] != folder.name
+                or relative.parts[1] == ".." or relative.suffix.lower() != ".wav"):
+            return False
+        path = folder.parent / relative
+        return path.is_file() and path.stat().st_size > 44
 
 
 class Monitor:
@@ -267,6 +286,15 @@ class Monitor:
                 Text("    ".join(disks)), table if jobs else Text("Waiting for jobs", style="dim")]
         for name, count, delivered, gaps in inventory:
             body.append(Text(f"{name}    {count} tracked    {delivered} delivered    {gaps} replacement request{'' if gaps == 1 else 's'}"))
+        for path in sorted(self.metadata.glob("Apollo_*/companions/*.json")):
+            try:
+                state = json.loads(path.read_bytes())["summary"]
+            except (ValueError, OSError, KeyError):
+                warnings.append(f"Unreadable companion record {path}")
+                continue
+            if state.get("review") or state.get("candidates") or state.get("survey"):
+                body.append(Text(path.stem+"  "+"   ".join(f"{k} {v}" for k,v in state.items()
+                                                          if v is not None and v!="")))
         if self.archive.tapes:
             totals = "    ".join(f"{name} {len(tapes)}" for name, tapes in sorted(self.archive.tapes.items()))
             body.append(Text(f"Archived finals    {totals}", style="green"))
