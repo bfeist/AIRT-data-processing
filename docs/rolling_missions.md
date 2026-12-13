@@ -6,12 +6,11 @@ The scheduler owns one Apollo mission. It discovers the catalog, registered orig
 
 1. Let the existing mission finish and return to the prompt. Keep the old checkout unchanged until then. The old runner launches new subprocesses from it. Only the new scheduler supports the two-step interrupt below.
 2. Check for remaining mission, tape, pool or Genus work from that run. The old monitor may remain open to check activity. If a stage or remote job is still running, let it finish. Leave the metadata, journals, planning locks, partially processed directories and incoming ZIPs in place.
-3. From the clean production checkout, fast-forward to the tested local branch after all old work has stopped. If Git reports local changes or divergent commits, preserve them and run from the isolated checkout instead. The two checkouts share the same processing and archive locations. Run only one of them.
+3. Run the scheduler from the active repository on `main`. Use only one runner for the mission.
 
 ```powershell
 Set-Location F:\_repos\AIRT-data-processing
-git status --short
-git merge --ff-only codex/rolling30
+git status --short --branch
 ```
 
 4. Close Excel copies of the delivery workbooks. Check that the mapped incoming, working and archive drives are accessible under the account running the command. Keep the existing qualified environment and noninteractive SSH credentials. Genus uses Linux python3, GNU tar, flock and the configured uv runtime. The worker scripts travel with each job.
