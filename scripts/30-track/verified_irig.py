@@ -13,7 +13,7 @@ def selected(tape):
     return path.exists() and read(path).get("qualification_method") == METHOD
 
 
-def check_frames(rec, evidence):
+def check_frames(rec, evidence, *, include_bounds=False):
     """Compare physical seconds with the original clock, including skipped labels."""
     if rec["strict"] != len(rec["frames"]) or rec["strict"] < irig.MIN_STRICT:
         raise ValueError("Insufficient corrected IRIG frames to verify restoration")
@@ -35,10 +35,13 @@ def check_frames(rec, evidence):
     ppm = float(np.polyfit(times[used] - times[used[0]], residual, 1)[0] * 1e6)
     if not np.isfinite([p99, ppm]).all() or p99 > .001 or abs(ppm) > 1:
         raise ValueError(f"Corrected IRIG needs review (p99 {p99*1000:.3f} ms, {ppm:.4f} ppm)")
-    return dict(accepted=len(used), rejected=curve.rejected,
+    report = dict(accepted=len(used), rejected=curve.rejected,
                 label_mismatches=int(np.sum(labels != expected)),
                 rate_error_ppm=ppm, placement_p99_ms=p99*1000,
                 clock_zero_s=float(zero + np.median(residual)))
+    if include_bounds:
+        report.update(first_clock=int(labels[used[0]]), last_clock=int(labels[used[-1]]))
+    return report
 
 
 def verify(tape, work, channels, decoder, status=None):
