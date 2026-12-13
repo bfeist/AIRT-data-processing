@@ -129,11 +129,13 @@ def test_dispatch_resume(tmp_path, monkeypatch, primary):
     assert calls == start + route + ["retime", "deliver"]
     calls.clear()
     args.stage = "resume"
+    args.publish = True
+    monkeypatch.setattr(ot, "publish_delivery", lambda *a: calls.append("finalize"))
     args.calibration = None
     monkeypatch.setattr(ot, "transcribe", transcribe)
     ot.run(args, status)
     assert calls == start + ["render"] + (["verify", "identity"] if primary else ["fallback"]) + [
-        "retime", "deliver"]
+        "retime", "deliver", "finalize"]
 
 
 def test_interleaved_rows_on_verified_clock(tmp_path):
@@ -207,6 +209,10 @@ def test_tape_only_cli(tmp_path, monkeypatch):
     args = calls.pop()
     assert args.work == tmp_path / "Apollo_7_30-Track"
     assert args.zip == archive and args.calibration == catalog / "range-zero.json"
+    assert args.publish and args.archive_root == Path("O:/30-track-audio")
+    monkeypatch.setattr(sys, "argv", ["one_tape.py", "run", "A7_T121", "--local-only"])
+    ot.main()
+    assert not calls.pop().publish
     assert args.maps == catalog / "maps"
     assert args.head_rows == catalog / "timing/A7_T121/head_rows.json"
     (args.work / "orig_concatenated/A7_T121").mkdir(parents=True)
@@ -217,6 +223,7 @@ def test_tape_only_cli(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "argv", ["one_tape.py", "run", "--tape", "A7_T121", "--work", str(args.work)])
     ot.main()
     explicit = calls.pop()
+    assert not explicit.publish
     assert explicit.calibration is explicit.maps is explicit.head_rows is None
 
 
@@ -262,3 +269,11 @@ def test_verification_saved_without_get(tmp_path):
     assert ot.read(verified / "verification.json")["accepted"] == 1800
     assert ot.read(verified / "CH30.json") == frames()
     assert not (tape.path / "timing").exists()
+    import mission_catalog
+
+    ot.refresh_clock_catalog(tape, tmp_path / "work", SimpleNamespace(final=None))
+    assert (tape.base / "shared" / mission_catalog.BOOK).is_file()
+    item = next(r for r in mission_catalog.inventory(tape.base, [], None) if r["tape"] == tape.name)
+    assert item["first_irig"] == "1968-01-01T02:46:40.000Z"
+    assert item["last_irig"] == "1968-01-01T03:16:39.000Z"
+    assert "get_start" not in item

@@ -1,4 +1,11 @@
-"""Run a selected tape locally. Resume by repeating the same command and inputs."""
+"""Run a selected tape locally. Resume by repeating the same command and inputs.
+
+Standard run and resume archive and reclaim verified audio after delivery.
+Use --local-only to retain the local delivery for review. Use mapping
+alone to identify from existing timed transcripts without rendering audio.
+Automatic identification requires a qualified catalog track sheet.
+Catalog refreshes the mission workbook and summaries from completed delivery records.
+"""
 
 import argparse
 import zipfile
@@ -15,6 +22,7 @@ from pathlib import Path
 from _bootstrap import install
 
 install()
+import genus_jobs
 from pipeline_status import Job
 from processing_files import bind_peak_date, replay_peak_date
 from tape_metadata import ROOT, Tape, digest, encoded, generation_root, protect_history, put, read, rows
@@ -64,7 +72,8 @@ def _init_worker(lock):
 def channels(function, context, rows, status, workers):
     """Run independent channel work with bounded dispatch and one metadata writer."""
     rows = list(rows)
-    if workers == 1:
+    extra = genus_jobs.slots
+    if workers == 1 and not extra:
         if status:
             rows = status.track(rows, lambda row: f"CH{row['channel']:02}")
         for row in rows:
@@ -83,29 +92,47 @@ def channels(function, context, rows, status, workers):
                 path = tape.audio(work, ".denoise-staging") / stem / "checkpoint.json"
                 if path.exists():
                     baseline += read(path)["cursor"] / row["frames"]
-    queue = iter(rows)
-    with ProcessPoolExecutor(max_workers=workers, mp_context=ctx,
-                             initializer=_init_worker, initargs=(ctx.Lock(),)) as pool:
+    from collections import deque
+    from contextlib import ExitStack
+    queue = deque(rows)
+    with ExitStack() as stack:
+        lock = ctx.Lock()
+        pools = {}
+        for host, limit in ((status.host if status else "local",workers),("Genus",extra)):
+            if limit:
+                pool = stack.enter_context(ProcessPoolExecutor(max_workers=limit, mp_context=ctx,
+                             initializer=_init_worker, initargs=(lock,)))
+                pools[host] = (pool,limit)
         done = 0
+        owners = {}
         while done < len(rows):
-            while len(pending) < workers and (row := next(queue, None)) is not None:
-                pending[pool.submit(function, row, *context)] = row
+            hosts = {}
+            for host,(pool,limit) in pools.items():
+                active = list(owners.values()).count(host)
+                while queue and active < limit:
+                    remote = host == "Genus"
+                    row = queue.pop() if remote else queue.popleft()
+                    task = pool.submit(function,row,*context,**({"remote":True} if remote else {}))
+                    owners[task] = host
+                    pending[task] = row
+                    active += 1
+                hosts[host] = dict(active=active, limit=limit)
             if status:
                 status.publish(done=done, total=len(rows),
-                               hosts={status.host: dict(active=len(pending), limit=workers)},
+                               hosts=hosts,
                                baseline=baseline,
                                assigned={f"CH{r['channel']:02}": r["frames"] for r in pending.values() if function is _denoise},
                                detail=" ".join(f"{r['channel']:02}" for r in pending.values()))
             ready, _ = wait(pending, return_when=FIRST_COMPLETED)
             for future in ready:
                 future.result()
-                del pending[future]
+                del owners[future], pending[future]
                 done += 1
         if status:
             status.publish(done=done, total=len(rows), hosts={}, assigned={}, detail="verified")
 
 
-def qualified_writer(backend):
+def qualified_writer(backend, machine="windows"):
     """Bind the archived fused implementation without opening a historical cluster job."""
     from denoise_v2_production import write_channel
 
@@ -119,9 +146,9 @@ def qualified_writer(backend):
     identity = execution["identity"]
     execution_id = "numba-" + adapter.cluster.digest_json(identity)[:24]
     if (adapter.cluster.digest_json(execution) != "69830d37738be21657aa496cdc0eaf9d9cd9d74dfa11a001414dc89e641ce805"
-            or adapter.environment() != identity["environments"]["windows"]
+            or adapter.environment() != identity["environments"][machine]
             or backend != "numba"):
-        raise ValueError("Denoise backend differs from the qualified Windows execution")
+        raise ValueError("Denoise backend differs from the qualified execution")
     for host, sha in identity["qualification_sha256"].items():
         report = evidence / f"{host}_qualification.json"
         if digest(report) != sha or not read(report)["passed"]:
@@ -174,22 +201,55 @@ def frequency_hints(row, tape, work):
     return hint, source_hash
 
 
-def _denoise(row, tape, work, settings, originals, backend):
+def denoise_job(row,name,hint_sha):
+    return {
+        "tape": name,
+        "channel": row["channel"],
+        "source": row,
+        "action": "denoise_v2",
+        "source_frame_interval": [0, row["frames"]],
+        "hints": {"available": True, "sha256": hint_sha},
+    }
+
+
+def _denoise(row, tape, work, settings, originals, backend, remote=False):
     from denoise_v2_production import verify_completed
 
     root = generation_root(work, "denoised")
     hints = tape.processing / "hints"
     ch = row["channel"]
     key = Path(tape.name) / f"CH{ch:02d}"
+    if remote and not (root/key).exists() and not (generation_root(work,".denoise-staging")/key).exists():
+        from denoise_archive import denoised_audio_path
+        from denoise_v2_production import validate_source
+        source, _ = validate_source(denoise_job(row,tape.name,None), originals)
+        hint = hints/key/"cleanup.jsonl"
+        source_hash = digest(source)
+        put(hint.with_suffix(".source"), (source_hash + "\n").encode())
+        inputs = {f"{tape.name}/{source.name}": source}
+        if hint.exists():
+            inputs["hint"] = hint
+        with genus_jobs.run(root,"denoise",inputs,name=tape.name,row=row,filename=source.name,
+                            settings=settings,backend=backend) as folder:
+            put(hint, (folder/"hint").read_bytes())
+            (folder/"hint").unlink()
+            job = denoise_job(row,tape.name,digest(hint))
+            record = read(folder/"denoised.json")
+            for item in (record["source"],record["signature"]["source"]):
+                if not item["path"].endswith("/in/"+tape.name+"/"+source.name):
+                    raise ValueError("Wrong Genus source")
+                item["path"] = row["path"]
+            record["hint_provenance"]["relative_path"] = str(key/"cleanup.jsonl")
+            record["audio"]["mtime_ns"] = denoised_audio_path(folder,record).stat().st_mtime_ns
+            put(folder/"denoised.json",json.dumps(record,indent=2,allow_nan=False).encode(),replace=True)
+            result = verify_completed(folder,job,settings,full=True)
+            (root/key).parent.mkdir(parents=True,exist_ok=True)
+            folder.rename(root/key)
+        with _publication:
+            tape.channel(ch, "denoised", dict(result,original_sha256=source_hash))
+        return
     hint, source_hash = frequency_hints(row, tape, work)
-    job = {
-        "tape": tape.name,
-        "channel": ch,
-        "source": row,
-        "action": "denoise_v2",
-        "source_frame_interval": [0, row["frames"]],
-        "hints": {"available": True, "sha256": digest(hint)},
-    }
+    job = denoise_job(row,tape.name,digest(hint))
     write_channel = qualified_writer(backend)
     write_channel(
         job,
@@ -234,7 +294,7 @@ def crosstalk(tape, work, inv, aligned, job_status=None, workers=1):
     channels(_cross, (tape, work, inv, spec, paths, entries, hashes), inv["channels"], job_status, workers)
 
 
-def _cross(row, tape, work, inv, spec, paths, entries, hashes):
+def _cross(row, tape, work, inv, spec, paths, entries, hashes, remote=False):
     import numpy as np
     from crosstalk_stage import prepared_crosstalk, render_channel, tape_key
     from repeat_catalog import direction_for, selected_reviews, write_catalog
@@ -260,7 +320,15 @@ def _cross(row, tape, work, inv, spec, paths, entries, hashes):
     else:
         with tempfile.TemporaryDirectory(dir=tape.processing) as tmp:
             file = Path(tmp) / "hits.npy"
-            np.save(file, scan(source), allow_pickle=False)
+            if remote:
+                from repeat_scan import DTYPE
+                with genus_jobs.run(Path(tmp),"scan",{"audio.wav":source}) as result:
+                    hits = np.load(result/"hits.npy",allow_pickle=False)
+                    if hits.dtype != DTYPE or hits.ndim != 1 or digest(source) != hashes[str(ch)]:
+                        raise ValueError("Changed Genus repeat scan")
+                    np.save(file,hits,allow_pickle=False)
+            else:
+                np.save(file, scan(source), allow_pickle=False)
             result = validate(source, file, spec=spec, paths=paths)
         prior = tape.direction(ch)
         chosen = direction_for(result["events"], {"remove": prior} if prior else None)
@@ -312,24 +380,29 @@ def flutter(tape, work, aligned, qualification, job_status=None, workers=1):
     if loaded[1].get("qualification_method") == "irig-b-waveform-v3":
         # Native kernels release the GIL. Share the checked, read-only map and
         # serialize just the portable metadata commits on this thread.
-        from concurrent.futures import ThreadPoolExecutor, as_completed
+        def submit(pool, row, remote):
+            return pool.submit(_render, row, tape, work, aligned, loaded, remote)
 
-        with ThreadPoolExecutor(workers) as pool:
-            pending = [pool.submit(_render, row, tape, work, aligned, loaded)
-                       for row in aligned["channels"]]
-            for done, future in enumerate(as_completed(pending), 1):
-                record = future.result()
-                tape.channel(record["channel"], "flutter", record)
-                bind_peak_date(tape, record["channel"], tape.audio(work, "defluttered_shared")
-                               / f"CH{record['channel']:02d}/deflutter.wav")
-                if job_status:
-                    job_status.publish(done=done, total=len(pending),
-                                       detail=f"CH{record['channel']:02} verified")
+        items = aligned["channels"]
+        for done, (_, record, active, pending) in enumerate(genus_jobs.distribute(items,workers,submit),1):
+            tape.channel(record["channel"], "flutter", record)
+            bind_peak_date(tape, record["channel"], tape.audio(work, "defluttered_shared")
+                           / f"CH{record['channel']:02d}/deflutter.wav")
+            if job_status:
+                job_status.publish(done=done, total=len(items), detail=f"CH{record['channel']:02} verified",
+                                   hosts=host_counts(job_status,workers,active,pending))
         return
     channels(_render, (tape, work, aligned, loaded if workers == 1 else None), aligned["channels"], job_status, workers)
 
 
-def _render(row, tape, work, aligned, loaded):
+def host_counts(status,workers,active,pending):
+    hosts = {status.host: dict(active=pending-active,limit=workers)}
+    if genus_jobs.slots:
+        hosts["Genus"] = dict(active=active,limit=genus_jobs.slots)
+    return hosts
+
+
+def _render(row, tape, work, aligned, loaded, remote=False):
     from shared_render import render_shared_channel
 
     if loaded is None:
@@ -341,7 +414,28 @@ def _render(row, tape, work, aligned, loaded):
     recover(output, "review.json")
     waveform = loaded[1].get("qualification_method") == "irig-b-waveform-v3"
     fresh = not output.exists()
-    if fresh:
+    if fresh and remote:
+        from shared_tape import verify_bindings
+        summary = render_shared_channel(loaded[0],ch,source,output,loaded_plan=loaded,dry_run=True,
+                                        catalog=tape.processing/"catalog"/key)
+        inputs = {"audio.wav":source/"crosstalk.wav","map.npy":Path(summary["shared_map"])}
+        with genus_jobs.run(output.parent,"flutter",inputs,summary=summary,seconds=30 if waveform else 5) as folder:
+            record = read(folder/"review.json")
+            verify_bindings(summary["input_bindings"])
+            audio = folder/"deflutter.wav"
+            if (record.get("status") != "complete" or any(record.get(k)!=v for k,v in summary.items() if k!="status")
+                    or digest(audio)!=record["audio"]["deflutter"]["sha256"]
+                    or digest(inputs["map.npy"])!=summary["map_sha256"]
+                    or digest(inputs["audio.wav"])!=summary["source_audio_sha256"]):
+                raise ValueError("Changed Genus flutter render")
+            prepare = replay_peak_date(tape,ch,"deflutter")
+            if prepare:
+                prepare(audio)
+                sha = digest(audio)
+                record["audio"]["deflutter"]["sha256"] = record["files"]["deflutter.wav"]["sha256"] = sha
+                put(folder/"review.json",json.dumps(record,indent=2,allow_nan=False).encode(),replace=True)
+            folder.rename(output)
+    elif fresh:
         render_shared_channel(loaded[0], ch, source, output, loaded_plan=loaded,
                               block_seconds=30 if waveform else 5, catalog=tape.processing / "catalog" / key,
                               prepare_header=replay_peak_date(tape, ch, "deflutter"))
@@ -405,7 +499,7 @@ def qualify(tape, work, original, job_status=None, workers=1):
 
     if (
         not (analysis_dir / "qualification/summary.json").exists()
-        and not followup.run_followup(analysis_dir, workers=workers, progress=followup_progress)["complete"]
+        and not followup.run_followup(analysis_dir, workers=min(workers, 6), progress=followup_progress)["complete"]
     ):
         raise ValueError("Flutter follow-up unfinished")
     if job_status:
@@ -591,6 +685,8 @@ def original_irig(tape, work, aligned, status):
     items = [dict(r, origin_s=r["start_seconds"], duration_s=r["frames"]/r["sample_rate"])
              for r in aligned["channels"]]
     paths = {}
+    probes = {}
+    ordered = irig_order(items)
 
     def decode(row, _name, _root):
         ch = row["channel"]
@@ -604,7 +700,22 @@ def original_irig(tape, work, aligned, status):
             saved = folder / version / saved.name
             old = legacy / version / saved.name
             path = old if old.is_file() else saved
-        if not path.exists():
+        if not path.exists() and ch in probes:
+            rec = probes.pop(ch).result()
+            if status:
+                status.publish(hosts=host_counts(status,1,len(probes),1+len(probes)))
+        elif not path.exists():
+            # Try the priority channels serially. After three misses, overlap a
+            # bounded batch with local decoding. Only consume results in order.
+            if pool and len(paths) >= 3 and not probes:
+                index = ordered.index(row) + 1
+                for candidate in ordered[index:index+genus_jobs.slots]:
+                    n = candidate["channel"]
+                    name = f"CH{n:02}.json"
+                    if not (folder/name).exists() and not (legacy/name).exists():
+                        probes[n] = pool.submit(genus_jobs.irig_probe,tape.processing,candidate)
+            if status and probes:
+                status.publish(hosts=host_counts(status,1,len(probes),1+len(probes)))
             frames, duration = nara_irig.decode_stream(wav, None, row["sample_rate"])
             if abs(duration-row["duration_s"]) > .001:
                 raise ValueError(f"Incomplete IRIG scan of {wav}")
@@ -627,7 +738,9 @@ def original_irig(tape, work, aligned, status):
         print(f"CH{ch:02} original IRIG {rec['strict']} strict", flush=True)
         return dict(rec, frames=[[f["t"]+row["origin_s"], f["clock"], f["quality"]] for f in rec["frames"]])
 
-    results = scan_irig(tape, work, items, status, decode)
+    from concurrent.futures import ThreadPoolExecutor
+    with (ThreadPoolExecutor(genus_jobs.slots) if genus_jobs.slots else nullcontext()) as pool:
+        results = scan_irig(tape, work, items, status, decode)
     if "discontinuous" in results.values():
         raise ValueError("IRIG clock discontinuity. Review recorder segments separately from bad labels.")
     if "continuous" not in results.values() and {"gap", "uncovered"} & set(results.values()):
@@ -709,6 +822,32 @@ def fit_irig(tape, work, calibration, channels, anchors, status=None):
     return plan.parent, root / "irig" / tape.name / "decode"
 
 
+def refresh_master(tape, args):
+    if (tape.base.parent != ROOT or not tape.base.name.startswith("Apollo_")
+            or getattr(args, "local_only", False) or args.final or tape.default_work(WORK_ROOT) != args.work):
+        return
+    import master_catalog
+
+    if getattr(args, "archive_root", None) not in (None, master_catalog.ARCHIVE):
+        return
+    try:
+        master_catalog.publish()
+    except (OSError, ValueError) as exc:
+        print(f"Cross-mission catalog pending. Retry one_tape.py master-catalog. {exc}", flush=True)
+
+
+def refresh_clock_catalog(tape, work, args):
+    # Update the clock inventory even when the operator stops before ASR.
+    import mission_catalog
+
+    if mission_catalog.labels_for(tape.base):
+        try:
+            mission_catalog.publish(tape, generation_root(work, "final", args.final), workbook_only=True)
+        except PermissionError as exc:
+            print(f"Clock retained. Close the workbook and rerun catalog for {tape.name}. {exc}", flush=True)
+        refresh_master(tape, args)
+
+
 def timing(tape, work, args, status=None):
     import head_rows
     import verified_irig
@@ -721,6 +860,7 @@ def timing(tape, work, args, status=None):
         root, report = verified_irig.verify(tape, work, channels, _decode, status)
         calibration = args.calibration or tape.base / "shared/range-zero.json"
         if not calibration.is_file():
+            refresh_clock_catalog(tape, work, args)
             raise ValueError(f"Verified IRIG restoration retained. GET unresolved. Need documented "
                              f"--calibration (range zero for {tape.base.name}).")
         reference = mission_reference(tape, calibration)
@@ -758,12 +898,24 @@ def timing(tape, work, args, status=None):
     plan, _ = tape.timing()
     if not primary and args.solution and digest(args.solution / "timing_map.npz") != plan["artifacts"]["timing_map.npz"]:
         raise ValueError("Another timing solution is already selected")
+    if plan.get("method", "").startswith("irig_timecode"):
+        refresh_clock_catalog(tape, work, args)
     if args.head_rows:
+        if read(args.head_rows).get("method") == "irig-speech-v1":
+            raise ValueError("Use automatic measurement to select generated IRIG rows")
         tape.attach_rows(args.head_rows)
-    elif primary and "head_rows.json" not in plan["artifacts"]:
-        print("Verified IRIG GET retained. Need measured --head-rows before 07b.", flush=True)
-        if args.stage in ("retime", "deliver"):
-            raise ValueError("Missing measured --head-rows for 07b")
+    elif primary:
+        if plan["artifacts"].get("head_rows.json"):
+            heads = read(selected / "head_rows.json")
+            if heads.get("method") == "irig-speech-v1":
+                import irig_rows
+
+                evidence = tape.path / "irig/rows" / heads["anchors"][:20]
+                if (irig_rows.key(irig_rows.inventory(tape, channels)) != heads["inputs"]
+                        or irig_rows.key(read(evidence / "decisions.json")) != heads["anchors"]):
+                    raise ValueError("Changed IRIG head-row edition")
+        elif args.stage == "deliver":
+            raise ValueError("Run retime to measure and apply head rows before delivery")
     elif "head_rows.json" not in plan["artifacts"]:
         anchors = selected / "anchors"
         if not (anchors / "stagger.tsv").exists():
@@ -782,7 +934,7 @@ def timing(tape, work, args, status=None):
         tape.attach_rows(path)
 
 
-def retime(tape, work, job_status=None):
+def retime(tape, work, job_status=None, *, workers=1):
     from shutil import copyfile
 
     from quindar_retime import retime as render
@@ -790,6 +942,20 @@ def retime(tape, work, job_status=None):
 
     plan, _ = tape.timing()
     timing = tape.path / "timing"
+    if plan["method"] == "companion_speech_v1":
+        from companion_fit import guard
+        from companions import native
+        evidence = plan["evidence"]
+        if read(timing / "curve.json")["binding"] != evidence:
+            raise ValueError("Changed companion provenance")
+        for entry in [evidence, *evidence.get("additional", [])]:
+            clock = entry["clock"]
+            guard(tape, clock)
+            reference = Tape(tape.base.parent, clock["tape"])
+            if not reference.path.exists():
+                reference = Tape(Path("O:/30-track-audio") / (tape.base.name + "_30-Track") / "metadata", clock["tape"])
+            if native(reference) != clock:
+                raise ValueError("Stale companion selection")
     if "head_rows.json" not in plan["artifacts"]:
         raise ValueError("Timing retained. Missing measured --head-rows for 07b")
     heads = read(timing / "head_rows.json")
@@ -834,50 +1000,104 @@ def retime(tape, work, job_status=None):
     plan.update(references=[], reference_count=0, clock_anchor_source=None)
     path = local / "plan.json"
     put(path, (json.dumps(plan, indent=2, allow_nan=False) + "\n").encode())
-    if job_status:
-        channels = job_status.track(channels, lambda row: f"CH{row['channel']:02}")
-    for c in channels:
+    primary = plan["method"] == "irig_timecode_frame_anchored"
+
+    def arguments(c):
         ch = c["channel"]
         folder = f"CH{ch:02d}"
         knots = heads["channels"][str(ch)]["knots"]
-        src = Path(c["wav"])
         recover(output / folder, "retime.json")
-        record = render(src, output / folder, shared_plan=path, row_shift=knots)
+        return dict(source=Path(c["wav"]), destination=output / folder, shared_plan=path, row_shift=knots)
+
+    def publish(c, record):
+        ch = c["channel"]
+        folder = f"CH{ch:02d}"
         tape.channel(ch, "retime", record)
         transcript = tape.path / "channels" / folder / "transcript.json"
-        primary = plan["method"] == "irig_timecode_frame_anchored"
         if transcript.exists() or not primary:
-            write_timed_transcript(output / folder, src, selected=transcript, compare=not primary)
+            write_timed_transcript(output / folder, Path(c["wav"]), selected=transcript, compare=not primary)
+
+    if (primary and workers > 1) or genus_jobs.slots:
+        slots = min(workers if primary else 1, len(channels))
+        def submit(pool,c,remote):
+            options = arguments(c)
+            if remote:
+                options["stream_renderer"] = genus_jobs.retime_stream
+            return pool.submit(render,**options)
+
+        tasks = genus_jobs.distribute(channels,slots,submit,processes=True)
+        for done,(c,record,active,pending) in enumerate(tasks,1):
+            publish(c,record)
+            if job_status:
+                job_status.publish(done=done,total=len(channels),detail=f"verified CH{c['channel']:02}",
+                                   hosts=host_counts(job_status,slots,active,pending))
+    else:
+        if job_status:
+            channels = job_status.track(channels, lambda row: f"CH{row['channel']:02}")
+        for c in channels:
+            publish(c, render(**arguments(c)))
 
 
-def deliver(tape, work, final, job_status=None):
+def _deliver(row, final, remote=False):
     import final_cleanup
     import final_delivery
-    from final_channel_key import delivery_name, load_tape_map
     from speech_normalization import Settings
 
-    maps = tape.base / "tapes"
-    mapping = load_tape_map(tape.name, maps)
-    items = sorted(tape.audio(work, "retimed").glob("CH[0-9][0-9]/retimed.wav"))
-    if job_status:
-        items = job_status.track(items, lambda path: path.parent.name)
-    for source in items:
-        folder = source.parent.name
-        dest = final / tape.name / folder
-        options = {
-            "settings": Settings(),
-            "hum_db": final_cleanup.HUM_DB,
-            "presence_db": final_cleanup.PRESENCE_DB,
-            "timing_only": False,
-            "output_name": delivery_name(mapping, folder),
-        }
-        if not (source.parent / "timed_transcript.json").exists():
-            raise ValueError("Missing timed transcript")
-        if not final_delivery.matching(dest, source, options):
+    source = row["source"]
+    dest = final / source.parent.name
+    options = dict(settings=Settings(), hum_db=final_cleanup.HUM_DB,
+                   presence_db=final_cleanup.PRESENCE_DB, timing_only=row["clock"],
+                   output_name=row["name"])
+    if not (source.parent / "timed_transcript.json").exists():
+        raise ValueError("Missing timed transcript")
+    if not final_delivery.matching(dest, source, options):
+        if not remote or dest.exists():
             final_delivery.finalize(source, dest, **options)
+            return
+        key = source.parent.name
+        inputs = {key+"/"+name: source.parent/name for name in final_delivery.metadata(source)}
+        inputs[key+"/retimed.wav"] = source
+        clock = row["clock"] or final_delivery.timing_channel(source,final_delivery.metadata(source))
+        with genus_jobs.run(final,"deliver",inputs,channel=key,name=row["name"],clock=clock) as folder:
+            path = folder/final_delivery.MANIFEST
+            record = read(path)
+            record["input"]["path"] = str(source.resolve())
+            if clock:
+                record["analysis"]["source"]["path"] = str(source.resolve())
+            put(path,json.dumps(record,indent=2,allow_nan=False).encode(),replace=True)
+            if not final_delivery.matching(folder,source,options):
+                raise ValueError("Incomplete Genus delivery")
+            folder.rename(dest)
+
+
+def deliver(tape, work, final, job_status=None, workers=1):
+    from final_channel_key import delivery_name, load_tape_map
+
+    mapping = load_tape_map(tape.name, tape.base / "tapes")
+    items = []
+    for source in sorted(tape.audio(work, "retimed").glob("CH[0-9][0-9]/retimed.wav")):
+        folder = source.parent.name
+        d = int(folder[2:])
+        items.append(dict(channel=d, source=source, name=delivery_name(mapping, folder),
+                          clock="automatic" in mapping and mapping["irig"]["channel"] == d))
+    channels(_deliver, (final / tape.name,), items, job_status, workers)
     tape.delivery(final)
     # Per-tape key travels with the audio even on an isolated worker.
     put(final / tape.name / "channels.tsv", (tape.path / "channels.tsv").read_bytes())
+    catalog(tape, final, job_status)
+
+
+def catalog(tape, final, status):
+    import mission_catalog
+
+    if status:
+        status.stage("Mission catalog")
+    tapes, count = mission_catalog.publish(tape, final)
+    if status:
+        status.progress(tapes, tapes, f"{count} channels", unit="tapes")
+    labels = len(mission_catalog.labels_for(tape.base))
+    print(f"Mission catalog for {tape.base.name} includes {labels} reel labels, "
+          f"{tapes} completed deliveries and {count} channels")
 
 
 def run(args, status):
@@ -895,20 +1115,42 @@ def run(args, status):
         raise ValueError("Choose separate working and metadata folders")
     protect_history(tape.base)
     protect_history(generation_root(work, "final", args.final))
+    if args.stage == "catalog":
+        catalog(tape, generation_root(work, "final", args.final), status)
+        return refresh_master(tape, args)
+    if args.stage in ("archive", "finalize"):
+        publish_delivery(args, status, tape, work)
+        return refresh_master(tape, args)
     original = tape.audio(work, "orig_concatenated")
     from processing_files import stage_receipts
 
     if args.maps and args.assessments:
         raise ValueError("Choose --maps or --assessments")
-    if args.stage == "mapping" and not (args.maps or args.assessments):
-        raise ValueError("Supply --maps or --assessments")
     command = "restore" if args.stage == "run" else args.stage
-    if command in ("retime", "deliver", "transcribe", "irig", "timing", "mapping"):
+    if command in ("retime", "deliver", "transcribe", "irig", "timing", "mapping", "irig-rows"):
         return finish(args, status, tape, work)
     with stage_receipts(tape, work, command, args.final):
         process(args, status, tape, work, original)
     if args.stage == "run" and getattr(args, "through", None) != "flutter":
         finish(args, status, tape, work)
+
+
+def publish_delivery(args, status, tape, work):
+    from copy import copy
+    from flutter_plan_store import planning_lock
+    from processing_files import preflight
+    from tape_finalize import finalize, journal
+
+    options = copy(args)
+    options.stage = "archive"
+    if not journal(tape).exists() and not options.zip:
+        options.zip = INCOMING / f"Hansen-Audio-{tape.name}.zip"
+    if not options.archive_root:
+        raise ValueError("Supply --archive-root for this edition")
+    preflight(tape, options, INCOMING)
+    with planning_lock(tape.processing / "jobs" / (tape.name + "-census")):
+        finalize(tape, work, generation_root(work, "final", args.final).resolve(),
+                 options.zip, options.archive_root, status, keep=args.stage == "archive")
 
 
 def process(args, status, tape, work, original):
@@ -917,12 +1159,6 @@ def process(args, status, tape, work, original):
     import verified_irig
 
     hansen = import_module("01_hansen_zip")
-    if args.stage == "archive":
-        from tape_metadata import archive
-
-        if not args.archive_root or not args.zip:
-            raise ValueError("Archiving requires --zip and --archive-root")
-        return archive(tape, args.zip, generation_root(work, "final", args.final), args.archive_root)
     if args.stage in ("run", "ingest"):
         status.stage("01 ingest")
         if not original.exists():
@@ -1025,16 +1261,25 @@ def finish(args, status, tape, work):
     from processing_files import stage_receipts
 
     primary = verified_irig.selected(tape)
-    if primary and args.stage in ("run", "timing", "retime", "deliver"):
+    if args.stage == "irig-rows" and not primary:
+        raise ValueError("Need selected IRIG waveform edition")
+    if primary and args.stage in ("run", "timing", "retime", "deliver", "irig-rows"):
         status.stage("07 IRIG placement")
         timing(tape, work, args, status)
         if getattr(args, "through", None) == "timing":
             return
     elif primary and args.stage in ("transcribe", "irig"):
         verified_irig.verify(tape, work, list(post_channels(tape, work)), _decode, status)
+        refresh_clock_catalog(tape, work, args)
     if args.stage in ("run", "transcribe"):
         status.stage("06 ASR")
         transcribe(tape, work, status)
+    if primary and args.stage in ("run", "retime", "irig-rows"):
+        if "head_rows.json" not in tape.timing()[0]["artifacts"]:
+            import irig_rows
+
+            status.stage("07 IRIG head rows")
+            irig_rows.measure(tape, list(post_channels(tape, work)), args.workers, status)
     if not primary and args.stage == "irig":
         scan_irig(tape, work, list(post_channels(tape, work)), status)
     if args.maps:
@@ -1054,13 +1299,25 @@ def finish(args, status, tape, work):
     if args.stage in ("run", "retime"):
         status.stage("07b retime")
         with stage_receipts(tape, work, "retime"):
-            retime(tape, work, status)
+            if primary and args.workers > 1:
+                retime(tape, work, status, workers=args.workers)
+            else:
+                retime(tape, work, status)
+    if args.stage in ("run", "deliver", "mapping") and not (args.maps or args.assessments):
+        from channelid_auto import identify
+
+        mission = str(int(tape.base.name.split("_")[1]))
+        sheet = MISSIONS / mission / "catalog" / f"{tape.name}-track-sheet.json"
+        identify(tape, sheet, args.workers, status, work)
     if args.stage in ("run", "deliver"):
         status.stage("08 deliver")
         if not (tape.path / "channel-map.json").exists():
             raise ValueError("Need --maps or --assessments before delivery")
         with stage_receipts(tape, work, "deliver", args.final):
-            deliver(tape, work, generation_root(work, "final", args.final), status)
+            deliver(tape, work, generation_root(work, "final", args.final), status, args.workers)
+        if getattr(args, "publish", False):
+            publish_delivery(args, status, tape, work)
+        refresh_master(tape, args)
 
 
 INCOMING = Path("M:/stephen/Hansen Drive - Delivered Dec 10th 2026")
@@ -1092,18 +1349,29 @@ def resolve_tape(args):
             raise ValueError("Supply --work outside the Windows processing station")
         args.work = tape.default_work(WORK_ROOT)
     protect_history(args.work)
+    if args.local_only and (args.stage not in ("run", "resume", "deliver") or args.archive_root):
+        raise ValueError("Use --local-only with run, resume or deliver without --archive-root")
+    production = standard and args.metadata_root == ROOT and not args.final
+    args.publish = (args.stage in ("run", "resume", "deliver") and not args.local_only
+                    and not args.through and (production or args.archive_root is not None))
+    if args.publish or args.stage in ("archive", "finalize"):
+        from tape_finalize import journal
+
+        if not args.archive_root:
+            if not production:
+                raise ValueError("Supply --archive-root for alternate editions")
+            args.archive_root = Path("O:/30-track-audio")
+        if journal(tape).exists() and args.publish:
+            args.stage = "finalize"
     if not standard and not args.tape_id:
         return key
 
     original = tape.audio(args.work, "orig_concatenated")
-    if not args.zip and (args.stage == "archive" or
-                         (args.stage in ("run", "resume", "ingest") and not original.exists())):
+    if not args.zip and args.stage in ("run", "resume", "ingest") and not original.exists():
         args.zip = INCOMING / f"Hansen-Audio-{key}.zip"
         if not args.zip.is_file():
             raise ValueError(f"Missing {args.zip}. Supply --zip or choose an existing --work directory")
-    if args.stage == "archive" and not args.archive_root:
-        args.archive_root = Path("O:/30-track-audio")
-    if program == "Apollo" and args.stage in ("run", "resume", "timing", "retime", "deliver"):
+    if program == "Apollo" and args.stage in ("run", "resume", "timing", "retime", "deliver", "irig-rows", "mapping"):
         catalog = MISSIONS / str(int(number)) / "catalog"
         zero = catalog / "range-zero.json"
         heads = catalog / "timing" / key / "head_rows.json"
@@ -1111,7 +1379,7 @@ def resolve_tape(args):
             args.calibration = zero
         if not args.head_rows and not (tape.path / "timing/head_rows.json").exists() and heads.is_file():
             args.head_rows = heads
-        if (args.stage in ("run", "resume", "deliver") and not args.maps and not args.assessments
+        if (args.stage in ("run", "resume", "deliver", "mapping") and not args.maps and not args.assessments
                 and not (tape.path / "channel-map.json").exists() and (catalog / "maps" / f"{key}.json").is_file()):
             args.maps = catalog / "maps"
     return key
@@ -1135,11 +1403,16 @@ def main():
             "irig-scan",
             "irig-render",
             "irig-plan",
+            "irig-rows",
             "timing",
             "retime",
             "mapping",
             "deliver",
+            "catalog",
+            "master-catalog",
+            "mission",
             "archive",
+            "finalize",
         ],
     )
     p.add_argument("tape_id", nargs="?", help="mission and tape, e.g. A7_T121")
@@ -1149,29 +1422,38 @@ def main():
     p.add_argument("--work", type=Path, help="override the mission work directory")
     p.add_argument("--metadata-root", type=Path, default=ROOT)
     p.add_argument("--archive-root", type=Path)
+    p.add_argument("--local-only", action="store_true", help="stop after local delivery and keep working audio")
     p.add_argument("--records", type=Path, action="append", default=[])
     for option in (
         "qualification",
-        "maps",
-        "assessments",
         "label",
         "solution",
         "sg-reference",
         "prior",
         "anchors",
         "timecode",
-        "head-rows",
         "calibration",
         "final",
     ):
         p.add_argument("--" + option, type=Path)
+    p.add_argument("--maps", type=Path, help="reviewed map directory overriding automatic stage 10")
+    p.add_argument("--assessments", type=Path, help="explicit v2 assessment bundle instead of automatic stage 10")
+    p.add_argument("--head-rows", type=Path, help="reviewed row override before automatic selection")
     p.add_argument("--development-root", type=Path)
     p.add_argument("--irig-diagnostics", action="store_true", help="write original-track correction and reference WAVs")
     p.add_argument("--through", choices=["flutter", "timing"], help="stop after stage 05b or verified timing")
     p.add_argument("--backend", choices=("reference", "numba"), default="reference")
     p.add_argument("--workers", type=int, choices=range(1, 17), default=1,
-                   help="local CPU slots for 03, 04, 05 and 05b")
+                   help="local CPU slots for 03, 04, 05, 05b, IRIG rows, IRIG 07b, identification (max 2 model calls) and 08")
+    p.add_argument("--genus-workers", type=int, choices=range(1, 7), metavar="1-6",
+                   help="additional Genus CPU slots for mission restoration and delivery")
+    p.add_argument("--execute", action="store_true", help="run the mission queue (default prints candidates)")
+    p.add_argument("--jobs", type=int, choices=(1,2), default=1, help="concurrent mission restorations")
+    p.add_argument("--select-companion",action="store_true",help="allow validated companion selections after qualification")
     args = p.parse_args()
+    if args.genus_workers and args.stage not in ("mission","irig-scan","denoise","crosstalk","flutter","irig-rows","retime","deliver"):
+        p.error("Use --genus-workers with mission or a supported restoration stage")
+    genus_jobs.slots = args.genus_workers or 0
     if args.through and args.stage not in ("run", "resume"):
         p.error("--through is for run or resume")
     if args.workers > 1:
@@ -1180,6 +1462,19 @@ def main():
     try:
         from flutter_plan_store import planning_lock
 
+        if args.stage == "mission":
+            if (not args.tape_id or args.zip or args.tape or args.work or args.final or args.local_only
+                    or args.archive_root or args.metadata_root != ROOT or args.head_rows):
+                p.error("mission requires a mission number and standard locations")
+            import mission_queue
+            return mission_queue.run(args)
+        if args.stage == "master-catalog":
+            if (args.tape_id or args.tape or args.zip or args.work or args.final or args.local_only
+                    or args.archive_root or args.metadata_root != ROOT):
+                p.error("master-catalog uses the standard mission records and archive without a tape ID")
+            import master_catalog
+
+            return master_catalog.publish()
         # One local owner per working tape. Parallel tapes have independent locks.
         key = resolve_tape(args)
         from processing_files import preflight
