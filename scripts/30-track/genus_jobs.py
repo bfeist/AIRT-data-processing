@@ -190,6 +190,31 @@ def irig_probe(parent, row):
         return json.loads((result / "irig.json").read_bytes())
 
 
+def irig_prefix(parent, row, seconds):
+    """Send only the first samples of an original WAV. Keep its exact PCM representation."""
+    import soundfile as sf
+
+    with tempfile.TemporaryDirectory(dir=parent) as tmp:
+        excerpt = Path(tmp) / "prefix.wav"
+        with sf.SoundFile(row["path"]) as source:
+            if source.channels != 1 or source.samplerate != row["sample_rate"]:
+                raise ValueError("Changed original IRIG input")
+            dtype = {"PCM_16": "int16", "PCM_24": "int32", "PCM_32": "int32",
+                     "FLOAT": "float32", "DOUBLE": "float64"}[source.subtype]
+            frames = int(seconds * source.samplerate)
+            with sf.SoundFile(excerpt, "w", source.samplerate, 1, subtype=source.subtype) as out:
+                while frames:
+                    block = source.read(min(frames, 1 << 18), dtype=dtype)
+                    if not len(block):
+                        raise ValueError("Incomplete original IRIG excerpt")
+                    out.write(block)
+                    frames -= len(block)
+        record = irig_probe(parent, dict(row, path=str(excerpt)))
+        if record["sha256"] != sha(excerpt):
+            raise ValueError("Changed Genus IRIG excerpt")
+        return record
+
+
 def retime_stream(source, output, *arrays, progress):
     from tape_metadata import read
 

@@ -36,7 +36,7 @@ Repeat the execution command after a restart. The worker limits may change. A co
 | Work | Eligibility and resource use |
 | --- | --- |
 | 01 ingest | One source extraction and disk slot. Reuse a registered ingest. Validate the ZIP when adopting an existing unregistered directory. |
-| Original IRIG | One local decoder. After the first three probes Genus may decode ahead. Consume in the existing priority and neighbor order. Reuse accepted checksums and strict frames. |
+| Original IRIG | Reuse current full surveys. Screen the first 30 minutes starting with CH30. After three misses Genus can check lossless excerpts in parallel. Fully verify promising tracks. Search entire recordings for late code only after opening checks fail. Preserve partial-clock neighbor checks. |
 | 02 registration | One local worker. Preserve acquisition times and use measured offsets for subsequent stages. |
 | 03 and 04 | Local and Genus pools share channel work. Complete all denoised donors before repeat scans. Local processing permits also cover validation, subtraction and local fallback. |
 | 05 census | After alignment on a tape lacking usable IRIG. The independent Genus lock allows overlap with 03 and 04. Validate transferred blocks before planning. Local 05 can perform the survey when Genus is unavailable. |

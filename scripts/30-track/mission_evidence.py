@@ -111,7 +111,7 @@ def survey(tape, inventory, state=None):
         ])
 
     try:
-        results = one_tape.scan_irig(tape, None, items, decoder=saved)
+        results = one_tape.scan_irig(tape, None, items, decoder=saved, available=paths, replay=True)
     except Pending:
         evidence["survey"] = "unknown"
     else:

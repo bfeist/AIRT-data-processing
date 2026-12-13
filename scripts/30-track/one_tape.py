@@ -659,7 +659,7 @@ def transcribe(tape, work, job_status=None):
 
 
 def irig_order(items):
-    priority = {ch: rank for rank, ch in enumerate((1, 2, 3, 30, 29, 28))}
+    priority = {ch: rank for rank, ch in enumerate((30, 1, 2, 3, 29, 28))}
     return sorted(items, key=lambda row: (priority.get(row["channel"], 6), row["channel"]))
 
 
@@ -711,34 +711,38 @@ def original_irig(tape, work, aligned, status):
              for r in aligned["channels"]]
     paths = {}
     probes = {}
-    ordered = irig_order(items)
+    version = digest(Path(nara_irig.__file__))
 
-    def decode(row, _name, _root):
-        ch = row["channel"]
+    def locations(ch):
         saved = folder / f"CH{ch:02}.json"
         old = legacy / saved.name
         path = old if old.is_file() else saved
-        wav = Path(row["path"])
-        sha = digest(wav)
-        version = digest(Path(nara_irig.__file__))
         if path.exists() and read(path).get("decoder_sha256", version) != version:
             saved = folder / version / saved.name
             old = legacy / version / saved.name
             path = old if old.is_file() else saved
+        return saved, path
+
+    files = {r["channel"]: locations(r["channel"]) for r in items}
+    available = {ch: path for ch, (_, path) in files.items() if path.is_file()}
+
+    def prefetch(pending):
+        # Only the last-resort pass may send entire untested WAVs to Genus.
+        if pool and not probes:
+            for candidate in pending[:genus_jobs.slots]:
+                n = candidate["channel"]
+                probes[n] = pool.submit(genus_jobs.irig_probe, tape.processing, candidate)
+
+    def decode(row, _name, _root):
+        ch = row["channel"]
+        saved, path = files[ch]
+        wav = Path(row["path"])
+        sha = digest(wav)
         if not path.exists() and ch in probes:
             rec = probes.pop(ch).result()
             if status:
                 status.publish(hosts=host_counts(status,1,len(probes),1+len(probes)))
         elif not path.exists():
-            # Try the priority channels serially. After three misses, overlap a
-            # bounded batch with local decoding. Only consume results in order.
-            if pool and len(paths) >= 3 and not probes:
-                index = ordered.index(row) + 1
-                for candidate in ordered[index:index+genus_jobs.slots]:
-                    n = candidate["channel"]
-                    name = f"CH{n:02}.json"
-                    if not (folder/name).exists() and not (legacy/name).exists():
-                        probes[n] = pool.submit(genus_jobs.irig_probe,tape.processing,candidate)
             if status and probes:
                 status.publish(hosts=host_counts(status,1,len(probes),1+len(probes)))
             frames, duration = nara_irig.decode_stream(wav, None, row["sample_rate"])
@@ -756,8 +760,8 @@ def original_irig(tape, work, aligned, status):
             raise ValueError(f"Stale original IRIG survey {path}")
         if not saved.exists():
             with tape.update():
-                put(saved, path.read_bytes() if path == old else encoded(rec))
-        elif path == old and digest(saved) != digest(old):
+                put(saved, path.read_bytes() if path != saved else encoded(rec))
+        elif path != saved and digest(saved) != digest(path):
             raise ValueError(f"Working survey differs from permanent evidence {saved}")
         paths[ch] = saved
         print(f"CH{ch:02} original IRIG {rec['strict']} strict", flush=True)
@@ -765,7 +769,8 @@ def original_irig(tape, work, aligned, status):
 
     from concurrent.futures import ThreadPoolExecutor
     with (ThreadPoolExecutor(genus_jobs.slots) if genus_jobs.slots else nullcontext()) as pool:
-        results = scan_irig(tape, work, items, status, decode)
+        results = scan_irig(tape, work, items, status, decode, available=available,
+                            pool=pool, prefetch=prefetch)
     return select_survey(results, paths)
 
 
@@ -786,31 +791,125 @@ def select_survey(results, paths):
     return None
 
 
-def scan_irig(tape, work, items, status=None, decoder=None):
-    # Decode serially so a hit never launches unrelated channels.
-    if status:
-        status.stage("01 IRIG originals" if decoder else "07i IRIG")
+IRIG_PREVIEW_S = 30 * 60
+
+
+def irig_preview(tape, row, original, remote=False):
+    """A provisional lead only. Never publish a prefix as an original or corrected decode."""
+    import irig_timing as irig
+    import nara_irig
+
+    ch = row["channel"]
+    wav = Path(row["path"] if original else row["wav"])
+    rate = row["sample_rate"] if original else irig.SAMPLE_RATE
+    version = digest(Path(nara_irig.__file__))
+    key = dict(channel=ch, decoder=version, duration_s=IRIG_PREVIEW_S, rate=rate,
+               review=row.get("review_sha256"), source=irig.wav_identity(wav))
+    cache = (tape.processing / "irig-previews" / tape.name /
+             ("original" if original else "rendered") / f"CH{ch:02}.json")
+    if cache.is_file():
+        cached = read(cache)
+        if cached["key"] == key:
+            return cached["strict"]
+
+    if remote:
+        rec = genus_jobs.irig_prefix(tape.processing, row, IRIG_PREVIEW_S)
+        if (rec["channel"] != ch or rec["decoder_sha256"] != version
+                or rec["strict"] != len(rec["frames"]) or any(not f["strict"] for f in rec["frames"])):
+            raise ValueError(f"Invalid Genus IRIG preview for {wav}")
+        strict, duration = rec["strict"], rec["decoded_s"]
+    else:
+        frames, duration = nara_irig.decode_stream(wav, None, rate, duration_s=IRIG_PREVIEW_S)
+        strict = sum(1 for f in frames if f.strict)
+    if abs(duration - IRIG_PREVIEW_S) > .001 or key["source"] != irig.wav_identity(wav):
+        raise ValueError(f"Incomplete or changed IRIG preview for {wav}")
+    data = json.dumps(dict(key=key, strict=strict), allow_nan=False) + "\n"
+    put(cache, data.encode(), replace=True)
+    return strict
+
+
+def scan_irig(tape, work, items, status=None, decoder=None, *, available=None, replay=False,
+              pool=None, prefetch=None):
+    """Screen first, confirm leads in full and defer blind full scans until all short checks miss."""
+    import irig_timing as irig
+
+    original = decoder is not None
+    root = tape.processing / "retiming/irig"
+    label = "01 IRIG originals" if original else "07i IRIG"
     start = min(r["origin_s"] for r in items)
     end = max(r["origin_s"] + r["duration_s"] for r in items)
     pending = irig_order(items)
-    checked = {}
+    if not original:
+        available = {r["channel"]: path for r in pending
+                     if irig.decode_current(path := irig.decode_path(tape.name, r["channel"], root), r)}
+    # Reuse full evidence from older search orders, especially a selected waveform edition.
+    available = available or {}
+    plan = tape.path / "flutter/plan.json"
+    selected = read(plan).get("irig_survey_sha256") if original and plan.is_file() else None
+    bound = {ch for ch, path in available.items() if selected and digest(path) == selected}
+    pending.sort(key=lambda r: (r["channel"] not in bound, r["channel"] not in available))
+    checked, remote = {}, {}
+    deferred = []
     found = None
-    while pending:
-        row = pending.pop(0)
-        ch = row["channel"]
-        if status:
-            status.progress(len(checked), len(checked) + 1 + len(pending), f"CH{ch:02}")
-        rec = (decoder or _decode)(row, tape.name, tape.processing / "retiming/irig")
-        result = irig_coverage(rec, start, end)
-        checked[ch] = result
-        if result == "continuous":
+
+    def needs_preview(row):
+        return (not replay and row["channel"] not in available
+                and row["duration_s"] > IRIG_PREVIEW_S)
+
+    for fallback in (False, True):
+        if fallback:
+            pending = deferred
+        if not pending:
             break
-        if found is None and result in ("partial", "gap", "uncovered", "discontinuous"):
-            found = ch
-            pending = sorted((r for r in pending if abs(r["channel"] - ch) <= 2),
-                             key=lambda r: abs(r["channel"] - ch))
-    if status:
-        status.progress(len(checked), len(checked), "search complete")
+        phase = "full fallback" if fallback else "first 30 min"
+        if status:
+            status.stage(f"{label} · {phase}")
+        count = 0
+        while pending:
+            row = pending.pop(0)
+            ch = row["channel"]
+            if not fallback and needs_preview(row):
+                # Try CH30 first. After three misses use only bounded PCM excerpts
+                # for speculative work, and consume results in the same priority order.
+                if pool and count >= 3 and not remote:
+                    candidates = [r for r in pending if needs_preview(r)]
+                    for other in candidates[:genus_jobs.slots]:
+                        remote[other["channel"]] = pool.submit(irig_preview, tape, other, True, True)
+                if status:
+                    status.progress(count, count + 1 + len(pending), f"CH{ch:02} first 30 min")
+                    if pool:
+                        status.publish(hosts=host_counts(status, 1, len(remote), len(remote) + 1))
+                strict = remote.pop(ch).result() if ch in remote else irig_preview(tape, row, original)
+                print(f"CH{ch:02} first 30 min IRIG {strict} strict", flush=True)
+                if strict < irig.MIN_STRICT:
+                    deferred.append(row)
+                    count += 1
+                    continue
+            if fallback and prefetch:
+                prefetch(pending)
+            if status:
+                activity = "reuse" if ch in available else "full fallback" if fallback else "verify full"
+                status.progress(count, count + 1 + len(pending), f"CH{ch:02} {activity}")
+            rec = (decoder or _decode)(row, tape.name, root)
+            result = irig_coverage(rec, start, end)
+            checked[ch] = result
+            count += 1
+            if result == "continuous":
+                break
+            if found is None and result in ("partial", "gap", "uncovered", "discontinuous"):
+                found = ch
+
+                def neighbors(rows):
+                    return sorted((r for r in rows if abs(r["channel"] - ch) <= 2),
+                                  key=lambda r: abs(r["channel"] - ch))
+
+                pending = neighbors(pending)
+                if not fallback:
+                    deferred = neighbors(deferred)
+        if status:
+            status.progress(count, count, "search complete" if fallback or not deferred else "preview complete")
+        if "continuous" in checked.values():
+            break
     return checked
 
 

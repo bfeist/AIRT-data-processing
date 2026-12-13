@@ -501,22 +501,23 @@ def test_irig_priority_and_coverage():
     for start in (1, 2):
         channels = [{"channel": d} for d in range(30, start - 1, -1)]
         assert [r["channel"] for r in irig_order(channels)] == [
-            *range(start, 4), 30, 29, 28, *range(4, 28)
+            30, *range(start, 4), 29, 28, *range(4, 28)
         ]
 
 
 @pytest.mark.parametrize("hit,coverage,expected", [
-    (1, "continuous", [1]),
-    (30, "partial", [1, 2, 3, 30, 29, 28]),
-    (3, "partial", [1, 2, 3, 4, 5]),
-    (None, "absent", [1, 2, 3, 30, 29, 28, *range(4, 28)]),
+    (30, "continuous", [30]),
+    (1, "continuous", [30, 1]),
+    (30, "partial", [30, 29, 28]),
+    (3, "partial", [30, 1, 2, 3, 4, 5]),
+    (None, "absent", [30, 1, 2, 3, 29, 28, *range(4, 28)]),
 ])
 def test_adaptive_irig(monkeypatch, tmp_path, hit, coverage, expected):
     import one_tape
 
     monkeypatch.setattr(one_tape, "_decode", lambda row, *args: row["channel"])
     monkeypatch.setattr(one_tape, "irig_coverage", lambda ch, *args: coverage if ch == hit else "absent")
-    items = [dict(channel=i, origin_s=0, duration_s=8000) for i in range(1, 31)]
+    items = [dict(channel=i, origin_s=0, duration_s=800) for i in range(1, 31)]
     assert list(one_tape.scan_irig(Tape(tmp_path, "A7_T121"), tmp_path, items)) == expected
 
 
