@@ -1,0 +1,1795 @@
+recording	start_s	end_s	text	flags
+Rendezvous1	0.620125	3.380875	Apollo 7 Houston, how close are you now?	aligned
+Rendezvous1	4.601250	7.402063	We close to about 70 feet.	aligned
+Rendezvous1	7.502063	10.382875	It's bubbling rather wildly, so we should not stay away from it.	aligned
+Rendezvous1	11.063125	11.883313	Roger, I understand.	aligned
+Rendezvous1	12.843625	13.903937	Great to copy, Jack, though.	aligned
+Rendezvous1	15.164250	16.564688	Okay, separation pass.	aligned
+Rendezvous1	17.825000	22.006250	030, 20, all balls.	aligned
+Rendezvous1	23.786750	25.087125	Down 82, NA.	aligned
+Rendezvous1	26.367500	27.547812	1618.	aligned
+Rendezvous1	28.668750	29.830500	1618.	aligned
+Rendezvous1	29.970750	37.722875	plus one two two one zero zero zero two zero three zero eight four seven	aligned
+Rendezvous1	38.644188	40.225563	Noun 48 NA.	aligned
+Rendezvous1	41.446625	43.308250	0 plus 05.	aligned
+Rendezvous1	45.109812	46.611125	Sexton Star angle NA.	aligned
+Rendezvous1	47.271750	48.332687	Noun 34 NA.	aligned
+Rendezvous1	48.592875	50.154250	Noun 43 NA.	aligned
+Rendezvous1	51.315250	54.458062	359er, 310.	aligned
+Rendezvous1	55.438875	56.660000	0.000.	aligned
+Rendezvous1	57.861000	61.023812	For remarks, this will be a positive grade burn.	aligned
+Rendezvous1	61.624313	65.808000	BEF heads down using minus X thrusters.	aligned
+Rendezvous1	67.028937	69.510813	burn will take place in front of the booster.	aligned
+Rendezvous1	80.059750	84.683250	The small panel on the opposite side of one large sphere sticking out by the engine	aligned
+Rendezvous1	85.303750	87.685500	does not have a flashing light. The other three are working fine.	aligned
+Rendezvous1	88.786375	89.326750	Raj Kaveh.	aligned
+Rendezvous1	90.147375	93.025125	With the minutes on the Get I, I missed the minutes.	aligned;word_spans_vad_gap
+Rendezvous1	93.545500	95.807187	Okay, minutes on Get I 2-0.	aligned
+Rendezvous2	0.780625	4.323625	One minute, ten seconds and counting. We still are go at this time.	aligned
+Rendezvous2	9.027500	13.251062	Coming up on one minute, mark T minus 60 seconds and counting.	aligned
+Rendezvous2	13.311125	16.053375	We are go for Apollo 7 at this time.	aligned
+Rendezvous2	21.135750	28.001500	T minus 50 seconds, the vehicle now pressurized and the vehicle is go as is the spacecraft at this time.	aligned
+Rendezvous2	28.682063	30.303375	Coming up on the 40 second mark.	aligned
+Rendezvous2	31.164062	38.688875	T-40 seconds and counting. T-40. All reports look good from here in the blockhouse at this time.	aligned
+Rendezvous2	39.209187	42.751500	All aspects of the mission go. T-30 seconds and counting.	aligned
+Rendezvous2	43.732125	48.094875	We'll get ignition of those eight engines in the first stage at the three-second mark in the countdown.	aligned
+Rendezvous2	48.515125	49.315625	Now, T-minus...	aligned
+Rendezvous2	50.176125	55.378437	21 seconds in counting. We have completed our power transfer. The Saturn 1B launch vehicle,	aligned
+Rendezvous2	55.718625	61.221063	which now weighs 1.3 million pounds, is ready to go. Coming up on the 10 second mark.	aligned
+Rendezvous2	61.681250	75.411187	10, 9, 8, 7, 6, 5, 4, 3, 2. We have ignition. Commit liftoff. We have liftoff.	aligned
+Rendezvous2	80.044313	82.446500	This is launch control. We have cleared the tower.	aligned
+Rendezvous2	82.806813	83.927813	Roger, tower clear.	aligned
+Rendezvous2	85.329063	88.091562	12 seconds out and the roll program has commenced.	aligned
+Rendezvous2	96.631125	112.842875	24 seconds out and Shirar reports the pitch program has commenced.	aligned;word_spans_vad_gap
+Rendezvous2	112.882937	115.265062	40 seconds, the roll program is complete.	aligned
+Rendezvous2	115.705500	130.159812	55 seconds, the cabin is relieving.	aligned;word_spans_vad_gap
+Rendezvous2	130.259875	131.861312	Shirar reported a little noise.	aligned
+Rendezvous2	133.378312	133.738625	One minute.	aligned
+Rendezvous2	152.128062	153.869188	One minute, 20 seconds into the flight.	aligned
+Rendezvous2	153.969250	156.110625	All systems go on the ground and in the air.	aligned
+Rendezvous2	167.179875	168.620750	One minute, 40 seconds.	aligned
+Rendezvous2	172.603312	177.446438	Flight Director asks the Flight Dynamics Officer if he likes it and he says, yes, sir, looks good.	aligned
+Rendezvous2	190.767063	192.948438	Coming up on two minutes, mark two minutes.	aligned
+Rendezvous2	194.497062	195.617750	We're having a status check.	aligned
+Rendezvous2	195.737812	198.319500	Apollo 7 has been given a go for staging.	aligned
+Retro1	0.340438	2.062500	Thanks for the long hours of support, Jack.	aligned
+Retro1	2.663250	4.325250	Okay, it's been real fine, Walt.	aligned
+Retro1	4.505500	6.948437	Just a final update on the weather and the recovery area.	aligned
+Retro1	6.988500	12.274938	2000 broken, winds 270 at 20, wave height is 3 feet.	aligned
+Retro1	17.464188	26.228125	Nine, eight, seven, six, five, four, three, two, one, mark.	aligned
+Retro1	26.308125	26.908438	T-minus.	aligned
+Retro1	26.928438	27.748812	Right with you, babe.	aligned
+Retro1	29.209437	30.249938	FDA ICPL-55.	aligned
+Retro1	30.329937	31.450437	55.	aligned
+Retro1	31.510500	33.371313	Televichos A and B, normal.	aligned
+Retro1	33.411313	33.671438	A normal.	aligned
+Retro1	35.692375	35.992500	B normal.	aligned
+Retro1	36.012500	36.232625	B normal.	aligned
+Retro1	37.573125	39.754000	The controller is armed.	aligned;word_spans_vad_gap
+Retro1	42.150937	42.311000	Armed.	aligned
+Retro1	43.011313	43.611625	Number one armed.	aligned
+Retro1	44.872437	47.395562	Okay, standing by, rep telemetry command reset.	aligned
+Retro1	49.389625	58.749000	I'll get that at 45 seconds.	aligned;word_spans_vad_gap
+Retro1	58.789000	59.309688	60 seconds.	aligned
+Retro1	60.310688	62.793813	Mark, one minute from the deorbit burn.	aligned
+Retro1	64.856188	72.401813	Within two minutes after that deorbit burn, the spacecraft and the service module should	aligned
+Retro1	72.521875	73.042250	separate.	aligned
+Retro1	73.842875	80.027438	The spacecraft will be in a pitch-down 48-degree attitude at the time of the deorbit burn,	aligned
+Retro1	80.227563	84.550750	about a 300-foot-per-second burn, 10 seconds duration.	aligned
+Retro1	87.655375	89.356625	DMS, Delta Vianado.	aligned
+Retro1	90.057125	90.617563	Delta Vianado.	aligned
+Retro1	90.697625	91.794375	Flight recorder on.	aligned;word_spans_vad_gap
+Retro1	92.354750	93.015250	Recorder's on.	aligned
+Retro1	94.296188	95.036625	Fipers are counting.	aligned
+Retro1	95.456875	96.617563	Fortin alleys at 15 seconds.	aligned
+Retro1	96.657562	96.837688	Roger.	aligned
+Retro1	96.997750	98.398625	15 seconds.	aligned
+Retro1	98.758813	99.039000	Archer.	aligned
+Retro1	100.039563	100.239688	10.	aligned
+Retro1	100.479875	101.180250	Donovies counting.	aligned
+Retro1	102.741187	103.121437	10.	aligned
+Retro1	103.741812	104.162063	9.	aligned
+Retro1	104.782375	104.942500	8.	aligned
+Retro1	105.542875	105.903063	7.	aligned
+Retro1	106.463375	106.723562	6.	aligned
+Retro1	107.624125	108.104375	5.	aligned
+Retro1	108.504625	108.784813	4.	aligned
+Retro1	109.544875	109.865062	3.	aligned
+Retro1	110.565438	110.825625	2.	aligned
+Retro1	111.706125	111.846250	1.	aligned
+Retro1	113.507188	114.147625	Retrofire.	aligned
+Retro1	116.368938	118.290063	Sure I says we're burning right on the mark.	aligned
+Retro1	122.312062	126.673250	We show that indication here on the ground with four good ball valves cut off.	aligned
+Retro1	127.113375	131.918062	They emphasize the point while they edit very good.	aligned;word_spans_vad_gap
+Retro1	132.598250	144.480375	In 259 hours and 39 minutes, already we are 35 seconds counting up now from the retrofire point.	aligned;word_spans_vad_gap
+Retro1	145.940750	147.321188	35 seconds from it.	aligned
+Retro1	148.517437	149.537750	Call program 61.	aligned
+Retro1	164.490000	166.070437	I call the radiator pole, Wally.	aligned
+Retro1	167.150750	168.271062	High pick handle, okay.	aligned
+Retro1	169.191313	170.127500	Central, Dave.	aligned;word_spans_vad_gap
+Retro1	171.067750	171.347875	Okay.	aligned
+Retro1	176.388313	177.909750	7 Houston, we're back with you.	aligned
+Retro1	179.098563	181.460750	Reading a five square jack, everything came out hunky dory.	aligned
+Retro1	182.241500	183.782875	Okay, we lost you there for about two minutes.	aligned
+Retro1	186.528063	187.749188	Standing by for a post burn update.	aligned
+Retro1	188.409812	188.670063	Okay.	aligned
+Retro1	189.410750	192.293375	Got a main bus A and main bus B under voltage at SEP.	aligned
+Retro1	192.793875	195.276125	And we've got all three batteries on, nothing more we could do.	aligned
+Retro1	195.336187	196.657437	We're reading 25.2 volts.	aligned
+Retro1	198.194187	198.674625	Copy that.	aligned
+Retro1	201.984375	205.027187	Confirm separation, that last communication from Cunningham.	aligned
+Retro1	206.048062	212.470875	We don't have a time on it, but it is confirmed the service module and the command module have separated.	aligned
+Retro1	215.687125	219.768937	Seven will have the post-burn pad for you in about two minutes.	aligned
+Retro1	221.889375	223.089875	Everything's working beautifully, Jack.	aligned
+Retro1	223.710187	225.911125	All right, you're looking good. You're coming right down the line.	aligned
+Retro1	225.951125	228.152125	If we slap in the face, then we separate.	aligned
+Retro1	228.812437	229.172562	All right.	aligned
+Retro1	233.876937	234.877375	Follow. Seven, Houston?	aligned
+Retro1	235.857812	236.398000	Ready to copy.	aligned
+Retro1	236.918250	239.839562	Roger. Go with the pre-burn pad. You were that close.	aligned
+Retro1	240.199688	240.499812	Thank you.	aligned
+Retro1	241.140625	241.721937	How about that?	aligned
+Retro1	244.311937	246.496938	You're looking real good, Wally, coming right down the line.	aligned
+Retro1	246.757500	253.182500	It's driving that thing, A, and she's really nice control system.	aligned;word_spans_vad_gap
+Retro1	254.592375	255.674875	Roger, copy that.	aligned
+Splash1	0.280187	6.864875	Now the carrier says they haven't had a report for a minute or so now, but apparently they got very steady reports.	aligned
+Splash1	8.586063	11.207937	2,000 feet altitude, 2,000 feet.	aligned
+Splash1	16.771875	21.735375	Now from the Essex we're told that the crew has been reading our calls from here loud and clear.	aligned
+Splash1	21.855500	24.417313	We have not heard from them however the Essex has.	aligned
+Splash1	29.941875	32.223500	Last voice contact was at 300 feet.	aligned
+Splash1	35.476125	39.820937	We got no visual sightings, several electronic sightings coming in.	aligned
+Splash1	44.325875	47.981375	We're just standing by and waiting like everyone else.	aligned
+Splash1	49.563125	57.506437	Work from the Essex at Recovery 2.	aligned;word_spans_vad_gap
+Splash1	63.364063	68.745750	recovery two and recovery three the helicopters are reporting intermittent	aligned
+Splash1	68.845812	72.807063	signals they're trying to plot a bearing right now they think they have	aligned
+Splash1	72.907125	76.452000	something in sight they think they're reading something on	aligned
+Splash1	76.532062	89.113812	their scopes standby two is proceeding on a bearing	aligned
+Splash1	89.213813	94.907000	which they think is the spacecraft we have no range estimate	aligned
+Splash1	101.463375	102.563688	charles houston now	aligned
+Splash1	104.080125	107.723250	recovery one has established electronic communication	aligned
+Splash1	109.324562	110.545625	with apollo seven	aligned
+Splash1	111.886750	115.144625	we have uh... a report from the ethics	aligned;word_spans_vad_gap
+Splash1	115.565000	119.848625	that the spacecraft was in what's called stable one in nasa talk	aligned
+Splash1	120.268938	121.750250	that means they were heads down	aligned
+Splash1	122.450812	124.412500	they were submerged there with their uh...	aligned
+Splash1	124.993000	128.395875	their blunt bottom side up toward the air which probably precluded	aligned
+Splash1	129.156500	132.899687	a lot of transmission however they have inflated apparently inflated their	aligned
+Splash1	133.460250	142.428750	writing bags or their flotation bags. They are now apex up and they are establishing electronic	aligned
+Splash1	142.548937	150.927500	contact. Recovery One has positive contact and now we've got that picture.	aligned
+Stage1	0.620125	3.380875	Apollo 7 Houston, how close are you now?	aligned
+Stage1	4.601250	7.402063	We close to about 70 feet.	aligned
+Stage1	7.502063	10.382875	It's bubbling rather wildly, so we should not stay away from it.	aligned
+Stage1	11.063125	11.883313	Roger, I understand.	aligned
+Stage1	12.843625	13.903937	Great to copy, Jack, though.	aligned
+Stage1	15.164250	16.564688	Okay, separation pass.	aligned
+Stage1	17.825000	22.006250	030, 20, all balls.	aligned
+Stage1	23.786750	25.087125	Down 82, NA.	aligned
+Stage1	26.367500	27.547812	1618.	aligned
+Stage1	28.668750	29.830500	1618.	aligned
+Stage1	29.970750	37.722875	plus one two two one zero zero zero two zero three zero eight four seven	aligned
+Stage1	38.644188	40.225563	Noun 48 NA.	aligned
+Stage1	41.446625	43.308250	0 plus 05.	aligned
+Stage1	45.109812	46.611125	Sexton Star angle NA.	aligned
+Stage1	47.271750	48.332687	Noun 34 NA.	aligned
+Stage1	48.592875	50.154250	Noun 43 NA.	aligned
+Stage1	51.315250	54.458062	359er, 310.	aligned
+Stage1	55.438875	56.660000	0.000.	aligned
+Stage1	57.861000	61.023812	For remarks, this will be a positive grade burn.	aligned
+Stage1	61.624313	65.808000	BEF heads down using minus X thrusters.	aligned
+Stage1	67.028937	69.510813	burn will take place in front of the booster.	aligned
+Stage1	80.059750	84.683250	The small panel on the opposite side of one large sphere sticking out by the engine	aligned
+Stage1	85.303750	87.685500	does not have a flashing light. The other three are working fine.	aligned
+Stage1	88.786375	89.326750	Raj Kaveh.	aligned
+Stage1	90.147375	93.025125	With the minutes on the Get I, I missed the minutes.	aligned;word_spans_vad_gap
+Stage1	93.545500	95.807187	Okay, minutes on Get I 2-0.	aligned
+Stage2	0.628563	3.372375	Apollo 7 Houston, how close are you now?	aligned
+Stage2	4.574063	7.558187	We close to about, oh, about 70 feet.	aligned
+Stage2	7.658313	10.402125	It's totally rather wildly, so it's not stay away from us.	aligned
+Stage2	10.922812	11.924188	Roger, I understand.	aligned
+Stage2	12.865500	13.846875	Ready to copy, Jacko.	aligned
+Stage2	15.188750	16.570625	Okay, separation, Pat.	aligned
+Stage2	17.792250	22.017000	03020 all balls	aligned
+Stage2	23.758937	25.080375	down 82 NA	aligned
+Stage2	26.361812	27.543125	1618	aligned
+Stage2	28.504250	30.566500	plus 1221	aligned
+Stage2	31.968062	34.069250	000020	aligned
+Stage2	35.350000	37.711438	30847	aligned
+Stage2	38.631937	40.232875	noun 48 NA	aligned
+Stage2	41.433625	43.294688	0 plus 05	aligned
+Stage2	45.095750	46.616625	sextant star angle NA	aligned
+Stage2	47.257000	50.158687	noun 34 NA noun 43 NA	aligned
+Stage2	51.319375	52.560125	359er	aligned
+Stage2	53.240500	54.421188	310	aligned
+Stage2	55.421813	56.622500	000	aligned
+Stage2	57.863250	58.483562	for remarks	aligned
+Stage2	59.464188	65.908687	This will be a positrate burn, BEF, heads down using minus X thrusters.	aligned
+Stage2	67.009438	69.511188	Burn will take place in front of the booster.	aligned
+Stage2	75.896125	84.680188	The small panel on the opposite side of one large sphere sticking out by the engine	aligned
+Stage2	85.300625	87.682312	does not have a flashing light. The other three are working fine.	aligned
+Stage2	88.775063	89.275375	Raj Kavi.	aligned
+Stage2	89.555562	93.013250	It's on the Get Eye. I missed the minutes.	aligned
+Stage2	93.673687	95.795187	Okay, minutes on Get Eye 2-0.	aligned
+TV1	0.260062	3.121062	Hey, we got you. I can see Isley talking there.	aligned
+TV1	5.021687	6.542250	Hey, Don, turn your head to the right.	aligned
+TV1	7.602563	8.222812	There you go.	aligned
+TV1	11.023750	13.284500	Hey, you're picking up... I can read it now. Just a minute.	aligned
+TV1	13.324500	19.586625	It says, from that lovely Apollo something. You guys should write...	aligned
+TV1	21.231125	22.931687	High atop something.	aligned
+TV1	24.584125	34.354500	Looks good. I can see Wally Hamlet now. Don has a smile on his face and there's Walt.	aligned;word_spans_vad_gap
+TV1	34.394500	40.087812	The definition is pretty good down here. I can see the center hatch.	aligned;word_spans_vad_gap
+TV1	40.147813	42.108500	Actually, I'm amazed. It looks real good.	aligned
+TV1	44.988813	47.309625	Hey, Don, how about saying something since you're a pan?	aligned
+TV1	47.489688	48.390000	Say again?	aligned
+TV1	48.890188	51.010875	Hey, I can read you. You can see you loud and clear.	aligned
+TV1	51.671125	56.051687	Looks good. I'm amazed.	aligned;word_spans_vad_gap
+TV1	61.324250	65.066438	I'll lean back a little bit. You're too close to the camera. There you are.	aligned
+TV1	66.107062	68.268375	We'll have Cecil B. DeStafford down here directed.	aligned
+TV1	69.028813	72.893687	Got the shave this morning, Eisling.	aligned;word_spans_vad_gap
+TV1	72.913687	82.400937	Some of the reproductions here are real good. I can look out through Wally's rendezvous window.	aligned
+TV1	83.381500	85.782938	I can see the co-ass up there, the Arborette ball.	aligned
+TV1	89.655500	91.616687	Down the Gulf Coast.	aligned
+TV1	91.636687	92.617250	Okay, what's the next one?	aligned
+TV1	93.757937	94.598438	A little closer, Wally.	aligned
+TV1	94.618437	97.187813	It says, keep those...	aligned
+TV1	98.412250	104.674625	Cards coming. Keep those cards and letters coming in, folks. It's loud and clear.	aligned
+VOA1	1.728438	4.630125	Three minutes and counting. We're getting very close to that point.	aligned
+VOA1	5.390562	11.714187	We will... The launch operations director, Paul Donnelly, will be in charge	aligned
+VOA1	12.234500	16.777125	until the rocket ignites and lifespire at the support tower.	aligned
+VOA1	17.177375	20.659375	At that point then, the Mission Control Center in Houston, Frank Silver.	aligned
+VOA1	20.679375	21.579937	Is that right, Bob?	aligned
+VOA1	22.820625	24.221438	Correct, John.	aligned
+VOA1	24.561625	27.083125	Well, we'll go get him some briefings on this.	aligned
+VOA1	27.323250	28.624000	Mr. Donnelly himself...	aligned
+VOA1	28.624000	34.126438	This is all the final mass control coming up on the three-minute mark in the cut, several	aligned
+VOA1	34.206437	36.367438	seconds on this time.	aligned
+VOA1	36.447437	38.128188	Mark, three minutes, three minutes, and time on.	aligned
+VOA1	38.228250	40.129063	Three minus three, we're out of control.	aligned
+VOA1	40.189125	43.890750	Last and after this first time, having just completed some final steps, we'll get guidance	aligned
+VOA1	44.170875	45.391375	and navigation systems.	aligned
+VOA1	45.411375	50.233500	About two more, fifty seconds coming up shortly on the automatic sequencer.	aligned
+VOA1	51.874250	55.695937	The last and on the full advisory system is now set for this time.	aligned
+VOA1	55.916000	59.777750	to keep people holding those conflicts ready to repouse.	aligned
+VOA1	59.817750	62.759062	T minus two minutes, 45 seconds and counting.	aligned
+VOA1	62.919125	64.779938	It'll pull through automatic sequencer	aligned
+VOA1	64.880000	66.140563	as in at this time.	aligned
+VOA1	66.380625	68.301500	T minus two minutes and 30 seconds.	aligned
+VOA1	68.781688	70.162312	And I pull the tanks.	aligned
+VOA1	70.182312	72.883500	The various tanks and the two stages will start	aligned
+VOA1	72.923500	75.584688	on one vehicle are starting to pressurize.	aligned
+VOA1	75.684750	78.926187	We pressurize these tanks, leaving them all the pressurizing,	aligned
+VOA1	79.006187	81.587312	of course, to the force of the various compounds	aligned
+VOA1	81.647375	82.747875	into the engine chambers.	aligned
+VOA1	83.168063	85.969250	after the proper ignition.	aligned
+VOA1	86.029313	88.350313	This one, B, first, a fuel tank is proper.	aligned
+VOA1	88.430375	92.212000	Now, the second stage liquidation, in fact,	aligned
+VOA1	92.332063	93.772688	pressurizing after 10.	aligned
+VOA1	93.972813	95.653563	Now, coming up in the two-minute mark,	aligned
+VOA1	95.713562	97.914563	two minutes from counting, two minus two.	aligned
+VOA1	98.174625	102.896750	I have as much reports now on the communication services.	aligned
+VOA1	102.976750	106.038125	Everybody is monitoring the various controls	aligned
+VOA1	106.318250	108.559250	and watching the various parameters	aligned
+VOA1	108.639250	110.320000	to ensure everything is hold true.	aligned
+VOA1	110.520062	114.161687	2-1 minutes, 1 minute, 43 seconds in counting.	aligned
+VOA1	114.181687	115.422250	We are still proceeding.	aligned
+VOA1	115.542312	119.464000	After not streaming by a little space pass,	aligned
+VOA1	119.584063	123.926000	as we come up on the 90-second mark when I count down.	aligned
+VOA1	124.186125	126.967313	We are 2-90 seconds in counting.	aligned
+VOA1	127.067375	127.947750	2-30.	aligned
+VOA1	128.047812	131.489313	We have conditioned the liquid oxygen in the base area	aligned
+VOA1	131.589375	133.250125	to the start of 9-30,	aligned
+VOA1	133.430187	136.491562	as all tanks in are two stages now pressurizing.	aligned
+VOA1	136.591563	137.532000	That's the work.	aligned
+VOA1	137.612063	142.556375	into the trial several minutes concerned the launch vehicle selected by the test	aligned
+VOA1	142.616437	147.420688	conductor Don Carlson one minute ten seconds in counting we still have	aligned
+VOA1	147.480750	157.069187	fuller fuller coming up on one minute one t minus 60 seconds in counting we are	aligned
+VOA1	157.149250	164.695875	going for Apollo 7 at this time king will continue to talk right until now	aligned
+VOA1	164.836000	170.980500	50 seconds of the vehicle now pressurized and the welcome is done and is the spacecraft at this time	aligned
+VOA1	171.260750	180.187250	coming up on the 40 second mark 30 seconds in time c9 40. i will report look good i'm hearing a black	aligned
+VOA1	180.867750	181.047937	house	aligned
+VOA1	182.700063	185.441625	The mission goes, C-Lanus, 30 seconds oncoming.	aligned
+VOA1	185.481625	189.644062	The footer will get ignition of those eight engines in the first stage	aligned
+VOA1	189.744125	192.145500	at the three-second mark in the countdown.	aligned
+VOA1	192.225562	194.086625	Now, C-Lanus, 20 runs, 21 seconds.	aligned
+VOA1	194.206687	196.087813	He has completed our prior transfer.	aligned
+VOA1	196.167812	198.088937	The Saturn-Lan, V launch vehicle.	aligned
+VOA1	198.289062	201.791125	Now, his 1.3 million pounds is ready to go.	aligned
+VOA1	201.971188	204.592750	Coming up on the 10-second mark.	aligned
+VOA1	204.692750	209.815750	10, 9, 8, 7, 6, 5, 4...	aligned
+VOA1	210.276000	213.198125	Three, two, there's a flash.	aligned
+VOA1	213.718500	214.999375	There's a flame to lift.	aligned
+VOA1	215.319625	216.040125	Lift up.	aligned
+VOA1	216.260312	217.601250	We have lift up.	aligned
+VOA1	217.761375	219.002250	Lift it up.	aligned
+VOA1	219.122312	221.063750	Nice to see the plug for it now.	aligned
+VOA1	221.203812	222.865000	It's beautiful up to this point.	aligned
+VOA1	222.945063	224.266000	Totally a pound of pound.	aligned
+VOA1	224.366062	225.627000	It's a ground you're tired.	aligned
+VOA1	225.687000	225.907187	Yes?	aligned
+VOA1	226.147375	229.389688	A car that opens out in the real program.	aligned
+VOA1	229.549813	231.691313	Has to do something.	aligned
+VOA1	231.791375	232.972250	That's you, Mr. Morgan.	aligned
+VOA1	233.192375	233.872875	You can hear it.	aligned
+VOA1	233.992938	237.855687	Oh, it's a beautiful launch, and it's up about two miles.	aligned;word_spans_vad_gap
+VOA1	237.935750	238.075875	Yes.	aligned
+VOA1	243.592125	285.773625	October, 30,000 feet.	aligned;word_spans_vad_gap
+VOA1	285.813688	301.927563	The plane is linked in the way.	aligned;word_spans_vad_gap
+VOA1	302.067687	304.748938	Up under the thin upper axis.	aligned;word_spans_vad_gap
+VOA1	304.829000	310.994500	He's got a one-day end, and he says we're up to south on the second stage.	aligned
+VOA1	311.094625	312.936250	Second stage continuing to burn.	aligned
+VOA1	313.196500	315.298375	And we feel a pulling away from that...	aligned
+VOA1	315.418437	320.013250	The job is okay at two minutes, 40 seconds.	aligned;word_spans_vad_gap
+VOA1	320.073312	322.535500	Second stage, liquid oxygen, liquid hydrogen.	aligned
+VOA1	322.635562	322.815750	Oh, no.	aligned
+VOA1	322.855750	357.493438	Atlantic Ocean?	aligned
+VOA1	357.573562	359.935625	No, we're in Africa now, Bill.	aligned
+VOA1	360.015688	360.175875	Yeah.	aligned
+VOA1	360.456062	361.356438	just over Mali.	aligned
+VOA1	362.336875	364.477813	And be moving across Africa and into the...	aligned
+VOA1	364.537875	368.979812	...the Indian Ocean comes first.	aligned
+VOA1	370.860625	375.442687	And we now begin to settle down to look at the business of the pipeline.	aligned
+VOA1	375.602750	381.965500	And one of the first events after leaving the Panorama is on this control,	aligned
+VOA1	382.065562	386.627563	a liquid hydrogen vent, and it should be closed very shortly.	aligned
+VOA1	387.708062	391.790375	And that was Paul Howey, 80 at Mission Control in Houston.	aligned
+VOA1	391.890438	393.691438	We'll be leaving the world in just a few moments.	aligned
+VOA1	393.911563	398.193938	The Voice of America has been bringing you live coverage of the launch of Apollo 7.	aligned
+VOA1	398.694250	404.424375	Two out, this correspondence at the manned spacecraft in Houston	aligned;word_spans_vad_gap
+VOA1	404.904625	406.685625	will bring you full reports.	aligned
+VOA1	406.945812	409.107000	And, of course, DOA will be back on the air.	aligned
+VOA1	409.187063	411.912438	It'll splash down on October 22nd.	aligned
+VOA1	412.012500	415.854625	It'll be on the air at approximately 10 hours 30, Greenwich Mean Time.	aligned
+VOA1	416.475000	417.855750	It'll splash down about...	aligned
+VOA1	418.544000	422.650000	7 a.m. Eastern Time or 11 hours Greenwich Mean Time.	aligned
+VOA1	423.230813	426.652312	My name is Smith.	aligned;word_spans_vad_gap
+VOA1	442.480813	446.366500	This program has come to you from the United States of America.	aligned
+WKZO1	1.196250	2.717125	But that will not be on this flight.	aligned
+WKZO1	2.777125	4.838312	But they'll go in the simulated docking maneuver,	aligned
+WKZO1	5.158500	8.040188	practicing whether they can get around to make that maneuver.	aligned
+WKZO1	8.560500	11.061938	Then they're going to rendezvous with the second stage,	aligned
+WKZO1	11.142000	14.103687	which meanwhile has been drifting around there behind them in orbit,	aligned
+WKZO1	15.264375	18.146062	on Sunday, around 5 o'clock Sunday afternoon.	aligned
+WKZO1	18.706375	22.348500	TV photography, that transmission we talked about	aligned
+WKZO1	22.428500	25.290187	the first time will come on Sunday morning,	aligned
+WKZO1	25.810500	28.432000	and the NASA people have promised to furnish.	aligned
+WKZO1	28.592312	34.123312	those tapes to the networks just as soon as possible and we'll perhaps have a look then	aligned
+WKZO1	34.644312	37.790563	at the Americans in orbit for the first time.	aligned
+WKZO1	39.833500	43.357500	This Saturn 1B out there has a good record.	aligned
+WKZO1	43.557688	45.740187	It's been launched four times successfully.	aligned
+WKZO1	45.880375	48.403188	All four of its flights have been successful.	aligned
+WKZO1	48.963813	51.706938	Ten Saturn 1s, the immediate predecessor to this,	aligned
+WKZO1	51.847125	53.128563	also have been launched successfully.	aligned
+WKZO1	53.188625	54.710375	There have been no failures of the Saturn,	aligned
+WKZO1	55.210938	58.815000	and so there's great hope for this mission today.	aligned
+WKZO1	60.360125	63.581125	As we said before, a million six hundred thousand pounds of thrust,	aligned
+WKZO1	63.701125	70.023000	gulping some 700 gallons of fuel every second to get that Apollo spacecraft off the pad here today.	aligned
+WKZO1	70.523188	77.585313	Apollo 7 Commander, Walter Shiraz, on his third spaceflight for his teammates Don Isley and Walter Cunningham.	aligned
+WKZO1	77.865375	84.847500	This is their first, and it might be their last, too, as David Shoemacher pointed out in talking to them.	aligned
+WKZO1	91.872062	96.274625	regret we can't bring up that film right now, David Shoemaker. The point about their last	aligned
+WKZO1	96.394688	103.758938	flight is that the space program is not funded. There isn't any money to do anything other	aligned
+WKZO1	103.839000	109.582313	than plan these flights to the moon. And since we have over 50 astronauts in training now,	aligned
+WKZO1	110.282687	115.025437	none of them are going to get a second flight in Apollo the way it looks now. Unless there	aligned
+WKZO1	115.085500	119.408000	is a new program to go on, they won't get a second chance to fly. Here's an	aligned
+WKZO1	119.428000	120.688563	announcement from Mission Control.	aligned
+WKZO1	121.108750	125.650750	Spacecraft test conductor Skip Shauvin going through a final status check with his spacecraft	aligned
+WKZO1	125.770813	128.151875	crew here at the Kennedy Space Center.	aligned
+WKZO1	128.692062	133.294125	In the blockhouse, the crew is still monitoring the performance of the Saturn 1B launch vehicle	aligned
+WKZO1	133.794312	136.535562	and all is go for the mission at this time.	aligned
+WKZO1	137.395938	140.417250	He's completing up the status report as we complete the eight minute mark.	aligned
+WKZO1	140.857438	142.338125	T minus eight minutes and counting.	aligned
+WKZO1	142.478187	146.259813	T minus eight and we are go for launch at this time.	aligned
+WKZO1	146.640000	147.581875	This is launch control.	aligned
+WKZO1	149.260312	152.586875	I go for launch in less than eight minutes from now.	aligned
+WKZO1	153.769187	160.179250	We very shortly, now about five minutes before the launch.	aligned;word_spans_vad_gap
+WKZO1	160.680062	167.682063	That access arm that holds the white room there at the very top of your picture will be retracted	aligned
+WKZO1	167.822125	171.143125	all the way, pulled back from the spacecraft.	aligned
+WKZO1	171.603250	177.865062	The rest of the connections there from the umbilical tower to the spacecraft remain connected	aligned
+WKZO1	177.965125	178.865375	until blast off.	aligned
+WKZO1	179.405500	187.207812	And then just as lift off begins, they disconnect and the little arms that feed from the umbilical	aligned
+WKZO1	187.287813	187.868000	tower.	aligned
+WKZO1	187.928000	194.009813	to the spacecraft carrying fuel and oxygen power supplies.	aligned
+WKZO1	194.590000	197.630937	All those tower supports swing back.	aligned
+WKZO1	198.331125	205.973437	The bellicle tower stands there as the flame of the ascending rocket envelops it and we	aligned
+WKZO1	206.033437	208.254125	won't even see it as it begins broadcasting.	aligned
+WKZO1	209.474500	211.955187	It begins taking off.	aligned
+WKZO1	213.275625	214.075875	And the count now.	aligned
+WKZO1	214.656062	217.418250	T minus six minutes and counting.	aligned
+WKZO1	220.540750	224.103625	CBS News Apollo 7 color coverage is being brought to you by	aligned
+WKZO1	225.384688	228.967563	Western Electric, manufacturing and supply unit of the Bell system	aligned
+WKZO1	229.467938	232.330250	as part of their continuing coverage of important news events.	aligned
+WKZO1	232.810625	236.473563	Western Electric, we make Bell telephones and equipment that connects them.	aligned
+WKZO1	236.833812	238.555187	Now here again is Walter Cronkite.	aligned
+WKZO1	240.352250	243.515500	Let me tell you quickly what you will be seeing on liftoff here.	aligned
+WKZO1	244.036063	247.860000	First of all, ignition takes place three seconds before liftoff.	aligned
+WKZO1	248.260375	252.064312	You will see the great burst of flame there, and it'll be three seconds	aligned
+WKZO1	252.164375	255.167500	while the hold down bolts let the power build up.	aligned
+WKZO1	255.928250	258.851250	We've just been advised there is a hold in the count.	aligned
+WKZO1	259.732062	260.792375	Here's announcement from Mission Control.	aligned
+WKZO1	260.812375	265.353687	15 seconds in holding. The test supervisor advises he expects this to be a very brief hold.	aligned
+WKZO1	265.853813	271.975625	The reason is concerned with the chill down of the engine on the second stage of the Saturn 1B launch vehicle.	aligned
+WKZO1	272.295750	278.257437	From the 20 minute mark down, we introduced gaseous helium into the engine chamber of the second stage	aligned
+WKZO1	278.577562	283.218937	to condition it for those propellants that will come into the engine chamber during flight.	aligned
+WKZO1	283.739062	286.960000	Of course, the liquid oxygen is at minus 297, and the liquid oxygen is at minus 297.	aligned
+WKZO1	287.080125	293.685625	hydrogen at 423 degrees below zero. The request for the hold came to give an	aligned
+WKZO1	293.745625	297.769000	additional several minutes for the chill down. To repeat we are holding at six	aligned
+WKZO1	297.929125	303.333625	minutes 15 seconds expecting to resume the count shortly. This is launch control	aligned
+WKZO1	303.433688	304.995000	standing by.	aligned
+WKZO1	306.276063	312.601625	That is the first operational hold in this preparation for the flight of Apollo 7.	aligned
+WKZO1	313.202187	314.863625	That is a non-scheduled hold.	aligned
+WKZO1	314.943688	318.827125	There was one six hours back, but that one had been planned all along.	aligned
+WKZO1	319.507687	320.868875	This is an emergency hold.	aligned
+WKZO1	321.009000	324.892438	The helium is not chilling down those nozzles fast enough, apparently,	aligned
+WKZO1	325.332812	326.954250	and they want to give it a couple of extra minutes.	aligned
+WKZO1	326.974250	333.520000	That's to get the nozzles that feed into the engines to the same low temperature that they'll be...	aligned
+WKZO1	333.540062	338.769187	be subjected to when that liquid hydrogen and liquid oxygen	aligned
+WKZO1	339.149812	339.871062	first hits them.	aligned
+WKZO1	340.291812	343.236938	But they're very low temperatures of minus, as you heard,	aligned
+WKZO1	343.597625	346.743063	in the 200s for oxygen and in the 400s for hydrogen.	aligned
+WKZO1	347.424062	350.925750	Obviously, if that varies, here's another announcement.	aligned
+WKZO1	350.945750	354.787562	At six minutes and 15 seconds, the launch vehicle test conductor has advised,	aligned
+WKZO1	354.847562	358.489250	we expect to resume the count about 35 seconds from this time.	aligned
+WKZO1	358.989500	363.011375	To repeat, the reason for the hold, concerned with additional time for the	aligned
+WKZO1	363.091437	367.533500	chill down of the second stage engine on the Saturn 1B launch vehicle.	aligned
+WKZO1	368.373938	370.134750	We are standing by to resume the count.	aligned
+WKZO1	373.456000	378.097312	But the second stage, the Saturn IVB, has run into some trouble.	aligned
+WKZO1	378.177375	385.219375	It's a restartable engine, and in one mission it failed to restart with some problem in	aligned
+WKZO1	385.279437	389.060500	the fuel lines that were blocked by crystallization, it is believed.	aligned
+WKZO1	389.860750	395.342312	That has been fixed now, but they're not taking any chances, obviously, and want to be sure	aligned
+WKZO1	395.402312	401.084000	that everything is as near perfect as they can make it before the takeoff from the	aligned
+WKZO1	401.264063	406.709687	Kate Kennedy here. Let me tell you again quickly what will be happening. The ignition takes	aligned
+WKZO1	406.749687	414.477625	place three seconds before the liftoff and we get the liftoff. The rocket begins. Here's	aligned
+WKZO1	414.537688	419.302563	another countdown. Now T minus six minutes, eight seconds in counting. We resume the count	aligned
+WKZO1	419.903188	424.307687	at 56 minutes past the hour. Now coming up on the six minute mark.	aligned
+WKZO1	424.728125	430.072812	mark, T-minus six minutes and counting, T-minus six. We are proceeding. All reports are that	aligned
+WKZO1	430.132875	435.797813	we are go for a launch at this time. So the launch should come, uh, at this point in the countdown.	aligned
+WKZO1	435.897938	441.122500	Now at the, uh, we'll be coming up, uh, on the five minute mark. We'll be ready to retract that	aligned
+WKZO1	441.182563	447.508125	Apollo access arm to its full retract position. It has been on a standby position, some three feet	aligned
+WKZO1	447.588188	451.891937	from the command module up to this time. We have now.	aligned
+WKZO1	452.132187	454.895438	arm the ignition system of the Saturn 1B launch vehicle.	aligned
+WKZO1	454.955500	458.980250	This means that it can now receive the signals to ignite those engines	aligned
+WKZO1	459.100375	462.924875	at the proper time in the countdown, which will come at the three-second mark.	aligned
+WKZO1	464.326500	467.330062	We'll be coming up on some final status reports at this time.	aligned
+WKZO1	469.052000	471.333000	T-minus five minutes, 15 seconds and counting.	aligned
+WKZO1	471.373063	474.294312	The mission director, Bill Snyder, has given a go for the launch.	aligned
+WKZO1	477.675813	481.497500	The first critical moment of this launch comes after the actual liftoff,	aligned
+WKZO1	481.677563	483.458375	one minute and 15 seconds into the flight.	aligned
+WKZO1	483.898563	487.079938	That's when the rocket goes through the maximum dynamic pressure.	aligned
+WKZO1	487.200000	490.021250	That's about eight miles up and two miles downrange.	aligned
+WKZO1	490.121312	493.302687	It's going around 1,600 miles an hour, and it's quite critical.	aligned
+WKZO1	493.522750	496.023875	It gets the maximum buffeting then as it...	aligned
+WKZO1	496.304000	498.024500	and it crosses the sound barrier.	aligned
+WKZO1	498.764687	501.825562	Then at two minutes and 14 seconds,	aligned
+WKZO1	501.865563	503.586063	the pitch program is terminated.	aligned
+WKZO1	503.686062	507.267125	It's now in the flight that will carry it into orbit.	aligned
+WKZO1	507.727250	510.207938	And then two minutes and 23 seconds,	aligned
+WKZO1	510.287937	512.608625	the inboard engines of the first stage cut out.	aligned
+WKZO1	512.668625	515.469438	A couple, three seconds later, the outboard engines cut out.	aligned
+WKZO1	515.909562	519.950687	The rocket is then 38 miles high and 37 miles down range,	aligned
+WKZO1	520.130750	522.811500	running at 5, 5200 miles an hour.	aligned
+WKZO1	525.228813	527.532250	The separation takes place immediately thereafter,	aligned
+WKZO1	529.134188	533.060000	separation of the first stage, and four seconds later,	aligned
+WKZO1	533.260313	535.323437	the second stage engine ignites.	aligned
+WKZO1	535.343438	536.705500	This is Apollo lines control.	aligned
+WKZO1	536.845688	539.910250	Now T-minus four minutes, seven seconds, and counting.	aligned
+WKZO1	541.172063	546.656750	Spacecraft test conductor Skip Chauvin has told Commander Wallace Shirai you are go for the launch.	aligned
+WKZO1	547.117188	549.279000	Shirai reported that all looks good.	aligned
+WKZO1	549.739438	555.604438	We have now armed the destruct system of the two stages of the Saturn 1B launch vehicle,	aligned
+WKZO1	556.004750	559.347625	and we'll be coming up about a minute from this time on the automatic sequencer.	aligned
+WKZO1	559.768000	563.531187	From that time down, we will be completely automatic in the launch vehicle.	aligned
+WKZO1	564.011625	566.513750	We're now at three minutes, 40 seconds, and counting.	aligned
+WKZO1	566.733938	567.714812	This is launch control.	aligned
+WKZO1	569.456250	575.661562	After the ignition of the second stage engine, the launch escape tower, that's that little	aligned
+WKZO1	575.701563	579.324687	business right up at the top of the rocket, that little tower at the top, looks like a television	aligned
+WKZO1	579.384750	585.529937	antenna or something, it jettisons 15 seconds after the second stage ignites.	aligned
+WKZO1	587.534937	592.819438	Then the spacecraft at four minutes into the flight reports its go-no-go condition.	aligned
+WKZO1	593.680125	594.680750	It does that every minute.	aligned
+WKZO1	594.760813	598.463125	That is the command pilot, Shara, reads out his instruments	aligned
+WKZO1	598.523187	599.964125	and says everything is working with him.	aligned
+WKZO1	600.044125	602.845937	Mark, in the count, several seconds from this time.	aligned
+WKZO1	603.806563	605.487625	Mark, T-3 minutes and counting.	aligned
+WKZO1	605.567688	607.448875	T-3, we are continuing.	aligned
+WKZO1	607.528875	608.989812	The astronauts in the spacecraft,	aligned
+WKZO1	609.069875	612.792250	having just completed some final checks of the guidance and navigation system.	aligned
+WKZO1	613.692812	617.835438	We're now two minutes, 50 seconds, coming up shortly on the automatic sequencer.	aligned
+WKZO1	619.916375	623.177312	The astronaut aboard advisory system is in effect at this time.	aligned
+WKZO1	623.497375	626.118187	The key people here at the launch complex ready to advise.	aligned
+WKZO1	627.178500	630.379437	Now T minus two minutes, 35 seconds and counting.	aligned
+WKZO1	630.479438	633.760437	It appears that the automatic sequencer is in at this time.	aligned
+WKZO1	634.140500	635.961063	T minus two minutes and 30 seconds.	aligned
+WKZO1	636.801312	642.222875	At this point, the various tanks in the two stages of the Saturn 1 vehicle are starting	aligned
+WKZO1	642.282938	643.083125	to pressurize.	aligned
+WKZO1	643.463250	645.523875	We pressurize these tanks with helium.	aligned
+WKZO1	646.004375	648.447437	They're pressurized, of course, to force the	aligned
+WKZO1	648.648063	652.689813	various propellants into the engine chambers for the proper ignition.	aligned
+WKZO1	653.830312	656.551500	The S-1B, first stage fuel tank, is pressurized,	aligned
+WKZO1	656.731562	661.733750	and the second stage liquid oxygen tank pressurizing at this time.	aligned
+WKZO1	662.274000	665.975625	Now coming up on the two-minute mark, T-minus, two minutes and counting, T-minus two.	aligned
+WKZO1	667.096125	670.737687	Not as much reports now on the communication circuit	aligned
+WKZO1	670.897750	675.699875	as everybody stands by monitoring the various consoles and watching the various...	aligned
+WKZO1	676.100063	682.363562	parameters to ensure everything is okay. T-minus one hour, one minute, 43 seconds and counting.	aligned
+WKZO1	682.423625	689.727688	We are still proceeding. And just at this moment a great gust of wind sweeps our press camp here.	aligned
+WKZO1	690.107875	696.291375	Mark, T-minus 90 seconds and counting. T-minus 90.	aligned
+WKZO1	697.592062	701.214062	We have conditioned the liquid oxygen in the first stage of the Saturn launch vehicle,	aligned
+WKZO1	701.454187	704.816000	all tanks in the two stages now pressurizing.	aligned
+WKZO1	705.396313	708.918188	Most of the work over these final several minutes concerned with the launch vehicle	aligned
+WKZO1	709.078313	712.480125	directed by the test conductor Don Carlson.	aligned
+WKZO1	713.080438	716.562312	One minute, ten seconds and counting. We still are go at this time.	aligned
+WKZO1	721.188250	728.072750	Coming up on one minute, marked T-60 seconds and counting, we are go for Apollo 7 at this time.	aligned
+WKZO1	731.134750	734.720312	First manned test of the Saturn 1B.	aligned;word_spans_vad_gap
+WKZO1	735.360750	739.843687	Pressurized and the vehicle is go as is the spacecraft at this time.	aligned
+WKZO1	740.484125	742.325312	First American three-man flight.	aligned
+WKZO1	742.965750	744.666875	T-40 seconds and counting.	aligned
+WKZO1	744.706875	745.807563	First step in the winner.	aligned
+WKZO1	746.892375	754.364375	Final series of tests to get American on the moon by the end of 1969.	aligned
+WKZO1	755.406062	759.692937	We'll get ignition of those eight engines in the first stage at the three-second mark in the countdown.	aligned
+WKZO1	760.133625	760.894875	Now T minus...	aligned
+WKZO1	761.736063	766.918250	21 seconds and counting we have completed our power transfer the saturn 1b launch vehicle	aligned
+WKZO1	767.238375	778.203062	which now weighs 1.3 million pounds is ready to go coming up on the 10 second mark 10 9 8 7 6 5	aligned
+WKZO1	778.803312	786.626625	4 3 2 we have ignition commit liftoff we have liftoff	aligned
+WKZO1	789.427812	789.868000	always	aligned
+WKZO1	789.988062	794.301438	slowly this is launch control we have cleared the tower	aligned
+WKZO1	794.581500	822.539813	took five seconds for that sound to reach us	aligned
+WKZO1	822.559813	839.362188	scheduled here it looks fine	aligned
+WKZO1	841.062688	842.603187	straight and true on its course	aligned
+WKZO1	845.248062	848.729375	We got a good view of it there with our long-range camera.	aligned
+WKZO1	853.286125	856.507375	Wally Shirah, Don Eisley, Walter Cunningham,	aligned
+WKZO1	857.067563	859.108375	the latter two making their first space flight.	aligned
+WKZO1	859.628563	865.538750	Wally Shirah, his third, riding that big spacecraft	aligned
+WKZO1	865.818813	867.079313	forward.	aligned
+WKZO1	876.016250	878.477938	Mission control changed from Jack King to Paul Heaney at Houston.	aligned
+WKZO1	878.497938	879.458625	One minute, 40 seconds.	aligned
+WKZO1	880.119063	883.381375	They've gone through maximum dynamic pressure.	aligned
+WKZO1	883.461437	886.703688	Flight director asks the flight dynamics officer if he likes it,	aligned
+WKZO1	886.743687	888.304750	and he says, yes, sir, it looks good.	aligned
+WKZO1	890.346188	891.006625	Look at the flame.	aligned
+WKZO1	891.446937	897.871437	700 gallons of RP-1 and liquid oxidizer burning up there every second.	aligned
+WKZO1	900.193000	902.374563	That thing developing a million, 600,000 gallons.	aligned
+WKZO1	902.414562	903.775500	Coming up on two minutes, mark two minutes.	aligned
+WKZO1	905.308562	906.450500	We're having a status check.	aligned
+WKZO1	906.570687	909.135125	Apollo 7 has been given a go for staging.	aligned
+WKZO1	910.497438	913.522625	Go for staging the separation of that first stage.	aligned
+WKZO1	915.956812	917.459375	That comes in about...	aligned
+WKZO1	917.860000	919.540750	Two minutes, ten minutes, ten seconds from now.	aligned
+WKZO1	922.682125	924.622938	That's the first critical point after lift down.	aligned
+WKZO1	924.642938	926.343687	Inboard engines have shut down.	aligned
+WKZO1	927.144063	927.844313	And they're staging.	aligned
+WKZO1	927.944375	929.325000	Outboard engines have shut down.	aligned
+WKZO1	929.445062	930.765625	Chirac call both events.	aligned
+WKZO1	933.626875	937.028312	He's got ignition and we says we're up to thrust on the second stage.	aligned
+WKZO1	940.309750	942.070500	That is our I-Gore long-range engine.	aligned
+WKZO1	942.090500	944.491562	The thrust is okay at two minutes, forty seconds into the flight.	aligned
+WKZO1	948.924000	954.442063	15th consecutive successful flight of the S-1B.	aligned
+WKZO1	954.642125	955.982625	Well, it is all beautiful.	aligned
+WKZO1	956.062625	957.763312	That tower has really jettisoned.	aligned
+WKZO1	957.963375	959.664000	It went way out.	aligned
+WKZO1	959.764063	964.205687	We're nearly 50 miles altitude now and about 60 miles down range.	aligned
+WKZO1	964.825938	967.987125	You see the escape tower tumbling up there in the upper left-hand side of the screen.	aligned
+WKZO1	968.007125	969.307625	Three minutes and five seconds into the flight.	aligned
+WKZO1	974.644688	980.589062	He got the separation plan from the first section and the second stage has	aligned
+WKZO1	980.649125	988.054625	ignited. Here in Houston a very clean voice communication today, three minutes	aligned
+WKZO1	988.114625	1001.907750	25 seconds into the flight. View we've ever had from our magnificent I-Gore	aligned;word_spans_vad_gap
+WKZO1	1001.947813	1007.391687	camera. trajectory and guidance, you have another go here? Of course.	aligned
+WKZO1	1007.984125	1016.272250	bumpy on the second stage a little bumpy but we can't we can't hear any complaints	aligned
+WKZO1	1016.672438	1024.817313	70 miles out of it and about a hundred and twenty miles down range this second	aligned
+WKZO1	1024.857313	1030.180500	stage burns until 10 minutes and 15 seconds into the flight another six	aligned
+WKZO1	1030.300563	1037.211125	minutes hundred and twenty five thousand seconds into the flight pound thrust	aligned;word_spans_vad_gap
+WKZO1	1037.351250	1037.591375	engine	aligned
+WKZO1	1039.556063	1041.917125	Shiraz has a gimbal check, looks very good.	aligned
+WKZO1	1048.761937	1051.403125	His observation is the one G stuff is great.	aligned
+WKZO1	1051.503187	1053.163937	Apparently the G lows were quite low.	aligned
+WKZO1	1056.320438	1056.980750	That means the...	aligned
+WKZO1	1057.845063	1063.867750	We've been monitoring Shiraz heart rate because that's the only physical parameter we have coming through.	aligned
+WKZO1	1063.927813	1068.709938	And it had launched and through the early stages ran about 90 to 92 beats.	aligned
+WKZO1	1070.530750	1072.371562	Four minutes, 50 seconds into the flight.	aligned
+WKZO1	1075.824188	1081.029250	The flight director is pulling all his stations here and is getting enthusiastic goes at every console.	aligned
+WKZO1	1081.930125	1083.222875	It's in the flight.	aligned;word_spans_vad_gap
+WKZO1	1087.077000	1090.560438	And we've heard from Don Isley reported the spacecraft guidance go.	aligned
+WKZO1	1091.961750	1093.243000	90 miles altitude now.	aligned
+WKZO1	1097.284938	1103.811250	Just out, out there and down a Don Isley is monitoring some of these instruments and is Cunningham monitoring some too?	aligned
+WKZO1	1105.404375	1111.168938	Nick, can you tell us, would Isley and Cunningham both be watching instruments or is that one man's job?	aligned
+WKZO1	1111.229000	1117.734125	Right. Cunningham would be watching most of the spacecraft status gauges.	aligned
+WKZO1	1117.914250	1128.722812	And Don Isley would be looking at the information being displayed on the computer here, such as altitude,	aligned
+WKZO1	1130.640187	1131.020375	what his	aligned
+WKZO1	1132.441063	1134.642125	velocity is and his	aligned
+WKZO1	1135.522563	1136.463062	launch parameters.	aligned
+WKZO1	1136.863250	1141.125375	Wally says she's riding like a dream at five minutes 58 seconds into the flight.	aligned
+WKZO1	1141.585562	1146.748125	And certainly sounds as though no one has had anything to complain about yet. All the words back in the spacecraft are	aligned
+WKZO1	1147.248375	1150.449938	weful, delighted, smooth, pleasant, and so forth.	aligned
+WKZO1	1151.210313	1153.851625	What would that look like here? Would there be any instrument?	aligned
+WKZO1	1154.632063	1159.555063	Going back to what Shiraz said, a little bumpy in the second stage, how would you have seen that on your display?	aligned
+WKZO1	1159.975312	1172.703125	Well, I think he probably could have seen this off his attitude indicator here, which would be aligned, and he could probably see movement here, which would indicate...	aligned
+WKZO1	1174.284062	1179.727250	the bumpiness and of course that part of it can be felt by the seat of your pants.	aligned
+WKZO1	1180.687813	1184.750188	What would cause that, some kind of flutter in the fuel system, in the power system, or	aligned
+WKZO1	1184.830250	1188.312312	would it be atmospherics, the kind of turbulence an aircraft can run into?	aligned
+WKZO1	1189.032688	1194.535938	I don't know, Bill. I'm not sure. It could be the way the engine's gimbling or it could be going	aligned
+WKZO1	1194.575938	1201.500000	through max Q or the high dynamic pressure, this sort of thing. It was really a remarkable picture.	aligned
+WKZO1	1201.500000	1202.985688	sure you brought in down there, Walter.	aligned
+WKZO1	1203.367125	1204.852813	We followed that thing for what?	aligned
+WKZO1	1205.153937	1206.458938	A hundred and some miles.	aligned
+WKZO1	1207.620563	1215.825750	Yes, at least that. The actual range from height, counting height and distance would be quite a bit more than that, I think.	aligned
+WKZO1	1218.187250	1226.632625	Bill, it's a remarkable camera this I gore. And of course, it's got a bigger target than it's ever had before with the Apollo spacecraft and its service module.	aligned
+WKZO1	1226.672625	1229.094188	So we really did see it beautifully today.	aligned
+WKZO1	1229.354375	1231.675812	Seven minutes, 30 seconds into the flight.	aligned
+WKZO1	1231.996063	1239.524938	Paul Haney at Houston Mission Control. They took control of the spacecraft just as soon	aligned
+WKZO1	1239.605000	1244.490750	as it left the pad. Up to that time, it's the responsibility of the launch directors here	aligned
+WKZO1	1244.590875	1245.331750	at Cape Kennedy.	aligned
+WKZO1	1245.411812	1247.674500	Seven minutes, 45 seconds into the flight.	aligned
+WKZO1	1252.460063	1260.264062	At this point they're about 140 miles high, almost 1,000 miles down range.	aligned
+WKZO1	1260.324063	1261.864875	Mark, eight minutes into the flight.	aligned
+WKZO1	1262.265063	1268.868438	And they're approaching that 17,405 mile per hour speed they need to achieve Earth orbit.	aligned
+WKZO1	1269.508750	1273.770937	The crew reports the guidance. Don Heisley reported the guidance is go at eight minutes.	aligned
+WKZO1	1276.072125	1277.653250	or eight minutes 15 seconds	aligned
+WKZO1	1282.236500	1289.361562	or predicting a cutoff time at 10 minutes plus one six seconds plus 16 seconds i believe	aligned
+WKZO1	1292.203563	1292.663875	robinus	aligned
+WKZO1	1292.804000	1299.485875	speed has to be just exactly right, just enough to balance the spacecraft between the Earth	aligned
+WKZO1	1299.665937	1300.746250	and outer space.	aligned
+WKZO1	1301.046313	1302.326687	Eight minutes, 40 seconds.	aligned
+WKZO1	1302.426688	1307.048000	Now the trajectory has flattened out at about 125 nautical miles.	aligned
+WKZO1	1308.428375	1311.169125	And we're 800 miles down range.	aligned
+WKZO1	1312.649563	1319.531500	The communication in the last minute has gotten somewhat gravelly, not nearly as clean	aligned
+WKZO1	1319.591500	1320.631813	as it was in the early part.	aligned
+WKZO1	1323.924000	1326.466500	And Sharad, nine minutes reports, word go for orbit.	aligned
+WKZO1	1327.795500	1331.058750	Sharad earlier had reported it's a very, very nice ride.	aligned
+WKZO1	1332.971812	1334.253062	The Vanguard, you see.	aligned
+WKZO1	1334.413250	1338.096875	Considering shifting the comm loop to the Vanguard ship,	aligned
+WKZO1	1338.196938	1341.620312	which is it parked out south of Bermuda, somewhere mid-Atlantic.	aligned
+WKZO1	1345.544187	1347.606250	But communications are still quite good.	aligned
+WKZO1	1347.706312	1350.809438	They were just extraordinary through the first six minutes of the flight.	aligned
+WKZO1	1350.969562	1356.535125	At nine minutes, 30 seconds into the flight, all systems are in excellent shape.	aligned
+WKZO1	1359.037625	1364.843437	With such extraordinarily good communications, we may get to hear that played back to us shortly.	aligned
+WKZO1	1364.863437	1369.187750	We are now predicting shutdown at 10 minutes and 20 seconds.	aligned
+WKZO1	1369.468000	1371.148563	10 minutes, 20 seconds into the flight.	aligned
+WKZO1	1373.189250	1374.949813	That would be about 40 seconds.	aligned
+WKZO1	1374.989875	1379.131187	We're now coming up on my mark, 10 minutes into the flight,	aligned
+WKZO1	1379.551375	1380.551688	mark 10 minutes.	aligned
+WKZO1	1385.620250	1387.841000	When they shut down this second stage engine,	aligned
+WKZO1	1387.901000	1390.701937	they will stay attached to the second stage.	aligned
+WKZO1	1392.986375	1395.707250	And then as they come around on the end of this first orbit,	aligned
+WKZO1	1395.747312	1396.907688	about an hour and a half from now,	aligned
+WKZO1	1399.580750	1403.523625	And we got a cutoff that sounded to me like it about 10 minutes, 19 seconds.	aligned
+WKZO1	1404.184125	1405.264938	Shurah confirmed it.	aligned
+WKZO1	1410.365625	1412.387125	Like this, around on one orbit.	aligned
+WKZO1	1413.968125	1418.449500	Eisley noted that it felt a little different than when they were on the booster when that	aligned
+WKZO1	1418.509500	1419.469812	cutoff came through.	aligned
+WKZO1	1420.670125	1427.932375	They will remain attached to the S-4B, that second stage, and they're beginning a go to	aligned
+WKZO1	1428.432500	1435.154563	to stay in the plan configuration attached to the second stage for perhaps nearly three	aligned
+WKZO1	1435.214563	1435.574687	hours.	aligned
+WKZO1	1443.350875	1446.191750	As relayed word here, we show you go for orbit.	aligned
+WKZO1	1447.384000	1452.265375	For the first six revolutions around the Earth, it'll be a revolution by revolution consideration.	aligned
+WKZO1	1452.885563	1460.247562	But these cutoff parameters were just as nearly perfect as they can be from the looks of our plot boards.	aligned
+WKZO1	1467.003813	1475.206125	Then a nearly perfect launch, the first launch of the Apollo spacecraft with the Saturn 1B booster.	aligned
+WKZO1	1476.466437	1481.347812	CBS News color coverage of the flight of Apollo 7 continues in a moment after this message.	aligned
+WKZO1	1486.648187	1494.889625	in the Midwest. Slut waters on a rampage. When disaster strikes. At nearby Western	aligned
+WKZO1	1494.929625	1500.413313	Electric Service centers, people go into action. Vital communications must be	aligned
+WKZO1	1500.493375	1509.344625	restored fast. Electric's jobs in the Bell system is to rush men and equipment	aligned;word_spans_vad_gap
+WKZO1	1509.684875	1511.746250	wherever they are needed and when.	aligned
+WKZO1	1515.240125	1516.801312	It made some data on it.	aligned
+WKZO1	1516.901375	1522.545625	It looks like it's about three degrees thick as we approached Cabalvin at night, of course.	aligned
+WKZO1	1523.406313	1524.547125	We measured that with a core.	aligned
+WKZO1	1524.647250	1534.120563	I appear to use the star Rigel as I had at 12 o'clock to get my old buddy Orion to 12 o'clock for this trip.	aligned
+WKZO1	1535.441562	1538.251250	You've seen him before, huh?	aligned
+WKZO1	1539.947938	1543.270438	It came into view three degrees before the top of the air glow.	aligned
+WKZO1	1543.370500	1544.471375	That was the surface of the Earth.	aligned
+WKZO1	1550.076000	1552.978125	through up to on and Walter having it in the panther.	aligned
+WKZO1	1553.018125	1553.538500	Okay, a standby.	aligned
+WKZO1	1553.558563	1555.960250	They may want to get you an envelope right now and for the go, no go.	aligned
+WKZO1	1556.020313	1556.260500	Stand by.	aligned
+WKZO1	1556.380562	1556.620750	Okay.	aligned
+WKZO1	1557.661500	1566.901875	You're listening to a live transmission of the voices of, actually the voice of astronaut	aligned;word_spans_vad_gap
+WKZO1	1566.961937	1574.807562	Walter Shirah with Tom Stafford, the capsule communicator back at Mission Control in Houston.	aligned
+WKZO1	1575.528000	1579.229063	Spacecraft is actually in range of the tracking station at Carnarvon, Australia,	aligned
+WKZO1	1579.909312	1583.990438	and they're supposed to get the first decision or whether they can attempt a second revolution,	aligned
+WKZO1	1584.070500	1586.211063	a go-no-go decision for the second revolution.	aligned
+WKZO1	1586.231125	1588.551750	They'll do this for each of the first six on this flight,	aligned
+WKZO1	1588.611813	1590.732375	since this is the first time they've had a man to follow up.	aligned
+WKZO1	1591.352562	1593.633250	They make those decisions each revolution for a while.	aligned
+WKZO1	1594.353437	1594.653500	Here we go.	aligned
+WKZO1	1599.465938	1604.047250	You have a go, and guidance would like to send you an update.	aligned
+WKZO1	1606.139437	1606.939687	Roger, stand by.	aligned
+WKZO1	1611.892000	1618.239937	we're involved we'll go to accept on your call all right go to accept we're in	aligned
+WKZO1	1618.340062	1621.724250	accept understand we'll go for two one affirmative	aligned
+WKZO1	1624.001188	1628.586875	Jack I'm observing your rewind and take it up we'd like to get a good reading on	aligned
+WKZO1	1628.667000	1631.871000	go no go on the DSC as soon as you can okay	aligned
+WKZO1	1637.560125	1640.781688	Locks don't do is 1 plus 3, 4 plus 2, 7, 32 feet per second.	aligned
+WKZO1	1641.341938	1642.362437	Roger, can we copy?	aligned
+WKZO1	1643.102813	1646.664500	What they're talking about here is getting rid of the remaining fuel in the second stage.	aligned
+WKZO1	1646.784562	1648.065188	The locks don't, they call it.	aligned
+WKZO1	1648.105188	1648.325313	Coming up.	aligned
+WKZO1	1649.165688	1653.147625	Giving them the time for when they will do this and how much it will increase their speed,	aligned
+WKZO1	1653.307687	1659.490625	and it will have the effect of raising the high point of their orbit a few miles, I think, to about 171 or something like that.	aligned
+WKZO1	1659.890875	1661.011375	It's now 151.	aligned
+WKZO1	1679.760063	1683.242125	As you heard a little earlier in this transmission,	aligned
+WKZO1	1683.282125	1684.763062	which is occurring actually live,	aligned
+WKZO1	1684.823063	1687.124438	you're hearing the voices as they're being carried	aligned
+WKZO1	1687.184500	1688.565312	from the tracking station, Carnarvon.	aligned
+WKZO1	1689.525875	1691.427062	And as you heard, they were given permission	aligned
+WKZO1	1691.467063	1693.088062	to go ahead for the second revolution,	aligned
+WKZO1	1694.448875	1696.189875	the first go, no go decision.	aligned
+WKZO1	1696.530125	1698.851500	And he says two one, he means revolution two,	aligned
+WKZO1	1699.031625	1701.393000	and the one means the recovery area that they would use	aligned
+WKZO1	1701.533125	1703.094063	if they decided or opted to come down	aligned
+WKZO1	1703.154063	1705.115250	at the end of the second revolution.	aligned
+WKZO1	1708.508188	1714.311563	So they have reestablished communications with them, and as far as I can judge, that was about as clear as I can ever recall hearing.	aligned
+WKZO1	1714.351625	1719.714688	They had a little difficulty a bit earlier in that past when they were over the Indian Ocean and over Canaan Reeb.	aligned
+WKZO1	1720.195000	1722.276188	They could hear the spacecraft. Spacecraft couldn't hear them.	aligned
+WKZO1	1722.836500	1725.638125	But over Carnarvon, communications are good and clear.	aligned
+WKZO1	1725.778188	1733.762813	They have been given permission to go into a second revolution, and NBC will continue its color coverage of the flight of Apollo 7 in just a moment.	aligned
+WKZO1	1734.583312	1735.423812	$25.	aligned
+WKZO1	1735.764000	1737.726375	these two puzzle parts. Can you tell us for the first?	aligned
+WKZO1	1741.157000	1745.081750	October 14th, 1968. Monday.	aligned
+WKZO1	1748.976250	1753.198688	operate too many systems operating on one line at the same time, much as if you had too many	aligned
+WKZO1	1753.298750	1758.962000	appliances tried into one electrical circuit in your home. So it, in effect, blew a fuse.	aligned
+WKZO1	1759.562375	1764.725375	And they remedied the situation by putting one of the systems, a fan to keep oxygen circulating	aligned
+WKZO1	1764.765375	1770.408625	in the cabin off onto another wire so that now it is all operating properly. Shiraz Head	aligned
+WKZO1	1770.468687	1775.871813	Cold is said to be considerably better, as is Walter Cunningham's, but instead of sleeping	aligned
+WKZO1	1776.312062	1780.353813	special hammock type arrangement underneath their seats. The astronauts say it's more	aligned
+WKZO1	1780.413875	1785.115937	comfortable to remain where they are in their fitted couches. The food, they say, is not	aligned
+WKZO1	1785.215938	1791.138563	too bad, but there's too much of it, and now they intend to skip a meal occasionally. Much	aligned
+WKZO1	1791.218625	1796.100750	later today, the astronauts will once again test fire their big spacecraft engine and	aligned
+WKZO1	1796.220812	1801.423125	also scheduled what is supposed to be happening even while the television pictures are being	aligned
+WKZO1	1801.463125	1803.444000	transmitted. The crew will be particularly excited.	aligned
+WKZO1	1803.444000	1806.659062	participating in a radar and rendezvous	aligned
+WKZO1	1807.480375	1811.302813	transponder test and I'm told they're turning on the cameras now so we should	aligned
+WKZO1	1811.342875	1815.685625	be getting the picture shortly so while we wait for the pictures to come in let's	aligned
+WKZO1	1816.165875	1821.229125	switch to Roy Neal who is also who is in Houston morning Frank at the moment	aligned
+WKZO1	1821.449250	1826.372375	we're looking at the scene in mission control just a few moments ago and this	aligned
+WKZO1	1826.432438	1830.855250	scene is the scene of the flight controllers as they were contacting the	aligned
+WKZO1	1830.895250	1832.076000	spacecraft we understand	aligned
+WKZO1	1832.076000	1837.980625	understand now that the TV transmitter has been turned on and as yet the pictures are not	aligned
+WKZO1	1838.040688	1842.524187	coming through too well. It's a matter of first transmission. I believe Paul Haney in mission	aligned
+WKZO1	1842.584188	1847.908375	control. You can see him in the top of this picture is about to give us some advisory on	aligned
+WKZO1	1847.988437	1848.929187	it. Let's listen to him now.	aligned
+WKZO1	1852.083250	1855.846188	From the network controller that the signal is too weak to read.	aligned
+WKZO1	1863.548313	1880.138312	We're 71 hours and 43 minutes into the flight, and we are about nearly one minute beyond the time of the planned corpus acquisition.	aligned
+WKZO1	1886.291313	1891.855500	Acquisition is the word they use for a tracking station to start receiving transmissions from the spacecraft.	aligned
+WKZO1	1892.780125	1894.441562	So they're a little beyond that time now.	aligned
+WKZO1	1894.581688	1895.862813	It should be getting stronger signals.	aligned
+WKZO1	1896.063000	1897.123938	Here comes a picture.	aligned
+WKZO1	1898.465062	1899.205750	And it's white.	aligned
+WKZO1	1899.626125	1900.566937	We look at Isley.	aligned
+WKZO1	1901.647875	1903.969875	A nice shot looks straight up.	aligned
+WKZO1	1904.130000	1904.750562	And he's moving.	aligned
+WKZO1	1904.790563	1905.891562	And he's really quite clear.	aligned
+WKZO1	1905.971625	1907.032563	Let's all have a look at it.	aligned
+WKZO1	1907.372813	1908.133500	Hey, you're picking up.	aligned
+WKZO1	1908.373687	1909.114375	I can read it now.	aligned
+WKZO1	1909.174375	1909.835000	Just a minute.	aligned
+WKZO1	1910.695750	1915.099563	It says from that lovely Apollo something.	aligned
+WKZO1	1915.119563	1915.960313	You guys should write.	aligned
+WKZO1	1917.161375	1919.323250	High atop something.	aligned
+WKZO1	1921.100375	1925.904250	Looks good. I can see Wally Hamlet now. Don has a smile on his face and there's Walt.	aligned
+WKZO1	1930.377125	1931.277875	That's Tom Stafford.	aligned
+WKZO1	1932.178562	1935.541313	So the definition is pretty good down here. I can see the center hatch.	aligned
+WKZO1	1938.254187	1940.215750	Actually, I'm amazed. It looks real good.	aligned
+WKZO1	1943.092688	1945.254437	Hey, Don, how about saying something since you're pinned?	aligned
+WKZO1	1945.354500	1946.515437	Say again.	aligned
+WKZO1	1946.975813	1949.137563	Hey, I can read you. You can see you loud and clear.	aligned
+WKZO1	1954.506813	1955.187375	I'm amazed.	aligned
+WKZO1	1960.284250	1963.386188	I'll lean back a little bit. You're too close to the camera. There you are.	aligned
+WKZO1	1963.866500	1967.268625	Go ahead and take the leader Stafford down here directed.	aligned
+WKZO1	1967.568875	1972.851750	I forgot to shave this morning, Eisley.	aligned;word_spans_vad_gap
+WKZO1	1973.812375	1977.354625	That's Chirale on the right. Eisley on the center.	aligned
+WKZO1	1977.374625	1981.437187	Some of the reproductions here. It's real good. I can look out through Wally's rendezvous window.	aligned
+WKZO1	1982.477813	1984.899375	I can see the co-ass up there, the orbrake ball.	aligned
+WKZO1	1988.916250	1990.677563	Right down the Grand Coast.	aligned
+WKZO1	1990.697563	1991.618250	Okay, what's the next one?	aligned
+WKZO1	1992.855063	1993.735688	A little closer, Wally.	aligned
+WKZO1	1993.755688	1998.907250	It says, keep those guards coming.	aligned
+WKZO1	2000.764125	2003.786063	Keep those cards and letters coming in, folks. It's loud and clear.	aligned
+WKZO1	2005.647187	2009.049313	That says, keep those cards and letters coming, friends.	aligned
+WKZO1	2009.189437	2014.812938	Dean Martin uses that line now. It was used in Radio Man many years ago by country musicians.	aligned
+WKZO1	2014.872938	2018.715375	Okay, let's take a look and see how New Orleans is this morning.	aligned
+WKZO1	2020.196062	2022.878000	That was Walt Cunningham telling us he was trying to point the camera out the window.	aligned
+WKZO1	2022.938062	2024.519188	He's the cameraman for this operation.	aligned
+WKZO1	2027.281125	2029.722875	It's obvious that Shara prepared for this transmission.	aligned
+WKZO1	2030.623562	2040.988437	Well, I can show here you were listening primarily to Tom Stafford talk with the crew and Deke Slayton threw in a couple lines.	aligned;word_spans_vad_gap
+WKZO1	2041.048438	2042.549563	Here we are with a view out the window.	aligned
+WKZO1	2045.134438	2047.055813	Lake Pontentrain coming into view now.	aligned
+WKZO1	2047.536125	2048.376750	Okay, we're looking.	aligned
+WKZO1	2049.613188	2052.475250	Lake Pontentrain, as many of you know, is near New Orleans.	aligned
+WKZO1	2052.495250	2053.295813	Okay.	aligned
+WKZO1	2054.860250	2055.901000	Well, we don't see it yet.	aligned
+WKZO1	2058.923125	2062.865938	This is the control room and I believe that's some of the wives.	aligned
+WKZO1	2063.126125	2065.888125	And they are right over Lake Pontchartrain outside New Orleans.	aligned
+WKZO1	2066.068250	2069.270500	They have come out of amazing control to see their husbands in space.	aligned
+WKZO1	2069.610750	2075.566875	This is crossing the bay.	aligned
+WKZO1	2075.787063	2075.987187	Okay.	aligned
+WKZO1	2076.087250	2077.067937	Okay, we're starting to get it.	aligned
+WKZO1	2078.148625	2080.190062	Looks like there's a few clouds down there this morning.	aligned
+WKZO1	2080.910563	2081.711188	Little cloud cover.	aligned
+WKZO1	2083.764125	2085.004500	There, yeah, we can see it.	aligned
+WKZO1	2087.584813	2089.285313	Is that the coastline you're panning right now?	aligned
+WKZO1	2090.065562	2095.427187	Going on the boat there now at Brookley and off the coastline, sadly.	aligned
+WKZO1	2095.447187	2097.767875	Okay, Wally, can you focus on one spot for a minute?	aligned
+WKZO1	2097.787875	2099.788500	You can see the orbital wake coming in real fast.	aligned
+WKZO1	2105.684875	2106.265063	There you go.	aligned
+WKZO1	2107.373312	2108.753750	Try to hold it on one spot.	aligned
+WKZO1	2108.813750	2109.974125	Now you can see the coastline.	aligned
+WKZO1	2119.038500	2119.358625	Okay.	aligned
+WKZO1	2119.858750	2130.043250	Now there's the coastline. It's coming in good.	aligned;word_spans_vad_gap
+WKZO1	2130.803500	2131.531625	Good.	aligned;word_spans_vad_gap
+WKZO1	2131.611625	2132.011750	Real good.	aligned
+WKZO1	2133.204187	2137.286000	Now, depending on how still he holds the camera, you can tell about how fast it is.	aligned
+WKZO1	2137.386063	2139.987187	...continuously used to align it with what?	aligned
+WKZO1	2140.887625	2141.347813	All right.	aligned
+WKZO1	2142.068125	2149.757562	...part of the peninsula we just crossed in about one minute.	aligned;word_spans_vad_gap
+WKZO1	2152.534375	2154.055063	Okay, are you passing over Florida now?	aligned
+WKZO1	2154.095063	2156.055937	There it is.	aligned
+WKZO1	2156.116000	2162.058625	Okay, if you can just hold it, the big thing on that long lens is just to hold it still for one spot, then move to another, it looks like.	aligned
+WKZO1	2162.698937	2164.079563	You can sure see orbital motion.	aligned
+WKZO1	2168.636063	2170.857875	Orbital motion being, of course, the speed of the spacecraft,	aligned
+WKZO1	2171.898688	2174.080437	moving along at some 17,000 miles an hour,	aligned
+WKZO1	2174.700937	2176.782625	trying to hold steady on the targets a little difficult.	aligned
+WKZO1	2184.923500	2186.004375	You're coming in, Garbo, Wally.	aligned
+WKZO1	2186.104438	2187.125250	Sorry, I couldn't hear you.	aligned
+WKZO1	2194.434125	2196.916125	We are now seeing this picture, by the way, via Merritt Island.	aligned
+WKZO1	2196.936125	2198.057063	Here comes Orion.	aligned
+WKZO1	2198.297250	2200.719187	Oh, I thought you said Orion.	aligned
+WKZO1	2202.953000	2203.693625	At Cape Kennedy.	aligned
+WKZO1	2204.554375	2209.278375	All control here among the more interested viewers of these live pictures as they come in is	aligned
+WKZO1	2210.139062	2216.524500	Wally Shiraz wife Joe Shiraz, who I just observed lighted her second cigarette in the course of this past.	aligned
+WKZO1	2218.466125	2225.151750	He's with Marjorie Slayton, the wife of the flight crew operations director here in the control center.	aligned
+WKZO1	2226.272687	2229.375312	Some spade work down here. Looks like we found out what's wrong with the mark button.	aligned
+WKZO1	2231.284875	2234.941250	Okay, it looks like there was an improper exit from a program yesterday.	aligned
+WKZO1	2236.024313	2239.346750	And if the IMU is aligned, we'll select program 20.	aligned
+WKZO1	2239.787063	2241.608438	You got a piece of paper, we'll copy it down.	aligned
+WKZO1	2241.648438	2245.111000	Well, the pictures inside the spacecraft were far superior,	aligned
+WKZO1	2245.311125	2247.632812	at least for the one under I was watching,	aligned
+WKZO1	2247.672875	2250.054562	to the pictures outside the spacecraft.	aligned
+WKZO1	2250.915250	2253.577188	And you can see Chirau on the right here.	aligned
+WKZO1	2253.637187	2254.297687	Some more pictures.	aligned
+WKZO1	2254.377750	2255.918875	And I believe they're back inside again.	aligned
+WKZO1	2256.038937	2256.819562	57 enter.	aligned
+WKZO1	2257.099750	2258.360688	Yes, I believe they are.	aligned
+WKZO1	2258.380688	2260.041875	It's very fuzzy and hazy.	aligned
+WKZO1	2260.442187	2261.883250	After that, you will key enter.	aligned
+WKZO1	2263.244125	2264.424625	But we can make out some movement.	aligned
+WKZO1	2264.444625	2266.885688	And then you will select program 00.	aligned
+WKZO1	2269.766375	2273.988188	Now what that does is cause a reset of flag word 2 bit 14, which is set,	aligned
+WKZO1	2274.028188	2276.669313	which has prevented that mark from getting in.	aligned
+WKZO1	2277.849750	2281.591375	I believe, Frank, they're showing us right now the activity that they're performing.	aligned
+WKZO1	2281.651375	2283.392125	Roy, if you're talking to me, I can't really hear you.	aligned
+WKZO1	2283.512125	2291.095313	I say, I believe they're showing us the activity that they're performing as they go through this sequence of checking out some of their guidance equipment.	aligned
+WKZO1	2291.395437	2291.735563	I see.	aligned
+WKZO1	2293.480312	2297.782625	And this is intended to give us some idea of how an astronaut works in space.	aligned
+WKZO1	2298.523000	2303.185562	Well, this portion of the transmission is not as clear as the earlier portion was.	aligned
+WKZO1	2303.665812	2306.347250	This is coming to us from the Cape Receiving Station.	aligned
+WKZO1	2306.627375	2308.988688	They have two stations that they can receive these pictures.	aligned
+WKZO1	2309.108750	2313.671188	One is at Corpus Christi, and the other one is at Cape Kennedy, and they overlap so that there's no...	aligned
+WKZO1	2315.372250	2316.453312	No break between the two.	aligned
+WKZO1	2317.134000	2320.097000	You may have noticed, by the way, the book held in hand.	aligned
+WKZO1	2320.157062	2320.977937	That's the flight plan.	aligned
+WKZO1	2321.478437	2322.959937	They live by it just as we do, Frank.	aligned
+WKZO1	2323.740688	2332.809875	I think we should explain a little bit about the difference between the camera that they have on board and the cameras that are used in normal commercial television.	aligned
+WKZO1	2335.012125	2337.174312	The one they have on board is very, very small, of course.	aligned
+WKZO1	2337.614750	2338.635750	This is a mock-up of it.	aligned
+WKZO1	2338.695813	2340.817937	It weighs only four and a half pounds.	aligned
+WKZO1	2340.958062	2342.439563	Our cameras are quite large.	aligned
+WKZO1	2343.520687	2346.844000	Our cameras operate, I'm told, on about 500 watts of power,	aligned
+WKZO1	2346.924063	2350.567750	and their camera is operating on less than seven watts of power.	aligned
+WKZO1	2351.648813	2352.950125	But perhaps more importantly,	aligned
+WKZO1	2353.290500	2353.350562	um...	aligned
+WKZO1	2355.072500	2364.971562	The picture that you normally watch on a television screen is, if you think of it as a frame, there are 525 lines across that frame, and very often you can see those lines.	aligned
+WKZO1	2367.896375	2377.021625	Their camera transmits only 325 frames, so if you think of it this way, you've got 200 more blank spaces in your screen when they're transmitted than you do normally.	aligned
+WKZO1	2378.082250	2381.144063	And also, you are seeing 30 frames per second.	aligned
+WKZO1	2381.364187	2385.466562	That is to say, each of those lines is lighting up 30 times a second at normal television.	aligned
+WKZO1	2385.966812	2388.628375	With their camera, they're only lighting up 10 times a second.	aligned
+WKZO1	2388.668375	2393.411125	So when they move, instead of seeing a smooth movement, you're likely to see a bit of a blur or a smear.	aligned
+WKZO1	2394.011500	2394.892000	But even under those conditions...	aligned
+WKZO1	2395.192750	2397.197563	I think we'll have to agree with rather remarkable pictures.	aligned
+WKZO1	2397.999500	2399.021938	We'll be back in just a moment.	aligned
+WKZO1	2399.222438	2400.204750	Now this word from Gulf.	aligned
+WKZO1	2405.502437	2410.227625	Once upon a time there was a machine that was very good with number.	aligned
+WKZO1	2410.948438	2414.652562	And the camera obviously is shooting from down and below.	aligned
+WKZO1	2415.253187	2420.138625	Or if they're lying on their couches it's, well you can figure it out for yourself.	aligned
+WKZO1	2420.178625	2421.019563	You can see where it's shooting.	aligned
+WKZO1	2424.270437	2432.574250	They are of course traveling at 17,500 miles an hour roughly. They are about 125	aligned
+WKZO1	2432.714312	2438.336938	miles above the earth and while this is a taped replay when we saw it initially	aligned
+WKZO1	2438.437000	2443.179187	it was a live transmission of pictures from outer space. First time we've ever had	aligned
+WKZO1	2443.239187	2454.021625	that and someone in mission control was Stafford.	aligned
+WKZO1	2455.686187	2460.028375	who was acting as the communicator at the moment told one of them that he had failed to shave for his appearance.	aligned
+WKZO1	2460.088375	2466.291438	They had some signs lettered, and this one says, keep those cards and letters coming in, friends.	aligned
+WKZO1	2477.073250	2482.876062	They were not, Captain Chirot in particular was not especially anxious to do this.	aligned
+WKZO1	2483.796563	2486.017625	He wasn't satisfied with the quality of the pictures.	aligned
+WKZO1	2487.358313	2493.621437	And he indicated that he felt that it would interfere with their work routine.	aligned
+WKZO1	2495.242313	2501.485437	And so he said no on Saturday when the first transmission was scheduled, but agreed this morning.	aligned
+WKZO1	2502.946250	2505.007812	The camera is on the end of a 12-foot cord.	aligned
+WKZO1	2505.668312	2508.190250	It can be picked up and held by hand, pointed out the window.	aligned
+WKZO1	2509.090938	2512.273375	And that's what they did as they were passing over Lake Pontchartrain near New Orleans.	aligned
+WKZO1	2513.234125	2515.055500	And the pictures were not terribly spectacular,	aligned
+WKZO1	2517.037000	2520.159375	unless one takes into consideration the conditions under which they're being made,	aligned
+WKZO1	2522.581250	2523.461938	which is not the best.	aligned
+WKZO1	2524.502750	2524.682875	But...	aligned
+WKZO1	2527.016625	2527.797250	Good retrobar.	aligned
+WKZO1	2529.198250	2534.453187	We're reading 259 hours and 39 minutes and	aligned
+WKZO1	2534.533250	2539.136312	Already we are 35 seconds counting up now from the retrofire point	aligned
+WKZO1	2540.653125	2551.760875	35 seconds from now in about a minute and 30 seconds from now they'll separate	aligned
+WKZO1	2559.853562	2559.993625	Roger	aligned
+WKZO1	2588.118250	2588.978813	Okay, it's 19-9.	aligned
+WKZO1	2591.020250	2598.225250	That's Walt Cunningham. You're calling out those checklist items in primarily Wally Shirari, answering Don Eisley, answering a few of them.	aligned
+WKZO1	2600.326687	2604.209438	They've been at orbital speed of 17,500 miles an hour.	aligned
+WKZO1	2608.576062	2613.099187	With that buffer fire, they are slowing down, have slowed down.	aligned
+WKZO1	2614.179938	2616.441500	Now the descent has begun.	aligned
+WKZO1	2621.630125	2622.210437	separation.	aligned
+WKZO1	2623.823000	2624.983625	It should be coming right now.	aligned
+WKZO1	2626.164313	2642.032375	Quick place in an altitude of about 180 miles, 180 miles, and a point on Earth about 500	aligned;word_spans_vad_gap
+WKZO1	2642.132437	2643.413187	miles east of Hawaii.	aligned
+WKZO1	2648.434250	2658.671937	You see in this animation, occasional bursts of fire from the controlled attitude engines,	aligned;word_spans_vad_gap
+WKZO1	2659.172250	2661.453562	small rockets on the side of the spacecraft.	aligned
+WKZO1	2664.162125	2667.925438	This aligns the spacecraft perfectly for reentry,	aligned
+WKZO1	2667.965500	2674.410313	and that is all being done automatically by information fed up from the ground by computers	aligned
+WKZO1	2675.451250	2679.054375	and fed automatically into the spacecraft engines and control systems.	aligned
+WKZO1	2681.919188	2688.404875	But again, the pilots can take over any time to do this job manually, if required.	aligned
+WKZO1	2692.589687	2696.433062	Now they're turning the blunt end forward, the heat shield forward,	aligned
+WKZO1	2698.838188	2704.610250	That heat shield that must take 3,000 degrees of heat,	aligned
+WKZO1	2705.911375	2710.615500	as that is this tremendous speed, it re-enters the density of the atmosphere.	aligned
+WKZO1	2712.004313	2717.349000	And 3,000 degrees of heat against the heat shield, like the intensity of a blow torch,	aligned
+WKZO1	2718.890250	2723.894625	spread across the ablative heat shield, that is a heat shield that melts away	aligned
+WKZO1	2726.303500	2727.984937	as it experiences this heat.	aligned
+WKZO1	2729.794375	2734.920375	The heat is dissipated and inside the cabin, heat may get up as high as 120 degrees,	aligned
+WKZO1	2736.121813	2746.093125	although that's the extreme outside limit, in the spacesuits temperature at perhaps 70, 75 degrees.	aligned
+WKZO1	2749.706312	2752.009000	Dick and Bill, what are the pilots doing right now?	aligned
+WKZO1	2753.130187	2754.050938	Dick, what are they doing?	aligned
+WKZO1	2754.371187	2755.231813	Okay.	aligned
+WKZO1	2755.512062	2770.883813	In the separation maneuver, if you'll look at the eight ball up here, if we can get a close-up on this, you'll see that prior to separation, they move the spacecraft 45 degrees out of plane, and you can see the ball moving here.	aligned
+WKZO1	2771.584313	2778.549625	And then they will separate, and then they can perform their reentry maneuver to their reentry attitude.	aligned
+WKZO1	2779.150062	2787.133813	Their reentry attitude would look like this to the astronauts as they come in.	aligned
+WKZO1	2788.370375	2789.530938	It would be up about it.	aligned
+WKZO1	2789.590938	2796.054000	This attitude on their attitude display indicator.	aligned
+WKZO1	2796.134000	2797.754812	Is this critical at this point, Dick?	aligned
+WKZO1	2798.074938	2801.296438	They're a long way from touching down into the Earth atmosphere.	aligned
+WKZO1	2801.876750	2803.917687	Is it really important how close they are?	aligned
+WKZO1	2805.298500	2814.689875	Well, it's not as, you don't have to be quite as accurate from Earth orbit as you would when you return from the moon.	aligned
+WKZO1	2815.530875	2820.897437	That's about 75 miles up until another six minutes or so from now.	aligned
+WKZO1	2821.418000	2828.120937	And by that time, they'll be a little bit midway between Houston and San Antonio on their reentry.	aligned
+WKZO1	2828.781250	2835.424125	At that time, and shortly thereafter, within another couple of minutes, the G forces begin to build up.	aligned
+WKZO1	2835.584250	2839.205812	That is, the gravity begins to be felt in the spacecraft.	aligned
+WKZO1	2840.046188	2843.507687	Shortly after that, as they're crossing the coast of Florida,	aligned
+WKZO1	2844.248000	2848.730000	they make the decision to shift their control of reentry to automatic.	aligned
+WKZO1	2849.130187	2853.252000	again, and that's approximately 250,000 feet over Florida.	aligned
+WKZO1	2853.952313	2860.275062	And then at 659 Eastern Time, that's eight minutes from now, the blackout begins, that	aligned
+WKZO1	2860.855312	2866.918000	rather terrible period when the spacecraft is out of touch with the ground, because we	aligned
+WKZO1	2866.978000	2871.640063	still haven't found how to pierce the ionization of the atmosphere.	aligned
+WKZO1	2871.700125	2876.002000	That envelope of ionized, heated, charmed.	aligned
+WKZO1	2876.282375	2881.429437	supercharged air around the spacecraft that has grown so intense at that point	aligned
+WKZO1	2881.489500	2887.237375	that radio waves won't penetrate it. So we lose touch with the spacecraft for	aligned
+WKZO1	2887.698063	2892.444562	this time about three, almost four minutes, just about four minutes.	aligned
+WKZO1	2893.586063	2899.370313	Shirah has now reported that everything is working beautifully, and the spacecraft apparently is	aligned
+WKZO1	2899.950688	2908.116687	doing its job as it has for 11 days, proving that this spacecraft is ready, with some very	aligned
+WKZO1	2908.356875	2914.801562	minor exceptions, perhaps, to go to the moon. This is a decision that the Manned Space Center and the	aligned
+WKZO1	2915.121813	2920.846000	National Aeronautics and Space Agency in Washington is about to make, apparently, to send Frank Borman	aligned
+WKZO1	2921.486687	2928.935312	and Jim Lovell, William Anders, to the moon, to circle the moon in 10 orbits on perhaps Christmas day.	aligned
+WKZO1	2929.556062	2933.800938	CBS News color coverage of the flight of Apollo 7 continues in a moment after this message.	aligned
+WKZO1	2939.506063	2945.789688	power mark still. They're dropping down toward the atmosphere for the first time in 11 days.	aligned
+WKZO1	2946.249938	2953.754313	They'll hit that atmosphere now about two minutes and 20 seconds from now. And then this heat	aligned
+WKZO1	2954.474750	2960.718313	goes up to 3,000 degrees. We'll build up on that heat shield. This is a controlled reentry.	aligned
+WKZO1	2961.618875	2966.741812	Since the ballistic flights of the Mercury, flights that could not be controlled in the	aligned
+WKZO1	2967.462062	2977.356063	in space, Gemini and now Apollo are controllable. One of the features of both	aligned
+WKZO1	2977.456062	2985.797812	Gemini and Apollo is a development on the heat shield which actually gives the	aligned
+WKZO1	2986.457937	2995.119750	spacecraft some lift on reentry. The heat shield is con Vex in this nature. It is a	aligned
+WKZO1	2995.139750	2996.079938	little bit off-center.	aligned
+WKZO1	2996.700125	3000.742062	and the gravity, the center of gravity, and the spacecraft is off-center.	aligned
+WKZO1	3001.202250	3006.244625	So with these two off-center bits of configuration, by holding the spacecraft in just the right attitude,	aligned
+WKZO1	3006.904937	3014.028250	there is a lift factor like an airplane wing as the atmosphere, as the wind passes across it.	aligned
+WKZO1	3014.108313	3016.049187	There is an actual suction and a lift.	aligned
+WKZO1	3016.569437	3022.012000	Now, this lift, by being properly controlled, by rolling the spacecraft so that that's...	aligned
+WKZO1	3022.032000	3029.055125	if the lift factor is greater or less, the astronauts can bring the spacecraft down to a guided	aligned
+WKZO1	3029.235187	3035.718063	landing within the footprint, as we've mentioned before. They have been very successful in	aligned
+WKZO1	3035.778063	3041.540625	doing this in Gemini, and now we'll see how well Wally Shirah and Don Isley and Walter Cunningham	aligned
+WKZO1	3041.640625	3049.244000	can do in guiding Apollo back to a landing. Now, this guidance can either be manual,	aligned
+WKZO1	3049.244000	3054.511500	manually controlled by the astronauts are computerized and fed in automatically.	aligned
+WKZO1	3054.852000	3059.438500	This will be fed in automatically unless they decide to go at some point to manual control.	aligned
+WKZO1	3059.799000	3062.763250	We'll be back in a moment after this pause for station identification.	aligned
+WKZO1	3064.609063	3065.710687	This is CBS.	aligned
+WKZO1	3071.288250	3093.781250	Channel 3, WKZOTV, Kalamazoo, serving Western Michigan.	aligned
+WKZO1	3095.702375	3098.524000	It is back in the atmosphere.	aligned
+WKZO1	3098.624063	3100.485125	Heat is building up on the heat shield.	aligned
+WKZO1	3100.585187	3101.986000	It's now about at New Orleans.	aligned
+WKZO1	3102.546313	3106.708750	Blackout starts, blackout of communications, in about two minutes from now.	aligned
+WKZO1	3107.529187	3112.612187	And this is a critical point, of course, of the flight of Apollo 7.	aligned
+WKZO1	3113.072437	3115.153625	Everything has gone splendidly up to now.	aligned
+WKZO1	3115.834000	3117.495000	Master Control at Houston.	aligned
+WKZO1	3118.015313	3122.277750	Mission Control just told Chirac, you're looking real good, coming right down the line.	aligned
+WKZO1	3122.918125	3125.379562	Everything going perfectly up to this point.	aligned
+WKZO1	3127.720313	3134.723250	The heat shield forward, the attitude is good as they approach the blackout point, so there	aligned
+WKZO1	3134.763250	3137.064250	should be no trouble in blackout.	aligned
+WKZO1	3138.144688	3142.286437	And then the last critical phase of the flight, the opening of the parachutes.	aligned
+WKZO1	3143.206813	3148.689125	There are three parachute systems on the spacecraft, all must function.	aligned
+WKZO1	3149.189313	3155.191813	The first, the drogue shoots, those are two small 16-foot diameter shoots.	aligned
+WKZO1	3155.892250	3159.435437	that merely slow the spacecraft and stabilize it,	aligned
+WKZO1	3160.076000	3163.058687	for then pilot shoots to come out shortly after that,	aligned
+WKZO1	3163.479063	3169.524438	and the pilot shoots drag out the three huge 80-foot-in-diameter shoots,	aligned
+WKZO1	3169.624563	3175.549875	which slow the spacecraft and drop it at a speed of about 20 miles an hour into the Atlantic.	aligned
+WKZO1	3175.990250	3179.012938	It can land safely with two of those shoots deployed.	aligned
+WKZO1	3179.273187	3180.554375	Let's listen to Mission Control.	aligned
+WKZO1	3189.136000	3193.759625	We are almost to our begin blackout point here, about 40 seconds away from it.	aligned
+WKZO1	3195.060625	3217.830500	The flight director has just adjusted the blackout time to 17 minutes and 30 seconds after the deorbit burned.	aligned
+WKZO1	3219.947813	3222.069500	Now there's some question over the seconds.	aligned
+WKZO1	3228.339812	3232.903375	I think we'll now stick to 1702 after deorbit burned.	aligned
+WKZO1	3234.412063	3238.917375	which would be right now, and now we do have confirmation we're in the blacked out area.	aligned
+WKZO1	3239.137625	3243.178250	Spacecraft right over the Florida peninsula.	aligned;word_spans_vad_gap
+WKZO1	3243.498625	3248.347438	It's four minutes.	aligned;word_spans_vad_gap
+WKZO1	3254.812000	3261.717000	Very soon these astronauts may begin to suffer intense pain from the blocked sinuses of their colds.	aligned
+WKZO1	3262.357500	3267.621312	The first astronauts to have colds in space, all three of them had them, all three of them still do.	aligned
+WKZO1	3268.501938	3276.287625	They are leaving their helmets off and their gloves off in this reentry so that they can use the...	aligned
+WKZO1	3277.068188	3283.592688	airman's time-honored means of clearing their sinuses nose holding the nose and blowing hard	aligned
+WKZO1	3284.393250	3287.295250	This is Apollo control. This is the quiet time here	aligned
+WKZO1	3289.784000	3292.565938	This is the flight director all the voices are subdued	aligned
+WKZO1	3293.286437	3298.530062	This is the graph you see of the display in the spacecraft which shows their	aligned
+WKZO1	3299.290625	3300.631563	re-entry angle	aligned
+WKZO1	3301.672125	3307.514312	that little needle up at the top drawing the line across if that line becomes tangential	aligned
+WKZO1	3308.034500	3312.956250	that is parallel to any of the swerving lines that go from the top out to the right of the screen	aligned
+WKZO1	3314.360688	3322.851125	they are coming in too steeply and they would have to adjust on a moon mission if that	aligned
+WKZO1	3323.891500	3324.491750	should be out	aligned
+WKZO1	3325.964188	3334.290562	on a moon mission if that line also should go up up to parallel the lines that go up from the lower	aligned
+WKZO1	3334.430688	3341.796375	to the right hand side of the graph that would mean they were coming in too shallow and on a moon	aligned
+WKZO1	3341.876438	3352.315312	reentry from 25 000 miles per hour of the moon speed this is 17 500. the	aligned;word_spans_vad_gap
+WKZO1	3353.516312	3358.020937	that they could skip back out of the atmosphere and out into space and then have to try a reentry again,	aligned
+WKZO1	3358.081000	3360.423438	which could be very difficult and might be impossible.	aligned
+WKZO1	3361.844375	3369.632375	Let's take a quick look downrange where from the Essex they are awaiting the arrival of the Apollo 7.	aligned
+WKZO1	3372.297625	3377.783250	All hands have been ordered topside to watch this as if such an order were necessary.	aligned
+WKZO1	3379.012187	3382.735750	Should start beginning to feel the G buildup,	aligned
+WKZO1	3383.616562	3387.440250	and it will peak out at a very comfortable 3 G's,	aligned
+WKZO1	3388.937375	3390.999375	but still that will be the peak load.	aligned
+WKZO1	3391.139500	3395.163312	Approximately the time that we leave the blacked out zone.	aligned
+WKZO1	3397.148438	3399.230375	That's at the point where the ear pressure...	aligned
+WKZO1	3399.490625	3401.752812	That's just 10 or 15 seconds from now.	aligned
+WKZO1	3402.613625	3404.535438	Ear pressure may be intense at that point.	aligned
+WKZO1	3405.316125	3409.758875	The men have been, I've taken B-congestant tablets, but no painkillers.	aligned
+WKZO1	3411.700000	3416.322813	This is about what the spacecraft would look like if one could see it in the early morning light.	aligned
+WKZO1	3417.183375	3420.085187	A fireball re-entering the Earth's atmosphere.	aligned
+WKZO1	3421.205875	3425.112250	A great string of that superheated, ionized air.	aligned
+WKZO1	3425.172250	3429.434938	This is Apollo Control. Jack Swagger, the CAPCOM has put out a call.	aligned
+WKZO1	3429.995250	3430.495562	No answer.	aligned
+WKZO1	3432.712125	3435.573625	20 minutes, 25 seconds since deorbit.	aligned
+WKZO1	3438.830250	3440.050875	They should have been out of that blackout.	aligned
+WKZO1	3440.070938	3441.291563	And there goes a second call.	aligned
+WKZO1	3442.192000	3444.533250	Blackout period almost three minutes ago.	aligned
+WKZO1	3445.213563	3448.255125	Bermuda reported has acquisition of signal.	aligned
+WKZO1	3448.675375	3450.756438	Bermuda acquisition.	aligned
+WKZO1	3450.936500	3454.838563	259 hours, 59 minutes, and 55 seconds.	aligned
+WKZO1	3455.682938	3457.143687	Bermuda has signal.	aligned
+WKZO1	3458.004125	3464.686438	Bermuda has acquisition of signal. That means that the spacecraft has come through the intense heat of reentry.	aligned
+WKZO1	3465.186625	3467.547437	It's back out of the blackout period.	aligned
+WKZO1	3467.687500	3471.428812	We detect the crackle of the com carrier in the earphones.	aligned
+WKZO1	3472.309125	3473.849625	We have data from Bermuda.	aligned
+WKZO1	3475.934125	3480.295687	We've no voice yet, but we do have data. We have positive acquisition of the spacecraft.	aligned
+WKZO1	3485.416250	3490.340563	The astronauts, the intense pain of those clogged sinus passes a cold, if they happen at all,	aligned
+WKZO1	3491.301437	3497.606938	without any painkillers because the ground control medical people, Dr. Charles Berry,	aligned
+WKZO1	3497.687000	3503.512125	and his group didn't want the men to take painkillers, which also have a stultifying effect,	aligned
+WKZO1	3504.112625	3508.756688	dulling effect. They don't want to dull these men's senses, make them loggy for the reentry.	aligned
+WKZO1	3508.776688	3511.539125	The cold and the tearing airs look real good in the telemetry.	aligned
+WKZO1	3514.396125	3520.778063	Still no voice contact and the flight dynamics officer and the retro fire officer are confident that we'll be very close to target	aligned
+WKZO1	3522.566375	3526.987750	That's all being done with computers retro just said we're looking right at the target point	aligned
+WKZO1	3537.896000	3540.296750	On voice communication from the spacecraft	aligned
+WKZO1	3548.557188	3557.659750	Light report the flight dynamics officer says that during the maneuvers they observe 50 degrees roll in either direction left and right thanks	aligned;word_spans_vad_gap
+WKZO1	3562.152375	3565.194687	And we estimate drug shoot coming out in about two minutes.	aligned
+WKZO1	3566.315562	3570.418688	And drug shoot deployment is at 706.13 Eastern Time.	aligned
+WKZO1	3571.559563	3574.241625	That's it. Comes at 23,500 feet.	aligned
+WKZO1	3574.842062	3580.666187	The computer solution here, he was, the spacecraft was within three miles of target.	aligned;word_spans_vad_gap
+WKZO1	3581.346687	3587.071125	But we lost lock, lost data lock with the spacecraft only seconds ago from Bermuda.	aligned
+WKZO1	3598.564125	3602.578250	voice contact with a spacecraft, this is not unusual.	aligned
+WKZO1	3604.180688	3607.262500	probably configured for the recovery voice circuit.	aligned
+WKZO1	3608.963563	3609.403813	They're...	aligned
+WKZO1	3611.044812	3612.485688	Which we can also monitor.	aligned
+WKZO1	3612.505688	3618.140500	The light director reminds us that drogue shoots should come out in about one minute.	aligned
+WKZO1	3619.781500	3622.923375	What happens at that point at 24,000 feet in about a minute...	aligned
+WKZO1	3625.064313	3630.746000	A little cover flies off the apex, the very top of the spacecraft there.	aligned
+WKZO1	3631.646250	3639.328500	That's jettison, and then a couple of seconds later, mortar cartridges fire out two white conical ribbon nylon drogue shoots.	aligned
+WKZO1	3639.348500	3645.450313	They're 16 and a half inches in diameter, a little bit larger than they had originally planned to be,	aligned
+WKZO1	3645.550313	3651.272000	because since the fire, tragic fire on the pad of the first Apollo, year and a half.	aligned
+WKZO1	3651.332063	3651.752500	half ago.	aligned
+WKZO1	3651.972750	3653.614437	Only four minutes since deorbit.	aligned
+WKZO1	3654.155000	3655.716625	Weight has been added to the spacecraft.	aligned
+WKZO1	3656.557500	3663.304437	Those droves come out reefed, that is, partly closed, and then they slowly open so that	aligned
+WKZO1	3663.344500	3666.067312	the sudden opening doesn't rip them apart.	aligned
+WKZO1	3667.028250	3668.289188	They provide stabilization.	aligned
+WKZO1	3668.689500	3670.791125	Now, our animation shows the drogue shoots open.	aligned
+WKZO1	3670.851187	3673.593313	We haven't had confirmation yet from mission control.	aligned
+WKZO1	3673.693438	3675.855062	That's happened, but that shows how they would be reefed.	aligned
+WKZO1	3676.075250	3679.397812	Still no voice, and it's very quiet on the recovery circuit.	aligned
+WKZO1	3680.318563	3687.361313	See those choppers though by television.	aligned;word_spans_vad_gap
+WKZO1	3687.421313	3689.402875	Downrange, we have a report from the Essex.	aligned
+WKZO1	3689.502937	3695.167375	They just heard a sonic boom of the, apparently, of the spacecraft re-entering.	aligned
+WKZO1	3699.276188	3705.781437	It's absolutely quiet here in the control center as everybody simply watches and waits to hear that transmission.	aligned
+WKZO1	3708.515000	3722.144625	We should have had the drogue shoot deployment confirmed by now just about at this point.	aligned
+WKZO1	3722.284750	3730.462687	And then the main, after eight seconds of the drogue, after they get out of it.	aligned
+WKZO1	3730.482687	3731.523563	Main shoot deploy.	aligned
+WKZO1	3734.300187	3740.343937	Downrange reports that Rescue 1, the helicopter standing by, has had voice contact with the spacecraft.	aligned
+WKZO1	3740.444000	3741.984937	It's 25 minutes.	aligned
+WKZO1	3748.230187	3754.874250	We have an electronic contact, an electronic contact from one of our C-130s operating on a Kinley Air Force base.	aligned
+WKZO1	3755.774812	3756.975562	Here's a scene from the Essex.	aligned
+WKZO1	3758.084500	3761.712812	As the men peer through those clouds, as you can see,	aligned
+WKZO1	3761.813062	3763.817625	hanging heavy over the Atlantic Recovery Zone,	aligned
+WKZO1	3763.917875	3767.686500	1,000 miles east of Cape Kennedy, looking for those parachutes.	aligned
+WKZO1	3770.280125	3774.804000	We've had no confirmation of flight sequence since the blackout verbally from the men,	aligned
+WKZO1	3776.285250	3780.488813	although we did hear that report from Downrange that the rescue helicopter,	aligned
+WKZO1	3780.608938	3784.432188	the number one helicopter, has had voice contact,	aligned
+WKZO1	3784.532250	3787.414688	but we have had no further confirmation of that.	aligned
+WKZO1	3788.015188	3792.138750	The main shoot should have deployed now two minutes ago,	aligned
+WKZO1	3793.615875	3794.816938	or about a minute and a half ago.	aligned
+WKZO1	3795.937875	3797.719375	Splashdown should come...	aligned
+WKZO1	3799.212250	3801.333437	in about three more minutes.	aligned
+WKZO1	3801.853750	3804.178563	From the deck of the carrier,	aligned;word_spans_vad_gap
+WKZO1	3804.358688	3807.480437	we get the word from our recovery forces	aligned
+WKZO1	3807.600500	3810.562188	that they are monitoring voice from the spacecraft.	aligned
+WKZO1	3811.122500	3813.944125	They're on shoots and all is well.	aligned
+WKZO1	3815.120687	3817.101813	They're on those big shoots and all is well.	aligned
+WKZO1	3817.241875	3819.903375	All they have to do now is float down into the Atlantic.	aligned
+WKZO1	3821.064063	3822.624938	It's not quite as quiet down there	aligned
+WKZO1	3822.865063	3826.126938	with 15 mile an hour winds and four foot waves	aligned
+WKZO1	3826.307063	3827.587750	as Shara would like.	aligned
+WKZO1	3828.148062	3833.951437	Shirah said earlier today, what we're facing up to is this is a great spacecraft, but we know it's a lousy boat.	aligned
+WKZO1	3834.731938	3840.595313	They spent a lot of time in that lousy boat in their rehearsals and practice for this, and it does bob around quite a lot.	aligned
+WKZO1	3841.135625	3850.301000	They've got flotation collars built into the apex of the spacecraft, so if by any chance it should land and flop over with its nose down into the Atlantic,	aligned
+WKZO1	3850.401063	3855.464000	they inflate those bags, and the nose is supposed to pop up, putting the...	aligned
+WKZO1	3855.504000	3860.747750	hatch outside of the water and then they climb into a four-man dinghy and	aligned
+WKZO1	3861.368188	3865.150875	theoretically if all goes wrong they should never get wet. We get a report that the	aligned
+WKZO1	3865.291000	3870.674875	spacecraft is reporting their windows are slightly steamed up apparently not yet	aligned
+WKZO1	3870.754875	3871.215250	on the water.	aligned
+WKZO1	3874.500125	3878.681312	Those big parachutes, 83 and a half feet in diameter,	aligned
+WKZO1	3879.661562	3884.142813	each of those shoots of nylon weighs some 27 pounds.	aligned
+WKZO1	3884.242875	3888.264000	They advise the crews reporting the wheels are down and locked.	aligned
+WKZO1	3889.796313	3894.697625	What would be a Navy, typical Shara Navy approach to landing.	aligned
+WKZO1	3894.757625	3896.198063	The wheels are down and locked.	aligned
+WKZO1	3896.238063	3898.438688	They're apparently preparing to hit that water.	aligned
+WKZO1	3901.874938	3904.855812	Apollo 7 now is in contact with Airbus.	aligned
+WKZO1	3905.916250	3911.179000	The recovery helicopter over the scene.	aligned
+WKZO1	3913.348375	3916.630562	That's our camera from the Essex scanning the skies, looking for those shoots.	aligned
+WKZO1	3919.955000	3925.638812	They've got 1,500 to 2,000 feet clouds, and they're supposed to be broken, but they look very broken from here.	aligned
+WKZO1	3925.698875	3926.519438	They look pretty solid.	aligned
+WKZO1	3931.496187	3936.739437	So they wouldn't emerge from that cloud cover until just shortly before splashdown.	aligned
+WKZO1	3936.779437	3943.183375	The concern is they haven't had a report for a minute or so now, but apparently they got very steady reports.	aligned
+WKZO1	3944.964000	3947.645625	2,000 feet altitude, 2,000 feet.	aligned
+WKZO1	3949.150312	3951.972062	2,000 feet. They ought to be emerging through those clouds any second now.	aligned
+WKZO1	3952.912625	3960.315437	Holly Shiraz jesting the line, the wheels down and lock a good old...	aligned;word_spans_vad_gap
+WKZO1	3961.776313	3964.799250	Flyers, Harlan, sounds like perhaps he's not in too much pain.	aligned
+WKZO1	3965.459875	3967.561875	He was the one that the doctors worried most about.	aligned
+WKZO1	3967.702000	3969.483688	He's had trouble clearing his ears.	aligned
+WKZO1	3969.563750	3974.568563	Now, when the Essex were told that the crew has been reading our calls from here loud and clear,	aligned
+WKZO1	3974.728687	3977.331187	we have not heard from them, however, the Essex has.	aligned
+WKZO1	3980.848125	3985.963750	Our picture breaking up somewhat from the Essex.	aligned
+WKZO1	3986.023813	3989.727375	This picture is being transmitted directly from the Essex to...	aligned
+WKZO1	3991.028563	3999.567750	satellite Apollo now reporting an altitude of 600 feet 600 feet if they're near	aligned
+WKZO1	3999.627812	4003.030938	the Essex that camera should be able to pick them up by now they're down well	aligned
+WKZO1	4003.071000	4007.995562	below the cloud cover altitude 300 feet this is the crew reporting to us back	aligned
+WKZO1	4008.155750	4013.100313	by the Essex some question now as to how close they are to the Essex since we	aligned
+WKZO1	4013.160375	4019.415187	can't see it one of the reasons our picture is	aligned
+WKZO1	4023.932188	4028.334688	see on the screen. It says spacecraft on the water. I don't know what where the word for that came from.	aligned
+WKZO1	4030.139375	4037.227063	Do not have it here at our anchor position. Just buried to see if they have any visual sightings yet.	aligned
+WKZO1	4037.507250	4041.729625	It's supposed to be on the water at this time. Of course, splashdown was scheduled for this hour,	aligned
+WKZO1	4041.809625	4046.532312	but it's just... I haven't had confirmation of that from another source.	aligned
+WKZO1	4048.213000	4053.359687	And we should be on the water very, very close to splash.	aligned
+WKZO1	4058.692250	4063.455375	Downrange, that is the, our reporters on the Essex say that they are on the water.	aligned
+WKZO1	4064.436062	4068.238563	You see the, apparently they haven't announced it on the public address system there, however,	aligned
+WKZO1	4068.298563	4070.420000	because the crewmen are looking up to the sky still.	aligned
+WKZO1	4072.424750	4073.685562	Something peculiar about that.	aligned
+WKZO1	4073.785625	4075.526812	They should be on the water, however, by now.	aligned
+WKZO1	4076.207250	4077.948375	They can't defy gravity any longer.	aligned
+WKZO1	4077.988438	4079.029125	They have for 11 days.	aligned
+WKZO1	4079.129188	4082.771563	But since reentry, they were committed to returning to Earth.	aligned
+WKZO1	4084.508125	4086.928875	There's something peculiar about this landing pattern.	aligned
+WKZO1	4087.068938	4090.189937	They would seem not to be within camera range of the Essex.	aligned
+WKZO1	4090.870125	4093.170875	Certainly they're not if they're on the water, because we're not seeing them.	aligned
+WKZO1	4093.190875	4094.871437	We've got some long lenses aboard there.	aligned
+WKZO1	4094.991437	4098.732625	We still have received no direct voice contact from here,	aligned
+WKZO1	4098.872688	4101.473500	as we said before, the Essex has been in touch,	aligned
+WKZO1	4102.533875	4104.034312	and we would assume they're on the water.	aligned
+WKZO1	4109.490687	4112.811750	This is just a little odd.	aligned
+WKZO1	4113.868062	4119.172688	I haven't had this kind of a communication snafu on a reentry in quite a long time	aligned
+WKZO1	4120.553875	4125.237938	after the men have been safely down, not have them pinpointed.	aligned
+WKZO1	4126.078625	4131.663500	Recent Gemini flights, the accuracy has been quite remarkable.	aligned
+WKZO1	4132.464125	4138.987750	The last of our manned space flights, which was almost two years ago, November, Gemini 12,	aligned
+WKZO1	4139.067750	4147.132250	James Lovell and Ed Walgren, dropped within 3.8 tenths of a mile, and within four miles of their aiming point.	aligned
+WKZO1	4148.048687	4152.411125	In Gemini 11, Pete Conrad and Richard Gordon were just a mile and a half from the aiming point.	aligned
+WKZO1	4154.428125	4159.709687	And back in Gemini 9, they got down to four-tenths of a mile from their predicted point.	aligned
+WKZO1	4159.789750	4161.130125	Tom Stafford, Eugene Cernan.	aligned
+WKZO1	4162.730625	4171.133187	They were just, all of them were just four to seven miles from the carrier, which is not exactly on the aiming point, of course.	aligned
+WKZO1	4173.285375	4176.526375	And here from the Essex, you see one of the destroyers, the outriding destroyers.	aligned
+WKZO1	4177.446625	4181.007750	And we've got this rather weird silence.	aligned
+WKZO1	4184.400250	4191.549125	The last report from Mission Control was that the spacecraft should have been three miles from its aiming point.	aligned
+WKZO1	4192.590187	4199.314375	That's calculated through the computers by radar and by the reports from the spacecraft	aligned
+WKZO1	4199.854688	4203.777125	and the external radar picking up the spacecraft as it re-enters.	aligned
+WKZO1	4206.550375	4222.285000	There are three helicopters in the air, one right around the Essex, right on the precise aiming point, and two off to the sides, distances of 45 miles.	aligned
+WKZO1	4223.966438	4227.490187	John Bancy is on the Essex. Perhaps we can call him in.	aligned
+WKZO1	4227.850562	4233.536625	Everything looked good. Captain Shiraz said that he had the wheels down and locked for landing.	aligned
+WKZO1	4234.277375	4237.500813	Of course, a reference to flying in a six-wing aircraft.	aligned
+WKZO1	4238.822187	4240.623750	But we have not seen anything.	aligned
+WKZO1	4240.723875	4244.867438	We did hear the sonic boom as the spacecraft re-entered overhead.	aligned
+WKZO1	4245.628125	4248.370500	But so far, we have not been able to see anything.	aligned
+WKZO1	4248.850938	4256.057187	The aircraft with their radar homing devices have not been able to pick up the spacecraft as of this moment.	aligned
+WKZO1	4256.958000	4258.519375	Found a Bill Lindsay down on the flight deck.	aligned
+WKZO1	4259.780437	4260.801312	Down on the flight deck, Pete.	aligned
+WKZO1	4262.410313	4268.534687	Down on the flight deck, the crew is beginning to gather in their white dress in anticipation of the arrival of the astronauts here.	aligned
+WKZO1	4269.435375	4273.378188	However, at this moment, there's a little bit of doubt as to just how soon that event will occur.	aligned
+WKZO1	4273.478313	4278.081625	We've been talking with some of the flight deck officers here, and in their opinion,	aligned
+WKZO1	4278.161687	4288.869437	the fact that none of our recovery helicopters has yet picked up a radio signal from the spacecraft might be an indication that it's further uprange than anyone had anticipated.	aligned
+WKZO1	4290.690562	4292.171438	Thank you.	aligned
+WKZO1	4292.771813	4296.694125	One of the rather disturbing things is that according to the downrange reports on Mission	aligned
+WKZO1	4296.734125	4297.114375	Control.	aligned
+WKZO1	4298.895375	4304.978938	All now assert that it's going uprange, that is west-northwest, none has yet reported	aligned
+WKZO1	4305.079000	4305.959563	a radio contact.	aligned
+WKZO1	4306.519875	4313.644062	The only radio contact yet reported was from Rescue One and Air Force planes that were	aligned
+WKZO1	4313.684063	4316.905937	cruising further uprange, possibly 75 to...	aligned
+WKZO1	4317.066063	4317.766500	100 miles.	aligned
+WKZO1	4317.786500	4320.268000	Last voice contact was at 300 feet.	aligned
+WKZO1	4323.149812	4327.052188	Paul Haney, let's listen to Paul Haney Mission Control.	aligned
+WKZO1	4327.072187	4328.032812	Sightings coming in.	aligned
+WKZO1	4336.237250	4338.438625	We're just standing by and waiting like everyone else.	aligned
+WKZO1	4342.091688	4347.414937	The ominous thing at this point is that there has been no electronic contact with the spacecraft	aligned
+WKZO1	4347.475000	4348.515625	either since 300 feet.	aligned
+WKZO1	4348.535625	4351.457438	We have a report from the Essex that recovered too.	aligned
+WKZO1	4357.754000	4364.537250	recovery two and recovery three, the helicopters are reporting intermittent signals. They're	aligned
+WKZO1	4364.557313	4369.775687	trying to plot a bearing right now. They think they have something in sight. They think they're	aligned
+WKZO1	4369.815688	4375.941250	reading something on their scopes. Stand by.	aligned
+WKZO1	4379.969687	4380.329813	The spacecraft.	aligned
+WKZO1	4380.389875	4388.064938	Our rescue two is proceeding to on a bearing, which they think is the spacecraft. As yet,	aligned
+WKZO1	4388.145000	4389.485625	we have no range estimate.	aligned
+WKZO1	4392.482125	4400.650813	The spacecraft has an automatic rescue beacon that triggers itself if it is turned on.	aligned
+WKZO1	4401.351250	4409.436125	It's part of the landing checkout procedure that it would be turned on as an automatic beacon that sounds as it hits the water.	aligned
+WKZO1	4411.440812	4417.812563	Dick Erman, what about that communication channel from the spacecraft now?	aligned
+WKZO1	4417.892563	4419.253437	What would they be doing?	aligned
+WKZO1	4420.514063	4433.054063	Well, they have their recovery radio, which, you know, they can talk to the helicopters and the rescue people.	aligned
+WKZO1	4433.154062	4444.557813	They also have beacon lights, die marker, and an auxiliary radio that they can connect to talk to the recovery forces.	aligned
+WKZO1	4445.478187	4450.260312	Walter, did I just hear Paul Haney saying that Recovery 3 had lost contact?	aligned
+WKZO1	4450.660500	4452.841500	We're just getting that report here now, yes, Bill.	aligned
+WKZO1	4453.401750	4461.105250	Recovery 3, the helicopter that had contact, they thought, and we're proceeding to that location, has lost contact.	aligned
+WKZO1	4461.145250	4462.465875	Let's listen to Haney.	aligned
+WKZO1	4463.402250	4472.569688	64 degrees by 27, very nearly 27.	aligned
+WKZO1	4474.162375	4475.763687	as the likely splash area.	aligned
+WKZO1	4479.848250	4484.332000	I didn't get that exact location of the likely splash area,	aligned
+WKZO1	4484.792375	4488.755688	nor did Haney tell us how they calculate that.	aligned
+WKZO1	4488.815750	4492.198562	Now, Recovery Helicopter 3 has a new contact,	aligned
+WKZO1	4492.378687	4493.960000	and they're proceeding to run it down.	aligned
+WKZO1	4497.341250	4502.105188	Is there any reason, Dicker, that they might have more than one contact?	aligned
+WKZO1	4503.998937	4509.524688	Is there any material that could have been jettisoned or anything of that kind that would give them more than one contact out there?	aligned
+WKZO1	4510.285437	4512.167438	Well, it doesn't seem too likely.	aligned
+WKZO1	4512.267500	4514.890250	They've got, you know, they've got this recovery beacon.	aligned
+WKZO1	4515.190562	4519.254750	They've got a light flashing light, and they also have communication.	aligned
+WKZO1	4520.055562	4521.577188	It seems like they...	aligned
+WKZO1	4522.518125	4524.960875	they should be able to get a fix on him pretty well.	aligned
+WKZO1	4525.921938	4528.144438	We haven't had any moments like this in the space program.	aligned
+WKZO1	4528.164437	4532.869687	And our Air Boss and Recovery 3 are tracking bearings	aligned
+WKZO1	4533.942813	4535.304313	and are proceeding on a target.	aligned
+WKZO1	4535.364375	4539.669187	We, as yet, have had no estimate on the range	aligned
+WKZO1	4540.430062	4542.572437	and apparently no voice contact on the water.	aligned
+WKZO1	4545.310062	4546.250563	That, Walter?	aligned
+WKZO1	4546.490750	4546.971000	Yes, Bill.	aligned
+WKZO1	4547.071063	4550.493000	That seems to me the curious point that perhaps Dick can explain.	aligned
+WKZO1	4551.213437	4557.056750	We've had voice contact for days and days at tremendous altitudes and great speeds, and	aligned
+WKZO1	4557.216812	4563.620437	suddenly when they're back in our environment, as it were, we seem to rely on a beacon, the	aligned
+WKZO1	4563.680500	4570.144188	kind of thing that is built into a Navy life raft from World War II, a ponder of some kind.	aligned
+WKZO1	4571.104688	4572.885688	Why is it that we seem cut off now?	aligned
+WKZO1	4573.546250	4578.713563	Bion site communications too probably has a C state would probably enter into it	aligned
+WKZO1	4579.975125	4581.317063	the	aligned
+WKZO1	4582.802125	4589.024125	We haven't had any voice contact that has been reported directly from Mission Control since blackout.	aligned
+WKZO1	4589.264187	4602.328438	As a matter of fact, we had that report that Recovery One aircraft uprange from the carrier had had voice contact.	aligned
+WKZO1	4602.628500	4606.849875	But that's the only report, and Haney says there's been no voice contact since 300 feet.	aligned
+WKZO1	4607.510188	4608.651000	just before the splashdown.	aligned
+WKZO1	4609.231375	4615.455813	Now, everything was going well up to then, and there had been, of course, all of these	aligned
+WKZO1	4615.776063	4622.580937	radar reports that they were tracking the reentry and the drop of the spacecraft on the shoots.	aligned
+WKZO1	4623.401500	4629.225688	It seems almost inconceivable, and I think it happened between 300 feet and the surface.	aligned
+WKZO1	4629.786063	4632.028375	After all, it's gone so well up to that point.	aligned
+WKZO1	4632.929250	4636.192563	Is there any way possibly...	aligned
+WKZO1	4636.292688	4637.193562	Here's the point.	aligned
+WKZO1	4638.014375	4640.456875	This proceeding on a bearing of 210.	aligned
+WKZO1	4644.134375	4646.476750	Dick, is there any possibility...	aligned
+WKZO1	4646.576875	4646.757062	No.	aligned
+WKZO1	4647.597875	4652.637437	The boy circuit out to the ethic has gotten a little noisy in the last few minutes,	aligned;word_spans_vad_gap
+WKZO1	4654.846375	4656.468063	which is making it difficult to hear.	aligned
+WKZO1	4659.901563	4659.981625	Uh...	aligned
+WKZO1	4660.682125	4668.625500	Dick, there is a, of course, as soon as the spacecraft hits the water, the main shoots are deployed.	aligned
+WKZO1	4669.025625	4670.126125	That is, they're cut loose.	aligned
+WKZO1	4670.846438	4675.908562	Is there any possibility that they could accidentally be cut loose before the actual landing on the water?	aligned
+WKZO1	4676.748875	4681.170750	Oh, it's a manual, you know, type of actuation.	aligned
+WKZO1	4681.290813	4684.612187	It's done by the commander, and there's a guard on the switch.	aligned
+WKZO1	4686.568750	4688.589563	It's very unlikely that it would happen.	aligned
+WKZO1	4689.670000	4694.512125	Now, there's one other possibility that occurs to me, looking at the worst possibility, that	aligned
+WKZO1	4694.532187	4696.673125	there is any difficulty, and we have no idea there is.	aligned
+WKZO1	4696.793125	4701.775375	As a matter of fact, our reporter in Houston has an interesting suggestion, and we have seen	aligned
+WKZO1	4701.835375	4705.036750	this happen before, that the spacecraft is in the right place.	aligned
+WKZO1	4705.777125	4708.278188	After all, all the radar predictions said it was on target.	aligned
+WKZO1	4708.778438	4712.239938	That says it's in the right place, but the ship was not in the right place.	aligned
+WKZO1	4712.780187	4716.902000	And we do know that surface navigation is not...	aligned
+WKZO1	4716.942000	4719.303063	as precise as space navigation, oddly enough.	aligned
+WKZO1	4719.443125	4721.904188	Our new science has surpassed our old sciences.	aligned
+WKZO1	4722.224313	4726.806375	We can't put a ship as carefully on a single spot on the ocean as you can land a spacecraft	aligned
+WKZO1	4726.846375	4728.207000	from space on a spot in the ocean.	aligned
+WKZO1	4729.467500	4731.208312	And maybe this is all that's wrong.	aligned
+WKZO1	4731.288312	4734.389688	A spacecraft is right where it's supposed to be, but it does seem that we would have had	aligned
+WKZO1	4734.409687	4735.730312	some communication by now.	aligned
+WKZO1	4736.750750	4743.613750	What is the range, Dick, of the rescue beacon and other devices that they have for communication	aligned
+WKZO1	4743.893875	4744.154000	after that?	aligned
+WKZO1	4744.194000	4745.414437	there of landing on the surface.	aligned
+WKZO1	4745.714500	4749.435750	Well, the range is a line of sight type of thing.	aligned
+WKZO1	4749.815875	4751.436375	And I guess we had reported earlier	aligned
+WKZO1	4751.516438	4754.377375	that the cloud coverage was around 1,500 feet, which	aligned
+WKZO1	4754.417375	4758.698750	would keep the rescue aircraft at a lower altitude.	aligned
+WKZO1	4758.738750	4761.539687	From the deck of the United States, they	aligned
+WKZO1	4761.579687	4764.880812	advised very cautiously that they are looking now	aligned
+WKZO1	4767.321187	4769.241813	at a very tentative splash point.	aligned
+WKZO1	4776.426250	4783.172688	And this tentative bearing turns out to be a point about 18 miles from the Essex, about	aligned
+WKZO1	4783.332812	4784.073562	one-eight miles.	aligned
+WKZO1	4785.746625	4790.050750	And the Essex emphasized this was a tentative bearing.	aligned
+WKZO1	4792.199625	4793.701063	I was going to say more than that.	aligned
+WKZO1	4793.881250	4798.145312	Our voice line to the Essex is now restored.	aligned
+WKZO1	4798.185375	4800.867938	We can, it's an intelligible transmission.	aligned
+WKZO1	4800.948000	4802.449438	We lost it there for a few minutes.	aligned
+WKZO1	4804.090688	4805.711688	This is Apollo control in Houston.	aligned
+WKZO1	4805.791750	4807.793000	When we get more information, we'll be right back to you.	aligned
+WKZO1	4808.393375	4814.417188	Suggest the possibility that with 15 mile an hour winds, possibly some higher gusts,	aligned
+WKZO1	4814.517250	4821.821937	although that wasn't reported, 15 knots of wind out there, that is there a possibility	aligned
+WKZO1	4821.962000	4827.345438	of the spacecraft oscillating considerably in a pendulum effect under those three big	aligned
+WKZO1	4827.425438	4828.105875	shoots, Dix?	aligned
+WKZO1	4828.386125	4836.813187	that it could it could have come down on its side i don't think that once they're on the main shoots	aligned
+WKZO1	4836.873188	4843.558937	that they have too much of an oscillation problem especially if all three shoots were good down	aligned
+WKZO1	4843.839125	4848.863438	range one one little point that has just been brought to my attention by an officer here just	aligned
+WKZO1	4849.103625	4851.545750	on the horizon is the shadow of the ship	aligned
+WKZO1	4851.906125	4855.033438	which I am told is that of the Russian scholar Echelot.	aligned
+WKZO1	4855.695000	4858.281063	The Echelot is a high ship of sort.	aligned
+WKZO1	4858.822063	4861.382875	It has been cruising up and down the coast of the United States.	aligned
+WKZO1	4861.923000	4866.144375	At the first part of the Essex trip, we were told that it apparently was unconcerned.	aligned
+WKZO1	4866.844563	4873.006500	Then sometime yesterday or last night, it moved up to a position just over the horizon, about 60 miles away.	aligned
+WKZO1	4873.646750	4880.188812	Now we're told that the dark shadow on the horizon, just behind the Essex, is that of the echelon,	aligned
+WKZO1	4880.268813	4883.009687	which has moved in apparently to monitor radio signals.	aligned
+WKZO1	4885.574250	4888.956750	You have heard the first report that's in the east-southeast.	aligned
+WKZO1	4889.797375	4895.541500	And as we are heading in that direction now, there are dark rain clouds right down to the horizon.	aligned
+WKZO1	4896.522250	4902.666688	A little bit to the east, it is clearer weather, but right in front of the Essex, the clouds are completely dark,	aligned
+WKZO1	4902.766750	4905.849000	and we are beginning to get more rain here on the flight deck now.	aligned
+WKZO1	4909.286187	4915.168563	We haven't had a moment in the space program quite like this since way back in the second orbital	aligned
+WKZO1	4915.908875	4918.990187	Mercury flight when Scott Carpenter in Aurora 7	aligned
+WKZO1	4921.091062	4924.372375	Landed 250 miles from the recovery area	aligned
+WKZO1	4925.092687	4927.293625	Now back to John Dancy on the bridge and	aligned
+WKZO1	4928.514187	4935.378188	And in that time, he was not heard from after the blackout period.	aligned
+WKZO1	4936.018563	4939.060312	It was almost 45 minutes before contact was reestablished.	aligned
+WKZO1	4939.480562	4942.922562	Stable 1 in NASA talk, that means they were heads down.	aligned
+WKZO1	4943.643000	4948.525813	They were submerged there with their bottom side up toward the air,	aligned
+WKZO1	4948.605875	4951.507562	which probably precluded a lot of transmission.	aligned
+WKZO1	4951.607625	4955.629937	However, they have inflated, apparently inflated their writing bags.	aligned
+WKZO1	4955.790125	4963.338625	their flotation bags they are now apex up floating and they are establishing	aligned
+WKZO1	4963.418687	4969.605688	electronic contact there's a report from Paul and he always has positive contact	aligned
+WKZO1	4970.186312	4972.629063	and now we've got a we cut that picture	aligned
+WKZO1	4974.126250	4980.830250	And there is a picture, a recorded photo of what this looks like after having everybody	aligned
+WKZO1	4980.850312	4982.751438	gets faked up by a recorded picture.	aligned
+WKZO1	4986.269000	4987.069500	We sure do, Paul.	aligned
+WKZO1	4987.429688	4990.911813	Again, now the Essex reports that the spacecraft is floating upright,	aligned
+WKZO1	4991.452125	5000.617625	and at last reports the spacecraft is about 18 miles north of the aiming track.	aligned
+WKZO1	5002.250687	5005.497312	At any rate, the spacecraft is down and well, apparently.	aligned
+WKZO1	5006.479000	5011.308875	That gave us some 20 minutes of real concern.	aligned
+WKZO1	5012.090125	5014.110937	But, and apparently they did have a rough time.	aligned
+WKZO1	5014.351062	5020.373625	The Apex did, as Paul Haney just reported, apparently did, go down into the water.	aligned
+WKZO1	5020.493688	5021.874250	That is, they were nose down.	aligned
+WKZO1	5022.234375	5029.997688	They had to inflate those flotation bags, as you saw in that previously recorded picture of a practice ride.	aligned
+WKZO1	5030.938063	5037.440812	That brings the Apex, the nose of the ship back up, and they're floating up right now as nearly as we know.	aligned
+WKZO1	5039.789437	5040.289625	Dick, uh...	aligned
+WKZO1	5041.702250	5046.188812	How do they inflate those bags from inside?	aligned
+WKZO1	5046.529062	5053.814438	Oh, Wally on his left-hand console here has some switches here, three switches, which	aligned
+WKZO1	5054.254750	5060.839625	actuate these flotation bags, and they will inflate in a matter of about three minutes.	aligned
+WKZO1	5061.259937	5065.883313	And if the apex curve was forward, that would probably explain why they had the communication	aligned
+WKZO1	5066.303625	5068.645312	loss, because all our antennas would be underwater.	aligned
+WKZO1	5069.806062	5074.027563	And as you see, once they got the thing successfully uprighted spacecraft,	aligned
+WKZO1	5074.707750	5076.228313	then they were able to communicate.	aligned
+WKZO1	5076.608438	5080.029562	Dick, does that take some time for those bags to inflate and to come around?	aligned
+WKZO1	5080.469750	5082.850562	It takes about three minutes to inflate it.	aligned
+WKZO1	5082.890562	5085.371437	This is the spacecraft all as well.	aligned
+WKZO1	5089.703875	5093.085063	It takes roughly about three minutes to inflate these bags.	aligned
+WKZO1	5093.525188	5094.925688	And it's...	aligned
+WKZO1	5096.166250	5098.928625	Once the bag starts to inflate the spacecraft.	aligned
+WKZO1	5099.088750	5101.550875	Our voice circuit out there is getting a little erratic again.	aligned
+WKZO1	5104.784250	5107.206313	Paul Annie reported a second ago that all is well.	aligned
+WKZO1	5108.427375	5109.968687	And you just heard him that they're not...	aligned
+WKZO1	5109.988750	5113.331625	And now we're getting a report 17 miles from the Essex.	aligned
+WKZO1	5113.671875	5118.556062	About 17 miles and apparently north of the evening point, the Essex.	aligned
+WKZO1	5121.841062	5122.021250	That...	aligned
+WKZO1	5123.182437	5126.989062	There's no particular problem as far as transportation goes.	aligned
+WKZO1	5127.069188	5129.793937	Helicopters can make that in no time.	aligned
+WKZO1	5129.994250	5131.476875	Hour two, as is Sarah Beacon.	aligned
+WKZO1	5132.654125	5138.436500	And this, of course, would account for the fact that we got no electronic contact during those early minutes on the water.	aligned
+WKZO1	5138.896687	5143.778750	The spacecraft had submerged. This was something that had been anticipated.	aligned
+WKZO1	5143.858750	5149.601188	It was practiced with the crew, practiced in a number of engineering tests in the development of the spacecraft.	aligned
+WKZO1	5150.261438	5160.413562	The fact that the spacecraft could submerge apex down, in which case we would have to write it in order to get electronic contact.	aligned
+WKZO1	5163.346125	5164.386438	Dick, how unpleasant is that?	aligned
+WKZO1	5164.406437	5170.608187	We may hear a little later here as we move through this recovery operation from somebody who will be called simply Air Boss.	aligned
+WKZO1	5170.708250	5174.689375	That's Commander William C. Haskell of Norwich, New York.	aligned
+WKZO1	5175.409625	5179.190688	He'll be in command of the Air Boss helicopter.	aligned
+WKZO1	5183.219063	5190.677062	And presumably the primary recovery helicopter will still make the pickup, although we're not sure of that,	aligned
+WKZO1	5190.997188	5193.257812	because they aren't right at the Essex.	aligned
+WKZO1	5194.118250	5204.007125	If it does, that's Commander Edward Scooby, 38-year-old underwater demolition expert in Pueblo, Colorado,	aligned
+WKZO1	5206.737000	5208.778812	recovery helicopter expert, I should say.	aligned
+WKZO1	5209.819750	5213.963437	His wife is Quants of Point, Rhode Island, awaiting their 13th child, incidentally.	aligned
+WKZO1	5214.944312	5219.448375	Abort those helicopters, each helicopter with its commander, three other crewmen.	aligned
+WKZO1	5220.149000	5221.270000	The Apollo Control...	aligned
+WKZO1	5221.902187	5223.723687	and a doctor and three scuba divers.	aligned
+WKZO1	5224.564312	5225.917375	Recovery two, correct?	aligned;word_spans_vad_gap
+WKZO1	5225.977437	5228.679563	That has a visual sighting now on the spacecraft	aligned
+WKZO1	5228.739625	5230.841312	about 17 miles north of the Essex.	aligned
+WKZO1	5231.842125	5233.534750	Recovery two.	aligned;word_spans_vad_gap
+WKZO1	5235.123688	5237.345438	That's not Scooby's helicopter.	aligned
+WKZO1	5238.478313	5239.238938	It's one of the other.	aligned
+WKZO1	5239.339000	5242.721688	Recovery three is reporting there on top of the command module.	aligned
+WKZO1	5245.178563	5248.821500	A chopper under the command of Commander Edward A. Scooby.	aligned
+WKZO1	5249.782125	5255.004500	Edward A. Scooby of Pueblo, Colorado is reporting he's right on top of the command module.	aligned
+WKZO1	5256.953000	5261.775188	That means that he's dropping three swimmers. These are the underwater demolition experts.	aligned
+WKZO1	5262.815625	5266.777437	Lieutenant J.G. James Winfrey of Richmond, Virginia, Daniel Myers of Woodhaven, New York,	aligned
+WKZO1	5266.997562	5272.820188	Bianco Hermione of Mentor, California. They're dropping into the water then at this point,	aligned
+WKZO1	5273.940688	5276.141688	presumably to attach the flotation collar.	aligned
+WKZO1	5276.942063	5281.103250	around the spacecraft, be certain it doesn't sink when they open the hatch,	aligned
+WKZO1	5281.223250	5284.884313	that the waves don't come in through that open hatch, fill the spacecraft,	aligned
+WKZO1	5284.984375	5292.706562	and sink it does when the hatch accidentally opened for the late Gus Grissom on his suborbital second Mercury flight.	aligned
+WKZO1	5294.795000	5299.656375	And the Mercury capsule at that time was lost, filled up instantly, and sank,	aligned
+WKZO1	5300.816750	5304.517813	incidentally in one of the deepest holes in the Atlantic, never recovered, of course.	aligned
+WKZO1	5305.718813	5318.744875	These men will attach the flotation collar, and with that the astronauts will open the hatch, deploy their four-man raft, climb aboard.	aligned
+WKZO1	5319.606187	5327.691937	And then with a new type of sling, a Billy Pew rescue net, it's called, named after its Corpus Christi, Texas inventor, they'll climb aboard.	aligned
+WKZO1	5327.711938	5331.674813	This is a control of Houston. Now we are in touch. We are hearing the spacecraft.	aligned
+WKZO1	5331.754875	5335.917812	We hear Wally Sharad talking with a recovery helo.	aligned
+WKZO1	5336.598313	5346.725562	Just to give you an idea of how noisy this voice circuit is, let's bring it up so we can all hear it.	aligned
+WKZO1	5349.466125	5353.848125	We may have deafened a lot of people, but that's what we're listening to this morning.	aligned
+WKZO1	5355.088750	5359.991000	Downrange, incidentally, that is the people aboard the Essex now are saying that the helicopter	aligned
+WKZO1	5360.011000	5365.653625	was just seven, or the spacecraft, just seven and a half miles from the Essex, not 17, as reported earlier.	aligned
+WKZO1	5367.314188	5372.656875	seven and a half miles. That brings it pretty well within range. And obviously the big problems	aligned
+WKZO1	5373.317250	5379.800500	were, they were compounded into giving us that 20-minute scare, the 1,500-foot ceiling,	aligned
+WKZO1	5380.120687	5384.703000	which prevented the helicopters from getting a long look around on the surface of that	aligned
+WKZO1	5385.143250	5388.064688	rather windy Atlantic and the fact that they were heads down.	aligned
+WKZO1	5388.124750	5401.659687	Every U.S. is all set to deploy swimmers. Swimmers are in the water.	aligned
+WKZO1	5403.140750	5411.047625	And we'll assume they're from Recovery Helo 3, which is the prime recovery Helo.	aligned
+WKZO1	5415.656313	5420.240313	Well, confusing. You would think the prime recovery hero would be Recovery 1.	aligned
+WKZO1	5422.489438	5424.671375	It's Recovery 3, however, by designation.	aligned
+WKZO1	5427.004375	5433.409937	That's like doctor's prescriptions written in the illegible, a Latin, something the Navy does,	aligned
+WKZO1	5433.490063	5435.011375	probably to keep us from knowing what they're doing.	aligned
+WKZO1	5436.600250	5441.743438	Maybe it's got good reason. There is a Russian ship out there, as we've heard reported from Downrange.	aligned
+WKZO1	5441.763437	5451.629563	It's been there for several days. It's just a few miles off of the WASP, a radar ship, electronic surveillance ship, Russian equivalent of the Pueblo.	aligned
+WKZO1	5451.689562	5458.229375	It's Apollo Control Houston. The swimmers are installing the flotation collar at this time.	aligned
+WKZO1	5469.810688	5471.351625	We have some film.	aligned
+WKZO1	5472.292125	5473.552438	of a practice recovery.	aligned
+WKZO1	5473.572437	5475.493000	The rotation collar is fully inflated.	aligned
+WKZO1	5475.793125	5475.873125	One.	aligned
+WKZO1	5476.313250	5477.593625	And around the spacecraft.	aligned
+WKZO1	5478.293813	5479.374125	Rotation collar is on.	aligned
+WKZO1	5480.294375	5481.754750	This is a practice recovery.	aligned
+WKZO1	5481.814812	5483.835375	This is not actual film taking place today.	aligned
+WKZO1	5484.115437	5485.775937	This shows what has just happened.	aligned
+WKZO1	5486.456125	5494.042062	The divers leap into the water about 60 feet.	aligned
+WKZO1	5499.086375	5501.607063	The helicopter moving around 10 miles an hour.	aligned
+WKZO1	5504.651313	5506.751875	They swim to the spacecraft.	aligned
+WKZO1	5507.412188	5510.634563	and attach the flotation collar, which you have heard has just been inflated.	aligned
+WKZO1	5511.255063	5516.118688	This shows them in that practice recovery that we filmed a short time ago,	aligned
+WKZO1	5517.391625	5528.117250	inflating that collar, flotation collar, added after the loss of the Gus Grissom capsule.	aligned
+WKZO1	5528.137250	5531.259625	Well, Houston here, we've just gotten a report from Airbus.	aligned
+WKZO1	5532.240125	5539.122062	That report was there is no visible damage, no visible damage from the trip in space to the command module.	aligned
+WKZO1	5540.042312	5542.963125	It's riding nicely now on its flotation collar.	aligned
+WKZO1	5544.703625	5549.412750	You can see why Wanda Shirak calls it a lousy boat with no key or...	aligned
+WKZO1	5549.452750	5554.954250	Now we have a report that one of the crew members may be a little nauseated, a little nauseated.	aligned
+WKZO1	5558.098563	5559.198875	That's understandable too.	aligned
+WKZO1	5560.019125	5567.947750	We could not make out which crew member that was.	aligned;word_spans_vad_gap
+WKZO1	5570.128375	5580.418500	Since we have had no voice reports directly from the spacecraft, we also don't know whether they suffer that intense pain of those clogged sinuses as the pressure build up on their reentry.	aligned
+WKZO1	5583.783375	5590.209687	It's interesting that these films of the practice recovery show those bags inflated on the apex of the spacecraft.	aligned
+WKZO1	5590.289750	5595.855250	Those are the bags that were inflated to get the nose out of the water and the spacecraft into an upright position.	aligned
+WKZO1	5605.512000	5610.416125	Paul Haney reporting there a second ago as it was relayed to you, no damage to the spacecraft.	aligned
+WKZO1	5611.805125	5619.031187	This prime recovery helicopter commanded by Ed Scooby, Scooby is the	aligned
+WKZO1	5620.272125	5626.795187	commander of the anti-submarine helicopter squad 5, which has had more recoveries than any other	aligned
+WKZO1	5626.875250	5633.998562	Navy unit as far as the space program goes. They recovered the second Mercury, Gemini's 2, 5,	aligned
+WKZO1	5634.078625	5640.661687	and 8, and the Apollo spacecraft. Unmanned Apollo spacecrafts have flown on two previous	aligned
+WKZO1	5641.141937	5644.903688	re-entry missions. Apollo Control Houston here, the Essex reports, they are	aligned
+WKZO1	5645.724187	5650.989312	greeting the helicopter and the spacecraft quite clearly now there's some joshing going on about	aligned
+WKZO1	5651.089375	5655.593750	shirah getting his first submarine service a reference to the inverted spacecraft	aligned
+WKZO1	5656.694812	5665.213375	i don't think it is long naval career he had the submarine service but one six miles i think we	aligned
+WKZO1	5665.293438	5673.599313	copied 16 miles well they're still talking about is fully inflated	aligned
+WKZO1	5677.864188	5685.908812	There's some conflict. Mission Control is still reporting 16 to 17 miles as the distance of the helicopter from downrange.	aligned
+WKZO1	5686.028875	5691.011750	Our reporter said that the ship's radar had picked up the helicopter at 7 miles to the east.	aligned
+WKZO1	5691.251938	5698.316000	Now the Essex has given us a new position there, five miles from the spacecraft, five miles away and proceeding directly on it.	aligned
+WKZO1	5701.564688	5705.366875	Sometimes you wonder how Columbus ever made it to the new world.	aligned
+WKZO1	5707.828188	5709.348875	We've had this confusion before.	aligned
+WKZO1	5710.029188	5711.669937	Now we have a report from the Essex.	aligned
+WKZO1	5711.870000	5716.712250	They report the flight crews have tagged up, and their physical status is good.	aligned
+WKZO1	5716.832312	5718.613125	They say they are all in good shape.	aligned
+WKZO1	5721.257562	5721.637750	That's good.	aligned
+WKZO1	5721.697750	5725.779625	It sounds like they didn't have the problem with their ears, perhaps, that was feared.	aligned
+WKZO1	5726.820062	5732.021875	If any of you have had that problem, as this reporter has, of clogged ears, and you have	aligned
+WKZO1	5732.061937	5739.224438	a cold on an aircraft flight, usually it doesn't happen with the modern jets and their pressurization,	aligned
+WKZO1	5739.324438	5746.206875	but when the old piston airplanes came up and down with clogged ear drums, clogged nasal	aligned
+WKZO1	5746.306875	5748.067500	passages, it was something.	aligned
+WKZO1	5748.587688	5749.007875	It's true.	aligned
+WKZO1	5753.472125	5758.134563	And the actual splashdown, as we have seen in black and white from earlier reports.	aligned
+WKZO1	5758.654875	5768.117562	One of the pilots is stepping into the life raft, but we don't know which one yet.	aligned
+WKZO1	5785.134313	5788.856250	That rain shower, Paul Dancy or John Dancy reported earlier from the Essex,	aligned
+WKZO1	5789.036313	5792.358063	apparently is swept right over the spacecraft at this point.	aligned
+WKZO1	5793.858875	5795.259563	Bill Lindsay on the deck of the Essex.	aligned
+WKZO1	5802.168250	5806.292875	Perhaps we can hear calling Bill Lindsay on the deck of the Essex.	aligned
+WKZO1	5806.473063	5807.474187	Orange and white parachutes.	aligned
+WKZO1	5807.514187	5812.419687	But of course the main concern is that the astronauts are down and they are safe and in good condition.	aligned
+WKZO1	5813.060375	5817.605438	And now the concern is of the recovery teams to get them back safely aboard the Essex.	aligned
+WKZO1	5818.466375	5820.708875	Twice the fact that there is some drizzle continuing.	aligned
+WKZO1	5821.049250	5823.031437	There are several hundred sailors all in there white.	aligned
+WKZO1	5823.812187	5825.073000	lining the starboard.	aligned
+WKZO1	5825.553313	5829.936188	He reports that everything is going normally out there.	aligned
+WKZO1	5833.309250	5834.409937	That report seemed to come up.	aligned
+WKZO1	5834.890250	5837.411938	He cut up. He said everything is going normally out there.	aligned
+WKZO1	5837.972250	5841.334500	We should now be within a mile of the recovery area.	aligned
+WKZO1	5841.534625	5844.796750	However, we are moving directly into the range yard,	aligned
+WKZO1	5844.836750	5848.699250	which has set visibility at least from here to less than a mile.	aligned
+WKZO1	5850.364125	5854.645562	Still no sign yet of those recovery lights. It might be a bit premature, but here's what's going to happen	aligned
+WKZO1	5855.345812	5860.127438	once the astronauts are aboard. I see the band is now moving back out into positions despite the rain,	aligned
+WKZO1	5860.667625	5864.108750	trying to give both protections of their instruments. Once the astronauts are aboard,	aligned
+WKZO1	5864.568938	5869.770688	they'll be greeted by the chief NASA representative, Dr. Donald Stalkin, and Dr. C.A. Jernigan,	aligned
+WKZO1	5870.150813	5872.971812	one of the top NASA physicians, the flight surgeons along on the trip.	aligned
+WKZO1	5873.812187	5879.556625	They will then move down the red carpet for a brief welcoming ceremony with the top Navy officials aboard,	aligned
+WKZO1	5880.037000	5886.361937	then go immediately below to sick bay, where they will spend about the next four to six hours in a medical debriefing.	aligned
+WKZO1	5887.022437	5893.727687	The Apollo 7 shot has been one of the most extensive medical testing programs of any U.S. space shot.	aligned
+WKZO1	5894.288062	5898.091000	And the doctors here aboard have been anxious for the past two weeks, literally shaking to...	aligned
+WKZO1	5898.211125	5904.796188	Astronaut is being raised up into Recovery 3, Helo.	aligned
+WKZO1	5904.976312	5908.979375	That would be the Helo commanded by Commander Scooby.	aligned
+WKZO1	5910.100312	5918.329125	You heard that. The first astronaut to get out of the spacecraft is now being lifted in that rope basket into the recovery helicopter.	aligned
+WKZO1	5918.989812	5923.574688	The second astronaut now is out of the command module and sitting in the life raft.	aligned
+WKZO1	5924.876125	5928.119563	The second astronaut out of the raft. The system they are using is to...	aligned
+WKZO1	5928.700187	5936.066563	Extract the astronauts one at a time into the life raft and then get him started up to the helicopter before the next astronaut comes out.	aligned
+WKZO1	5936.607000	5940.670563	We do not yet know which astronaut came out first and which second.	aligned
+WKZO1	5940.710563	5942.852437	Now is in Recovery 3 Helo.	aligned
+WKZO1	5942.932500	5949.438125	We have an estimate that we are about two miles, two miles from the spacecraft.	aligned
+WKZO1	5950.238812	5951.900312	Well, that's lengthened a bit then.	aligned
+WKZO1	5952.360687	5955.323250	I think the last report that we were about a mile and a half.	aligned
+WKZO1	5956.464187	5959.426375	I'm sure you've heard before this biggest appointment today has been the weather.	aligned
+WKZO1	5959.866687	5964.109750	We were told at a briefing this morning, just about an hour and a half before it's flashed down,	aligned
+WKZO1	5964.169813	5969.693875	that despite a shower which we were told has moved through the area of the sky should be clearing,	aligned
+WKZO1	5970.314312	5974.917625	something that certainly happened to upset that forecast because it is completely overcast,	aligned
+WKZO1	5975.037750	5978.059938	and on three sides we are surrounded by rain showers.	aligned
+WKZO1	5978.820500	5982.743375	We continue to steam at about 25 knots in an easterly direction.	aligned
+WKZO1	5985.584625	5988.269250	but still no sign of those helicopters hovering out there now.	aligned
+WKZO1	5988.349375	5991.635000	There should be at least three helicopters on the scene.	aligned
+WKZO1	5991.755187	5994.159375	Two of the recovery vehicles and a photo vehicle.	aligned
+WKZO1	5994.620063	6001.824625	from which the pool photographers are working, but which could be pressed into service for a recovery mission if that becomes necessary.	aligned
+WKZO1	6001.884687	6009.289375	The second astronaut is on his way up to the Recovery 3 helo in preparation for entering the helo.	aligned
+WKZO1	6010.810312	6019.395750	That means that within seconds two of the astronauts should be in the helicopter, and the third one should now be getting out into the light raft.	aligned
+WKZO1	6019.796000	6023.658875	of the spacecraft, standing on the flotation collar,	aligned
+WKZO1	6024.439438	6026.861250	and waiting in preparation for his turn	aligned
+WKZO1	6026.941313	6030.584000	to be airlifted into the helo and then returned to the ship.	aligned
+WKZO1	6031.936937	6034.558875	This recovery operation has been practiced repeatedly	aligned
+WKZO1	6034.618938	6035.599688	in the past two weeks.	aligned
+WKZO1	6036.320125	6039.041250	and the frogmen simulating the astronauts,	aligned
+WKZO1	6039.521500	6042.502750	and the helicopter crews have worked out a remarkable proficiency.	aligned
+WKZO1	6042.522750	6046.584437	The boss on the scene says that the recovery operation is going by the book.	aligned
+WKZO1	6047.865000	6050.966312	As I was to say, every practice we have seen so far this week,	aligned
+WKZO1	6051.366500	6052.987187	despite some rather windy conditions,	aligned
+WKZO1	6053.087250	6055.568250	despite some rather choppy waves for some of these practices,	aligned
+WKZO1	6056.408625	6057.289000	has gone very well.	aligned
+WKZO1	6060.457500	6061.898125	Looking to the east and looking to the south,	aligned
+WKZO1	6062.318250	6063.238688	you still see nothing.	aligned
+WKZO1	6063.278688	6065.379563	It's now in the life raft awaiting pickup.	aligned
+WKZO1	6066.848437	6069.611750	Two aboard the helicopter and one aboard the raft.	aligned
+WKZO1	6070.212438	6074.397500	It's estimated that once the third astronaut is aboard the helicopter...	aligned
+WKZO1	6074.918125	6076.920500	The operation seems to be going very well.	aligned
+WKZO1	6078.262125	6080.905313	Once the third astronaut is back aboard the helicopter,	aligned
+WKZO1	6080.965375	6083.087938	it should only be a matter of a very few minutes	aligned
+WKZO1	6083.568500	6086.071500	before they are then aboard the ethics.	aligned
+WKZO1	6086.792062	6090.353187	And in preparation for that event, once again, the rope barriers have gone up.	aligned
+WKZO1	6091.753625	6097.075250	The sailors, again, are beginning to move back around landing spot four, where that helicopter will touch down.	aligned
+WKZO1	6097.615375	6102.737000	That's a report from the deck of the Essex, the scene that you are seeing here,	aligned
+WKZO1	6102.897000	6111.659687	from our color cameras aboard the Essex being relayed by satellite back here to the States and out through CBS to you.	aligned
+WKZO1	6113.533062	6117.122438	The confusion probably will exist for some time.	aligned
+WKZO1	6117.222687	6121.794625	It may be clarified soon regarding...	aligned
+WKZO1	6122.496187	6129.242063	the exact landing point of the spacecraft, whether it was on target and the Essex was not on target,	aligned
+WKZO1	6129.702438	6131.964437	or whether the Essex was where it was supposed to be,	aligned
+WKZO1	6132.164625	6135.007125	and the spacecraft did not come down where it was supposed to.	aligned
+WKZO1	6135.607625	6140.772125	However, the speculation that John Dancy reported from the Essex a little earlier	aligned
+WKZO1	6141.132438	6144.515438	of the retrofire perhaps being early, which would account for an air,	aligned
+WKZO1	6145.216062	6149.740000	seems to already have been contradicted by the early reports from Paul Haney at Mission Control.	aligned
+WKZO1	6150.540375	6155.302438	that the retrofire was exactly on the money, on the target,	aligned
+WKZO1	6155.662625	6159.704375	exactly at the split second of the exact duration it was supposed to be.	aligned
+WKZO1	6160.364688	6162.665687	Now, if the engine performed properly,	aligned
+WKZO1	6162.845750	6164.906687	and we presumably would have heard if it had not,	aligned
+WKZO1	6165.386875	6170.469125	it developed its full thrust of 20,500 pounds over a period of 11 seconds	aligned
+WKZO1	6170.589187	6173.930688	and brought the spacecraft to exactly the right speed for reentry	aligned
+WKZO1	6173.970688	6176.952000	and would have put it at the precise spot.	aligned
+WKZO1	6177.532438	6181.095062	Also, the radar tracking indicated it was on the right position.	aligned
+WKZO1	6181.895688	6183.817063	Astronauts are safe aboard the helicopter,	aligned
+WKZO1	6184.917875	6187.359688	and it should be matter now of only a...	aligned
+WKZO1	6188.020125	6193.082312	minute or two before they are back on the deck of the Essex, which last we heard was	aligned
+WKZO1	6193.822625	6195.723437	believed to be two miles from the	aligned
+WKZO1	6196.383750	6202.806562	spacecraft, two miles which we cannot pierce through the rain squalls and the heavy fog.	aligned
+WKZO1	6203.506875	6206.528188	We have not seen anything of the spacecraft or the recovery operation,	aligned
+WKZO1	6207.608625	6212.850875	but we should see the helicopter emerging very shortly through that haze and	aligned
+WKZO1	6213.491187	6215.091875	for its landing on the deck of the	aligned
+WKZO1	6215.572125	6224.076125	aircraft carrier Essex, where the astronauts will be back on something like solid ground,	aligned
+WKZO1	6224.816500	6233.052312	perhaps but a poor substitute for it, but at least it's not space any longer for the first time in	aligned
+WKZO1	6233.112313	6241.895750	11 days. They may be a little wobbly from their long weakness in space.	aligned
+WKZO1	6242.556062	6256.463250	They'll be greeted by Rear Admiral Thomas Davies, the commander of the carrier division out there, Captain John Harkins, the commander of the Essex, and Rear Admiral Davies, Chief of Staff, Captain R.M. Pacavich.	aligned
+WKZO1	6258.804250	6267.871250	They'll be taken across the red carpet, very brief welcoming speeches, very brief, as you know, primarily because the doctors want to get to these men right away.	aligned
+WKZO1	6268.411687	6278.459437	They'll descend from the flight deck to the next deck, the huge hangar deck, and the very well equipped sick bay there, and undergo long physical examination.	aligned
+WKZO1	6279.300063	6284.259500	They'll be broken briefly for lunch.	aligned
+WKZO1	6285.340125	6290.181688	Actually, probably after the physical examination is completed, that'll be just before lunch.	aligned
+WKZO1	6290.261688	6295.083250	They'll begin their debriefing in Captain Harkin's quarters aboard the Essex,	aligned
+WKZO1	6295.283312	6298.284250	and they'll interrupt that for lunch with Admiral Davies and staff.	aligned
+WKZO1	6299.224562	6300.424937	Resume the debriefing later.	aligned
+WKZO1	6301.185188	6301.985438	Have dinner aboard.	aligned
+WKZO1	6302.405563	6304.326187	An hour's cake-cutting ceremony.	aligned
+WKZO1	6304.366187	6306.146750	A huge cake has been prepared for them.	aligned
+WKZO1	6306.806937	6309.567813	Elaborately designed and decorated cake.	aligned
+WKZO1	6310.328375	6317.700250	That's tonight, and then their first probably really good night's sleep in 11 nights aboard the carrier.	aligned
+WKZO1	6317.940625	6324.351000	Tomorrow morning, they'll be taken on to Cape Kennedy by a piston plane catapulted off of the Essex.	aligned
+WKZO1	6327.476312	6333.259500	The Recovery 3 has all three, all three astronauts on board.	aligned
+WKZO1	6334.460187	6338.562500	He is cleared to head for home plate.	aligned
+WKZO1	6339.182875	6342.364625	This is the announcement from the public address system of the Essex.	aligned
+WKZO1	6346.257000	6347.677813	Examination is a thorough one.	aligned
+WKZO1	6348.378188	6356.822938	The doctors team of some 14 of them of all kinds,	aligned;word_spans_vad_gap
+WKZO1	6358.904125	6362.679313	physicists, x-ray technicians.	aligned
+WKZO1	6363.740250	6365.481687	They'll check for effects of weightlessness	aligned
+WKZO1	6365.641875	6368.964687	on the cardiovascular system of the astronauts,	aligned
+WKZO1	6369.144812	6372.227500	the effect of that 100% oxygen on their cardiovascular system.	aligned
+WKZO1	6374.240750	6377.663688	Now let's listen to Dick O'Brien, who's on the deck of the Essex	aligned
+WKZO1	6378.184125	6379.705437	as the helicopter approaches.	aligned
+WKZO1	6379.945687	6382.928313	Nine, ten miles, but right off to our starboard,	aligned
+WKZO1	6383.829062	6386.771687	we're not good for half a mile out there,	aligned
+WKZO1	6386.851750	6391.535813	but I would assume that that sharper bringing the three of them back	aligned
+WKZO1	6391.756062	6395.239062	will be dipping out of those clouds any minute now.	aligned
+WKZO1	6395.499313	6400.083375	So it's just a matter of two or three minutes.	aligned
+WKZO1	6400.163438	6401.504563	By the time they'll be back here,	aligned
+WKZO1	6401.564625	6405.287938	but just the way it happened, it's just that patchy thing on the...	aligned
+WKZO1	6405.828188	6409.970000	The spaceship just found that one spot out there to go in.	aligned
+WKZO1	6411.830813	6418.533812	I thought it was interesting that so far we haven't heard which of the astronauts got out first, second or third.	aligned
+WKZO1	6418.593813	6423.135812	I wonder if they're having difficulty out there finding out which one is Sharrar or Isley or Cunningham.	aligned
+WKZO1	6423.676062	6428.878375	They may have the same difficulty that we have trying to decide which one is which under those 11-day beard.	aligned
+WKZO1	6430.018875	6432.179812	Another interesting thing.	aligned
+WKZO1	6432.700063	6438.522625	thing is that the commander scooby did the actual pickup we've we've met the	aligned
+WKZO1	6438.562625	6443.684875	commander out here who is a charming gentleman who has what 11 children he	aligned
+WKZO1	6443.784937	6448.206875	has 12 now and he's expecting another 12 and expecting another so this is a big	aligned
+WKZO1	6448.246875	6453.389125	day for the commander scooby and that's that's momentarily I might add and	aligned
+WKZO1	6453.429187	6457.430938	somebody somebody said that there was some anticipation that commander scooby	aligned
+WKZO1	6457.490937	6459.771937	this time commander scooby's wife right	aligned
+WKZO1	6460.212562	6461.695000	might have twins this time.	aligned
+WKZO1	6461.715000	6464.299250	Wouldn't that be a bonanza with 12 children all day?	aligned
+WKZO1	6464.419437	6466.322500	It'd certainly be quite a year, wouldn't it?	aligned
+WKZO1	6467.464063	6470.364938	Taking up the Apollo's and having twins and number 13.	aligned
+WKZO1	6470.464937	6471.085125	Well, there they go.	aligned
+WKZO1	6471.245187	6472.085437	I see them now.	aligned
+WKZO1	6472.505563	6473.625875	They're coming.	aligned
+WKZO1	6473.725875	6483.088625	I can see two helicopters coming off the starboard side here to the aft, moving in, two of them.	aligned
+WKZO1	6483.888875	6487.469875	And they should be passing right by us here any moment.	aligned
+WKZO1	6487.850000	6494.732000	They're flying probably four or five hundred feet off the water at a low level, coming right.	aligned
+WKZO1	6494.972125	6501.974812	out of that cloudy patch that we've been gliding alongside here for 40 minutes or so, right	aligned
+WKZO1	6502.054875	6508.677438	in the rain area. We got out of it about 20 minutes ago, but the astronauts apparently	aligned
+WKZO1	6508.797500	6514.459687	did not. The helicopter's there now moving alongside the starboard.	aligned
+WKZO1	6515.480438	6519.285750	We'll be circling around our bow, I would assume.	aligned
+WKZO1	6519.345875	6521.088313	You can see the...	aligned
+WKZO1	6523.331437	6524.392937	You can see them now.	aligned
+WKZO1	6524.893625	6527.817750	The flickering lights now, they're separating.	aligned
+WKZO1	6530.040875	6531.903438	One is going after...	aligned
+WKZO1	6532.464125	6535.045625	We're looking for number 55.	aligned
+WKZO1	6535.165687	6537.567125	If we can spot it, we can't spot that number from here.	aligned
+WKZO1	6538.047375	6538.747812	One of those two.	aligned
+WKZO1	6538.967937	6539.748375	Now they have split.	aligned
+WKZO1	6540.628937	6542.910250	One is moving over to the port side.	aligned
+WKZO1	6543.950875	6544.631250	One is starboard.	aligned
+WKZO1	6545.111563	6553.136312	I would assume the one moving port would be the one carrying the three astronauts.	aligned
+WKZO1	6553.476500	6555.517687	The lights blinking, coming in at a low level.	aligned
+WKZO1	6556.578312	6558.399375	Apparently he's not going to do any...	aligned
+WKZO1	6559.600188	6564.945625	dilly-dallying out here. Those men are coming right on board. There'll be no swing around at all.	aligned
+WKZO1	6565.406063	6572.729062	A chopper is coming in on the bow side. John Dancy, who has moved over to the port,	aligned
+WKZO1	6572.809188	6578.234188	or Bill Lindsay. Can you see the chopper? Yes, this is Bill Lindsay on the flight deck.	aligned
+WKZO1	6578.874813	6583.179187	We can see helicopter number 55 approaching...	aligned
+WKZO1	6584.340313	6590.906250	From the stern, however, we've just been advised that this is the photo helo coming in first.	aligned
+WKZO1	6590.966312	6593.088250	We'll tell you that for sure when we see where it lands.	aligned
+WKZO1	6598.530563	6599.991875	Now it's closer and we can see the number.	aligned
+WKZO1	6604.293000	6606.935375	It is number 67, and that is the photo helo.	aligned
+WKZO1	6607.760062	6611.341188	This is the ship which carried the pool photographers out to the recovery area	aligned
+WKZO1	6611.401250	6616.182750	so they could get pictures of the actual recovery of the astronauts from the hovering helicopter.	aligned
+WKZO1	6619.663938	6623.005000	Number of 55, the one we are waiting for, is now approaching the ship.	aligned
+WKZO1	6623.625187	6627.426438	This is the Recovery 3 ship piloted by Commander Edward Scooby,	aligned
+WKZO1	6627.966625	6631.647813	with Lieutenant Junior Gray, Donald Roderick of Lynn, Massachusetts as co-pilot.	aligned
+WKZO1	6632.508187	6638.232563	Airman Charles Eddins of Fairhope, Alabama, and Airman Dale Everett of Andreas, Pennsylvania, the other crew members.	aligned
+WKZO1	6639.593563	6645.538125	Now, number 55 is approaching across the bow of the Essex.	aligned
+WKZO1	6645.898375	6651.822938	Moving on to the port side, it will swing around and come here to landing spot four.	aligned
+WKZO1	6653.764437	6657.527313	And the decks of the Essex are rapidly filling with people.	aligned
+WKZO1	6658.768187	6661.849812	Waiting to recover the helicopter should be down in just a very few minutes.	aligned
+WKZO1	6662.870375	6667.813000	Standing also on the flight deck are the members of the official Navy greeting party.	aligned
+WKZO1	6668.453312	6672.855625	They're headed by Rear Admiral Thomas D. Davies, the commander of Carrier Division 20.	aligned
+WKZO1	6673.656063	6675.837250	Captain Richard Kalkovic is chief of staff.	aligned
+WKZO1	6676.537625	6680.339625	Captain John A. Harkins, the commanding officer of the Essex.	aligned
+WKZO1	6681.300125	6684.842250	This is the first astronaut recovery mission for the Essex,	aligned
+WKZO1	6685.242500	6687.884063	the oldest carrier still in service in the United States Navy.	aligned
+WKZO1	6689.204813	6693.867562	It also is the last to cruise for the commanding officer here, Captain Harkins.	aligned
+WKZO1	6694.547938	6696.389063	Now to John Dancy on the bridge.	aligned
+WKZO1	6697.861625	6699.822750	We're looking down on the bridge now,	aligned
+WKZO1	6699.962875	6702.004063	and we see Captain Harkins standing down there,	aligned
+WKZO1	6702.064125	6704.345438	along with Admiral, Rear Admiral Davies,	aligned
+WKZO1	6705.286000	6707.847500	Commander Scrooge, the executive officer.	aligned
+WKZO1	6709.152250	6720.299500	The helicopter will now be circling in, opening, and turning the ship will come in almost over the heads of these men standing here outside the ropes.	aligned
+WKZO1	6721.868250	6725.090063	We get that occasional breakup because the radar aboard the Essex.	aligned
+WKZO1	6725.330187	6730.713313	Coming in towards landing.	aligned
+WKZO1	6731.073500	6736.556688	You can see the helicopter now just off the port side of the ship.	aligned
+WKZO1	6736.716750	6738.657875	It's about 20 feet off the ship.	aligned
+WKZO1	6742.652125	6746.996250	Moving in, cramping in sideways now to come in and land on spot number four.	aligned
+WKZO1	6778.468000	6785.610312	Looking in the window of the spacecraft, or of the helicopter, rather, I can see the astronauts	aligned
+WKZO1	6785.690312	6786.190500	inside.	aligned
+WKZO1	6786.910687	6789.111437	A red carpet is being rolled out now.	aligned
+WKZO1	6789.931688	6794.073000	Stairs have been placed up to the door of the spacecraft.	aligned
+WKZO1	6794.233063	6800.795187	Dr. Donald Stalken, leader of the recovery team, walks up to the door now, waves inside	aligned
+WKZO1	6800.875187	6801.355375	to the men's.	aligned
+WKZO1	6805.492125	6809.314375	The rotors will be shut down and then the red carpet will be rolled out.	aligned
+WKZO1	6809.454437	6813.937063	The carpet is light enough to be picked up and blown around by the rotors.	aligned
+WKZO1	6816.458500	6818.219500	There they go. They're being shut down now.	aligned
+WKZO1	6818.779875	6824.903375	The red carpet is being rolled out, showing evidence of the rain showers that we've had here earlier today.	aligned
+WKZO1	6825.383687	6826.984625	But nevertheless, in good condition.	aligned
+WKZO1	6831.517750	6833.058625	Yes, we're not there in the door.	aligned
+WKZO1	6836.268437	6838.891688	Walter Giraud on the left, Don Isley there.	aligned
+WKZO1	6840.814062	6841.795250	And Walt Cunningham.	aligned
+WKZO1	6843.577438	6845.800125	They're in their NASA flight suits.	aligned
+WKZO1	6846.160563	6849.244375	The suits are wet, showing some evidence of the rain shower,	aligned
+WKZO1	6849.364500	6852.468313	which has been going on outside the band is playing now.	aligned
+WKZO1	6853.890062	6854.510812	Anchors away.	aligned
+WKZO1	6855.792188	6860.494937	All four men, all three men have 11-day beards, as we told you before.	aligned
+WKZO1	6861.375437	6864.677375	Hair is wet, walking along the red carpet now.	aligned
+WKZO1	6866.218250	6869.059938	Cunningham is wearing glasses now.	aligned
+WKZO1	6871.201187	6872.481937	Now to Bill Lindsay.	aligned
+WKZO1	6873.902750	6875.583750	This is Bill Lindsay down on the flight deck,	aligned
+WKZO1	6875.683750	6878.985687	and there is Rear Admiral Davies shaking hands with Commander Shara.	aligned
+WKZO1	6879.546000	6882.107500	Now it's Captain Harkins, and then Captain Talkovic.	aligned
+WKZO1	6883.889125	6888.394250	Commander Shirah is followed by Don Isley, then astronaut, Walter Penningham.	aligned
+WKZO1	6889.035000	6890.736937	And they all look in exceedingly good shape.	aligned
+WKZO1	6890.957188	6892.939438	They're all smiling, laughing.	aligned
+WKZO1	6893.820437	6898.145375	There's some grasping of hands and grasping of shoulders, and I'm sure some apologies for	aligned
+WKZO1	6898.205437	6899.406813	the weather in which they've arrived.	aligned
+WKZO1	6900.548063	6902.569875	There are going to be no speeches here on the flight deck.	aligned
+WKZO1	6902.649938	6908.735250	It appears the three astronauts already are down off the platform after the brief handshaking ceremony.	aligned
+WKZO1	6909.295750	6913.519500	Now they're over posing just briefly for still photographers on the other side.	aligned
+WKZO1	6914.340187	6918.323688	In just a moment, they will go aboard the elevator here, the number two elevator.	aligned
+WKZO1	6918.644000	6923.308063	NASA people are already anxiously clapping their hands and saying, let's speed it up, let's get going.	aligned
+WKZO1	6923.728437	6927.751938	And Dr. Donald Stalkin, the landing recovery team leader, gives the astronauts a message.	aligned
+WKZO1	6927.792000	6930.393687	the flight shoving off they go onto the elevator there.	aligned
+WKZO1	6931.854625	6934.116125	It looks like Chief Master at Arms Hatcher	aligned
+WKZO1	6935.116750	6936.998000	is now getting the party of photographers,	aligned
+WKZO1	6937.598375	6939.319500	NASA officials, and the three astronauts.	aligned
+WKZO1	6941.848250	6948.312187	Walter Cunningham turns and waves to the crewmen who are lining the decks behind him above the flight decks here on the Essex.	aligned
+WKZO1	6949.052687	6952.374687	A crew of about eight or ten photographers still visibly snapping pictures.	aligned
+WKZO1	6952.835000	6956.157063	Dr. C.J. Dernigan is with the astronauts talking to them briefly now.	aligned
+WKZO1	6956.717375	6962.721125	As they disappear below decks, they go now down to the hangar decks heading immediately for Sick Bay.	aligned
+WKZO1	6963.881812	6966.903688	And there you have the successful end, the Apollo 7 mission.	aligned
+WKZO1	6967.584125	6972.307625	as the three astronauts come aboard the flight deck of the carrier Essex.	aligned
+WKZO1	6974.196813	6979.280625	And it's the end of a distinguished space record for Wally Chirag.	aligned
+WKZO1	6980.441500	6984.144250	His last space flight, only man to fly three times in space,	aligned
+WKZO1	6984.784750	6988.207312	and 45 years old, he will retire now as an active astronaut,	aligned
+WKZO1	6989.007875	6990.869312	perhaps to stay in the space program.	aligned
+WKZO1	6994.322063	6996.263500	For Don Eisley, 38.	aligned
+WKZO1	6997.144125	6999.585938	Walter Cunningham, 35, their first flight.	aligned
+WKZO1	7000.506562	7002.367938	Whether they ever fly in space again,	aligned
+WKZO1	7002.988375	7006.410875	depend entirely on the future of the space program,	aligned
+WKZO1	7006.490937	7009.533125	whether there is any manned space program	aligned
+WKZO1	7009.633250	7012.515312	beyond the immediate moon landing projects.	aligned
+WKZO1	7012.575375	7014.536813	There is no appropriation for it up to this time.	aligned
+WKZO1	7016.957625	7020.400125	Good pictures of the men as they descend the ladder	aligned
+WKZO1	7020.500187	7026.203375	to the hangar deck and to Sick Bay.	aligned
+WKZO1	7027.588125	7029.309125	for their medical examinations.	aligned
+WKZO1	7029.569250	7033.211375	Undoubtedly, the doctors were anxious to get them out of the rain	aligned
+WKZO1	7033.951813	7037.814062	and into sick bay because part of the tests are skin swabs	aligned
+WKZO1	7039.334937	7043.457312	for study of microscopic bacteria and other forms of life	aligned
+WKZO1	7044.257812	7047.959937	as to what has happened to that bacteria in 11 days	aligned
+WKZO1	7048.100000	7051.902250	in a weightless 100% oxygen space environment.	aligned
+WKZO1	7053.283062	7053.963437	This is something	aligned
+WKZO1	7055.224187	7059.267187	The scientists want to know because in the Apollo program, when we go to the moon,	aligned
+WKZO1	7059.327250	7066.272375	I want to be sure that man doesn't take a lot of earthbound bacteria to the moon and contaminate the moon.	aligned
+WKZO1	7067.393125	7070.715562	So they'll be taking those bacteria and virus samples on slides.	aligned
+WKZO1	7070.755563	7074.638437	Mission Control in Houston, and there they've broken out the cigars.	aligned
+WKZO1	7076.471188	7077.131688	Chris Kraft.	aligned
+WKZO1	7079.132250	7085.476875	Executive mission director in Houston, who for the first time in the space program is not actively directing the flight.	aligned
+WKZO1	7086.297500	7091.161063	There you see Robert Gilruth, Dick Slayton, and Alan Shepard.	aligned
+WKZO1	7091.821563	7096.224812	Alan Shepard in the center of your screen, our first man in space, who's now a flight director,	aligned
+WKZO1	7096.665125	7099.267063	or a astronaut program director.	aligned
+WKZO1	7100.107687	7105.291500	Bob Gilruth, with a cigar, the balding gentleman on the left, who's the head of the man's space center.	aligned
+WKZO1	7106.172188	7110.375187	Right behind him, Dick Slayton was also one of the first seven Mercury astronauts,	aligned
+WKZO1	7111.055625	7114.938437	the only one who was not able to fly because of a very slight heart murmur,	aligned
+WKZO1	7115.618938	7121.002812	something that the original seven Mercury astronauts and a lot of others still think was a rather	aligned
+WKZO1	7121.663250	7125.746187	dirty trick on Dick Slayton. They think he should have been able to fly, but they didn't let him go	aligned
+WKZO1	7126.086438	7137.711625	in the space program and he is now director of astronaut training. And reasons for congratulations.	aligned
+WKZO1	7138.292062	7139.973125	at the Man Space Center in Houston.	aligned
+WKZO1	7140.173250	7142.214500	Good reason to break out the cigars.	aligned
+WKZO1	7142.314562	7144.656063	Apollo 7 has been a very successful flight	aligned
+WKZO1	7145.156375	7146.937500	and might very well pave the way	aligned
+WKZO1	7147.197625	7151.000000	for a trip around the moon on Christmas Day.	aligned
+WKZO1	7151.540375	7153.101312	We'll be back in a moment after this pause	aligned
+WKZO1	7153.161375	7154.442187	for station identification.	aligned
+WKZO1	7156.070937	7157.171625	This is CBS.	aligned
+WKZO1	7158.184250	7161.126063	This is Channel 3, WKZO-TV, Kalamazoo.	aligned
+WKZO1	7161.486313	7163.647625	Leadership Television in Western Michigan.	aligned
+WKZO1	7169.668188	7173.330313	with a song to sing once a day when mom pops the chalks vitamins.	aligned
+WKZO1	7173.730562	7176.352063	Pop go the chalks and pop go wee.	aligned
+WKZO1	7177.152563	7179.173687	Pop a chalks, it's fun to do.	aligned
+WKZO1	7179.714000	7181.715187	Chew a chalks, it scruncheroo.	aligned
+WKZO1	7182.535687	7187.132250	Charlie, let's pop the...	aligned;word_spans_vad_gap
+WKZO1	7188.432250	7192.214437	These kids are used to eating bubbles and don't know what's good like land kids do.	aligned
+WKZO1	7192.634687	7194.275625	One chew, and they'll be singing too.	aligned

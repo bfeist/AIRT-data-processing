@@ -1,0 +1,75 @@
+reel	source_s	source_end_s	event_id	get	get_seconds	offset_s	skipped_words	tokens	phrase	speaker
+255-avt-07-03001	527.478	528.959	afj:a7_01_launch_ascent:start+222	000:03:15	195	-332.478	3	6	wally youre looking good real fine	Swigert
+255-avt-07-03001	529.940	536.697	afj:a7_01_launch_ascent:start+228	000:03:23	203	-326.940	0	7	yes we didnt get that but we	Swigert
+255-avt-07-03001	550.106	551.667	afj:a7_01_launch_ascent:start+240	000:03:38	218	-332.106	1	6	and guidance are go apollo 7	Swigert
+255-avt-07-03001	635.241	637.243	afj:a7_01_launch_ascent:start+267	000:05:03	303	-332.241	0	8	roger youre looking real good youre right on	Swigert
+255-avt-07-03001	685.107	686.368	afj:a7_01_launch_ascent:start+272	000:05:52	352	-333.107	0	6	roger shes riding like a dream	Schirra
+255-avt-07-03001	697.028	698.389	afj:a7_01_launch_ascent:start+277	000:06:05	365	-332.028	1	5	center window view is sensational	Eisele
+255-avt-07-03001	698.409	702.252	afj:a7_01_launch_ascent:start+278	000:06:09	369	-329.409	0	8	you mean you finally got to look after	Swigert
+255-avt-07-03001	704.913	705.834	afj:a7_01_launch_ascent:start+279	000:06:10	370	-334.913	0	6	man that was a real fine	Eisele
+255-avt-07-03001	706.154	710.593	afj:a7_01_launch_ascent:start+280	000:06:18	378	-328.154	1	8	think they raised a whole circus tent in	Eisele
+255-avt-07-03001	723.363	724.423	afj:a7_01_launch_ascent:start+285	000:06:32	392	-331.363	2	5	dark on top isnt it	Unknown
+255-avt-07-03001	739.574	740.654	afj:a7_01_launch_ascent:start+286	000:06:48	408	-331.574	1	5	right on the old button	Swigert
+255-avt-07-03001	793.702	795.604	afj:a7_01_launch_ascent:start+302	000:07:41	461	-332.702	4	8	i can make it out youre right on	Swigert
+255-avt-07-03001	819.080	822.822	afj:a7_01_launch_ascent:start+306	000:08:08	488	-331.080	0	8	okay copy guidance go we copy step press	Swigert
+255-avt-07-03001	836.743	838.804	afj:a7_01_launch_ascent:start+310	000:08:20	500	-336.743	4	8	ill just keep talking to you youre looking	Swigert
+255-avt-07-03001	869.726	871.246	afj:a7_01_launch_ascent:start+314	000:08:59	539	-330.726	0	6	youre looking real good apollo 7	Swigert
+255-avt-07-03001	891.824	893.465	afj:a7_01_launch_ascent:start+320	000:09:20	560	-331.824	0	8	i couldnt make it out wally but youre	Swigert
+255-avt-07-03001	905.491	908.332	afj:a7_01_launch_ascent:start+324	000:09:34	574	-331.491	1	6	7 houston your trajectory and cmc	Swigert
+255-avt-07-03001	959.029	960.071	afj:a7_01_launch_ascent:start+338	000:10:28	628	-331.029	2	5	felt like something shooting me	Eisele
+255-avt-07-03001	978.361	984.064	afj:a7_02_s-ivb-ops:start+8	000:10:46	646	-332.361	3	8	readouts are velocity 25553 h dot is minus	Eisele
+255-avt-07-03001	990.428	993.089	afj:a7_02_s-ivb-ops:start+10	000:10:59	659	-331.428	2	8	apollo 7 we have you go for orbit	Swigert
+255-avt-07-03001	1037.620	1041.744	afj:a7_02_s-ivb-ops:start+17	000:11:47	707	-330.620	0	8	let me read these off apogee 146 4	Eisele
+255-avt-07-03001	1048.112	1050.154	afj:a7_02_s-ivb-ops:start+18	000:11:57	717	-331.112	0	6	apollo 7 houston we copy your	Swigert
+255-avt-07-03001	1052.497	1055.427	afj:a7_02_s-ivb-ops:start+20	000:12:04	724	-328.497	0	5	how are you reading houston	Swigert
+255-avt-07-03001	1105.520	1107.700	afj:a7_02_s-ivb-ops:start+26	000:12:55	775	-330.520	0	8	apollo 7 houston we have you in a	Swigert
+255-avt-07-03001	1321.184	1324.687	afj:a7_02_s-ivb-ops:start+38	000:16:31	991	-330.184	0	8	okay ill give you a get time hack	Swigert
+255-avt-07-03001	1356.173	1357.534	afj:a7_02_s-ivb-ops:start+43	000:17:06	1026	-330.173	1	5	you wont need a cmc	Swigert
+255-avt-07-03001	1376.744	1378.805	afj:a7_02_s-ivb-ops:start+48	000:17:25	1045	-331.744	4	8	about two by were really trying to do	Swigert
+255-avt-07-03001	1390.090	1391.690	afj:a7_02_s-ivb-ops:start+50	000:17:40	1060	-330.090	0	8	i cant make it out wally stand by	Swigert
+255-avt-07-03001	1452.911	1454.172	afj:a7_02_s-ivb-ops:start+52	000:18:42	1122	-330.911	1	7	7 houston how are you reading now	Swigert
+255-avt-07-03001	1464.915	1468.356	afj:a7_02_s-ivb-ops:start+54	000:18:55	1135	-329.915	0	7	okay youre loud but very garbled wally	Swigert
+255-avt-07-03001	1478.220	1480.301	afj:a7_02_s-ivb-ops:start+56	000:19:08	1148	-330.220	0	8	all your systems look real good down here	Swigert
+255-avt-07-03001	1527.669	1529.970	afj:a7_02_s-ivb-ops:start+63	000:19:58	1198	-329.669	0	8	youre real fine now real fine wally and	Swigert
+255-avt-07-03001	1538.942	1540.703	afj:a7_02_s-ivb-ops:start+67	000:20:09	1209	-329.942	0	8	oh okay i was just wondering i couldnt	Swigert
+255-avt-07-03001	1545.076	1546.557	afj:a7_02_s-ivb-ops:start+69	000:20:15	1215	-330.076	0	5	oh youre making me jealous	Swigert
+255-avt-07-03001	1566.539	1568.020	afj:a7_02_s-ivb-ops:start+75	000:20:37	1237	-329.539	0	5	roger youre five by also	Swigert
+255-avt-07-03001	1748.972	1750.534	afj:a7_02_s-ivb-ops:start+82	000:23:40	1420	-328.972	0	8	apollo 7 houston can you give us an	Swigert
+255-avt-07-03001	1769.064	1770.566	afj:a7_02_s-ivb-ops:start+84	000:23:59	1439	-330.064	0	8	roger we confirm that wally looks about the	Swigert
+255-avt-07-03001	2772.622	2773.982	afj:a7_02_s-ivb-ops:start+316	000:40:45	2445	-327.622	3	8	reading you loud and clear how do you	Swigert
+255-avt-07-03001	3494.474	3497.016	afj:a7_02_s-ivb-ops:start+540	000:52:51	3171	-323.474	0	8	roger apollo 7 this is houston reading you	Stafford
+255-avt-07-03001	3501.327	3503.349	afj:a7_02_s-ivb-ops:start+542	000:52:56	3176	-325.327	0	8	roger we read you loud and clear over	Stafford
+255-avt-07-03001	3518.106	3520.068	afj:a7_02_s-ivb-ops:start+547	000:53:12	3192	-326.106	4	6	dump will occur at 1 plus	Stafford
+255-avt-07-03001	3556.285	3561.483	afj:a7_02_s-ivb-ops:start+561	000:53:53	3233	-323.285	0	8	the windows appear to be almost crystal clear	Schirra
+255-avt-07-03001	3579.014	3581.336	afj:a7_02_s-ivb-ops:start+564	000:54:11	3251	-328.014	4	8	here and made some data on it it	Schirra
+255-avt-07-03001	3618.201	3618.781	afj:a7_02_s-ivb-ops:start+571	000:54:52	3292	-326.201	3	5	may want to get you	Stafford
+255-avt-07-03001	3663.614	3666.695	afj:a7_02_s-ivb-ops:start+575	000:55:39	3339	-324.614	0	8	roger you have a go and guidance would	Swigert
+255-avt-07-03001	3706.834	3713.244	afj:a7_02_s-ivb-ops:start+585	000:56:22	3382	-324.834	1	6	we copy okay its coming up	Swigert
+255-avt-07-03001	3785.804	3788.685	afj:a7_02_s-ivb-ops:start+586	000:57:41	3461	-324.804	0	8	apollo 7 houston the load is in has	Swigert
+255-avt-07-03001	3912.970	3915.073	afj:a7_02_s-ivb-ops:start+588	000:59:47	3587	-325.970	2	8	houston one minute los carnarvon we pick you	Swigert
+255-avt-07-03001	3941.760	3943.621	afj:a7_02_s-ivb-ops:start+591	001:00:15	3615	-326.760	3	8	got the suit flow valve off now and	Schirra
+255-avt-07-03001	3954.218	3955.418	afj:a7_02_s-ivb-ops:start+594	001:00:30	3630	-324.218	0	8	hey jack are they going to be able	Cunningham
+255-avt-07-03001	3967.209	3969.890	afj:a7_02_s-ivb-ops:start+597	001:00:43	3643	-324.209	0	8	okay apollo 7 houston we got the tape	Swigert
+255-avt-07-03001	3987.588	3988.969	afj:a7_02_s-ivb-ops:start+599	001:01:04	3664	-323.588	0	8	we would like to have a reading of	Cunningham
+255-avt-07-03001	3998.510	4001.151	afj:a7_02_s-ivb-ops:start+600	001:01:12	3672	-326.510	3	8	well do that over the stateside pass walt	Swigert
+255-avt-07-03001	5534.396	5536.497	afj:a7_03_s-ivb-safing:start+305	001:26:52	5212	-322.396	3	6	you loud and clear apollo 7	Huntsville Comm Tech
+255-avt-07-03001	5541.359	5544.440	afj:a7_03_s-ivb-safing:start+307	001:27:00	5220	-321.359	0	8	roger apollo 7 this is houston capcom understand	Stafford
+255-avt-07-03001	5589.712	5591.373	afj:a7_03_s-ivb-safing:start+311	001:27:21	5241	-348.712	0	7	roger did apollo 7 get the message	Stafford
+255-avt-07-03001	5593.074	5595.636	afj:a7_03_s-ivb-safing:start+312	001:27:25	5245	-348.074	0	7	negative we can only copy him when	Huntsville Comm Tech
+255-avt-07-03001	5601.939	5603.340	afj:a7_03_s-ivb-safing:start+313	001:27:31	5251	-350.939	0	6	roger you cant read any vhf	Stafford
+255-avt-07-03001	5622.691	5624.893	afj:a7_03_s-ivb-safing:start+326	001:28:22	5302	-320.691	0	8	roger apollo 7 reading you loud and clear	Stafford
+255-avt-07-03001	5626.634	5629.075	afj:a7_03_s-ivb-safing:start+327	001:28:24	5304	-322.634	0	6	okay the readings are 24 24	Schirra
+255-avt-07-03001	5633.098	5634.579	afj:a7_03_s-ivb-safing:start+328	001:28:30	5310	-323.098	4	7	wally now reading you loud and clear	Stafford
+255-avt-07-03001	5635.479	5636.160	afj:a7_03_s-ivb-safing:start+329	001:28:32	5312	-323.479	2	8	on both a and b and i have	Schirra
+255-avt-07-03001	5696.091	5698.876	afj:a7_03_s-ivb-safing:start+339	001:29:33	5373	-323.091	4	8	faded out completely well contact you over california	Stafford
+255-pao-718-aaj	1113.037	1115.258	afj:a7_14_day11:start+194	242:45:31	873931	872817.963	1	8	coming up over guam ill pass you some	Swigert
+255-pao-718-aaj	2508.263	2510.404	afj:a7_14_day11:start+206	243:09:00	875340	872831.737	0	8	okay i have some of that information on	Swigert
+255-pao-718-aaj	2523.510	2531.273	afj:a7_14_day11:start+208	243:09:12	875352	872828.490	3	8	of 243 55 when you approach the west	Swigert
+255-pao-718-aaj	2562.246	2563.607	afj:a7_14_day11:start+210	243:09:51	875391	872828.754	1	8	ill try to give you some times on	Swigert
+255-pao-718-aaj	2587.644	2590.605	afj:a7_14_day11:start+212	243:10:21	875421	872833.356	0	5	okay on the pan x	Swigert
+255-pao-718-aaj	2627.586	2630.230	afj:a7_14_day11:start+214	243:11:00	875460	872832.414	0	8	okay its a strip photography of the land	Swigert
+255-pao-718-aaj	2737.479	2739.320	afj:a7_14_day11:start+222	243:12:48	875568	872830.521	2	8	hit the west coast of south america at	Swigert
+255-pao-718-aaj	4174.180	4176.882	afj:a7_14_day11:start+258	243:37:01	877021	872846.820	0	6	they were down below wally and	Swigert
+255-pao-718-aaj	4209.882	4212.784	afj:a7_14_day11:start+261	243:37:37	877057	872847.118	0	6	okay walt we copy a battery	Swigert
+255-pao-718-aaj	4229.891	4231.993	afj:a7_14_day11:start+266	243:37:57	877077	872847.109	1	8	you can turn the battery charger off on	Swigert
+255-pao-718-aaj	4251.575	4254.077	afj:a7_14_day11:start+269	243:38:19	877099	872847.425	1	8	los apollo 7 did not copy your last	Communications Technician

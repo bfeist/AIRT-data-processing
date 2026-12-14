@@ -1,0 +1,691 @@
+reel	role	start_s	end_s	text	flags
+255-avt-07-03001	prime_goss	4.896687	336.633312	Speed Apollo 7.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	337.133688	357.786313	Stitch, you're looking good.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	358.606875	374.823312	Looking real good.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	374.883312	454.576937	Apollo 7, you're go for staging.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	454.617000	455.417500	All right, you look up.	aligned
+255-avt-07-03001	prime_goss	455.937875	528.338625	Bye, Wally, you're looking good.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	528.478687	528.959000	Real fine.	aligned
+255-avt-07-03001	prime_goss	529.939687	537.117125	Yes, we didn't get that, but we thought go.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	537.777563	538.117813	Okay.	aligned
+255-avt-07-03001	prime_goss	538.317937	551.667438	Objectory and guidance are go, Apollo 7.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	551.847562	554.124375	She looks real good.	aligned
+255-avt-07-03001	prime_goss	554.204438	555.525375	Little bumpy ride on this stage.	aligned
+255-avt-07-03001	prime_goss	557.593500	558.173875	Real fine.	aligned
+255-avt-07-03001	prime_goss	574.654437	576.075375	It's looking real fine here, Wally.	aligned
+255-avt-07-03001	prime_goss	576.115437	576.335563	Okay.	aligned
+255-avt-07-03001	prime_goss	599.521187	600.341750	Roger, copy that.	aligned
+255-avt-07-03001	prime_goss	600.561875	634.961063	It's right on, 1G.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	635.241250	637.242562	Roger, you're looking real good. You're right on.	aligned
+255-avt-07-03001	prime_goss	637.282563	637.422688	Roger.	aligned
+255-avt-07-03001	prime_goss	637.462688	684.266188	Looking real fine, Apollo 7.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	685.106750	686.367562	Roger, she's riding like a dream.	aligned
+255-avt-07-03001	prime_goss	692.533625	695.015188	Six minutes and they're really going.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	695.195312	695.535500	Roger.	aligned
+255-avt-07-03001	prime_goss	696.648125	698.389188	Well, whose center window view is sensational?	aligned
+255-avt-07-03001	prime_goss	698.409250	703.152187	You mean you finally got to look after the BPC went?	aligned
+255-avt-07-03001	prime_goss	704.913312	706.054062	Man, that was a real fine hour.	aligned
+255-avt-07-03001	prime_goss	706.074062	711.053125	I think they raised a whole circus tent in front of them.	aligned
+255-avt-07-03001	prime_goss	711.073125	711.213250	Right.	aligned
+255-avt-07-03001	prime_goss	712.133812	724.423312	Got a dark on top, isn't it?	aligned
+255-avt-07-03001	prime_goss	739.573562	740.654250	Right on the old button.	aligned
+255-avt-07-03001	prime_goss	741.850937	742.291187	Very good.	aligned
+255-avt-07-03001	prime_goss	756.824062	758.225250	You cut out there, Walsh, again.	aligned
+255-avt-07-03001	prime_goss	758.465500	760.527250	National Guard, I'm in the air.	aligned
+255-avt-07-03001	prime_goss	760.727375	761.247875	I'm in the car.	aligned
+255-avt-07-03001	prime_goss	761.347937	775.305125	I'm in the car.	aligned
+255-avt-07-03001	prime_goss	775.425187	777.066625	You're kind of garble, Walsh.	aligned
+255-avt-07-03001	prime_goss	780.155188	781.176062	All of seven, Houston.	aligned
+255-avt-07-03001	prime_goss	781.556438	785.610063	How do you read?	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	785.690125	787.271500	You're coming in very garble.	aligned
+255-avt-07-03001	prime_goss	792.080875	793.181812	You're also, Gaubert.	aligned
+255-avt-07-03001	prime_goss	793.341937	794.442875	Don, I can make it out.	aligned
+255-avt-07-03001	prime_goss	794.943313	796.764875	You're right on the button, right on the mark.	aligned
+255-avt-07-03001	prime_goss	797.045062	797.605563	You're looking good.	aligned
+255-avt-07-03001	prime_goss	797.645625	800.027625	Okay, we're looking through on our power hook.	aligned
+255-avt-07-03001	prime_goss	819.080000	824.103062	Okay, copy guidance go. We copy step press here and pu shift.	aligned
+255-avt-07-03001	prime_goss	834.941500	839.364187	You're very garbled, seven. I'll just keep talking to you. You're looking real fine.	aligned
+255-avt-07-03001	prime_goss	869.725563	871.246437	You're looking real good, Apollo 7.	aligned
+255-avt-07-03001	prime_goss	871.306500	878.430813	Roger, Roger. Roger, Roger. Roger. Roger. Roger.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	891.824125	894.085063	I couldn't make it out, Wally, but you're looking real good.	aligned
+255-avt-07-03001	prime_goss	895.685750	909.112125	Apollo 7, Houston, your trajectory, and CMC, our go.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	910.112562	911.072937	Beautiful.	aligned
+255-avt-07-03001	prime_goss	911.953313	920.471500	We have a predicted SICO of 1 0 plus 2 0, 10 plus 2 0.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	925.224125	927.285000	Mark, mode 4, mode 4.	aligned
+255-avt-07-03001	prime_goss	939.069687	940.890437	Omni Delta, Apollo 7.	aligned
+255-avt-07-03001	prime_goss	941.050500	941.270625	SICO.	aligned
+255-avt-07-03001	prime_goss	949.558937	950.559375	SICO.	aligned
+255-avt-07-03001	prime_goss	953.148375	953.769000	Roger copy.	aligned
+255-avt-07-03001	prime_goss	954.009250	956.311625	How do I get that?	aligned
+255-avt-07-03001	prime_goss	956.912250	960.971437	Sam, felt like something shooting me out of the sea.	aligned
+255-avt-07-03001	prime_goss	961.311812	962.513063	Where do I get the gimbals off?	aligned
+255-avt-07-03001	prime_goss	964.634750	965.615750	Pitch one off.	aligned
+255-avt-07-03001	prime_goss	966.576688	967.557750	Yaw one off.	aligned
+255-avt-07-03001	prime_goss	968.218375	969.039250	Pitch two off.	aligned
+255-avt-07-03001	prime_goss	969.619812	970.420687	Yaw two off.	aligned
+255-avt-07-03001	prime_goss	971.261500	971.862125	All far off.	aligned
+255-avt-07-03001	prime_goss	972.542812	972.983313	Beautiful.	aligned
+255-avt-07-03001	prime_goss	977.120063	982.202937	Roger. Confirmed Viscu readouts are velocity 25553.	aligned
+255-avt-07-03001	prime_goss	983.043437	985.144625	H dot is minus four balls one.	aligned
+255-avt-07-03001	prime_goss	986.465312	988.706625	And altitude is 122.3.	aligned
+255-avt-07-03001	prime_goss	989.787187	994.229687	Retrocopy. Apollo 7, we have you go for orbit here. Go for orbit.	aligned
+255-avt-07-03001	prime_goss	994.269750	996.186563	Go ahead, babe.	aligned
+255-avt-07-03001	prime_goss	1015.315125	1018.356813	Apollo 7, your S4B has been safe.	aligned
+255-avt-07-03001	prime_goss	1018.817063	1024.510250	Apollo 7, Houston. Are you reading?	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	1024.990562	1032.283375	Apollo 7, Houston.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	1032.303375	1032.983813	Apollo 7, Houston.	aligned
+255-avt-07-03001	prime_goss	1037.620187	1039.601813	Let me read these off.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	1039.942188	1044.226938	Apogee 146.4, Paragy 122.3, off the disk key.	aligned
+255-avt-07-03001	prime_goss	1048.112000	1052.096438	Apollo 7, Houston, we copy your Paragy and Apogee.	aligned
+255-avt-07-03001	prime_goss	1052.496875	1055.426875	How are you reading, Houston?	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	1056.007562	1074.614375	Apollo 7, Houston, Omnidelta.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	1074.854625	1075.515375	Omnidelta.	aligned
+255-avt-07-03001	prime_goss	1089.784875	1091.506750	Apollo 7, Houston, how are you reading?	aligned
+255-avt-07-03001	prime_goss	1091.807063	1092.147438	Okay.	aligned
+255-avt-07-03001	prime_goss	1092.660000	1095.400938	Reach it out clear, Houston, help me.	aligned
+255-avt-07-03001	prime_goss	1095.420938	1096.381250	Okay, you're 5-by now.	aligned
+255-avt-07-03001	prime_goss	1096.501313	1098.682063	7. Your F4B has been safe.	aligned
+255-avt-07-03001	prime_goss	1099.342312	1100.182562	Stand by for your orbit.	aligned
+255-avt-07-03001	prime_goss	1100.202563	1105.499687	Very good, sir.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	1105.519687	1106.580000	Apollo 7, Houston.	aligned
+255-avt-07-03001	prime_goss	1106.900125	1110.541375	We have you in a 1-2-2 by 151 orbit.	aligned
+255-avt-07-03001	prime_goss	1110.561375	1114.162625	That's very good.	aligned
+255-avt-07-03001	prime_goss	1114.182625	1114.982937	Not bad shooting, huh?	aligned
+255-avt-07-03001	prime_goss	1115.343063	1115.783187	That's great.	aligned
+255-avt-07-03001	prime_goss	1204.684062	1205.844437	Apollo 7 Houston.	aligned
+255-avt-07-03001	prime_goss	1205.984438	1263.429562	Apollo 7 Houston.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	1263.489562	1285.666062	Apollo 7 Houston.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	1285.926187	1316.706813	Apollo 7 Houston.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	1321.184250	1327.188625	Okay, I'll give you a GET time hack at 17 minutes in about 20 seconds.	aligned
+255-avt-07-03001	prime_goss	1345.157875	1350.281625	5, 4, 3, 2, 1, Mark.	aligned
+255-avt-07-03001	prime_goss	1350.782000	1356.093063	17 minutes GET.	aligned
+255-avt-07-03001	prime_goss	1356.173125	1359.015187	You won't need a CMC liftoff update.	aligned
+255-avt-07-03001	prime_goss	1359.375500	1360.136062	You're okay there.	aligned
+255-avt-07-03001	prime_goss	1369.721000	1370.861875	Apollo 7, say again.	aligned
+255-avt-07-03001	prime_goss	1370.881875	1371.342187	Okay, we'll catch that.	aligned
+255-avt-07-03001	prime_goss	1375.744062	1381.385625	Okay, we're reading about two by. We're really trying to do some reconfiguring here to get good calm with you.	aligned
+255-avt-07-03001	prime_goss	1390.090000	1391.690500	I can't make it out, Wally. Stand by.	aligned
+255-avt-07-03001	prime_goss	1391.950562	1454.171687	Apollo 7, Houston. How are you reading now?	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	1464.914687	1468.355625	Okay, you're loud, but very garbled, Wally.	aligned
+255-avt-07-03001	prime_goss	1477.940000	1480.300812	Yeah, all your systems look real good down here.	aligned
+255-avt-07-03001	prime_goss	1487.541438	1488.461812	I couldn't make it out.	aligned
+255-avt-07-03001	prime_goss	1489.762250	1491.222750	You want to select Simplex A.	aligned
+255-avt-07-03001	prime_goss	1491.282750	1491.842938	Let's land out there.	aligned
+255-avt-07-03001	prime_goss	1491.903000	1508.432313	The island's over that way.	aligned
+255-avt-07-03001	prime_goss	1508.552312	1513.013875	Can you see it?	aligned
+255-avt-07-03001	prime_goss	1514.834500	1516.463062	Wolfkin, I guess.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	1516.483062	1517.503375	Apollo 7, Houston.	aligned
+255-avt-07-03001	prime_goss	1517.563437	1518.103625	How do you read now?	aligned
+255-avt-07-03001	prime_goss	1527.548625	1532.171250	Oh, you're real fine now, real fine, Wally, and we got you coming through an intercom.	aligned
+255-avt-07-03001	prime_goss	1532.211250	1532.331375	Okay.	aligned
+255-avt-07-03001	prime_goss	1532.391375	1538.881813	Now we're broadcasting to you.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	1538.941875	1539.302062	Oh, okay.	aligned
+255-avt-07-03001	prime_goss	1539.562250	1542.163687	I was just wondering, I couldn't see what you were describing there.	aligned
+255-avt-07-03001	prime_goss	1545.076438	1546.557313	Oh, you're making me jealous.	aligned
+255-avt-07-03001	prime_goss	1556.901938	1566.379125	Roger, we copy.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	1566.539188	1566.799375	Roger.	aligned
+255-avt-07-03001	prime_goss	1567.059500	1568.020062	You're five by also.	aligned
+255-avt-07-03001	prime_goss	1569.000625	1700.681250	Follow Southern Houston.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	1700.761313	1704.963688	You have about two minutes to LOS, and your Saturn tanks look perfectly nominal.	aligned
+255-avt-07-03001	prime_goss	1748.972000	1752.877625	Apollo 7, Houston, can you give us an onboard reading of the S4B tank pressures?	aligned
+255-avt-07-03001	prime_goss	1768.523125	1768.983750	About seven.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	1769.003813	1770.946563	No, Roger, we confirm that, Wally. Looks about the same here.	aligned
+255-avt-07-03001	prime_goss	2545.696125	2547.036812	This is Houston, two Tenerife.	aligned
+255-avt-07-03001	prime_goss	2547.116875	2547.577125	How do you read?	aligned
+255-avt-07-03001	prime_goss	2548.097375	2564.257812	Apollo 7.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	2564.918187	2566.959313	This is Houston, two Tenerife, how do you read?	aligned
+255-avt-07-03001	prime_goss	2567.499625	2592.796250	Apollo 7.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	2592.836250	2594.697250	This is Houston, two Tenerife, how do you read?	aligned
+255-avt-07-03001	prime_goss	2595.137500	2708.601813	Apollo 7.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	2708.641875	2711.103187	This is Houston, voice check, two Tenerife, how do you read?	aligned
+255-avt-07-03001	prime_goss	2711.603500	2755.056125	Hello.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	2755.636437	2759.018000	You can drop down the phone.	aligned
+255-avt-07-03001	prime_goss	2759.098063	2760.098562	Apollo 7.	aligned
+255-avt-07-03001	prime_goss	2760.118625	2761.539375	Apollo 7, Houston, how do you read?	aligned
+255-avt-07-03001	prime_goss	2767.720063	2771.821250	You're reading Capcom with now or seven over to the other eight?	aligned
+255-avt-07-03001	prime_goss	2771.861250	2774.402000	Roger, while they're reading you loud and clear, how do you read me?	aligned
+255-avt-07-03001	prime_goss	2777.646375	2779.727000	Sananer Eve M&O, this is Houston Capcom.	aligned
+255-avt-07-03001	prime_goss	2783.003312	2784.863875	Houston Capcom, Sananer Eve.	aligned
+255-avt-07-03001	prime_goss	2784.903875	2787.704688	Roger, I'm reading Apollo 7 loud and clear.	aligned
+255-avt-07-03001	prime_goss	2787.824687	2789.185063	Evidently we're not getting up to him.	aligned
+255-avt-07-03001	prime_goss	2790.345375	2790.745500	Roger.	aligned
+255-avt-07-03001	prime_goss	2792.165875	2792.626062	Stand by.	aligned
+255-avt-07-03001	prime_goss	2807.106500	2809.707250	Hello, Apollo 7, Houston through Sananer Eve.	aligned
+255-avt-07-03001	prime_goss	2809.787313	2810.247438	How do you read?	aligned
+255-avt-07-03001	prime_goss	2824.949375	2827.090875	T'nanor-eve, M&O, this is Houston Capcom.	aligned
+255-avt-07-03001	prime_goss	2828.612000	2830.533313	Houston Capcom, T'nano-eve.	aligned
+255-avt-07-03001	prime_goss	2830.573375	2832.134437	Roger, I'm reading you loud and clear.	aligned
+255-avt-07-03001	prime_goss	2832.194500	2833.915687	I wonder why we're not getting through the spacecraft.	aligned
+255-avt-07-03001	prime_goss	2833.955750	2834.596187	We can read him.	aligned
+255-avt-07-03001	prime_goss	2835.676937	2837.838500	Roger, I can't understand.	aligned
+255-avt-07-03001	prime_goss	2838.018625	2838.498938	Stand by.	aligned
+255-avt-07-03001	prime_goss	2839.279500	2839.639750	Okay.	aligned
+255-avt-07-03001	prime_goss	2870.956688	2873.778688	Hello, T'nano-eve, M&O, this is Houston Capcom.	aligned
+255-avt-07-03001	prime_goss	2873.878750	2874.879438	Are you in Simplex A?	aligned
+255-avt-07-03001	prime_goss	2876.080313	2877.581375	That's affirmative.	aligned
+255-avt-07-03001	prime_goss	2877.621375	2878.321875	Roger, I understand.	aligned
+255-avt-07-03001	prime_goss	2878.361937	2879.662813	Simplex A. We'll try them again.	aligned
+255-avt-07-03001	prime_goss	2882.328125	2884.991000	Apollo 7, Houston, 13, and a rate. How do you rate?	aligned
+255-avt-07-03001	prime_goss	2890.180937	2891.922812	Apollo 7, this is Houston. How do you rate?	aligned
+255-avt-07-03001	prime_goss	3492.068125	3493.409250	Apollo 7 over Carnarvon.	aligned
+255-avt-07-03001	prime_goss	3494.474062	3497.796813	Roger Apollo 7, this is Houston reading you loud and clear.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	3499.065500	3500.827000	Roger, would you say more having a ball?	aligned
+255-avt-07-03001	prime_goss	3501.327438	3505.771125	Roger, we read you loud and clear over to Nanta Reeve Wally, but evidently you could not read us.	aligned
+255-avt-07-03001	prime_goss	3506.311563	3507.640125	Same time.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	3508.160563	3510.402437	Okay, we have a new time for your locks dump.	aligned
+255-avt-07-03001	prime_goss	3512.287000	3513.107687	The locks dump.	aligned
+255-avt-07-03001	prime_goss	3515.964125	3516.804813	Okay, go ahead, Tom.	aligned
+255-avt-07-03001	prime_goss	3517.125125	3522.521187	Roger, S4B dump will occur at 1 plus 3, 4, 2, 7.	aligned
+255-avt-07-03001	prime_goss	3523.693563	3526.095563	Estimated delta V of 32,	aligned
+255-avt-07-03001	prime_goss	3533.568062	3535.669875	27, 32 feet per second.	aligned
+255-avt-07-03001	prime_goss	3541.226813	3541.807313	Roger, we got it.	aligned
+255-avt-07-03001	prime_goss	3542.367813	3548.083500	We've completed the post-inertion checklist down to where the CMD has to go.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	3548.203562	3550.545562	A couch standing by for your go-no-go.	aligned
+255-avt-07-03001	prime_goss	3550.665687	3550.885875	Roger.	aligned
+255-avt-07-03001	prime_goss	3550.945938	3555.524250	A little stats report on what we got here.	aligned
+255-avt-07-03001	prime_goss	3556.284938	3561.483250	The windows appear to be almost crystal clear.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	3563.247875	3564.448937	Good news for all of us.	aligned
+255-avt-07-03001	prime_goss	3566.126000	3569.068563	And we have a very good visibility out of all five windows,	aligned
+255-avt-07-03001	prime_goss	3569.128563	3572.631625	and that center hatch window is a dream of monitoring boost.	aligned
+255-avt-07-03001	prime_goss	3576.892125	3581.176000	We've got us the air glow here and made some data on it.	aligned
+255-avt-07-03001	prime_goss	3581.296125	3584.679187	It looks like it's about three degrees thick as we approached	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	3584.759312	3586.981313	Cabalvin at night, of course.	aligned
+255-avt-07-03001	prime_goss	3587.822062	3589.303438	We measured that with a co-op.	aligned
+255-avt-07-03001	prime_goss	3592.720250	3594.441750	I appear to use the star Rigel.	aligned
+255-avt-07-03001	prime_goss	3594.521875	3595.782938	It's right at 12 o'clock.	aligned
+255-avt-07-03001	prime_goss	3595.863000	3598.765563	It gets my old buddy Orion's at 12 o'clock for this trip.	aligned
+255-avt-07-03001	prime_goss	3599.886562	3600.627250	You seen him before?	aligned
+255-avt-07-03001	prime_goss	3602.488875	3607.653438	Oh, and Rigel came into view three degrees before the top of the air glow.	aligned
+255-avt-07-03001	prime_goss	3607.833562	3608.934563	That was the surface of the Earth.	aligned
+255-avt-07-03001	prime_goss	3611.820187	3614.297312	Okay.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	3614.377375	3617.179813	I'll see if Don and Walter have anything to pass on.	aligned
+255-avt-07-03001	prime_goss	3617.380000	3618.040562	Okay, a standby.	aligned
+255-avt-07-03001	prime_goss	3618.100625	3620.502750	We may want to get you an avload right now and for the go-no-go.	aligned
+255-avt-07-03001	prime_goss	3620.642875	3620.923125	Standby.	aligned
+255-avt-07-03001	prime_goss	3657.428063	3658.228437	Follow, 7 Houston.	aligned
+255-avt-07-03001	prime_goss	3663.613875	3668.476312	Roger, you have a go, and guidance would like to send you an update.	aligned
+255-avt-07-03001	prime_goss	3670.901000	3671.601375	Roger, stand by.	aligned
+255-avt-07-03001	prime_goss	3676.378438	3677.258875	Roger, we're in block.	aligned
+255-avt-07-03001	prime_goss	3677.318875	3679.359937	We'll go to accept on your call.	aligned
+255-avt-07-03001	prime_goss	3680.020250	3681.060750	All right, go to accept.	aligned
+255-avt-07-03001	prime_goss	3682.737250	3683.417562	We're in accept.	aligned
+255-avt-07-03001	prime_goss	3683.577688	3684.798250	Understand we'll go for 2-1.	aligned
+255-avt-07-03001	prime_goss	3685.718750	3686.219000	Affirmative.	aligned
+255-avt-07-03001	prime_goss	3686.279000	3686.519125	Affirmative.	aligned
+255-avt-07-03001	prime_goss	3688.360062	3691.661500	Roger and Jack, I'm observing your rewind at tape dump.	aligned
+255-avt-07-03001	prime_goss	3691.721500	3695.443125	We'd like to get a good reading on go-no-go on the DSC as soon as you can.	aligned
+255-avt-07-03001	prime_goss	3696.083437	3696.503563	Okay.	aligned
+255-avt-07-03001	prime_goss	3701.072000	3701.492188	Good luck.	aligned
+255-avt-07-03001	prime_goss	3702.092437	3705.674000	Logs dumpers 1 plus 3, 4 plus 2, 7, 32 feet per second.	aligned
+255-avt-07-03001	prime_goss	3706.294250	3707.274687	Roger, did we copy?	aligned
+255-avt-07-03001	prime_goss	3712.423250	3713.243625	Okay, it's coming up.	aligned
+255-avt-07-03001	prime_goss	3785.804187	3787.284813	Apollo 7, Houston.	aligned
+255-avt-07-03001	prime_goss	3787.624938	3788.285250	The load is in.	aligned
+255-avt-07-03001	prime_goss	3788.565375	3789.585812	Has been verified.	aligned
+255-avt-07-03001	prime_goss	3790.026000	3790.886375	The computer is yours.	aligned
+255-avt-07-03001	prime_goss	3792.327000	3793.027312	Very good.	aligned
+255-avt-07-03001	prime_goss	3884.342813	3911.928125	Step one over back there and the transmitter.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	3911.948188	3912.108375	Start.	aligned
+255-avt-07-03001	prime_goss	3912.168500	3912.268625	Start.	aligned
+255-avt-07-03001	prime_goss	3912.288625	3912.448875	Start.	aligned
+255-avt-07-03001	prime_goss	3912.488937	3913.109812	Follow 7 Houston.	aligned
+255-avt-07-03001	prime_goss	3913.290063	3914.411625	One minute LOS Carnarvon.	aligned
+255-avt-07-03001	prime_goss	3914.611875	3915.212750	We pick you up.	aligned
+255-avt-07-03001	prime_goss	3915.292812	3916.814937	Honey Seco. S-band.	aligned
+255-avt-07-03001	prime_goss	3918.257000	3919.058125	Almost immediately.	aligned
+255-avt-07-03001	prime_goss	3920.672125	3934.460312	Okay, Jack, we, Don is breaking up his suit now while my still are, and we get an O2 flow high when Don opens up the suit, and we analyze that as we shoot right trying to catch up to the cabin, so we'll go.	aligned
+255-avt-07-03001	prime_goss	3934.660438	3937.397625	Oh, we're coming.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	3938.938500	3939.478875	And hey, Jack.	aligned
+255-avt-07-03001	prime_goss	3941.660125	3945.002125	I've got the suit flow valve off now, and the O2 flow is dropping down.	aligned
+255-avt-07-03001	prime_goss	3946.182813	3947.023312	Okay, we're coming.	aligned
+255-avt-07-03001	prime_goss	3947.263437	3947.583625	Okay.	aligned
+255-avt-07-03001	prime_goss	3948.996062	3952.037125	The NEPA, let me just have the 11th TV forever, that's probably the right thing.	aligned
+255-avt-07-03001	prime_goss	3954.117813	3958.199250	And hey, Jack, are they going to be able to get the tape recorder rewound before we get LLS?	aligned
+255-avt-07-03001	prime_goss	3958.899500	3959.539688	Stand by.	aligned
+255-avt-07-03001	prime_goss	3962.500187	3963.240438	So that's fixed, man.	aligned
+255-avt-07-03001	prime_goss	3967.209125	3971.570688	Okay, Apollo 7, Houston, we got the tape recorder rewound over Canaries.	aligned
+255-avt-07-03001	prime_goss	3971.630688	3973.011187	We'll do a dump over Mila.	aligned
+255-avt-07-03001	prime_goss	3973.251250	3973.631375	Roger.	aligned
+255-avt-07-03001	prime_goss	3979.035625	3979.355750	Roger.	aligned
+255-avt-07-03001	prime_goss	3987.588000	3995.092250	We would like to have a reading of just what you got on that tape as we were talking on it continuously as long as we had tape motion.	aligned
+255-avt-07-03001	prime_goss	3995.832687	3996.593125	Okay, well done.	aligned
+255-avt-07-03001	prime_goss	3998.509875	4001.151375	We'll do that over the stateside pass, Walt.	aligned
+255-avt-07-03001	prime_goss	4293.368000	4293.977500	7 Houston.	aligned
+255-avt-07-03001	prime_goss	5391.186312	5392.213875	long distance.	aligned
+255-avt-07-03001	prime_goss	5402.174250	5404.976562	Apollo 7, this is Houston to the Huntsville. How do you read?	aligned
+255-avt-07-03001	prime_goss	5429.678000	5431.779750	Apollo 7, Houston, how do you read?	aligned
+255-avt-07-03001	prime_goss	5442.088937	5470.812625	Hello, Apollo 7, Houston, how do you read?	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	5470.872688	5472.914375	Hello, Huntsville, M&O, this is Houston Comtech.	aligned
+255-avt-07-03001	prime_goss	5479.774938	5482.697375	Huntsville, M&O, this is Houston Capcom.	aligned
+255-avt-07-03001	prime_goss	5484.066125	5487.307000	Houston Comtex up, Huntsville go.	aligned
+255-avt-07-03001	prime_goss	5487.407000	5488.947437	Roger, this is Houston Capcom.	aligned
+255-avt-07-03001	prime_goss	5489.067500	5491.928313	Are we transmitting simultaneously and receiving VHF?	aligned
+255-avt-07-03001	prime_goss	5494.280813	5494.821000	Say again.	aligned
+255-avt-07-03001	prime_goss	5495.681250	5497.961875	Roger, are we transmitting simultaneously	aligned
+255-avt-07-03001	prime_goss	5498.041875	5499.462312	and receiving VHF?	aligned
+255-avt-07-03001	prime_goss	5500.802687	5501.402813	Affirmative.	aligned
+255-avt-07-03001	prime_goss	5502.343063	5504.743750	Roger, are you in contact, have you heard Apollo 7?	aligned
+255-avt-07-03001	prime_goss	5515.132188	5516.472563	Apollo 7, Houston.	aligned
+255-avt-07-03001	prime_goss	5522.297000	5523.717438	Houston, Comtex, Huntsville.	aligned
+255-avt-07-03001	prime_goss	5530.474125	5531.214437	Go ahead, Hutsville.	aligned
+255-avt-07-03001	prime_goss	5532.915125	5535.636312	Apollo 7 copies you loud and clear.	aligned
+255-avt-07-03001	prime_goss	5535.776375	5537.697187	Apollo 7 copies you loud and clear.	aligned
+255-avt-07-03001	prime_goss	5537.717188	5538.737625	Go ahead and we'll relay.	aligned
+255-avt-07-03001	prime_goss	5541.358750	5542.559250	Roger, Apollo 7.	aligned
+255-avt-07-03001	prime_goss	5542.619312	5543.859812	This is Houston Capcom.	aligned
+255-avt-07-03001	prime_goss	5543.959875	5544.960313	Understand your reading.	aligned
+255-avt-07-03001	prime_goss	5545.860687	5551.182937	Go ahead and relay through the Huntsville, the F4B tank pressures.	aligned
+255-avt-07-03001	prime_goss	5563.635625	5568.297625	And again, just to remind you, call Program 47 prior to the lock stop.	aligned
+255-avt-07-03001	prime_goss	5585.450187	5586.911000	Huntsville M&O Houston Capcom.	aligned
+255-avt-07-03001	prime_goss	5588.171625	5589.672438	So ahead, Huntsville M&O.	aligned
+255-avt-07-03001	prime_goss	5589.712438	5591.373312	Roger, did Apollo 7 get the message?	aligned
+255-avt-07-03001	prime_goss	5593.074250	5597.736687	Negative. We can only copy him when he, we are S-Ban locked.	aligned
+255-avt-07-03001	prime_goss	5598.156937	5601.258563	Presently experiencing trouble with logging two-way with S-Ban.	aligned
+255-avt-07-03001	prime_goss	5601.938938	5603.339625	Roger, you can't read any VHF?	aligned
+255-avt-07-03001	prime_goss	5605.632188	5606.572688	Negative at this time.	aligned
+255-avt-07-03001	prime_goss	5620.690188	5622.571313	Houston Apollo 7, you reading?	aligned
+255-avt-07-03001	prime_goss	5622.691375	5626.573812	Roger Apollo 7, reading you loud and clear, how about?	aligned
+255-avt-07-03001	prime_goss	5626.633813	5630.496187	Okay, the readings are 24, 24, 1, 3, 1, 3.	aligned
+255-avt-07-03001	prime_goss	5631.576875	5634.578688	Roger, 2, 4 and 1, 3, Wally, now reading you loud and clear.	aligned
+255-avt-07-03001	prime_goss	5634.618750	5636.559938	I'm going to turn them on both A and B, and I have them locked.	aligned
+255-avt-07-03001	prime_goss	5637.340438	5637.740687	Roger.	aligned
+255-avt-07-03001	prime_goss	5639.677687	5641.979125	You're catching the bullet, Terrence.	aligned
+255-avt-07-03001	prime_goss	5642.079188	5645.161063	Roger, did you get me transmitting in the blind over the Huntsville, Wally?	aligned
+255-avt-07-03001	prime_goss	5646.962188	5648.683563	Uh, I don't know, place, uh, what was that, uh?	aligned
+255-avt-07-03001	prime_goss	5649.063812	5654.648125	I'll just, uh, read the, uh, tank pressures and, uh, the call program 47 prior to lockstump.	aligned
+255-avt-07-03001	prime_goss	5654.668188	5656.249375	Roger, we have it.	aligned
+255-avt-07-03001	prime_goss	5656.289437	5664.675875	Do I have tank pressures, uh, one plus six, plus 15, one plus six, plus five, zero, if you're ready to copy.	aligned
+255-avt-07-03001	prime_goss	5666.397187	5667.077750	Roger, we got it.	aligned
+255-avt-07-03001	prime_goss	5668.879125	5673.297500	One, two, three, eight, and eight.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	5674.510625	5675.512375	That's 1 plus 06.	aligned
+255-avt-07-03001	prime_goss	5677.976813	5695.770812	Apollo 7 Houston.	aligned;word_spans_vad_gap
+255-avt-07-03001	prime_goss	5695.850938	5697.013000	He faded out completely.	aligned
+255-avt-07-03001	prime_goss	5697.053063	5700.118562	We'll contact you over California in a couple of seconds.	aligned
+255-avt-07-03001	prime_goss	5700.566875	5700.807250	Roger.	aligned
+255-avt-07-03001	prime_goss	5700.887437	5701.288125	There's Lodge.	aligned
+255-pao-718-aaj	prime_goss	0.924250	1.490813	Thank you.	aligned
+255-pao-718-aaj	prime_goss	1104.208063	1106.349813	I'm reading about three by wall.	aligned
+255-pao-718-aaj	prime_goss	1109.218250	1110.119000	Getting a little far here.	aligned
+255-pao-718-aaj	prime_goss	1111.855687	1120.542875	But coming up over Guam, I'll pass you some of that information on terrain photographic targets.	aligned
+255-pao-718-aaj	prime_goss	1121.243500	1124.144812	We're calling in now.	aligned;word_spans_vad_gap
+255-pao-718-aaj	prime_goss	1124.745312	1125.806188	Okay, copy that.	aligned
+255-pao-718-aaj	prime_goss	1128.047125	1128.627625	All good.	aligned
+255-pao-718-aaj	prime_goss	1608.124438	1610.171562	about one minute LOS to nanorave.	aligned
+255-pao-718-aaj	prime_goss	1610.352187	1612.258875	We pick up the mercury at 08.	aligned
+255-pao-718-aaj	prime_goss	2502.270125	2503.390687	Houston through the Mercury?	aligned
+255-pao-718-aaj	prime_goss	2508.263063	2521.648813	Okay, I have some of that information on photography for you.	aligned
+255-pao-718-aaj	prime_goss	2521.748812	2534.774937	Okay, at a GET of 243.55, when you approach the west coast of South America, you can shoot	aligned
+255-pao-718-aaj	prime_goss	2534.895000	2539.617313	the 368, SO368 water to land.	aligned
+255-pao-718-aaj	prime_goss	2542.519750	2548.747313	At 24401 on the east coast of South America, you can shoot the SO368, land to water.	aligned
+255-pao-718-aaj	prime_goss	2550.657438	2555.483313	And do you feel like you want to finish it up this past, Wally, or do you want to continue	aligned
+255-pao-718-aaj	prime_goss	2555.563375	2556.344375	on to the next rev?	aligned
+255-pao-718-aaj	prime_goss	2556.905000	2558.494000	The next rev.	aligned;word_spans_vad_gap
+255-pao-718-aaj	prime_goss	2558.514062	2558.694250	Okay.	aligned
+255-pao-718-aaj	prime_goss	2559.395125	2561.157250	The next rev.	aligned
+255-pao-718-aaj	prime_goss	2562.246125	2563.827063	I'll try to give you some times on the...	aligned
+255-pao-718-aaj	prime_goss	2565.628125	2571.851813	Well, on the next rev, you'll hit the west coast of South America about 245-32.	aligned
+255-pao-718-aaj	prime_goss	2573.728625	2577.270750	And the east coast about 245-37.	aligned
+255-pao-718-aaj	prime_goss	2578.935562	2584.859125	And if it's hazy, don't shoot the 368 film, and we'll give you some more targets later on.	aligned
+255-pao-718-aaj	prime_goss	2587.643687	2589.204438	Okay.	aligned;word_spans_vad_gap
+255-pao-718-aaj	prime_goss	2589.984875	2590.605250	On the Pan-X...	aligned
+255-pao-718-aaj	prime_goss	2592.410188	2602.696188	They're requesting on this rev here, on that 245-32, a strip exposure, one exposure every 10 seconds,	aligned
+255-pao-718-aaj	prime_goss	2604.357125	2615.043312	from 245-32 until 245-37, all the way from across the South America to the water.	aligned
+255-pao-718-aaj	prime_goss	2616.023875	2618.825500	And use the red filter on the Pan-X film.	aligned
+255-pao-718-aaj	prime_goss	2627.586313	2632.052375	Okay, it's a strip photography of the land. It's not really weather.	aligned
+255-pao-718-aaj	prime_goss	2632.112500	2635.814875	Red only, not red and green.	aligned
+255-pao-718-aaj	prime_goss	2636.783188	2637.444063	No, red only.	aligned
+255-pao-718-aaj	prime_goss	2638.553188	2638.833562	Okay.	aligned
+255-pao-718-aaj	prime_goss	2639.494438	2730.983313	401.	aligned;word_spans_vad_gap
+255-pao-718-aaj	prime_goss	2734.768250	2735.649438	Okay, uh...	aligned
+255-pao-718-aaj	prime_goss	2737.238438	2744.904187	You'll hit the west coast of South America at 243.55, and you can take some pictures there of water to land.	aligned
+255-pao-718-aaj	prime_goss	2745.384562	2754.171125	And then at 244.01, that's what time you'll hit the east coast of South America, and you can take some SO368 land to water.	aligned
+255-pao-718-aaj	prime_goss	2754.231125	2762.604125	Did it confuse you?	aligned
+255-pao-718-aaj	prime_goss	2767.780813	2768.681500	Opposite Omni 7.	aligned
+255-pao-718-aaj	prime_goss	3014.200438	3019.457812	Apollo 7, we're one minute LOS Guam, we pick up Hawaii at 2 7.	aligned
+255-pao-718-aaj	prime_goss	4161.814062	4167.238875	Houston one minute LOS Huntsville Manor Reeve at 244 plus 2 0	aligned
+255-pao-718-aaj	prime_goss	4167.459063	4175.961312	Roger Richard Huntsville if you want to bring Deacon again they were down below	aligned;word_spans_vad_gap
+255-pao-718-aaj	prime_goss	4176.041375	4185.861000	Wally and and they're on their way back now they were	aligned
+255-pao-718-aaj	prime_goss	4209.882125	4217.787875	Okay, Walt, we copy a battery charger current of 0.41, so you can turn a battery charger off now at any time.	aligned
+255-pao-718-aaj	prime_goss	4217.847875	4221.252812	Thank you, Jim.	aligned
+255-pao-718-aaj	prime_goss	4223.649438	4224.570125	See you at an anode.	aligned
+255-pao-718-aaj	prime_goss	4228.870687	4229.391062	Roger.	aligned
+255-pao-718-aaj	prime_goss	4229.551188	4232.453250	Wall, you can turn the battery charger off on Bat B.	aligned
+255-pao-718-aaj	prime_goss	4232.933625	4254.617188	Evansville, LOS, Apollo 7, did not copy your last transmission.	aligned;word_spans_vad_gap
+255-pao-3051	interview	3.509569	5.731882	1, 2, 3, 4, 5, 6, 7, 8, 9, 10.	aligned
+255-pao-3051	interview	6.552744	17.123628	1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10.	aligned
+255-pao-3051	interview	19.365941	20.106689	Okay, all right.	aligned
+255-pao-3051	interview	20.146757	23.590317	This is the Apollo 7 mission film that Jerry Bray will be filming.	aligned
+255-pao-3051	interview	24.070816	24.951701	J.D. Williams will be...	aligned
+255-pao-3051	interview	25.291995	29.213741	clumsily arranging the lights in my eyes where I'll go blind.	aligned
+255-pao-3051	interview	30.534308	34.015805	Whirl is just fixing to run around here like a chicken with his head cut off till it's all over.	aligned
+255-pao-3051	interview	36.516735	37.917370	Which he has blinded me even more.	aligned
+255-pao-3051	interview	37.977438	38.697732	Now I'm getting blind.	aligned
+255-pao-3051	interview	49.917868	51.018367	Kind of a dry run beat.	aligned
+255-pao-3051	interview	51.338481	52.519002	Let me see if you can hear the zoom.	aligned
+255-pao-3051	interview	55.680363	56.240612	You can hear the zoom?	aligned
+255-pao-3051	interview	58.981814	59.421995	I can hear it.	aligned
+255-pao-3051	interview	61.282494	62.442993	Even with this thing in my ear.	aligned
+255-pao-3051	interview	66.180385	70.488073	Well, what do you want to do about that, gentlemen?	aligned;word_spans_vad_gap
+255-pao-3051	interview	70.528141	72.229887	Don't zoom until he starts talking.	aligned
+255-pao-3051	interview	73.230952	78.130249	We can take it.	aligned;word_spans_vad_gap
+255-pao-3051	interview	78.230317	80.172381	This is just dry run for sound and timing.	aligned
+255-pao-3051	interview	80.212381	81.493741	I want to get the stopwatch.	aligned
+255-pao-3051	interview	82.514739	82.734989	Right.	aligned
+255-pao-3051	interview	83.495805	83.876168	Okay.	aligned
+255-pao-3051	interview	84.296621	86.318685	You're going to run the stopwatch?	aligned
+255-pao-3051	interview	86.518934	86.659048	Yeah.	aligned
+255-pao-3051	interview	87.019433	90.144444	Okay.	aligned;word_spans_vad_gap
+255-pao-3051	interview	90.184490	90.424739	Camera.	aligned
+255-pao-3051	interview	91.926304	99.551519	Time purpose of the...	aligned;word_spans_vad_gap
+255-pao-3051	interview	100.132063	108.175692	The C mission is to check out and qualify the spacecraft systems in the command service module portion of the vehicle.	aligned
+255-pao-3051	interview	108.515873	116.539501	This will be accomplished by an open-ended flight in which we have a number of tests scheduled to qualify these systems.	aligned
+255-pao-3051	interview	118.080181	122.562245	Open-ended is the way the flight will be flown up to a possible duration of 10 days.	aligned
+255-pao-3051	interview	125.130998	125.671247	Is that a minute?	aligned
+255-pao-3051	interview	143.608005	146.850181	The prime purpose of the Apollo 7 mission	aligned
+255-pao-3051	interview	147.310499	150.072381	is to check out and qualify the spacecraft systems	aligned
+255-pao-3051	interview	150.152449	153.554762	in the Command Service Module vehicle in Earth orbit.	aligned
+255-pao-3051	interview	154.575442	157.437370	The purpose of this is to validate these systems	aligned
+255-pao-3051	interview	157.597438	160.599501	for the manned flight, which we hope to conduct to the moon soon.	aligned
+255-pao-3051	interview	162.080181	167.241746	spacecraft systems must be operated over the range of conditions that we can exercise in	aligned
+255-pao-3051	interview	167.321746	167.821882	Earth orbit.	aligned
+255-pao-3051	interview	168.522132	171.763061	In order to accomplish this, this flight will be flown open-ended.	aligned
+255-pao-3051	interview	172.163197	179.285261	What this means is that we will fly as long as possible up to the limitations of the spacecraft,	aligned
+255-pao-3051	interview	179.385261	184.186689	primarily the consumables on board, and an attempt to exercise all these systems.	aligned
+255-pao-3051	interview	184.726803	188.047823	The flight could possibly go up to as long as 10 days.	aligned
+255-pao-3051	interview	188.768073	193.091066	of the checkout, the major part of it, will be conducted early in the flight so that any	aligned
+255-pao-3051	interview	193.191134	197.594195	termination would still allow us to have a good deal of information in the qualification	aligned
+255-pao-3051	interview	197.694263	198.134558	process.	aligned
+255-pao-3051	interview	199.195306	199.415442	Okay.	aligned
+255-pao-3051	interview	199.455510	200.576259	Six at five, second bill.	aligned
+255-pao-3051	interview	200.616327	216.589388	You live with that.	aligned
+255-pao-3051	interview	216.929569	218.790884	You can back down in front of your console, David.	aligned
+255-pao-3051	interview	218.830952	219.711519	That was the case.	aligned
+255-pao-3051	interview	219.731565	220.031769	That's fine.	aligned
+255-pao-3051	interview	220.712200	221.432698	The rolling sound?	aligned
+255-pao-3051	interview	221.873016	222.153197	Speed.	aligned
+255-pao-3051	interview	222.513447	222.793696	Camera.	aligned
+255-pao-3051	interview	225.942880	227.223741	Slate.	aligned;word_spans_vad_gap
+255-pao-3051	interview	227.303810	231.466689	M-O-C-R, Lundy, T-Mine-5, scene one, take one, sound one.	aligned
+255-pao-3051	interview	243.400068	249.143379	The primary purpose of the Apollo 7 mission will be to check out and to operate all of the systems	aligned
+255-pao-3051	interview	249.203447	254.246372	in the spacecraft in Earth orbital flight. All of these systems and their proper operation	aligned
+255-pao-3051	interview	254.326372	261.010249	will be required for the eventual flight to the moon. The way we intend to accomplish this	aligned
+255-pao-3051	interview	261.270431	266.353379	is to operate as many of the systems as possible over as wide a range of conditions as we can	aligned
+255-pao-3051	interview	266.453447	270.856009	in Earth orbit. In order to do this, we will fly this mission open in	aligned
+255-pao-3051	interview	271.416327	278.320317	What this means is that we will fly as long as we can, that is as long as the consumables	aligned
+255-pao-3051	interview	278.680499	283.443265	on board allow with the possibility of flying up to approximately 10 days.	aligned
+255-pao-3051	interview	284.083628	289.987075	Most of the activity is scheduled early and can be rescheduled earlier so that we can	aligned
+255-pao-3051	interview	290.087143	295.470249	accomplish most of the qualification earlier in the flight and then see how the systems	aligned
+255-pao-3051	interview	295.530249	297.691519	work during the entire course of the 10 days.	aligned
+255-pao-3051	interview	299.216327	300.597755	And that didn't come out right either.	aligned
+255-pao-3051	interview	314.092177	316.714807	T-5, scene one, take two, sound two.	aligned
+255-pao-3051	interview	326.984671	328.546236	Go back and do that again, Glenn, just what you did.	aligned
+255-pao-3051	interview	340.699615	347.066054	The primary purpose of the Apollo 7 mission is to check out and qualify the spacecraft systems in Earth orbit.	aligned
+255-pao-3051	interview	347.486508	352.231315	These are the systems in the command service module, the vehicle we must use on the flight to the moon.	aligned
+255-pao-3051	interview	353.152132	358.415193	In order to accomplish this, these systems will be exercised over as wide a range of conditions	aligned
+255-pao-3051	interview	358.655374	360.476440	as we can find in Earth orbit.	aligned
+255-pao-3051	interview	361.216803	363.738299	The flight will be conducted in open-ended fashion.	aligned
+255-pao-3051	interview	364.358685	370.602313	What this means is that we will fly as long as we can within the consumables lifetime on	aligned
+255-pao-3051	interview	370.682381	373.343923	board, that is the hydrogen and oxygen.	aligned
+255-pao-3051	interview	374.244422	380.368005	We have scheduled as many tests as we can to exercise the systems, and most of them are scheduled	aligned
+255-pao-3051	interview	380.528186	385.914308	rather early in the flight so that as we proceed we can accomplish the test any	aligned
+255-pao-3051	interview	386.074512	390.399433	early termination would still allow us to have a lot of data on the qualification	aligned
+255-pao-3051	interview	390.459501	391.080249	of the systems.	aligned
+255-pao-3051	interview	392.782177	392.962381	Cut.	aligned
+255-pao-3051	interview	393.683175	398.608957	Hold it.	aligned
+255-pao-3051	interview	398.628957	398.789138	See.	aligned
+255-pao-3051	interview	398.809138	398.929252	Camera.	aligned
+255-pao-3051	interview	400.310884	401.251950	Sleep.	aligned
+255-pao-3051	interview	401.271950	403.935011	D minus 5, scene 1, take 3, sound 3.	aligned
+255-pao-3051	interview	417.752177	424.337619	The purpose of the Apollo 7 mission is to check out and qualify spacecraft systems in Earth orbit.	aligned
+255-pao-3051	interview	424.497755	430.462744	The spacecraft systems include the life support system and the propulsion and control systems in the command service module.	aligned
+255-pao-3051	interview	431.503628	437.848866	In order to do this, we will exercise these systems over as wide a range of conditions as we can find in the Earth orbit flight.	aligned
+255-pao-3051	interview	442.330884	442.531066	Now...	aligned
+255-pao-3051	interview	443.071519	443.852132	Let's go back.	aligned
+255-pao-3051	interview	443.912177	446.634444	Let's go back to your console just like you were.	aligned
+255-pao-3051	interview	446.654490	447.555193	Let's go back to your console.	aligned
+255-pao-3051	interview	447.615261	448.455941	Just like you were.	aligned
+255-pao-3051	interview	452.777143	454.182562	And then I want to get into the other thought.	aligned
+255-pao-3051	interview	454.564082	454.784943	Okay.	aligned
+255-pao-3051	interview	456.330998	456.732562	Start over?	aligned
+255-pao-3051	interview	458.160635	458.281134	Yeah.	aligned
+255-pao-3051	interview	458.301202	458.461814	Okay.	aligned
+255-pao-3051	interview	470.208005	476.190068	The purpose of the Apollo 7 flight is to check out and qualify the spacecraft systems in Earth orbit.	aligned
+255-pao-3051	interview	477.350431	481.931950	The systems involved will be those in the command service module portion of the vehicle,	aligned
+255-pao-3051	interview	482.532200	486.933628	the life support systems, the propulsion systems, and the control systems.	aligned
+255-pao-3051	interview	487.433810	491.755261	It's very vital that we qualify these systems prior to our flight to the moon.	aligned
+255-pao-3051	interview	494.156145	497.498073	The way we will do this is to conduct what we call an open-ended flight.	aligned
+255-pao-3051	interview	497.658186	501.460385	What this means is that the mission will be flown as long as possible	aligned
+255-pao-3051	interview	501.700499	507.283764	within the consumables available on board, the limitation being the oxygen available to the crew.	aligned
+255-pao-3051	interview	508.364444	513.367324	The flight plan has been scheduled so that these systems will be exercised throughout the flight.	aligned
+255-pao-3051	interview	513.447392	517.829955	However, most of the major tests are done rather early in the flight plan	aligned
+255-pao-3051	interview	518.690454	521.392018	so that we can accomplish all the qualifications.	aligned
+255-pao-3051	interview	521.712245	523.813810	early in the in the course of the mission.	aligned
+255-pao-3051	interview	523.833810	542.925624	I don't know if that's still right. T minus 5 take 1.	aligned;word_spans_vad_gap
+255-pao-3051	interview	544.306644	546.047937	Scene 1 take 1 sound 1.	aligned
+255-pao-3051	interview	548.029456	550.391202	Hold it. Reslate that was take 4 on the JV.	aligned
+255-pao-3051	interview	550.611383	555.374943	You said take 1. I changed it though. No you didn't.	aligned
+255-pao-3051	interview	555.595057	559.037687	I didn't? Reslate it. Okay. I thought it changed.	aligned;word_spans_vad_gap
+255-pao-3051	interview	559.137732	561.579546	T minus 5 scene 1 take 4 sound 4.	aligned
+255-pao-3051	interview	572.408005	578.831565	The primary purpose of the Apollo 7 flight is to check out and qualify the spacecraft systems in Earth orbit.	aligned
+255-pao-3051	interview	579.351882	582.213447	These are the systems in the Command Service Module vehicle.	aligned
+255-pao-3051	interview	582.633628	588.176689	The ones of primary interest are the life support system, their propulsion systems, and the control systems.	aligned
+255-pao-3051	interview	588.997188	593.799819	In order to accomplish this, we have scheduled what we call an open-ended mission.	aligned
+255-pao-3051	interview	594.280249	600.693061	What this means is that we will fly as long as we can within the consumables lifetime on board.	aligned
+255-pao-3051	interview	601.194059	603.979615	The limitation is the oxygen available for the crew.	aligned
+255-pao-3051	interview	605.020816	609.444943	During the course of this flight we have a number of tests scheduled on the systems.	aligned
+255-pao-3051	interview	610.606054	618.053061	Most of the tests are scheduled such that they can be accomplished early in the flight as we fly as long as possible,	aligned
+255-pao-3051	interview	618.573560	621.236054	up to a maximum of approximately 10 days.	aligned
+255-pao-3051	interview	626.194512	626.274558	Okay.	aligned
+255-pao-3051	interview	632.212744	632.533424	Speed.	aligned
+255-pao-3051	interview	632.814059	633.114739	Camera.	aligned
+255-pao-3051	interview	633.896440	634.136939	Slate.	aligned
+255-pao-3051	interview	634.738299	635.940930	Mokery, T-minus five.	aligned
+255-pao-3051	interview	636.041111	636.983175	Loney, roll two.	aligned
+255-pao-3051	interview	637.825057	638.466440	Scene one.	aligned
+255-pao-3051	interview	638.606735	639.208050	Take five.	aligned
+255-pao-3051	interview	639.288254	640.130113	Sound five.	aligned
+255-pao-3051	interview	652.464059	657.266803	The primary purpose of the Apollo 7 flight is to check out and qualify the spacecraft	aligned
+255-pao-3051	interview	657.326871	659.147937	systems in the Command Service module.	aligned
+255-pao-3051	interview	659.548118	664.150794	The systems of interest are the life support systems and the propulsion and the control	aligned
+255-pao-3051	interview	664.250862	664.691111	systems.	aligned
+255-pao-3051	interview	665.151361	670.314376	These will be checked out over a wide range of conditions in a low Earth orbit flight.	aligned
+255-pao-3051	interview	671.314921	674.696939	Now the way that this flight will be conducted will be an open-ended fashion.	aligned
+255-pao-3051	interview	674.917052	680.000000	What we mean by that is that we will fly as long as we can within the consumer	aligned
+255-pao-3051	interview	680.360181	685.482426	limitations on board. The oxygen for the crew is the limitation for this flight,	aligned
+255-pao-3051	interview	686.322812	691.284989	which would allow us to only fly no more than 10 days. However, the flight plan is	aligned
+255-pao-3051	interview	691.364989	696.087052	laid out with the major activities scheduled throughout the plan such that	aligned
+255-pao-3051	interview	696.127120	700.569070	they can either be accomplished or rescheduled and accomplished earlier than	aligned
+255-pao-3051	interview	700.689116	707.211995	the 10-day lifetime limit. Therefore, we feel we could achieve the objectives that are	aligned
+255-pao-3051	interview	707.692381	713.797506	desired on this flight during the course of it with a flight up to possibly 10 days duration.	aligned
+255-pao-3051	interview	726.452063	758.739184	T minus 5 room tone.	aligned
+Apollo7Highlights	highlights	0.280250	2.181875	One minute, ten seconds and counting.	aligned
+Apollo7Highlights	highlights	2.261938	4.063500	We still are go at this time.	aligned
+Apollo7Highlights	highlights	9.078750	10.580063	Coming up on one minute,	aligned
+Apollo7Highlights	highlights	11.100500	13.582625	marked T minus 60 seconds and counting.	aligned
+Apollo7Highlights	highlights	13.662688	16.585250	We are go for Apollo 7 at this time.	aligned
+Apollo7Highlights	highlights	22.011000	25.253812	T minus 50 seconds, the vehicle now pressurized	aligned
+Apollo7Highlights	highlights	25.373875	29.337312	and the vehicle is go as is the spacecraft at this time.	aligned
+Apollo7Highlights	highlights	30.078000	31.779438	Coming up on the 40 second mark,	aligned
+Apollo7Highlights	highlights	32.700187	35.661938	T-40 seconds and counting. T-40.	aligned
+Apollo7Highlights	highlights	36.862625	40.744937	All reports look good from here in the block house at this time.	aligned
+Apollo7Highlights	highlights	41.305250	45.067500	All aspects of the mission go. T-30 seconds and counting.	aligned
+Apollo7Highlights	highlights	46.148125	50.790875	We'll get ignition of those eight engines in the first stage at the three-second mark in the countdown.	aligned
+Apollo7Highlights	highlights	51.231125	52.091687	Now, T-minus...	aligned
+Apollo7Highlights	highlights	52.992063	56.753188	21 seconds and counting, we have completed our power transfer.	aligned
+Apollo7Highlights	highlights	56.893250	61.334500	The Saturn 1B launch vehicle, which now weighs 1.3 million pounds,	aligned
+Apollo7Highlights	highlights	61.974688	62.874938	is ready to go.	aligned
+Apollo7Highlights	highlights	63.215063	64.775500	Coming up on the 10 second mark.	aligned
+Apollo7Highlights	highlights	65.275688	73.618062	10, 9, 8, 7, 6, 5, 4, 3, 2.	aligned
+Apollo7Highlights	highlights	74.158250	75.178500	We have ignition.	aligned
+Apollo7Highlights	highlights	76.890812	78.291188	Commit liftoff.	aligned
+Apollo7Highlights	highlights	78.411250	79.891688	We have liftoff.	aligned
+Apollo7Highlights	highlights	84.812187	87.394063	This is Launch Control. We have cleared the tower.	aligned
+Apollo7Highlights	highlights	87.794375	88.955187	Roger, tower clear.	aligned
+Apollo7Highlights	highlights	90.455938	93.438125	12 seconds out and the roll program has commenced.	aligned
+Apollo7Highlights	highlights	102.478688	106.361563	24 seconds out and Shirah reports the pitch program.	aligned
+Apollo7Highlights	highlights	119.793625	122.295438	40 seconds, the roll program is complete.	aligned
+Apollo7Highlights	highlights	122.775813	138.141312	The seconds, the cabin is relieving.	aligned;word_spans_vad_gap
+Apollo7Highlights	highlights	138.261375	139.962625	Shirah reported a little noise.	aligned
+Apollo7Highlights	highlights	141.583500	141.943750	One minute.	aligned
+Apollo7Highlights	highlights	162.024750	163.385750	20 seconds into the flight.	aligned
+Apollo7Highlights	highlights	163.505812	165.767500	All systems go in the ground and in the air.	aligned
+Apollo7Highlights	highlights	177.496500	179.017063	One minute, 40 seconds.	aligned
+Apollo7Highlights	highlights	183.238625	187.180062	Flight Director asks the Flight Dynamics Officer if he likes it and he says,	aligned
+Apollo7Highlights	highlights	187.240062	188.380500	Yes, sir, looks good.	aligned;word_spans_vad_gap
+Apollo7Highlights	highlights	202.520813	204.821687	Coming up on two minutes, mark two minutes.	aligned
+Apollo7Highlights	highlights	206.482250	207.662688	We're having a status check.	aligned
+Apollo7Highlights	highlights	207.782750	210.543750	Apollo 7 has been given a go for staging.	aligned
+Apollo7Highlights	highlights	217.340188	219.561813	7 Houston. How close are you now?	aligned
+Apollo7Highlights	highlights	220.842750	226.967187	We close to about, well, about 70 feet. It's tumbling rather wildly, so we should not stay away from it.	aligned
+Apollo7Highlights	highlights	227.627625	228.708438	Roger, I understand.	aligned
+Apollo7Highlights	highlights	229.649125	230.729875	Ready to copy, Jack, though.	aligned;word_spans_vad_gap
+Apollo7Highlights	highlights	232.082750	233.503750	Okay, separation, Pat.	aligned
+Apollo7Highlights	highlights	234.848437	239.271625	030, 20, all balls.	aligned
+Apollo7Highlights	highlights	241.140562	242.521562	Down 82, NA.	aligned
+Apollo7Highlights	highlights	243.862500	245.143438	1618.	aligned
+Apollo7Highlights	highlights	246.164125	248.285000	plus one two two one	aligned
+Apollo7Highlights	highlights	249.785625	252.006563	zero zero zero two zero	aligned
+Apollo7Highlights	highlights	253.367125	255.828188	three zero eight four seven	aligned
+Apollo7Highlights	highlights	256.828625	258.509313	noun forty eight n a	aligned
+Apollo7Highlights	highlights	259.789875	261.730687	zero plus zero five	aligned
+Apollo7Highlights	highlights	263.651500	265.232125	sextant star angle n a	aligned
+Apollo7Highlights	highlights	265.912438	268.473500	noun thirty four n a noun forty three	aligned
+Apollo7Highlights	highlights	268.773625	268.973687	n a	aligned
+Apollo7Highlights	highlights	270.214250	273.655687	three five niner three one zero	aligned
+Apollo7Highlights	highlights	274.536063	275.776750	0, 0, 0.	aligned
+Apollo7Highlights	highlights	277.097500	285.582187	For remarks, this will be a positive grade burn, BEF, heads down, using minus X thrusters.	aligned
+Apollo7Highlights	highlights	286.802875	289.364312	Burn will take place in front of the booster.	aligned
+Apollo7Highlights	highlights	289.604438	305.380688	The small panel, the small panel on the opposite side of one large sphere sticking out by the engine	aligned;word_spans_vad_gap
+Apollo7Highlights	highlights	306.061062	308.542438	does not have a flashing light. The other three are working fine.	aligned
+Apollo7Highlights	highlights	309.703062	310.723625	Raj Kaveh.	aligned
+Apollo7Highlights	highlights	311.712063	326.129813	with the minutes on the get eye i missed the minutes okay minutes on get eye two zero hey we got you	aligned
+Apollo7Highlights	highlights	326.189875	337.039438	i can see isley talking there hey don turn your head to the right there you go now you're picking	aligned
+Apollo7Highlights	highlights	337.099500	345.417250	up i can read it now just a minute it says from that uh lovely apollo something you guys should write	aligned
+Apollo7Highlights	highlights	347.150125	348.971375	high atop something	aligned
+Apollo7Highlights	highlights	350.812313	355.715562	Looks good. I can see Wally Hamlet now. Don hasn't seen his face and there's Walt.	aligned
+Apollo7Highlights	highlights	360.840312	366.991438	The definition is pretty good down here. I can see the center hatch.	aligned;word_spans_vad_gap
+Apollo7Highlights	highlights	367.451750	369.112875	Actually, I'm amazed. It looks real good.	aligned
+Apollo7Highlights	highlights	372.149437	374.411000	Hey, Don, how about saying something since you're pinned?	aligned
+Apollo7Highlights	highlights	374.831250	375.731875	Say again?	aligned
+Apollo7Highlights	highlights	376.252187	378.493688	Hey, I can read you. You can see you loud and clear.	aligned
+Apollo7Highlights	highlights	379.214187	383.771375	It really looks good. I'm amazed.	aligned
+Apollo7Highlights	highlights	389.472375	393.195000	Lean back a little bit. You're too close to the camera. There you are.	aligned
+Apollo7Highlights	highlights	394.355813	396.617375	We'll have Cecil B. DeStafford down here directing.	aligned
+Apollo7Highlights	highlights	398.318250	401.528062	You forgot to shave this morning, Eisling.	aligned;word_spans_vad_gap
+Apollo7Highlights	highlights	403.684937	404.545563	Blasper razor.	aligned
+Apollo7Highlights	highlights	406.958750	411.521937	Some of the reproductions here are real good. I can look out through Wally's rendezvous window.	aligned
+Apollo7Highlights	highlights	412.582688	415.084437	I can see the co-ass up there, the Arbrake ball.	aligned
+Apollo7Highlights	highlights	418.777188	421.198875	Right down the Gulf Coast.	aligned;word_spans_vad_gap
+Apollo7Highlights	highlights	421.238938	422.299625	Okay, what's the next one?	aligned
+Apollo7Highlights	highlights	423.496250	424.376937	Little closer, Wally.	aligned
+Apollo7Highlights	highlights	424.797250	429.828562	It says, keep those cards coming.	aligned
+Apollo7Highlights	highlights	432.221437	434.062875	Keep those cards and letters coming in, folks.	aligned
+Apollo7Highlights	highlights	434.102875	441.840625	It's loud and clear.	aligned;word_spans_vad_gap
+Apollo7Highlights	highlights	441.920687	443.662000	Thanks for the long hours of support, Jack.	aligned
+Apollo7Highlights	highlights	444.302500	446.264063	Okay, it's been real fine, Walt.	aligned
+Apollo7Highlights	highlights	446.484250	448.866062	Just a final update on the weather and the recovery area.	aligned
+Apollo7Highlights	highlights	448.886125	454.470438	2000 broken, winds 270 at 20, wave height is 3 feet.	aligned
+Apollo7Highlights	highlights	457.231250	457.531500	Roger.	aligned
+Apollo7Highlights	highlights	459.988375	469.196250	Nine, eight, seven, six, five, four, three, two, one, mark.	aligned
+Apollo7Highlights	highlights	469.736750	470.777625	Right with you, baby.	aligned
+Apollo7Highlights	highlights	472.338937	473.800187	FDA I scale five, five.	aligned
+Apollo7Highlights	highlights	474.480813	475.021250	Five, five.	aligned
+Apollo7Highlights	highlights	475.877875	479.280250	Televiso, stay in V, normal.	aligned;word_spans_vad_gap
+Apollo7Highlights	highlights	479.400375	481.582250	A normal, V normal.	aligned
+Apollo7Highlights	highlights	482.563063	483.443875	Hand controller's armed.	aligned
+Apollo7Highlights	highlights	485.945875	487.527188	Armed, number one armed.	aligned
+Apollo7Highlights	highlights	488.788250	491.470188	Okay, standing by or up telemetry command reset.	aligned
+Apollo7Highlights	highlights	493.635375	495.096375	I'll get that at 45 seconds.	aligned
+Apollo7Highlights	highlights	503.453375	504.053812	60 seconds.	aligned
+Apollo7Highlights	highlights	505.054562	507.656437	Mark, one minute from the deorbit burn.	aligned
+Apollo7Highlights	highlights	509.878000	513.180375	Within two minutes after that deorbit burn,	aligned
+Apollo7Highlights	highlights	514.241188	518.444187	the spacecraft and the service module should separate.	aligned
+Apollo7Highlights	highlights	519.044625	524.560000	The aircraft will be in a pitch down 48 degree attitude at the time of the	aligned;word_spans_vad_gap
+Apollo7Highlights	highlights	525.240063	533.684938	with burn on about a 300 foot per second burn seconds duration three seconds	aligned;word_spans_vad_gap
+Apollo7Highlights	highlights	533.704938	539.413750	CMS Delta V and auto Delta V and auto flight call recorder on recorders on	aligned;word_spans_vad_gap
+Apollo7Highlights	highlights	540.815000	543.357125	FIPAs are counting four jet alleys at 15 seconds	aligned
+Apollo7Highlights	highlights	543.697437	545.719187	Roger 15 seconds	aligned
+Apollo7Highlights	highlights	547.000250	556.112000	and Delta V's counting ten nine eight seven six five four	aligned
+Apollo7Highlights	highlights	556.820062	566.027750	three, two, one. Retrofire. Shirah says we're burning right on the mark.	aligned
+Apollo7Highlights	highlights	570.291313	578.560000	Would you show that indication here on the ground with four good ball valves cut off to emphasize	aligned;word_spans_vad_gap
+Apollo7Highlights	highlights	578.660125	583.728000	the point while he had it very good? Retroburn.	aligned
+Apollo7Highlights	highlights	585.488000	593.578625	reading 259 hours and 39 minutes. Already we are 35 seconds counting up now from the retrofire point.	aligned
+Apollo7Highlights	highlights	595.080312	596.581437	35 seconds from it.	aligned
+Apollo7Highlights	highlights	597.822375	598.923188	Call program 61.	aligned
+Apollo7Highlights	highlights	600.824562	615.598500	The flight call to radiator.	aligned
+Apollo7Highlights	highlights	615.758625	616.279000	Pull, Wally.	aligned
+Apollo7Highlights	highlights	617.419875	618.600750	Fly big handle, okay.	aligned
+Apollo7Highlights	highlights	619.581437	620.502125	Tenacus troll, Dave.	aligned
+Apollo7Highlights	highlights	621.542875	621.943188	Okay.	aligned
+Apollo7Highlights	highlights	626.901000	627.921750	Call 7, Houston.	aligned
+Apollo7Highlights	highlights	628.061875	628.742375	We're back with you.	aligned
+Apollo7Highlights	highlights	630.003312	632.465125	Reading a five square jack, everything came out hunky dory.	aligned
+Apollo7Highlights	highlights	633.305750	634.906938	Okay, we lost you there for about two minutes.	aligned
+Apollo7Highlights	highlights	637.784125	639.144937	Standing by for a post-burn update.	aligned
+Apollo7Highlights	highlights	639.725312	639.985500	Okay.	aligned
+Apollo7Highlights	highlights	640.826000	643.887875	Got a main bus A and main bus B under voltage at CEP.	aligned
+Apollo7Highlights	highlights	644.368187	646.969750	And we've got all three batteries on, nothing more we could do.	aligned
+Apollo7Highlights	highlights	647.029813	648.450625	We're reading 25.2 volts.	aligned
+Apollo7Highlights	highlights	650.039375	650.499625	Copy that.	aligned
+Apollo7Highlights	highlights	654.028563	657.210500	Confirm separation, that last communication from Cunningham.	aligned
+Apollo7Highlights	highlights	658.315125	660.696563	We don't have a time on it, but it is confirmed.	aligned
+Apollo7Highlights	highlights	661.377000	665.199313	The service module and the command module have separated.	aligned
+Apollo7Highlights	highlights	668.432188	672.294437	Seven will have the post burn pad for you in about two minutes.	aligned
+Apollo7Highlights	highlights	672.794688	676.228000	Everything's working beautifully, Jack.	aligned;word_spans_vad_gap
+Apollo7Highlights	highlights	677.008438	679.229750	Right, you're looking good. You're coming right down the line.	aligned
+Apollo7Highlights	highlights	679.770000	681.551062	It's a slap in the face and we separate.	aligned
+Apollo7Highlights	highlights	682.371500	682.651687	Right.	aligned
+Apollo7Highlights	highlights	687.556063	688.596688	Follow. Seven, Houston.	aligned
+Apollo7Highlights	highlights	689.637250	690.237625	Ready to copy.	aligned
+Apollo7Highlights	highlights	690.777938	693.839687	Roger. Go with the pre-burn pad. You were that close.	aligned
+Apollo7Highlights	highlights	694.219875	694.520062	Thank you.	aligned
+Apollo7Highlights	highlights	695.200438	695.860812	How about that?	aligned
+Apollo7Highlights	highlights	698.533625	700.794875	You're looking real good, Wally. Coming right down the line.	aligned
+Apollo7Highlights	highlights	701.115063	702.015625	That's right, and that's...	aligned
+Apollo7Highlights	highlights	704.896062	707.817937	On ring A and she's really nice control system.	aligned
+Apollo7Highlights	highlights	709.258875	709.919250	Roger, copy that.	aligned
+Apollo7Highlights	highlights	709.959313	721.666438	The thing about carriers is they haven't had a report for a minute or so now,	aligned;word_spans_vad_gap
+Apollo7Highlights	highlights	721.786562	724.148063	but apparently they got very steady reports.	aligned
+Apollo7Highlights	highlights	725.989250	728.751000	2,000 feet altitude, 2,000 feet.	aligned
+Apollo7Highlights	highlights	734.617062	739.258375	Now from the Essex we're told that the crew has been reading our calls from here loud	aligned
+Apollo7Highlights	highlights	739.338375	739.818500	and clear.	aligned
+Apollo7Highlights	highlights	739.958562	742.659313	We have not heard from them however the Essex has.	aligned
+Apollo7Highlights	highlights	743.439500	750.848000	Contact was at 300 feet.	aligned;word_spans_vad_gap
+Apollo7Highlights	highlights	755.116313	758.877375	Oh visual sightings, several electronic sightings coming in.	aligned
+Apollo7Highlights	highlights	763.638750	767.479812	We're just standing by and waiting like everyone else.	aligned
+Apollo7Highlights	highlights	774.684062	787.334187	from the ethics that Recovery 2, Recovery 2 and Recovery 3, the helicopters are	aligned
+Apollo7Highlights	highlights	787.934375	792.895688	reporting intermittent signals. They're trying to plot a bearing right now. They	aligned
+Apollo7Highlights	highlights	792.975750	797.748938	think they have something in sight. They think they're reading something on their	aligned;word_spans_vad_gap
+Apollo7Highlights	highlights	797.889000	815.491500	scopes. Stand by. Being on a bearing, which they think is the spacecraft, as yet we	aligned;word_spans_vad_gap
+Apollo7Highlights	highlights	815.551563	816.831875	have no range estimate.	aligned
+Apollo7Highlights	highlights	823.740000	832.802563	Earl Houston now, Recovery One has established electronic communication with Apollo.	aligned
+Apollo7Highlights	highlights	832.822563	842.980250	The report from the Essex that the spacecraft was in what's called Stable One in NASA talk.	aligned;word_spans_vad_gap
+Apollo7Highlights	highlights	843.440375	844.980812	That means they were heads down.	aligned
+Apollo7Highlights	highlights	845.701000	851.926687	They were submerged there with their bottom side up toward the air, which probably precluded	aligned
+Apollo7Highlights	highlights	852.666875	853.815062	transmission.	aligned;word_spans_vad_gap
+Apollo7Highlights	highlights	853.935062	856.575812	However, they have inflated, apparently inflated their	aligned
+Apollo7Highlights	highlights	857.736250	866.000312	bags or their flotation bags they are now attacks up they are establishing	aligned;word_spans_vad_gap
+Apollo7Highlights	highlights	866.100375	873.770000	electronic contact recovery one has positive contact and now we've got a	aligned;word_spans_vad_gap
+Apollo7Highlights	highlights	874.710750	875.591437	we've got that picture	aligned
+ap7_01_liftoff	launch_clip	0.760875	4.284875	One minute, ten seconds and counting. We still are go at this time.	aligned
+ap7_01_liftoff	launch_clip	8.990187	15.998125	Coming up on one minute, mark T minus 60 seconds and counting. We are go for Apollo 7 at this time.	aligned
+ap7_01_liftoff	launch_clip	21.060125	27.882938	T-50 seconds, the vehicle now pressurized and the vehicle is go as is the spacecraft at this time.	aligned
+ap7_01_liftoff	launch_clip	28.583250	32.825000	Coming up on the 40 second mark, T-40 seconds and counting.	aligned
+ap7_01_liftoff	launch_clip	32.925063	38.587375	T-40, all reports look good from here in the block house at this time.	aligned
+ap7_01_liftoff	launch_clip	39.107625	42.629063	All aspects of the mission go, T-30 seconds and counting.	aligned
+ap7_01_liftoff	launch_clip	43.609500	47.971250	We'll get ignition of those eight engines in the first stage at the three second mark in the countdown.	aligned
+ap7_01_liftoff	launch_clip	48.391438	49.251812	Now T-50.	aligned
+ap7_01_liftoff	launch_clip	50.032250	55.236125	21 seconds in counting. We have completed our power transfer. The Saturn 1B launch vehicle,	aligned
+ap7_01_liftoff	launch_clip	55.556375	61.060437	which now weighs 1.3 million pounds, is ready to go. Coming up on the 10 second mark.	aligned
+ap7_01_liftoff	launch_clip	61.520812	75.202687	10, 9, 8, 7, 6, 5, 4, 3, 2. We have ignition. Commit liftoff. We have liftoff.	aligned
+ap7_01_liftoff	launch_clip	79.820312	83.723875	This is launch control. We have cleared the tower. Roger tar clear	aligned
+ap7_01_liftoff	launch_clip	85.104938	87.887500	12 seconds out and the roll program has commenced	aligned
+ap7_01_liftoff	launch_clip	96.375750	131.525375	24 seconds out and Shirah reports the pitch program 40 seconds the roll program is complete 55 seconds the cabin is relieving Shirah reported a little noise	aligned;word_spans_vad_gap
+ap7_01_liftoff	launch_clip	133.062375	133.402688	one minute	aligned
+ap7_01_liftoff	launch_clip	151.760125	153.500625	One minute, 20 seconds into the flight.	aligned
+ap7_01_liftoff	launch_clip	153.600687	155.721313	All systems go on the ground and in the air.	aligned
+ap7_01_liftoff	launch_clip	166.773937	168.194375	One minute, 40 seconds.	aligned
+ap7_01_liftoff	launch_clip	172.155563	176.997062	Flight Director asks the Flight Dynamics Officer if he likes it, and he says, yes, sir, looks good.	aligned
+ap7_01_liftoff	launch_clip	190.309375	192.470063	Coming up on two minutes, mark two minutes.	aligned
+ap7_01_liftoff	launch_clip	194.010500	195.150875	We're having a status check.	aligned
+ap7_01_liftoff	launch_clip	195.250875	197.831687	Apollo 7 has been given a go for staging.	aligned

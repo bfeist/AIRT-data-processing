@@ -34,7 +34,7 @@ BLOCK_TAGS = {'p', 'div', 'blockquote', 'table', 'tr', 'td', 'th', 'ul', 'ol', '
 SKIP_TAGS = {'script', 'style', 'head', 'title', 'meta', 'link', 'noscript'}
 STAMP = re.compile(r'^\s*(-?\d{2,3}:\d{2}:\d{2})\b\s*')
 ANCHOR = re.compile(r'^-?\d{7}$')
-IMAGE_ID = re.compile(r'\b(AS15-(?:\d{2,3}|M|P)-\d{3,5}[A-Za-z]?(?:HR)?)\b', re.I)
+IMAGE_ID = re.compile(r'\b(AS(?:15|0?7)-(?:\d{2,3}|M|P)-\d{3,5}[A-Za-z]?(?:HR)?)\b', re.I)
 # Speaker label: up to the first colon outside brackets, at most eight words.
 SPEAKER = re.compile(r'^((?:[A-Za-z][\w.\'’/&-]*)(?:[ ](?:[\w.\'’/&-]+|\([^)]{1,30}\)|\[[^\]]{1,120}\]))*?)\s*:(?:\s+|(?=[.\w"“]))',
                      re.S)
@@ -302,8 +302,9 @@ def _afj_special(tag: Tag) -> str | None:
     return None
 
 
-def parse_afj(path: Path) -> ChapterParser:
+def parse_afj(path: Path, *, base_url: str = AFJ_BASE) -> ChapterParser:
     cp = ChapterParser('afj', path)
+    cp.base = base_url + path.name
     soup = BeautifulSoup(path.read_bytes(), 'lxml')
     body = soup.body or soup
     h2 = soup.find('h2')

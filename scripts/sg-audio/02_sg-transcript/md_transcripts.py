@@ -136,7 +136,8 @@ def link_update(line_text: str, context: str) -> str | None:
     return None
 
 
-def extract_page(page, link_context: str, edition: str, scan_url: str) -> tuple[list[dict], str]:
+def extract_page(page, link_context: str, edition: str, scan_url: str, *,
+                 edition_id=None, text_offset=133, speaker_limit=36) -> tuple[list[dict], str]:
     """Pilot extractor, generalized: banners update ``link_context`` as they are read."""
     lines = page_lines(page)
     columns = find_stamp_columns(lines)
@@ -147,7 +148,7 @@ def extract_page(page, link_context: str, edition: str, scan_url: str) -> tuple[
                 link_context = update
         raise LookupError(link_context)
     stamp_x, *_, last_stamp_x = columns
-    text_x = stamp_x + 133
+    text_x = stamp_x + text_offset
     printed_page = header_value(lines, 'page')
     transcript_tape = header_value(lines, 'tape')
     page_number = page.number + 1
@@ -180,7 +181,8 @@ def extract_page(page, link_context: str, edition: str, scan_url: str) -> tuple[
         if not printed_page.isdigit():
             flags.append('unreliable_printed_page_ocr')
         rows.append({
-            'event_id': f'{EDITIONS[edition]}-p{page_number:04}-{marker}', 'edition': EDITIONS[edition],
+            'event_id': f'{edition_id or EDITIONS[edition]}-p{page_number:04}-{marker}',
+            'edition': edition_id or EDITIONS[edition],
             'pdf_page': page_number, 'printed_page_ocr': printed_page, 'transcript_tape_ocr': transcript_tape,
             'timed_row': (0 if top else row_number) if stamp else '', 'stamp_ocr': stamp,
             'get': format_get(seconds) if seconds is not None else '', 'get_seconds': seconds,
@@ -199,7 +201,7 @@ def extract_page(page, link_context: str, edition: str, scan_url: str) -> tuple[
         for column in columns:
             matches = [word for word in line if abs(word[0] - column) <= 7]
             stamp_words.append(min(matches, key=lambda word: abs(word[0] - column)) if matches else None)
-        speaker_words = [word for word in line if 14 <= word[0] - last_stamp_x <= 36]
+        speaker_words = [word for word in line if 14 <= word[0] - last_stamp_x <= speaker_limit]
         top = min(word[1] for word in line) < 109
         stamp = ' '.join(word[4] if word else '?' for word in stamp_words)
         timed = bool(speaker_words) and sum(word is not None for word in stamp_words) >= 3

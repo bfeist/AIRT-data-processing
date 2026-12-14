@@ -1,0 +1,31 @@
+path	url	bytes	sha256	kind
+audio/ap7_01_liftoff.mp3	https://apollojournals.org/afj/ap07fj/audio/ap7_01_liftoff.mp3	1192752	3fdb8dc429a800340243655245d4086d3c1f14cf1ed4093ea0437fdb96d8d670	launch_clip
+audio/Internet Archive/Apollo7Highlights.wav		258278236	3b722141d89527c91eedb43902259c5fcb936df9ba3324f6d7523d0235287b52	highlights
+audio/NARA/255-AVTa-07-03001/255-avt-07-03001.mp3	https://catalog.archives.gov/id/157685097	186074315	d7d46c08a78d94de25d90f72a019633f24e7234446c181a660cb067871e4817b	prime_goss
+audio/NARA/255-PAOa-3051/255-pao-3051.mp3	https://catalog.archives.gov/id/86028423	12453227	0d1f92f245a5363cffec617c6c5cf765a4fbf90842e3e530c1752ad89f1d4b98	interview
+audio/NARA/255-PAOa-718-AAJ/255-pao-718-aaj.mp3	https://catalog.archives.gov/id/78075671	92311858	b87ed7a0b7a546f413c3bae713bb14f030d2691ee8bf6a7266687dede3b5be5f	prime_goss
+documents/a07-final-flight-plan-19680916.pdf	https://apollojournals.org/afj/ap07fj/pdf/a07-final-flight-plan-19680916.pdf	20097939	b2db5348665be3fc49f63f141b5a93c1c2311c18c9dd8599c5ef9f3ab8f34e78	pdf
+documents/a07-mission-report.pdf	https://apollojournals.org/afj/ap07fj/pdf/a07-mission-report.pdf	14236610	b9e28603b3f85b9a3baf42c13b7cf7494713d4effd6bae08ebf9d1912cd38303	pdf
+documents/a07-screening-rep-photo-19690021200.pdf	https://apollojournals.org/afj/ap07fj/pdf/a07-screening-rep-photo-19690021200.pdf	44631554	95194844f8aab1d24e050544285598246a6cbfafef9537c08253d92f55b20af9	pdf
+documents/A07_PressKit.pdf	https://apollojournals.org/alsj/a410/A07_PressKit.pdf	3845520	d0c04d96025b33d8630b3308da3862b9772de712e7ee2b96a7c17532a513f3d6	pdf
+Transcripts/AFJ/a7_01_launch_ascent.html	https://apollojournals.org/afj/ap07fj/a7_01_launch_ascent.html	111353	033cd680c71d4fffadd0cba76487a8a2549d50a8d378c6bf0115f7e69d5be786	html
+Transcripts/AFJ/a7_02_s-ivb-ops.html	https://apollojournals.org/afj/ap07fj/a7_02_s-ivb-ops.html	90177	d0859b9fc169c856d6c8750192645e17fc4238ef209191229973655cbd914f59	html
+Transcripts/AFJ/a7_03_s-ivb-safing.html	https://apollojournals.org/afj/ap07fj/a7_03_s-ivb-safing.html	127014	950c552f01c712bcd566d15d3687f76a4c9de955c120d4cd187f6154b2e73e97	html
+Transcripts/AFJ/a7_04_day1.html	https://apollojournals.org/afj/ap07fj/a7_04_day1.html	249056	7995cc398d3a4c7841bdaf77ff9b8b94cd43d06cc5a99e71fc1df9401d30b8ec	html
+Transcripts/AFJ/a7_05_day2.html	https://apollojournals.org/afj/ap07fj/a7_05_day2.html	262964	75a9ea4b2471274e626336b590f626f5a9a032adcc7ecff4852a32bdf3fe0e55	html
+Transcripts/AFJ/a7_06_day3.html	https://apollojournals.org/afj/ap07fj/a7_06_day3.html	237556	8a9813ba74e448caaaa761af6cf2397d1fe6c1602adaa42e0498298110513ee0	html
+Transcripts/AFJ/a7_07_day4.html	https://apollojournals.org/afj/ap07fj/a7_07_day4.html	253933	f7c2c4e2b38d1c0fd9ec1c580a9e7c9434e7c37f1447e8d8cda8d7654fa9d278	html
+Transcripts/AFJ/a7_08_day5.html	https://apollojournals.org/afj/ap07fj/a7_08_day5.html	228771	2a891adbd73d3f730a5c9223ce843ed45a8fde0742302de6ae615590839788c2	html
+Transcripts/AFJ/a7_09_day6.html	https://apollojournals.org/afj/ap07fj/a7_09_day6.html	251645	468d7b89cc054a00b4aa3a270349ff8389cb823824a58c22c11b590a5b4de68a	html
+Transcripts/AFJ/a7_10_day7.html	https://apollojournals.org/afj/ap07fj/a7_10_day7.html	257285	20111dcd5e5b618c2d60fd30df7622364878efd43d6a9d3c01271110d1c192f3	html
+Transcripts/AFJ/a7_11_day8.html	https://apollojournals.org/afj/ap07fj/a7_11_day8.html	251413	3b23182d7a48ec7d7b32019166c106de8bf25b1b6adcba52bc7f2a3f8e5169a4	html
+Transcripts/AFJ/a7_12_day9.html	https://apollojournals.org/afj/ap07fj/a7_12_day9.html	221531	36f42b2970144eeab37da9d0403102db4da61e3f99452ce781f5c96f78200e07	html
+Transcripts/AFJ/a7_13_day10.html	https://apollojournals.org/afj/ap07fj/a7_13_day10.html	217820	1c72e535d886853ac7c8ff407d1784765ff3000cb34d52d7b912837360e23bf6	html
+Transcripts/AFJ/a7_14_day11.html	https://apollojournals.org/afj/ap07fj/a7_14_day11.html	198255	91e3fd9a68cd6ac23bfa170d65fbc4307f58f0c625e9daf111215d7e037e97e7	html
+Transcripts/AFJ/index.html	https://apollojournals.org/afj/ap07fj/index.html	4255	5eb9fcc420ef383717bfd4930e751cc431dd64c41a40b08b735009b6352b954c	html
+Transcripts/original_docs/AS07_CM.PDF		7247576	6866041804c502ea6503cd1e81450223647e653a5410fefb7341b5cae4406318	pdf
+Transcripts/original_docs/AS07_PAO.PDF		35498920	05b6a701561e1bbcc023f04d843ce1d1c8ce67ee853021446c8cb19dffc0a8f0	pdf
+Transcripts/original_docs/AS07_TEC.PDF		26290537	a882e8e7df928b861b99ca1821cea0483071436f1416b9f58a6070ffc7aecb5e	pdf
+Transcripts/original_docs/Internet Archive/AS07_CM_djvu.xml		6115626	aa91a57db423c6ea27b0ce227773606197b37cd1f1ab0c21ccf507ca79ba0d31	xml
+Transcripts/original_docs/Internet Archive/AS07_PAO_djvu.xml		17259154	148cd46cfcca951ff4cfd8046342fbfe6b465ec2fb777d533063282b8abd021a	xml
+Transcripts/original_docs/Internet Archive/AS07_TEC_djvu.xml		18312059	1557168064fcc12917c978806786283a164a1b33813eb18b0a71795611ac3f05	xml
