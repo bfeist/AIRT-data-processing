@@ -85,7 +85,7 @@ def test_download_merges_all_channels_by_signed_get(tmp_path):
     selected = folder / "CH15_transcript.txt"
     selected.write_bytes(b"-010000|Early.\n-000001|One.\n0000000|Contact.\n0000000|Again.\n")
     transcript_zip(tmp_path)
-    path = folder / "allChannelsTranscript.zip"
+    path = folder / "A15_allChannelsTranscript.zip"
     original = path.read_bytes()
     with ZipFile(path) as z:
         assert z.namelist() == [MEMBER]

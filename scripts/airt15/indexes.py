@@ -210,7 +210,7 @@ def channel_lines(path, channel):
 def transcript_zip(media):
     """Interleave sorted channels without loading the whole transcript into memory."""
     folder = media / "transcripts"
-    target = folder / "allChannelsTranscript.zip"
+    target = folder / "A15_allChannelsTranscript.zip"
     streams = [channel_lines(folder / f"CH{ch}_transcript.txt", ch) for ch in CHANNELS]
     labels = {ch: f"|CH{ch}|".encode() for ch in CHANNELS}
     utterances = words = size = 0

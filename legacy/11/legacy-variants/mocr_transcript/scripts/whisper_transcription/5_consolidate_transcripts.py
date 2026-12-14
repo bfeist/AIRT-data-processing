@@ -78,7 +78,7 @@ with open(f"{outputPath}allChannelsTranscript.txt", "w", encoding="utf-8") as f:
 
 print("Zipping transcript file")
 # zip the transcript file
-os.system(f"7z a -tzip {outputPath}allChannelsTranscript.zip {outputPath}allChannelsTranscript.txt")
+os.system(f"7z a -tzip {outputPath}A11_allChannelsTranscript.zip {outputPath}allChannelsTranscript.txt")
 
 print("Deleting transcript file")
 # delete the transcript file

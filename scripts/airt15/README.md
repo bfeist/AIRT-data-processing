@@ -45,7 +45,7 @@ folder, or `--indexes-only` to skip the following media outputs.
   speech and can miss other audible signals. Chunks contain up to 1,000 seconds,
   indexed from GET -12:07:47 through 296:59:25 inclusive.
 
-The full export also generates `transcripts/allChannelsTranscript.zip`.
+The full export also generates `transcripts/A15_allChannelsTranscript.zip`.
 To rebuild just the download from the 58 staged channel files, run
 `uv run python scripts/airt15/indexes.py --zip-only`. This reads only the
 transcript directory under `--media`. The ZIP contains one UTF-8 text file,
