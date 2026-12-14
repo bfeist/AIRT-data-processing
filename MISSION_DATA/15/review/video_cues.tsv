@@ -1,0 +1,20 @@
+review	get_s	chapter	prompt
+launch		Countdown	Check picture entry on each camera. Blank tiles are outside the edit.
+launch	0	First motion	Compare ignition and the first upward movement across cameras.
+launch	12	Tower clear	Watch the vehicle pass the tower. Allow for reaction time on the call.
+launch	21	Roll complete	Compare the roll between tracking shots. Check camera 4 as it ends.
+launch	42	Mode One Bravo	Listen for the call. Check the remaining angles for sudden jumps.
+launch	72	Late ascent	Compare flight direction across the tracking shots. Watch each exit for slates.
+rover		Traverse	Check the opening image for a slate or a cut from unrelated footage.
+rover	522028	Hang on	Look for a change in motion as the crew reacts to rough ground.
+rover	522071	Rover stopped	Does the terrain stop moving near the crew report?
+rover	522104	Getting out	Watch for the first movement of a crew member beside the rover.
+rover	522145	Tool on the rover	Check what is visible near the rover and inspect the final cut.
+genesis		Antenna lock	Check the opening view and whether the camera starts moving.
+genesis	523916	Going to work	Look for the crew leaving the rover or a change in the camera view.
+genesis	524191	Taking a photograph	Look for a pause to take a picture and a reach toward the ground.
+genesis	524474	Moving to the next sample	Watch for a change of position or camera pan.
+genesis	524541	Lifting the rock	Look for a reach and lift before the excited exchange.
+genesis	524604	Bag the sample	Watch for the sample bag and the exchange between the crew.
+genesis	524703	Dropped sample	Look for a second reach after the sample drops.
+genesis	524848	Final exchange	Check crew positions and the outgoing frame before the timing break.

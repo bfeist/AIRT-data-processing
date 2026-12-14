@@ -1,0 +1,74 @@
+source	sampled_s	observation
+D01-T01-P01	4.515,18.058,31.602,40.631	Warning and distributor logo
+D01-T01-P02	3.814,15.255,26.697,34.324	Opening montage
+D01-T02-P01	274.060,1096.242,1918.423,2466.544	Rover demonstration, hardware and assembly work
+D01-T02-P02	126.980,507.921,888.861,1142.822	Assembly building, panels and spacecraft hardware
+D01-T02-P03	27.534,110.137,192.739,247.808	Technicians working on spacecraft
+D01-T02-P04	145.629,582.515,1019.402,1310.659	Rollout, crawler and control room
+D01-T02-P05	73.971,295.882,517.794,665.735	Launch complex and vehicle
+D01-T02-P06	0.087,0.347,0.607,0.781	Short black segment
+D01-T03-P01	77.918,311.671,545.425,701.261	Breakfast, suit preparation and departure
+D01-T03-P02	0.087,0.347,0.607,0.781	Short black segment
+D01-T04-A01	12.082,34.000,36.550,38.000,40.000,42.000,48.328,84.574,108.739	Launch. Wide pad view
+D01-T04-A02	12.082,34.000,36.550,38.000,40.000,42.000,48.328,84.574,108.739	Launch. Close pad view
+D01-T04-A03	12.082,34.000,36.550,38.000,40.000,42.000,48.328,84.574,108.739	Launch. Tight tracking shot
+D01-T04-A04	12.082,34.000,36.550,38.000,40.000,42.000,48.328,84.574,108.739	Launch. Short pad shot
+D01-T04-A05	12.082,34.000,36.550,38.000,40.000,42.000,48.328,84.574,108.739	Launch. Spectators in foreground
+D01-T04-A06	12.082,34.000,36.550,38.000,40.000,42.000,48.328,84.574,108.739	Launch. Distant tracking shot
+D01-T04-A07	12.082,34.000,36.550,38.000,40.000,42.000,48.328,84.574,108.739	Launch. Low viewing angle
+D01-T04-A08	12.082,34.000,36.550,38.000,40.000,42.000,48.328,84.574,108.739	Launch. Pale long shot
+D01-T04-A09	12.082,48.328,84.574,108.739	Composite grid of launch cameras 1–8. Omit from simultaneous views
+D01-T05-A01	49.399,197.597,345.795,444.594	Dark spacecraft and docking views
+D01-T05-A02	49.399,197.597,345.795,444.594	Transposition and docking camera. Long title holds around footage
+D01-T05-A03	49.399,197.597,345.795,444.594	Composite of the other docking angles
+D02-T01-P01	4.515,18.058,31.602,40.631	Warning and distributor logo
+D02-T01-P02	3.817,15.269,26.720,34.354	Opening montage
+D02-T02-P01	305.846,1223.382,2140.919,2752.610	Cabin, instruments and crew
+D02-T02-P02	85.062,340.247,595.432,765.555	Window views of lunar terrain
+D02-T02-P03	47.874,191.498,335.121,430.870	Docking target and distant spacecraft against black sky
+D02-T02-P04	12.509,50.037,87.564,112.582	Labelled terrain simulation or illustration
+D02-T02-P05	45.522,182.089,318.655,409.699	Window views of surface, dust and dark frames. Three audio streams
+D02-T02-P06	202.629,810.516,1418.404,1823.662	Stand-up EVA audio-only cards with photos and panoramas
+D02-T03-P01	551.968,2207.872,3863.777,4967.713	Surface television interspersed with EVA 1 title cards
+D02-T03-P02	279.519,1118.077,1956.635,2515.673	Traverse to Station 1 audio-only card at all four samples
+D02-T03-P03	81.592,326.366,571.141,734.324	Lunar surface, camera movement and astronaut
+D02-T03-P04	74.478,297.911,521.344,670.300	Astronaut, numbered still and audio-only cards
+D02-T03-P05	275.081,1100.326,1925.570,2475.733	Astronaut on surface and terrain
+D03-T01-P01	4.515,18.058,31.602,40.631	Warning and distributor logo
+D03-T01-P02	3.810,15.242,26.673,34.294	Opening montage
+D03-T02-P01	239.332,957.330,1675.327,2153.992	Surface panorama, still and EVA 1 return-traverse cards
+D03-T02-P02	557.867,2231.469	ALSEP offload audio-only slate and astronaut. Two samples only
+D03-T02-P03	182.432,729.729,1277.026,1641.890	EVA 1 closeout audio-only card at all four samples
+D03-T02-P04	0.200,0.801,1.401,1.802	Short black segment
+D03-T03-P01	560.487,2241.946,3923.406,5044.379	Black and EVA 2 traverse audio-only cards
+D03-T03-P02	361.037	Lunar terrain at 361 s. One sample only
+D04-T02-P01	14.000,25.000,45.000,110.000,152.000,210.000,295.000,325.000,336.000,346.000,418.000,440.000,457.000,506.000,614.000,620.000,637.000,701.000,720.000,730.000,800.000,965.000,1100.000,1188.000,1200.000,1225.000,1250.000,1410.000,1625.000,1789.000	Surface TV, long audio-only slate, rover TV, edited panorama and numbered stills
+D04-T02-P02	3.000,10.000,15.000,30.000,140.000,350.000,620.000,958.000,980.000,982.000,984.000	Genesis Rock rover TV slate and astronauts on surface through 984 s
+M5-255_SE_65_371	76.913,307.650,538.387,692.212	Suited crew working inside cabin or mock-up
+M5-255_SE_65_385	64.188,256.750,449.312,577.688	Suspended suited subject on harness
+M5-255_SE_65_458	74.829,299.317,523.804,673.463	Suited crew inside capsule and black frames
+M5-255_SE_66_032	96.913,387.650,678.387,872.212	Capsule recovery, boat and helicopter
+M5-255_SE_66_076	87.508,350.033,612.558,787.575	Seated person and equipment tests
+M5-255_SE_66_081	67.254,269.017,470.779,605.288	Suited crew at hatch and in cabin
+M5-255_SE_66_099	52.129,208.517,364.904,469.163	Balloon rig and test equipment
+M5-255_SE_66_148	49.758,199.033,348.308,447.825	Capsule in hangar. Roll 3 slate shows March 1966 at 348.308 s
+M5-255_SE_66_154	14.321,57.283,100.246,128.887	People in darkened room
+M5-255_SE_66_155	6.271,25.083,43.896,56.437	Ship deck and recovery operations
+M5-255_SE_66_157	42.446,169.783,297.121,382.012	Transport, crane and capsule handling
+M5-255_SE_66_158	49.167,196.667,344.167,442.500	Ship deck, crane and aircraft
+M5-255_SE_66_170	53.292,213.167,373.042,479.625	Capsule handling, ship and hangar
+M5-AS15-10	120.220,480.880,841.541,1081.981	Launch vehicle on pad
+M5-AS15-11	120.020,480.080,840.139,1080.179	Live from Apollo 15 caption, cabin and terrestrial footage
+M5-AS15-12	132.633,530.530,928.428,1193.693	Studio broadcast, launch and timed animation
+M5-AS15-13	48.699,194.795,340.891,438.288	Studio presenter and dark spacecraft footage
+M5-AS15-14	80.280,321.121,561.961,722.522	Color-shifted orbital terrain and dark frames
+M5-AS15-15	77.578,310.310,543.042,698.197	Color-shifted footage and lunar terrain
+M5-AS15-1	59.159,236.636,414.114,532.432	Edited footage including crew, equipment and spacecraft above Moon
+M5-AS15-2	178.228,712.912,1247.596,1604.052	Technicians and spacecraft in facility
+M5-AS15-3	48.348,193.393,338.438,435.135	Panel discussion, placard 4
+M5-AS15-4	75.075,300.300,525.525,675.675	Panel discussion, placard 3
+M5-AS15-5	45.195,180.781,316.366,406.756	Panel discussion, placard 2
+M5-AS15-6	51.101,204.404,357.707,459.909	Panel discussion, placard 1
+M5-AS15-7	297.998,1191.991,2085.984,2681.979	Elevated view of room and monochrome numbered cameras
+M5-AS15-8	420.370,1681.480,2942.590,3783.330	Monochrome facility cameras and launch pad
+M5-AS15-9	115.115,460.460,805.805,1036.035	Pad and ascending rocket. Check for independent launch angle

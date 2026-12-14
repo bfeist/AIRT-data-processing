@@ -1,0 +1,111 @@
+source	family	filename	bytes	origin_s	video_start_s	video_duration_s	codec	profile	pixel_format	width	height	aspect	fps	fields	video_bps	header_first	audio	audio_start_s
+D01-T01-P01	dvd	Apollo 15 - Disc 01 - Title 01 - Part 01.mp4	59436410	0.0	0.0	45.145100	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	10527565	no		
+D01-T01-P02	dvd	Apollo 15 - Disc 01 - Title 01 - Part 02.mp4	45721229	0.0	0.0	38.138100	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	9290941	no	aac/2	0.0
+D01-T02-P01	dvd	Apollo 15 - Disc 01 - Title 02 - Part 01.mp4	3764558953	0.0	0.0	2740.604533	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	10749855	no	aac/2	0.0
+D01-T02-P02	dvd	Apollo 15 - Disc 01 - Title 02 - Part 02.mp4	1440622050	0.0	0.0	1269.801867	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	8824846	no	aac/2	0.0
+D01-T02-P03	dvd	Apollo 15 - Disc 01 - Title 02 - Part 03.mp4	333579462	0.0	0.0	275.341733	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	9437858	no	aac/2	0.0
+D01-T02-P04	dvd	Apollo 15 - Disc 01 - Title 02 - Part 04.mp4	1256383806	0.0	0.0	1456.288167	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	6573838	no	aac/2	0.0
+D01-T02-P05	dvd	Apollo 15 - Disc 01 - Title 02 - Part 05.mp4	858942605	0.0	0.0	739.705633	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	8958096	no	aac/2	0.0
+D01-T02-P06	dvd	Apollo 15 - Disc 01 - Title 02 - Part 06.mp4	6556	0.0	0.0	0.867533	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	46863	no		
+D01-T03-P01	dvd	Apollo 15 - Disc 01 - Title 03 - Part 01.mp4	841499649	0.0	0.0	779.178400	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	8294942	no	aac/2	0.0
+D01-T03-P02	dvd	Apollo 15 - Disc 01 - Title 03 - Part 02.mp4	3923	0.0	0.0	0.867533	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	21403	no		
+D01-T04-A01	dvd	Apollo 15 - Disc 01 - Title 04 - Angle 01.mp4	46384967	0.0	0.0	120.820700	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	2600851	no	aac/6	0.0
+D01-T04-A02	dvd	Apollo 15 - Disc 01 - Title 04 - Angle 02.mp4	69384158	0.0	0.0	120.820700	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	4123715	no	aac/6	0.0
+D01-T04-A03	dvd	Apollo 15 - Disc 01 - Title 04 - Angle 03.mp4	65321542	0.0	0.0	120.820700	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	3854714	no	aac/6	0.0
+D01-T04-A04	dvd	Apollo 15 - Disc 01 - Title 04 - Angle 04.mp4	26057819	0.0	0.0	120.820700	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	1254913	no	aac/6	0.0
+D01-T04-A05	dvd	Apollo 15 - Disc 01 - Title 04 - Angle 05.mp4	43898625	0.0	0.0	120.820700	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	2436221	no	aac/6	0.0
+D01-T04-A06	dvd	Apollo 15 - Disc 01 - Title 04 - Angle 06.mp4	56290711	0.0	0.0	120.820700	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	3256748	no	aac/6	0.0
+D01-T04-A07	dvd	Apollo 15 - Disc 01 - Title 04 - Angle 07.mp4	69270387	0.0	0.0	120.820700	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	4116182	no	aac/6	0.0
+D01-T04-A08	dvd	Apollo 15 - Disc 01 - Title 04 - Angle 08.mp4	46201324	0.0	0.0	120.820700	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	2588691	no	aac/6	0.0
+D01-T04-A09	dvd	Apollo 15 - Disc 01 - Title 04 - Angle 09.mp4	32599977	0.0	0.0	120.820700	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	1688094	no	aac/6	0.0
+D01-T05-A01	dvd	Apollo 15 - Disc 01 - Title 05 - Angle 01.mp4	499713528	0.0	0.0	493.993500	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	7833927	no	aac/2	0.0
+D01-T05-A02	dvd	Apollo 15 - Disc 01 - Title 05 - Angle 02.mp4	307571072	0.0	0.0	493.993500	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	4722268	no	aac/2	0.0
+D01-T05-A03	dvd	Apollo 15 - Disc 01 - Title 05 - Angle 03.mp4	208239432	0.0	0.0	493.993500	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	3113637	no	aac/2	0.0
+D02-T01-P01	dvd	Apollo 15 - Disc 02 - Title 01 - Part 01.mp4	59436410	0.0	0.0	45.145100	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	10527565	no		
+D02-T01-P02	dvd	Apollo 15 - Disc 02 - Title 01 - Part 02.mp4	44879608	0.0	0.0	38.171467	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	9129039	no	aac/2	0.0
+D02-T02-P01	dvd	Apollo 15 - Disc 02 - Title 02 - Part 01.mp4	3425585102	0.0	0.0	3058.455400	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	8694896	no	aac/2	0.0
+D02-T02-P02	dvd	Apollo 15 - Disc 02 - Title 02 - Part 02.mp4	1817564932	0.0	0.0	850.616433	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	16819736	no	aac/2	0.0
+D02-T02-P03	dvd	Apollo 15 - Disc 02 - Title 02 - Part 03.mp4	249590689	0.0	0.0	478.744933	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	3910038	no	aac/2	0.0
+D02-T02-P04	dvd	Apollo 15 - Disc 02 - Title 02 - Part 04.mp4	55285077	0.0	0.0	125.091633	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	3233620	no	aac/2	0.0
+D02-T02-P05	dvd	Apollo 15 - Disc 02 - Title 02 - Part 05.mp4	364875279	0.0	0.0	455.221433	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	5300346	no	aac/5|aac/2|aac/2	0.0|0.0|0.0
+D02-T02-P06	dvd	Apollo 15 - Disc 02 - Title 02 - Part 06.mp4	384069658	0.0	0.0	2026.290933	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	1246686	no	aac/2	0.0
+D02-T03-P01	dvd	Apollo 15 - Disc 02 - Title 03 - Part 01.mp4	13402957621	0.0	0.0	5519.680833	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	19162792	no	aac/2	0.0
+D02-T03-P02	dvd	Apollo 15 - Disc 02 - Title 03 - Part 02.mp4	525278725	0.0	0.0	2795.192400	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	1229907	no	aac/2	0.0
+D02-T03-P03	dvd	Apollo 15 - Disc 02 - Title 03 - Part 03.mp4	1473874418	0.0	0.0	815.915100	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	14187902	no	aac/2	0.006729
+D02-T03-P04	dvd	Apollo 15 - Disc 02 - Title 03 - Part 04.mp4	280966289	0.0	0.0	744.777367	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	2738275	no	aac/2	0.0
+D02-T03-P05	dvd	Apollo 15 - Disc 02 - Title 03 - Part 05.mp4	3919204468	0.0	0.0	2750.814733	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	11129321	no	aac/2	0.0
+D03-T01-P01	dvd	Apollo 15 - Disc 03 - Title 01 - Part 01.mp4	59436410	0.0	0.0	45.145100	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	10527565	no		
+D03-T01-P02	dvd	Apollo 15 - Disc 03 - Title 01 - Part 02.mp4	45456362	0.0	0.0	38.104733	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	9243473	no	aac/2	0.0
+D03-T02-P01	dvd	Apollo 15 - Disc 03 - Title 02 - Part 01.mp4	867537141	0.0	0.0	2393.324267	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	2647736	no	aac/2	0.0
+D03-T02-P02	dvd	Apollo 15 - Disc 03 - Title 02 - Part 02.mp4	6062638001	0.0	0.0	5578.673100	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	8422456	no	aac/2	0.0
+D03-T02-P03	dvd	Apollo 15 - Disc 03 - Title 02 - Part 03.mp4	235251402	0.0	0.0	1824.322500	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	780086	no	aac/2	0.0
+D03-T02-P04	dvd	Apollo 15 - Disc 03 - Title 02 - Part 04.mp4	14007	0.0	0.0	2.002000	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	47428	no		
+D03-T03-P01	dvd	Apollo 15 - Disc 03 - Title 03 - Part 01.mp4	744743153	0.0	0.0	5604.865933	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	806122	no	aac/2	0.0
+D03-T03-P02	dvd	Apollo 15 - Disc 03 - Title 03 - Part 02.mp4	4867832348	0.0	0.0	3610.373433	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	10523612	no	aac/2	0.0
+D04-T01-P01	dvd	Apollo 15 - Disc 04 - Title 01 - Part 01.mp4	59436410	0.0	0.0	45.145100	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	10527565	no		
+D04-T01-P02	dvd	Apollo 15 - Disc 04 - Title 01 - Part 02.mp4	45639790	0.0	0.0	38.138100	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	9273858	no	aac/2	0.0
+D04-T02-P01	dvd	Apollo 15 - Disc 04 - Title 02 - Part 01.mp4	1013889748	0.0	0.0	1856.855000	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	4088272	no	aac/2	0.0
+D04-T02-P02	dvd	Apollo 15 - Disc 04 - Title 02 - Part 02.mp4	2457366544	0.0	0.0	2416.547467	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	7882977	no	aac/2	0.0
+D04-T02-P03	dvd	Apollo 15 - Disc 04 - Title 02 - Part 03.mp4	1319226201	0.0	0.0	3794.590800	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	2502260	no	aac/2	0.0
+D04-T02-P04	dvd	Apollo 15 - Disc 04 - Title 02 - Part 04.mp4	6741305158	0.0	0.0	4088.250833	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	12923916	no	aac/2	0.0
+D04-T02-P05	dvd	Apollo 15 - Disc 04 - Title 02 - Part 05.mp4	399120639	0.0	0.0	645.444800	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	4666279	no	aac/2	0.0
+D04-T02-P06	dvd	Apollo 15 - Disc 04 - Title 02 - Part 06.mp4	2938184237	0.0	0.0	2086.417667	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	10996631	no	aac/2	0.0
+D04-T02-P07	dvd	Apollo 15 - Disc 04 - Title 02 - Part 07.mp4	149795785	0.0	0.0	515.948767	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	2044491	no	aac/2	0.0
+D04-T03-P01	dvd	Apollo 15 - Disc 04 - Title 03 - Part 01.mp4	100247413	0.0	0.0	521.821300	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	1248673	no	aac/2	0.0
+D04-T03-P02	dvd	Apollo 15 - Disc 04 - Title 03 - Part 02.mp4	2238030511	0.0	0.0	1743.308233	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	9999933	no	aac/2	0.0
+D04-T03-P03	dvd	Apollo 15 - Disc 04 - Title 03 - Part 03.mp4	921060	0.0	0.0	10.043367	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	728225	no		
+D05-T01-P01	dvd	Apollo 15 - Disc 05 - Title 01 - Part 01.mp4	59436410	0.0	0.0	45.145100	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	10527565	no		
+D05-T01-P02	dvd	Apollo 15 - Disc 05 - Title 01 - Part 02.mp4	44566827	0.0	0.0	38.071367	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	9064660	no	aac/2	0.0
+D05-T02-P01	dvd	Apollo 15 - Disc 05 - Title 02 - Part 01.mp4	2632592495	0.0	0.0	2074.272200	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	9882399	no	aac/2	0.004771
+D05-T02-P02	dvd	Apollo 15 - Disc 05 - Title 02 - Part 02.mp4	407637384	0.0	0.0	1529.461267	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	1855283	no	aac/2	0.004562
+D05-T02-P03	dvd	Apollo 15 - Disc 05 - Title 02 - Part 03.mp4	5669065696	0.0	0.0	4196.258733	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	10537033	no	aac/2	0.0
+D05-T02-P04	dvd	Apollo 15 - Disc 05 - Title 02 - Part 04.mp4	148949667	0.0	0.0	239.439200	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	4693351	no	aac/2	0.0
+D05-T02-P05	dvd	Apollo 15 - Disc 05 - Title 02 - Part 05.mp4	916539259	0.0	0.0	522.688833	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	13758555	no	aac/2	0.0
+D05-T02-P06	dvd	Apollo 15 - Disc 05 - Title 02 - Part 06.mp4	965860491	0.0	0.0	1545.844300	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	4719101	no	aac/2	0.0
+D05-T02-P07	dvd	Apollo 15 - Disc 05 - Title 02 - Part 07.mp4	6035942696	0.0	0.0	4347.743400	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	10832126	no	aac/2	0.0
+D05-T02-P08	dvd	Apollo 15 - Disc 05 - Title 02 - Part 08.mp4	14007	0.0	0.0	2.002000	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	47428	no		
+D05-T03	dvd	Apollo 15 - Disc 05 - Title 03.mp4	361826282	0.0	0.0	381.080700	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	7591005	no		
+D06-T01-P01	dvd	Apollo 15 - Disc 06 - Title 01 - Part 01.mp4	59436410	0.0	0.0	45.145100	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	10527565	no		
+D06-T01-P02	dvd	Apollo 15 - Disc 06 - Title 01 - Part 02.mp4	42804225	0.0	0.0	38.538500	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	8588840	no	aac/2	0.0
+D06-T02-P01	dvd	Apollo 15 - Disc 06 - Title 02 - Part 01.mp4	7408777309	0.0	0.0	2581.845933	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	22581543	no	aac/2	0.0
+D06-T02-P02-A01	dvd	Apollo 15 - Disc 06 - Title 02 - Part 02 - Angle 01.mp4	1432158001	0.0	0.0	475.274800	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	23718157	no	aac/2	0.0
+D06-T02-P02-A02	dvd	Apollo 15 - Disc 06 - Title 02 - Part 02 - Angle 02.mp4	528084304	0.0	0.0	475.274800	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	8500456	no	aac/2	0.0
+D06-T02-P02-A03	dvd	Apollo 15 - Disc 06 - Title 02 - Part 02 - Angle 03.mp4	581495723	0.0	0.0	475.274800	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	9399497	no	aac/2	0.0
+D06-T02-P03	dvd	Apollo 15 - Disc 06 - Title 02 - Part 03.mp4	3374104084	0.0	0.0	806.772633	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	33078733	no	aac/2	0.0
+D06-T02-P04-A01	dvd	Apollo 15 - Disc 06 - Title 02 - Part 04 - Angle 01.mp4	3962832020	0.0	0.0	1410.509100	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	22212441	no	aac/2	0.0
+D06-T02-P04-A02	dvd	Apollo 15 - Disc 06 - Title 02 - Part 04 - Angle 02.mp4	448474083	0.0	0.0	1410.509100	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	2280018	no	aac/2	0.0
+D06-T02-P04-A03	dvd	Apollo 15 - Disc 06 - Title 02 - Part 04 - Angle 03.mp4	924570526	0.0	0.0	1410.509100	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	4980300	no	aac/2	0.0
+D06-T02-P05	dvd	Apollo 15 - Disc 06 - Title 02 - Part 05.mp4	285483449	0.0	0.0	457.423633	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	4988138	no		
+D06-T02-P06	dvd	Apollo 15 - Disc 06 - Title 02 - Part 06.mp4	1410384806	0.0	0.0	679.879200	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	16381021	no	aac/2	0.0
+D06-T03	dvd	Apollo 15 - Disc 06 - Title 03.mp4	3612750755	0.0	0.0	2631.895933	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	10709074	no	aac/2	0.0
+D06-T04-P01	dvd	Apollo 15 - Disc 06 - Title 04 - Part 01.mp4	4523408917	0.0	0.0	2716.980933	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	13050585	no	aac/2	0.0
+D06-T04-P02	dvd	Apollo 15 - Disc 06 - Title 04 - Part 02.mp4	2037481006	0.0	0.0	1830.562067	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	8642358	no	aac/2	0.0
+D06-T04-P03	dvd	Apollo 15 - Disc 06 - Title 04 - Part 03.mp4	14007	0.0	0.0	2.002000	h264	High	yuv420p	720	480	4:3	60000/1001	progressive	47428	no		
+M5-255_SE_65_371	master5	255_SE_65_371.mov	43461323170	0.0	0.0	769.125000	prores	4444	yuv444p12le	2200	1700	22:17	24/1	progressive	452057599	no		
+M5-255_SE_65_385	master5	255_SE_65_385.mov	36584542522	0.0	0.0	641.875000	prores	4444	yuv444p12le	2200	1700	22:17	24/1	progressive	455968606	no		
+M5-255_SE_65_458	master5	255_SE_65_458.mov	43295733618	0.0	0.0	748.291667	prores	4444	yuv444p12le	2200	1700	22:17	24/1	progressive	462873166	no		
+M5-255_SE_66_032	master5	255_SE_66_032.mov	56200216578	0.0	0.0	969.125000	prores	4444	yuv444p12le	2200	1700	22:17	24/1	progressive	463923113	no		
+M5-255_SE_66_076	master5	255_SE_66_076.mov	49220312806	0.0	0.0	875.083333	prores	4444	yuv444p12le	2200	1700	22:17	24/1	progressive	449969116	no		
+M5-255_SE_66_081	master5	255_SE_66_081.mov	38031548746	0.0	0.0	672.541667	prores	4444	yuv444p12le	2200	1700	22:17	24/1	progressive	452389559	no		
+M5-255_SE_66_099	master5	255_SE_66_099.mov	31531914466	0.0	0.0	521.291667	prores	4444	yuv444p12le	2200	1700	22:17	24/1	progressive	483902043	no		
+M5-255_SE_66_148	master5	255_SE_66_148.mov	28378810902	0.0	0.0	497.583333	prores	4444	yuv444p12le	2200	1700	22:17	24/1	progressive	456263933	no		
+M5-255_SE_66_154	master5	255_SE_66_154.mov	8039630266	0.0	0.0	143.208333	prores	4444	yuv444p12le	2200	1700	22:17	24/1	progressive	449112832	no		
+M5-255_SE_66_155	master5	255_SE_66_155.mov	3599243366	0.0	0.0	62.708333	prores	4444	yuv444p12le	2200	1700	22:17	24/1	progressive	459170847	no		
+M5-255_SE_66_157	master5	255_SE_66_157.mov	24579776690	0.0	0.0	424.458333	prores	4444	yuv444p12le	2200	1700	22:17	24/1	progressive	463266257	no		
+M5-255_SE_66_158	master5	255_SE_66_158.mov	28832355006	0.0	0.0	491.666667	prores	4444	yuv444p12le	2200	1700	22:17	24/1	progressive	469134295	no		
+M5-255_SE_66_170	master5	255_SE_66_170.mov	30247539334	0.0	0.0	532.916667	prores	4444	yuv444p12le	2200	1700	22:17	24/1	progressive	454065503	no		
+M5-AS15-10	master5	AS15-10_20250619164707477.mp4	511017490	0.0	0.0	1202.201000	h264	High	yuv420p	720	480	4:3	30000/1001	progressive	3070856	no	aac/2|aac/2	0.0|0.0
+M5-AS15-11	master5	AS15-11_20250619170848967 (2).mp4	643511535	0.0	0.0	1200.199000	h264	High	yuv420p	720	480	4:3	30000/1001	progressive	3959039	no	aac/2|aac/2	0.0|0.0
+M5-AS15-12	master5	AS15-12_20250619170848967 (1).mp4	556501870	0.0	0.0	1326.325000	h264	High	yuv420p	720	480	4:3	30000/1001	progressive	3026542	no	aac/2|aac/2	0.0|0.0
+M5-AS15-13	master5	AS15-13_20250619170848967 (5).mp4	180977967	0.0	0.0	486.986500	h264	High	yuv420p	720	480	4:3	30000/1001	progressive	2642201	no	aac/2|aac/2	0.0|0.0
+M5-AS15-14	master5	AS15-14_20250619170848967 (3).mp4	704674615	0.0	0.0	802.802000	h264	High	yuv420p	720	480	4:3	30000/1001	progressive	6692777	no	aac/2|aac/2	0.0|0.0
+M5-AS15-15	master5	AS15-15_20250619170848967 (4).mp4	575739863	0.0	0.0	775.775000	h264	High	yuv420p	720	480	4:3	30000/1001	progressive	5608291	no	aac/2|aac/2	0.0|0.0
+M5-AS15-1	master5	AS15-1_20250619114657842 (1).mp4	171068679	0.0	0.0	591.591000	h264	High	yuv420p	720	480	4:3	30000/1001	progressive	1983050	no	aac/2|aac/2	0.0|0.0
+M5-AS15-2	master5	AS15-2_20250619114657842 (6).mp4	655947366	0.0	0.0	1782.280500	h264	High	yuv420p	720	480	4:3	30000/1001	progressive	2615064	no	aac/2|aac/2	0.0|0.0
+M5-AS15-3	master5	AS15-3_20250619114657842 (3).mp4	170825827	0.0	0.0	483.483000	h264	High	yuv420p	720	480	4:3	30000/1001	progressive	2496544	no	aac/2|aac/2	0.0|0.0
+M5-AS15-4	master5	AS15-4_20250619114657842 (7).mp4	275440605	0.0	0.0	750.750000	h264	High	yuv420p	720	480	4:3	30000/1001	progressive	2605160	no	aac/2|aac/2	0.0|0.0
+M5-AS15-5	master5	AS15-5_20250619114657842 (4).mp4	158299410	0.0	0.0	451.951500	h264	High	yuv420p	720	480	4:3	30000/1001	progressive	2472015	no	aac/2|aac/2	0.0|0.0
+M5-AS15-6	master5	AS15-6_20250619114657842 (2).mp4	173926316	0.0	0.0	511.010500	h264	High	yuv420p	720	480	4:3	30000/1001	progressive	2392798	no	aac/2|aac/2	0.0|0.0
+M5-AS15-7	master5	AS15-7_20250619114657842 (5).mp4	679789919	0.0	0.0	2979.977000	h264	High	yuv420p	720	480	4:3	30000/1001	progressive	1495032	no	aac/2|aac/2	0.0|0.0
+M5-AS15-8	master5	AS15-8_20250619162458082.mp4	1526801913	0.0	0.0	4203.699500	h264	High	yuv420p	720	480	4:3	30000/1001	progressive	2575719	no	aac/2|aac/2	0.0|0.0
+M5-AS15-9	master5	AS15-9_20250619165331600.mp4	569907527	0.0	0.0	1151.150000	h264	High	yuv420p	720	480	4:3	30000/1001	progressive	3631171	no	aac/2|aac/2	0.0|0.0

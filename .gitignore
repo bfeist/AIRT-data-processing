@@ -40,3 +40,19 @@ Thumbs.db
 
 # Local working assets: regenerable extractions, caches, queues and diagnostics
 /.local/
+
+# Apollo 15 video diagnostics belong under .local/video/
+/MISSION_DATA/15/catalog/video/breaks.tsv
+/MISSION_DATA/15/catalog/video/dvd_audio.tsv
+/MISSION_DATA/15/catalog/video/dvd_breaks.tsv
+/MISSION_DATA/15/catalog/video/dvd_chapters.tsv
+/MISSION_DATA/15/catalog/video/dvd_edges.tsv
+/MISSION_DATA/15/catalog/video/dvd_first_pass.tsv
+/MISSION_DATA/15/catalog/video/dvd_fits.tsv
+/MISSION_DATA/15/catalog/video/dvd_hits.tsv
+/MISSION_DATA/15/catalog/video/dvd_launch_check.tsv
+/MISSION_DATA/15/catalog/video/dvd_streams.tsv
+/MISSION_DATA/15/catalog/video/events.tsv
+/MISSION_DATA/15/catalog/video/master5_launch.tsv
+/MISSION_DATA/15/catalog/video/phrases.tsv
+/MISSION_DATA/15/catalog/video/preview.json

@@ -1,0 +1,11 @@
+id	source	in_s	out_s	title	status	stream	get_start_s	get_end_s	evidence	web_file	web_offset_s	fit_in_s	fit_out_s
+launch-1	D01-T04-A01	10.6	76.8	Launch · Camera 1	draft	0			Shared countdown mix on SG 540. DVD fields match the reviewed angle. Independent camera phase remains unverified.			10	120.5
+launch-2	D01-T04-A02	14.8	98.6	Launch · Camera 2	draft	0			Shared countdown mix on SG 540. DVD fields match the reviewed angle. Independent camera phase remains unverified.			10	120.5
+launch-3	D01-T04-A03	29.2	120.2	Launch · Camera 3	draft	0			Shared countdown mix on SG 540. DVD fields match the reviewed angle. Independent camera phase remains unverified.			10	120.5
+launch-4	D01-T04-A04	32.8	55.8	Launch · Camera 4	draft	0			Shared countdown mix on SG 540. DVD fields match the reviewed angle. Independent camera phase remains unverified.			10	120.5
+launch-5	D01-T04-A05	29.4	73.2	Launch · Camera 5	draft	0			Shared countdown mix on SG 540. DVD fields match the reviewed angle. Independent camera phase remains unverified.			10	120.5
+launch-6	D01-T04-A06	29.4	120.2	Launch · Camera 6	draft	0			Shared countdown mix on SG 540. DVD fields match the reviewed angle. Independent camera phase remains unverified.			10	120.5
+launch-7	D01-T04-A07	33.6	120.2	Launch · Camera 7	draft	0			Shared countdown mix on SG 540. DVD fields match the reviewed angle. Independent camera phase remains unverified.			10	120.5
+launch-8	D01-T04-A08	28.8	114.4	Launch · Camera 8	draft	0			Shared countdown mix on SG 540. DVD fields match the reviewed angle. Independent camera phase remains unverified.			10	120.5
+eva2-rover	D04-T02-P01	156	324	EVA 2 · Rover television	draft	0			SG 571. After traverse card and before timing jump and panorama. Verify TV against crew movements.				
+eva2-genesis	D04-T02-P02	15	980	EVA 2 · Genesis Rock, rover television	draft	0			SG 572. After opening slate and before timing jump. DVD chapters 2–6 match the pilot. Pickup off camera.				
