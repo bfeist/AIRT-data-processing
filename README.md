@@ -9,6 +9,6 @@ Mission inputs, editorial decisions, and catalogs are organized by Apollo missio
 | [Apollo 11](MISSION_DATA/11/) | [Merged transcript](MISSION_DATA/11/A11_merged_utterances.csv) Â· [Legacy scripts](legacy/11/) Â· [Source manifest](MISSION_DATA/11/SOURCE-MANIFEST.tsv) |
 | [Apollo 13](MISSION_DATA/13/) | [Mission transcript](MISSION_DATA/13/A13_utterances.csv) Â· [Legacy scripts](legacy/13/) Â· [Source manifest](MISSION_DATA/13/SOURCE-MANIFEST.tsv) |
 | [Apollo 15](MISSION_DATA/15/) | [Source inventory](MISSION_DATA/15/raw_manifest.tsv) Â· [Timing and channel catalogs](MISSION_DATA/15/catalog/) Â· [Audio restoration guide](MISSION_DATA/15/README.md) |
-| [Apollo 17](MISSION_DATA/17/) | [Master transcript](MISSION_DATA/17/A17%20master%20TEC%20and%20PAO%20utterances.csv) Â· [Legacy scripts](legacy/17/) Â· [Source manifest](MISSION_DATA/17/SOURCE-MANIFEST.tsv) |
+| [Apollo 17](MISSION_DATA/17/) | [Master transcript](MISSION_DATA/17/A17%20master%20TEC%20and%20PAO%20utterances.csv) Â· [Sample and paper refresh](scripts/samples/README.md) · [Legacy scripts](legacy/17/) Â· [Source manifest](MISSION_DATA/17/SOURCE-MANIFEST.tsv) |
 
 See the [pipeline overview](docs/00_pipeline_overview.md) for the active processing commands and the [storage guide](docs/21_2026-11-26_data_locations.md) for recordings and large processing outputs.
