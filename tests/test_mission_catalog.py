@@ -122,6 +122,24 @@ def test_master_sources_and_delivery_precedence(tmp_path):
         list(master.combine(11, [], dates + dates, earlier))
 
 
+def test_transcript_only_tape_and_legacy_versions(tmp_path):
+    import catalog_sources
+    import master_catalog as master
+
+    with zipfile.ZipFile(tmp_path / "Hansen-Transcripts-A13.zip", "w") as z:
+        z.writestr("Transcripts/A13/A13_T700/", "")
+        z.writestr("Transcripts/A13/A13_T701/example.trs", "")
+    base = tmp_path / "Apollo_13_30-Track"
+    for folder in ("44.1/original", "44.1_redacted/original", "44.1_redacted/denoised"):
+        (base / folder).mkdir(parents=True)
+        (base / folder / "A13_T701_HR1U_CH4.wav").touch()
+    missing, present = catalog_sources.inventory(13, tmp_path, tmp_path)
+    assert missing == ["A13_T700", "Yes", ""]
+    assert present == ["A13_T701", "Yes", "Legacy WAV"]
+    row, = master.combine(13, [], [], [], {missing[0]})
+    assert row[1:6] == ["A13_T700", None, None, None, "Source inventory only"]
+
+
 def test_master_reel_identities_and_companions(tmp_path):
     import master_catalog as master
 
@@ -134,6 +152,11 @@ def test_master_reel_identities_and_companions(tmp_path):
     path.write_bytes(master.workbook(tables))
     a11 = master.companions.catalog_rows(path, 11)
     assert len(a11) == 30 and "A11_T519" not in a11
+    with zipfile.ZipFile(path) as book:
+        sheets = etree.fromstring(book.read("xl/workbook.xml")).find("{*}sheets")
+        assert [sheet.get("name") for sheet in sheets] == ["Tapes", "Digitization", "Earlier processing", "Sources"]
+    assert not {"Possible redactions", "Redacted WAVs", "Legacy WAV channels"} & a11["A11_T648"].keys()
+    assert a11["A11_T648"]["Transcript ZIP"] == "Yes"
     assert [a11["A11_T650"][k] for k in master.IDENTITY_FIELDS] == ["0519", "650 AAE", "A11_T650"]
     assert a11["A11_T867"]["Possible companion"] == "A11_T868"
     assert a11["A11_T889"]["Head"] == "HR2U"
@@ -154,7 +177,7 @@ def test_master_workbook_and_local_only(tmp_path, monkeypatch):
     monkeypatch.setattr(ot, "ROOT", tmp_path)
     monkeypatch.setattr(master, "ARCHIVE", tmp_path)
     data = list(master.combine(7, [dict(tape=tape.name, head="HR2U", timing="Label only")], [], []))
-    monkeypatch.setattr(master, "collect", lambda: (data, [], [], [], master.SOURCES))
+    monkeypatch.setattr(master, "collect", lambda: (data, [], [], master.SOURCES))
     args = SimpleNamespace(local_only=True, work=tape.default_work(ot.WORK_ROOT), final=None)
     ot.refresh_master(tape, args)
     path = tmp_path / catalog.BOOK

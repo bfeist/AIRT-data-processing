@@ -4,6 +4,7 @@ from contextlib import nullcontext
 from datetime import datetime
 from io import BytesIO
 from pathlib import Path
+import re
 import textwrap
 import zipfile
 
@@ -15,8 +16,11 @@ from tape_metadata import ROOT, put, read, rows, shared_write_lock
 
 ARCHIVE = Path("O:/30-track-audio")
 IDENTITY_FIELDS = ("NASA reel", "Archive ID", "Digitized tape ID")
+SOURCE_FIELDS = ("Transcript ZIP", "Audio evidence")
 SOURCES = [
     ("Scope", "Apollo 7 through 15. One row per mission and tape ID. Different reel IDs can cover the same event."),
+    ("Transcript ZIP", "Tape folder in Hansen-Transcripts-A*.zip. A transcript reference alone does not establish audio availability."),
+    ("Audio evidence", "Snapshot of M: Hansen audio ZIPs and O: archive filenames, plus current delivery records. No audio located applies only to these sources. Files may be incomplete."),
     ("Timing", "A completed delivery supplies GET and UTC bounds. Earlier IRIG GET ranges appear when delivery timing is unavailable. Blank times are unknown."),
     ("IRIG frames", "First and last accepted frames in the current timing evidence. Coverage may have gaps. Raw historical GMT appears under Earlier processing."),
     ("Split recordings", "T868, T871 and T884 show outer GET bounds. See Earlier processing for the individual parts, edits and overlaps."),
@@ -26,12 +30,12 @@ SOURCES = [
     ("Earlier processing", "Apollo 30-track tape processing status.xlsx. Uses A9 Tape Data, A11, A13, A13 Tape Data and A14. Seven-track sources are excluded."),
     ("Google Sheet", "https://docs.google.com/spreadsheets/d/1boAei7hRXhxlNZdyL524hrfmAtdAsZT035Ga5Jvt0KA/edit"),
     ("Apollo 8", "CSV T206 is linked by the same photo to the provisional T205 identification. Check the ID against the original recording."),
-    ("Tape identities", "Tape is the pipeline key. NASA reel uses the label catalog. Archive ID includes the suffix from reel or transfer photos. Digitized tape ID comes from Hansen transcript ZIP directories or delivered channels. Blank means unverified."),
+    ("Tape identities", "Tape is the pipeline key. NASA reel uses the label catalog. Archive ID includes the suffix from reel or transfer photos. Digitized tape ID comes from Hansen transcript ZIP directories or audio records. Blank means unverified."),
     ("Identity evidence", "See each mission’s tape_identities.tsv for archive photo filenames and review notes. Archive numbers may repeat across missions. Never join on a number alone."),
     ("Apollo 11", "Identical photos link 28 CSV reels to digital tapes. Six links rely on track sheets alone and 0520 is a best guess. See Review and a11_photo_matches.tsv. Physical AAE stickers take precedence over AAC filenames."),
     ("Apollo 13", "GET and recorder come from A13. Reference data uses matching GET ranges in A13 Tape Data. Its first ID is blank and T916 has a misplaced recorder entry."),
     ("Apollo 14", "The status sheet gives only 509. That entry stays in Earlier processing without a reel assignment."),
-    ("Apollo 15", "The historical delivery snapshot preserves the earlier GET ranges. Channel rows come from the protected portable key."),
+    ("Apollo 15", "The historical delivery snapshot preserves the earlier GET ranges."),
     ("Refresh", "Automatic rebuilds use the mission catalog TSVs and portable processing records. Record corrections in those sources. Workbook edits are replaced on refresh."),
 ]
 
@@ -41,7 +45,7 @@ def get_seconds(value):
     return (-1 if value.startswith("-") else 1) * (h * 3600 + m * 60 + s)
 
 
-def combine(number, items, digitization, earlier):
+def combine(number, items, digitization, earlier, sources=None):
     """Keep split transfers intact in the evidence sheet and use only their outer bounds here."""
     by_id = {r["tape"]: r for r in items}
     dates = {r["tape"]: r for r in digitization}
@@ -51,7 +55,7 @@ def combine(number, items, digitization, earlier):
     for r in earlier:
         if r["tape"]:
             history[r["tape"]].append(r)
-    keys = by_id.keys() | dates.keys() | history.keys()
+    keys = by_id.keys() | dates.keys() | history.keys() | set(sources or ())
     for key in sorted(keys, key=lambda k: int(k.split("_T")[1])):
         if not key.startswith(f"A{number}_T"):
             raise ValueError(f"Wrong mission for {key}")
@@ -63,7 +67,7 @@ def combine(number, items, digitization, earlier):
         if len(parts) > 1:
             review.append("Split recording. See Earlier processing.")
         start, stop = info.get("get_start"), info.get("get_stop")
-        source = info.get("timing", "Digitization evidence")
+        source = info.get("timing", "Digitization evidence" if date else "Source inventory only")
         if start and stop:
             a, b = float(info["get_start_s"]), float(info["get_stop_s"])
         elif parts:
@@ -105,7 +109,7 @@ def reconcile(items, evidence, identities, earlier):
 
 
 def collect(root=ROOT):
-    tapes, dates, history, channels = [], [], [], []
+    tapes, dates, history = [], [], []
     for number in range(7, 16):
         directory = catalog.MISSIONS / str(number) / "catalog"
         base = root / f"Apollo_{number:02}"
@@ -142,7 +146,11 @@ def collect(root=ROOT):
         if not links or len(identities) != len(links):
             raise ValueError(f"Missing or duplicate tape identities in {directory}")
         items, evidence = reconcile(items, evidence, identities, old)
-        mission_rows = list(combine(number, items, evidence, old))
+        inventory = rows(directory / "source_inventory.tsv")
+        sources = {r["tape"]: r for r in inventory}
+        if not inventory or len(sources) != len(inventory):
+            raise ValueError(f"Missing or duplicate source inventory in {directory}")
+        mission_rows = list(combine(number, items, evidence, old, sources))
         fields = {2:"Head", 8:"Possible companion", 9:"Label date", 10:"Label start", 11:"Label stop",
                   12:"UTC start", 13:"UTC stop", 14:"First IRIG (UTC)", 15:"Last IRIG (UTC)",
                   18:"GET start (s)", 19:"GET stop (s)"}
@@ -155,21 +163,29 @@ def collect(root=ROOT):
                                              if edge["seconds"] is not None))
             link = identities.get(row[1], {})
             row[17] = " ".join(filter(None, (row[17], link.get("review"))))
+            src = sources.get(row[1], {})
+            delivered = row[1] in names
             ids = [link.get("nasa_reel"), link.get("archive_id"),
-                   row[1] if row[1] in names else link.get("digitized_id")]
-            tapes.append(row[:2] + ids + row[2:] + [state.get(k) for k in companions.FIELDS])
+                   row[1] if delivered or src else link.get("digitized_id")]
+            audio = ", ".join(filter(None, (src.get("audio"), "Delivery" if delivered else "")))
+            availability = [src.get("transcript", "No") or "No", audio or "No audio located"]
+            tapes.append(row[:2] + ids + availability + row[2:] + [state.get(k) for k in companions.FIELDS])
         for d in evidence:
             dates.append([d["tape"], d["source_tape"], d["window"], d["basis"], catalog.excel_date(d["label_day"]),
                           d["exif"], int(d["images"]), d["caveat"], d["evidence"], d["files"]])
         for r in old:
             history.append([r["tape"], r["source_tape"], r["head"], r["get_start"], r["get_stop"], r["source"],
                             catalog.excel_date(r["utc_start"]), catalog.excel_date(r["utc_stop"]), r["upload"],
-                            r["notes"], r["details"], r["original_get"], r["decode"], r["interleave"],
+                            tape_note(r["notes"]), tape_note(r["details"]), r["original_get"], r["decode"], r["interleave"],
                             float(r["duration_s"]) if r["duration_s"] else None,
                             float(r["ref_seconds"]) if r["ref_seconds"] else None,
-                            catalog.excel_date(r["ref_gmt"]), r["status"]])
-        channels.extend([float(c[k]) if k == "posterior" and c[k] else c[k] for k in catalog.COLUMNS] for c in key)
-    return tapes, dates, history, channels, SOURCES
+                            catalog.excel_date(r["ref_gmt"]), tape_note(r["status"])])
+    return tapes, dates, history, SOURCES
+
+
+def tape_note(value):
+    """Leave channel-specific notes in the original historical records."""
+    return None if re.search(r"\b(?:channels?|ch\s*\d+)", value, re.I) else value
 
 
 def render_sheet(data, records, index):
@@ -184,11 +200,12 @@ def render_sheet(data, records, index):
             for row in (header, sample):
                 row.append(deepcopy(row[17]))
             header[-1].find(ns+"v").text = name
-        if len(records[0]) == len(header) + len(IDENTITY_FIELDS):
-            for name in reversed(IDENTITY_FIELDS):
-                cols.insert(2, etree.Element(ns+"col", width="23", customWidth="1"))
+        if len(records[0]) == len(header) + len(IDENTITY_FIELDS) + len(SOURCE_FIELDS):
+            for offset, name in enumerate(reversed(IDENTITY_FIELDS + SOURCE_FIELDS)):
+                width = "44" if name == "Audio evidence" else "23"
+                cols.insert(2, etree.Element(ns+"col", width=width, customWidth="1"))
                 for row in (header, sample):
-                    row.insert(2, deepcopy(row[1]))
+                    row.insert(2, deepcopy(row[17 + offset] if width == "44" else row[1]))
                 header[2].find(ns+"v").text = name
         for i, column in enumerate(cols, 1):
             column.set("min", str(i))
@@ -203,7 +220,7 @@ def render_sheet(data, records, index):
     for row, values in zip(body[1:], records, strict=True):
         lines = max((len(textwrap.wrap(str(v), int(w * .87))) for w, v in zip(widths, values) if w >= 40), default=1)
         row.set("ht", str(min(400, lines * 16) if lines > 1 else 14))
-    if index != 5:
+    if index != 4:
         pane = sheet.find(".//" + ns + "pane")
         pane.set("xSplit", "2" if index == 1 else "1")
         pane.set("topLeftCell", "C2" if index == 1 else "B2")
@@ -235,4 +252,4 @@ def publish():
         put(path, data, replace=True)
         if path.read_bytes() != data:
             raise ValueError(f"Catalog verification failed at {path}")
-    print(f"Updated {path} with {len(tables[0])} tapes and {len(tables[3])} channels")
+    print(f"Updated {path} with {len(tables[0])} tapes")
