@@ -1,9 +1,15 @@
 from hashlib import sha256
 import json
+from zipfile import ZipFile
+
+import pytest
 
 import numpy as np
 
-from indexes import START, Recording, export_activity, get_time, handovers, placement, transcribe
+from indexes import (
+    CHANNELS, MEMBER, START, Recording, export_activity, get_time, handovers,
+    placement, transcribe, transcript_zip,
+)
 
 
 def test_signed_get():
@@ -69,3 +75,28 @@ def test_landing_handover(tmp_path):
     assert incoming == after
     assert outgoing.end < 376949 < incoming.end
     assert handovers([before])[0].end == 367380
+
+
+def test_download_merges_all_channels_by_signed_get(tmp_path):
+    folder = tmp_path / "transcripts"
+    folder.mkdir()
+    for channel in CHANNELS:
+        (folder / f"CH{channel}_transcript.txt").write_bytes(b"0000000|Launch.\n")
+    selected = folder / "CH15_transcript.txt"
+    selected.write_bytes(b"-010000|Early.\n-000001|One.\n0000000|Contact.\n0000000|Again.\n")
+    transcript_zip(tmp_path)
+    path = folder / "allChannelsTranscript.zip"
+    original = path.read_bytes()
+    with ZipFile(path) as z:
+        assert z.namelist() == [MEMBER]
+        rows = z.read(MEMBER).splitlines()
+    assert len(rows) == 61
+    assert rows[:3] == [b"-010000|CH15|Early.", b"-000001|CH15|One.", b"0000000|CH2|Launch."]
+    assert rows[15:17] == [b"0000000|CH15|Contact.", b"0000000|CH15|Again."]
+    assert rows[-1] == b"0000000|CH60|Launch."
+    transcript_zip(tmp_path)
+    assert path.read_bytes() == original
+    selected.write_bytes(b"0000000|Late.\n-000001|Early.\n")
+    with pytest.raises(ValueError, match="Unsorted"):
+        transcript_zip(tmp_path)
+    assert path.read_bytes() == original

@@ -45,6 +45,17 @@ folder, or `--indexes-only` to skip the following media outputs.
   speech and can miss other audible signals. Chunks contain up to 1,000 seconds,
   indexed from GET -12:07:47 through 296:59:25 inclusive.
 
+The full export also generates `transcripts/allChannelsTranscript.zip`.
+To rebuild just the download from the 58 staged channel files, run
+`uv run python scripts/airt15/indexes.py --zip-only`. This reads only the
+transcript directory under `--media`. The ZIP contains one UTF-8 text file,
+`A15_all_channels.txt`, with LF-delimited rows such as
+`1044228|CH15|Contact.`. Rows are ordered by signed GET, then channel number,
+preserving each channel’s order within a second. The script reports the number
+of rows, whitespace-separated words in the speech text, total uncompressed
+bytes including timestamps and channel labels, and ZIP bytes. It checks the
+archive CRC and reads back the staged ZIP to verify the copy.
+
 ## Choosing the recording during overlaps
 
 A reel can contain hours of blank tape after its replacement started recording.

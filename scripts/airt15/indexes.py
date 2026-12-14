@@ -4,6 +4,9 @@ import csv
 from dataclasses import dataclass, replace
 from hashlib import sha256
 import json
+from heapq import merge
+from tempfile import TemporaryDirectory
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 from math import ceil, floor
 from pathlib import Path
 import re
@@ -15,6 +18,8 @@ MISSION = REPO / "MISSION_DATA/15"
 START, END = -43667, 1069165  # nearest whole GET seconds in historical_delivery.tsv
 # Both timed_transcript.tsv clocks round independently to four decimal places.
 CLOCK_TOLERANCE = 0.00011
+CHANNELS = sorted(set(range(1, 61)) - {1, 31})
+MEMBER = "A15_all_channels.txt"
 
 
 def get_time(seconds):
@@ -115,7 +120,7 @@ def recordings(final, metadata):
                 result.append(Recording(tape.removeprefix("A15_"), bank, channel,
                                         begin + shift, end + shift, begin - origin,
                                         wav.parent / "timed_transcript.tsv"))
-    if {r.channel for r in result} != set(range(1, 61)) - {1, 31}:
+    if {r.channel for r in result} != set(CHANNELS):
         raise ValueError("Unexpected Apollo 15 channel coverage")
     return handovers(sorted(result, key=lambda r: (r.start, r.channel)))
 
@@ -186,6 +191,55 @@ def export_activity(media, activity):
               json.dumps(rows, separators=(",", ":")) + "\n")
 
 
+def channel_lines(path, channel):
+    previous = None
+    with path.open("rb", buffering=256 * 1024) as source:
+        for line in source:
+            stamp, _, text = line.partition(b"|")
+            if not text.strip() or not line.endswith(b"\n") or len(stamp) != 7:
+                raise ValueError(f"Invalid transcript line in {path}")
+            key = int(stamp)
+            if previous is not None and key < previous:
+                raise ValueError(f"Unsorted transcript: {path}")
+            previous = key
+            yield (key, channel), stamp, text
+    if previous is None:
+        raise ValueError(f"Empty transcript: {path}")
+
+
+def transcript_zip(media):
+    """Interleave sorted channels without loading the whole transcript into memory."""
+    folder = media / "transcripts"
+    target = folder / "allChannelsTranscript.zip"
+    streams = [channel_lines(folder / f"CH{ch}_transcript.txt", ch) for ch in CHANNELS]
+    labels = {ch: f"|CH{ch}|".encode() for ch in CHANNELS}
+    utterances = words = size = 0
+    with TemporaryDirectory() as temporary:
+        archive = Path(temporary) / target.name
+        with ZipFile(archive, "w") as z:
+            member = ZipInfo(MEMBER)
+            member.compress_type = ZIP_DEFLATED
+            with z.open(member, "w") as dest:
+                buffer = bytearray()
+                for (_, channel), stamp, text in merge(*streams, key=lambda row: row[0]):
+                    buffer.extend(stamp + labels[channel] + text)
+                    utterances += 1
+                    words += len(text.decode("utf-8").split())
+                    if len(buffer) >= 1024 * 1024:
+                        dest.write(buffer)
+                        buffer.clear()
+                dest.write(buffer)
+            size = member.file_size
+        with ZipFile(archive) as z:
+            if z.testzip() is not None:
+                raise ValueError("Corrupt transcript ZIP")
+        data = archive.read_bytes()
+        target.write_bytes(data)
+        if target.read_bytes() != data:
+            raise ValueError(f"Staged ZIP verification failed: {target}")
+    print(f"{target}: {utterances} utterances, {words} words, {size} text bytes, {len(data)} ZIP bytes")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--final", type=Path, default=Path("D:/Apollo_15_30-Track/final"))
@@ -194,18 +248,24 @@ def main():
     parser.add_argument("--public", type=Path, default=REPO.parent / "AiRT2/public/15")
     parser.add_argument("--media", type=Path,
                         default=Path("N:/Projects/Apollo/media.apolloinrealtime.org/A15/MOCR_audio"))
-    parser.add_argument("--indexes-only", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--indexes-only", action="store_true")
+    mode.add_argument("--zip-only", action="store_true", help="Merge already staged transcripts")
     args = parser.parse_args()
+    if args.zip_only:
+        transcript_zip(args.media)
+        return
     ranges = recordings(args.final, args.metadata)
     indexes(args.public, ranges)
     print(f"Wrote {len(ranges)} ranges", flush=True)
     if args.indexes_only:
         return
     activity = np.zeros((END - START + 1, 61), dtype=bool)
-    for channel in sorted({r.channel for r in ranges}):
+    for channel in CHANNELS:
         count = transcribe(channel, [r for r in ranges if r.channel == channel], args.media, activity)
         print(f"CH{channel}: {count} utterances", flush=True)
     export_activity(args.media, activity)
+    transcript_zip(args.media)
 
 
 if __name__ == "__main__":
