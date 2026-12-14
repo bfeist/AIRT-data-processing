@@ -10,6 +10,7 @@ import channelid_evidence as ce
 import channelid_llm as llm
 import channelid_report as report
 import channelid_shared as shared
+from mission_process import Drained, draining
 from tape_metadata import digest, encoded, put, read, rows
 
 LAYOUT = "reverse-30-irig01-annotation30-odd-early"
@@ -144,7 +145,7 @@ def prepare(tape, sheet, workers, status):
 
     with ThreadPoolExecutor(limit) as pool:
         while todo or pending:
-            while todo and len(pending) < limit:
+            while todo and len(pending) < limit and not draining():
                 keys, prompt, path = todo.pop(0)
                 started = time.monotonic()
                 job = pool.submit(assess, prompt, path, model)
@@ -155,6 +156,8 @@ def prepare(tape, sheet, workers, status):
                            channel_hosts={f"CH{int(k):02}": "HGX" for keys in pending.values() for k in keys},
                            completed_channels=[f"CH{int(k):02}" for k in answers],
                            detail=" ".join(f"CH{int(keys[0]):02}" for keys in pending.values()), **live_metrics())
+            if not pending:
+                raise Drained()
             ready, _ = wait(pending, return_when=FIRST_COMPLETED)
             for job in ready:
                 latency.append(time.monotonic() - starts.pop(job))

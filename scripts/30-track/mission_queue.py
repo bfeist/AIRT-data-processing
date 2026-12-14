@@ -8,6 +8,7 @@ from collections import Counter
 from contextlib import contextmanager
 from copy import deepcopy
 from importlib import import_module
+import argparse
 import json
 import os
 import re
@@ -17,8 +18,8 @@ import sys
 import time
 import zipfile
 
-from mission_process import Stage
-from mission_resources import Allocator, GIB, identity, remaining
+from mission_process import DRAINED, Stage
+from mission_resources import Allocator, BULK_IO, GIB, REMOTE, genus_limits, identity, remaining
 from tape_metadata import Tape, ROOT, read, digest, encoded, put, rows
 
 
@@ -147,15 +148,26 @@ def bounds(base, start, stop):
     )
 
 
+def genus_stage_limit(value):
+    stage, _, count = value.partition("=")
+    if stage not in REMOTE | {"genus-census"} or count not in {str(i) for i in range(1, 17)}:
+        raise argparse.ArgumentTypeError("Expected a Genus stage and 1-16 workers, e.g. denoise=6")
+    return stage, int(count)
+
+
 def add_options(parser):
     group = parser.add_argument_group("mission-wide limits")
+    group.add_argument("--genus-stage-limit", type=genus_stage_limit, action="append", default=[],
+                       metavar="STAGE=N", help="mission-wide Genus stage cap, repeat for multiple stages")
     group.add_argument("--no-parking", action="store_true", help="leave held working WAVs on F")
+    group.add_argument("--retry-parked", nargs="+", default=[], metavar="TAPE",
+                       help="restore named parked tapes before dispatch (mission --execute only)")
     for option, default, help_text in (
-        ("max-active-tapes", 6, "simultaneous tapes (--jobs is an alias)"),
+        ("max-active-tapes", 4, "unfinished tapes including worker waits (--jobs is an alias)"),
         ("max-ingests", 1, "concurrent ZIP extractions"),
         ("ingest-lookahead", 3, "speculative tapes ahead of denoise"),
         ("min-free-gib", 64, "protected working-drive headroom"),
-        ("disk-operations", 3, "concurrent heavy readers and writers"),
+        ("disk-operations", 3, "concurrent bulk file operations (ingest, archive, finalize, park)"),
         ("transcriptions", 1, "concurrent ASR sessions on the GPU"),
         ("hgx-requests", 2, "concurrent model requests"),
         ("genus-transfers", 2, "concurrent Genus transfers"),
@@ -234,7 +246,14 @@ def launch(args, evidence, job):
         if stage == "ingest" and evidence.info[k]["source"]:
             cmd[2:3] = ["--zip", evidence.info[k]["source_path"]]
     env = dict(os.environ, AIRT_MISSION_STAGE=stage, AIRT_GENUS_TRANSFERS=str(args.genus_transfers),
+               AIRT_RECLAIM_AFTER_FLUTTER="1" if stage == "flutter" else "0",
                PYTHONUTF8="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
+    if stage == "denoise":
+        env.update(AIRT_LOCAL_GRANT=str(log.with_suffix(".local-grant")),
+                   AIRT_LOCAL_LIMIT=str(args.workers))
+    if stage == "denoise" and args.genus_workers:
+        env.update(AIRT_GENUS_GRANT=str(log.with_suffix(".grant")),
+                   AIRT_GENUS_LIMIT=str(genus_limits(args)["denoise"]))
     return Stage(cmd, env, log)
 
 
@@ -406,6 +425,67 @@ class Dispatcher:
         if offline or missing or archive_waits:
             self.probe = pool.submit(connected)
 
+    def rebalance_local(self, active):
+        """Return unused tail slots and let running denoises grow before new admissions."""
+        jobs = [j for j in active if j["stage"] == "denoise"
+                and (j.get("progress") or {}).get("status") == "running"
+                and "local_bound" in j["progress"]]
+        for job in jobs:
+            slots = job["resources"]
+            # This upper bound only falls, even while grants are in transit.
+            slots["local"] = min(slots["local"], job["progress"]["local_bound"])
+        free = self.resources.limits["local"] - sum(j["resources"].get("local", 0) for j in active)
+        for job in jobs:
+            if self.interrupts or free <= 0:
+                break
+            current = job["resources"]["local"]
+            extra = min(free, job["progress"]["local_bound"] - current)
+            if extra <= 0:
+                continue
+            try:
+                put(Path(job["log"]).with_suffix(".local-grant"), local_json(current + extra), replace=True)
+            except OSError:
+                continue
+            job["resources"]["local"] += extra
+            free -= extra
+            self.event(job["tape"], f"Denoise expanded to {current + extra} Proprius workers")
+
+    def rebalance_genus(self, active):
+        """Grow running pools before admitting another tape. Never revoke live work."""
+        jobs = [j for j in active if j["stage"] == "denoise"
+                and (j.get("progress") or {}).get("status") == "running"
+                and "remote_queue" in j["progress"]]
+        for job in jobs:
+            progress = job["progress"]
+            if not progress["remote_queue"]:
+                # The worker's queue only shrinks. No further dispatch is possible.
+                outstanding = list(progress["channel_hosts"].values()).count("Genus")
+                job["resources"]["genus"] = min(outstanding, job["resources"].get("genus", 0))
+        if self.remote_retry or self.interrupts:
+            return
+        free = self.resources.limits["genus"] - sum(j["resources"].get("genus", 0) for j in active)
+        denoise_used = sum(j["resources"].get("genus", 0) for j in active if j["stage"] == "denoise")
+        free = min(free, self.resources.genus_limits["denoise"] - denoise_used)
+        for job in jobs:
+            if free <= 0:
+                break
+            progress = job["progress"]
+            if not progress["remote_queue"]:
+                continue
+            current = job["resources"].get("genus", 0)
+            # Allow for grants still in transit to the stage.
+            demand = progress["remote_queue"] + progress["remote_limit"] - current
+            extra = min(free, demand)
+            if extra <= 0:
+                continue
+            try:
+                put(Path(job["log"]).with_suffix(".grant"), local_json(current + extra), replace=True)
+            except OSError:
+                continue  # Atomic publication failed. Retry on the next heartbeat.
+            job["resources"]["genus"] = current + extra
+            free -= extra
+            self.event(job["tape"], f"Denoise expanded to {current + extra} Genus workers")
+
     def plan(self, now):
         evidence = self.evidence
         disk = storage(evidence.work)
@@ -443,6 +523,10 @@ class Dispatcher:
         if self.remote_retry and now >= self.remote_retry:
             self.remote_retry = 0
             self.event("", "Genus retry window open")
+        if self.args.execute:
+            self.rebalance_local(active)
+            if self.resources.limits["genus"]:
+                self.rebalance_genus(active)
         return self.resources.plan(decisions, active, evidence.info, disk, now,
                                    remote=not self.remote_retry)
 
@@ -468,10 +552,11 @@ class Dispatcher:
         k, stage = job["tape"], job["stage"]
         e = self.evidence
         before = e.info[k]
-        problem = last_error(job, code) if code else None
+        drained = code == DRAINED and self.interrupts and Path(job["log"]).with_suffix(".drain").exists()
+        problem = last_error(job, code) if code and not drained else None
         hold = False
         try:
-            if not code and stage in ("companion", "cross-check"):
+            if not code and not job.get("stopped") and stage in ("companion", "cross-check"):
                 problem = apply_match(e, job)
                 hold = bool(problem)
             if stage != "cross-check" and (stage != "companion" or self.args.select_companion):
@@ -482,11 +567,11 @@ class Dispatcher:
                     raise ValueError("Missing parked inventory")
                 self.holds[k] = after["hold"]
             else:
-                if code and problem.startswith("HOLD "):
+                if problem and code and problem.startswith("HOLD "):
                     hold = True
                 if not problem and after.get("hold"):
                     hold, problem = True, after["hold"]
-                if not problem and stage not in ("companion", "cross-check") and stage not in after["done"]:
+                if not drained and not problem and stage not in ("companion", "cross-check") and stage not in after["done"]:
                     problem = "Stage exited without complete verified receipts"
         except (ValueError, RuntimeError, OSError, KeyError, TypeError) as exc:
             problem = f"Evidence refresh failed: {exc}"
@@ -500,12 +585,18 @@ class Dispatcher:
         if stage == "archive":
             amount = progress.get("written", 0)
             self.performance["archived"] += amount
-        if stage == "finalize":
+        if stage in ("flutter", "finalize"):
             amount = progress.get("reclaimed", 0)
             self.performance["reclaimed"] += amount
         status = "complete"
         deficit = re.search(r"requires (\d+) bytes, available (\d+) bytes", problem or "")
-        if code and deficit and int(deficit[1]) > int(deficit[2]):
+        if job.get("stopped"):
+            status = "interrupted"
+            self.event(k, f"{stage} interrupted by fast stop")
+        elif drained and not problem:
+            status = "interrupted"
+            self.event(k, f"{stage} drained · resume from verified receipts")
+        elif code and deficit and int(deficit[1]) > int(deficit[2]):
             self.shortages[k] = dict(bytes=int(deficit[1]), archive=problem.startswith("HOLD archive "),
                                      reason=f"Waiting for disk space · {problem}")
             self.event(k, self.shortages[k]["reason"])
@@ -523,8 +614,8 @@ class Dispatcher:
             detail = ""
             if stage == "park":
                 detail = f" · {amount / GIB:.2f} GiB on D · {job['reason']}"
-            if stage in ("archive", "finalize"):
-                detail = f" · {amount / GIB:.2f} GiB " + ("reclaimed" if stage == "finalize" else "written and verified")
+            if stage in ("archive", "finalize") or (stage == "flutter" and amount):
+                detail = f" · {amount / GIB:.2f} GiB " + ("written and verified" if stage == "archive" else "reclaimed")
             if stage in ("irig-scan", "timing", "companion", "cross-check"):
                 s = e.states[k]["summary"]
                 detail = " · " + str(s.get("review") or s.get("confidence") or
@@ -613,7 +704,10 @@ class Dispatcher:
                 status = "completed"
         return dict(mission=self.processing.name, started=self.started, updated=now, pid=os.getpid(),
                     state=status, active=active, tapes=records, order=list(e.records), queue=queue,
+                    disk_stages=sorted(BULK_IO),
                     storage=disk, limits=self.resources.limits, used=dict.fromkeys(self.resources.limits, 0) | dict(used),
+                    genus_limits=self.resources.genus_limits,
+                    transfer_queue=genus_jobs.active_transfers(self.processing, queued=True),
                     transfers=transfers, performance=self.performance, events=self.events, history=self.history,
                     warnings=self.warnings | ({"genus": "Genus transport unavailable. Retrying locally"}
                                               if self.remote_retry else {}),
@@ -668,11 +762,20 @@ class Dispatcher:
             if self.interrupts != last_interrupt:
                 last_interrupt = self.interrupts
                 if last_interrupt == 1:
-                    self.event("", "Draining active stages. Press Ctrl+C again to stop worker trees.")
+                    self.event("", "Draining current channels and active non-channel work. Press Ctrl+C again to stop worker trees.")
                 else:
                     self.event("", "Fast stop requested. Recheck receipts on restart.")
-                    for _, process in self.active.values():
-                        process.stop()
+                    for job, process in self.active.values():
+                        if process.poll() is None:
+                            job["stopped"] = True
+                            process.stop()
+            # Notify every pool before a finished stage can trigger a slow evidence refresh.
+            if self.interrupts == 1:
+                for job, process in self.active.values():
+                    try:
+                        process.drain()
+                    except OSError as error:
+                        print(f"Retrying drain request for {job['tape']}: {error}", file=sys.stderr)
             for key, (job, process) in list(self.active.items()):
                 code = process.poll()
                 if code is not None:
@@ -716,6 +819,8 @@ def preview(dispatcher):
     print(f"{len(evidence.info)} known, {sum(i['source'] for i in evidence.info.values())} available ZIPs, "
           f"{sum(i['delivered'] for i in evidence.info.values())} verified archives")
     print("Limits", dispatcher.resources.limits)
+    if dispatcher.resources.limits["genus"]:
+        print("Genus stage limits", dispatcher.resources.genus_limits)
     print("Work GiB", {k: round(v / GIB, 2) for k, v in disk.items() if isinstance(v, int)})
     for k, info in evidence.info.items():
         summary = evidence.states[k]["summary"]
@@ -727,6 +832,31 @@ def preview(dispatcher):
         print(f"{row['priority']} {row['tape']} {row['stage']} {row['state']} {row['reason']}",
               allocation or "")
     print("Proposed first dispatch", ", ".join(f"{r['tape']} {r['stage']}" for r in selected) or "none")
+
+
+def restore_parked(evidence, names, reserve):
+    """Called under the mission lock, before starting any workers."""
+    from flutter_plan_store import planning_lock
+    from tape_parking import STORE, marker, transfer
+
+    pending = []
+    for name in dict.fromkeys(names):
+        if name not in evidence.records:
+            raise ValueError(f"Unknown tape for this mission: {name}")
+        tape = evidence.tapes[name]
+        if not marker(tape).exists():
+            print(f"{name} already outside parking, skipping restore", flush=True)
+            continue
+        if evidence.info[name].get("parking") not in ("parked", "restore"):
+            raise ValueError(f"Check parking record before restoring {name}")
+        pending.append(tape)
+    for tape in pending:
+        jobs = tape.processing / "jobs"
+        print(f"Restoring and verifying {tape.name} from D to F", flush=True)
+        with (planning_lock(jobs / tape.name), planning_lock(jobs / (tape.name + "-census")),
+              planning_lock(tape.processing.parent / "parking-drive")):
+            transfer(tape, evidence.work, STORE, "restore", reserve=reserve)
+        evidence.refresh(tape.name)
 
 
 def run(args):
@@ -747,4 +877,6 @@ def run(args):
     with owner(processing, ()):
         evidence = Evidence(args)
         check_owners(processing, evidence.records)
+        if getattr(args, "retry_parked", None):
+            restore_parked(evidence, args.retry_parked, args.min_free_gib * GIB)
         return Dispatcher(args, evidence, processing).run()

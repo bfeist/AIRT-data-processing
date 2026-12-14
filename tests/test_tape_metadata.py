@@ -106,7 +106,8 @@ def synthetic_map(folder, aligned, seconds=24):
     return plan["map"]["sha256"]
 
 
-def test_dsp_replay_delivery_and_portability(tmp_path, monkeypatch):
+@pytest.mark.parametrize("early_cleanup", [False, True])
+def test_dsp_replay_delivery_and_portability(tmp_path, monkeypatch, early_cleanup):
     tape, inv = pilot(tmp_path)
     work = tmp_path / "work"
     aligned = tape.aligned(inv)
@@ -127,6 +128,42 @@ def test_dsp_replay_delivery_and_portability(tmp_path, monkeypatch):
     np.testing.assert_allclose(
         sf.read(post)[0], sf.read(work / "crosstalk_removed" / prefix / "crosstalk.wav")[0], atol=1e-6
     )
+    if early_cleanup:
+        from pipeline_status import Job
+        from tape_finalize import reclaim_restoration, restoration_journal
+        from processing_files import stage_receipts
+        from mission_evidence import channel_receipts
+
+        with stage_receipts(tape, work, "flutter"):
+            pass
+        job = Job(tape.processing, tape.name, "flutter")
+        den = work / "denoised" / prefix / "CH02.wav"
+        cross = interrupted / "crosstalk.wav"
+        contents = post.read_bytes()
+        post.write_bytes(contents + b"changed")
+        with pytest.raises(ValueError, match="Changed restoration"):
+            reclaim_restoration(tape, work, job)
+        assert den.exists() and cross.exists() and not restoration_journal(tape).exists()
+        post.write_bytes(contents)
+        original_unlink = Path.unlink
+
+        def fail_second(path, *args, **kwargs):
+            if path == cross:
+                raise PermissionError("busy")
+            return original_unlink(path, *args, **kwargs)
+
+        with monkeypatch.context() as patch:
+            patch.setattr(Path, "unlink", fail_second)
+            with pytest.raises(PermissionError):
+                reclaim_restoration(tape, work, job)
+        assert not den.exists() and cross.exists()
+        reclaim_restoration(tape, work, job)
+        assert not cross.exists() and post.exists()
+        sources = {r["archived_wav"]: r for r in rows(tape.path / "originals.tsv")}
+        plan = read(tape.path / "flutter/plan.json")
+        post.unlink()
+        assert not channel_receipts(tape, work, [2], sources, plan)
+        post.write_bytes(contents)
     tape.channel(
         2,
         "transcript",
@@ -264,9 +301,13 @@ def test_dsp_replay_delivery_and_portability(tmp_path, monkeypatch):
     cache = final / prefix / "audition.pkf"
     put(cache, b"keep")
     local = list(work.glob("*/G8_T42/**/*.wav")) + list(final.rglob("*.wav"))
-    assert len(local) == 6
+    assert len(local) == (4 if early_cleanup else 6)
     with monkeypatch.context() as scheduled:
         scheduled.setenv("AIRT_MISSION_STAGE", "archive")
+        # The CLI sets these in its worker process. Restore them after
+        # this in-process invocation so unrelated transfer tests stay local.
+        scheduled.setenv("AIRT_MISSION_JOBS", str(tape.processing / "jobs"))
+        scheduled.setenv("AIRT_MISSION_TAPE", tape.name)
         command("archive")
     assert (tape.processing / "jobs" / tape.name / "cleanup.json").is_file()
     assert all(p.exists() for p in local)

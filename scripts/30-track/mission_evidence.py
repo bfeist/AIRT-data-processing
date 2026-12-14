@@ -15,7 +15,7 @@ import zipfile
 import companions
 import one_tape
 from processing_files import AUDIO
-from tape_finalize import cleanup_files, journal
+from tape_finalize import cleanup_files, journal, restoration_journal, restoration_record
 from tape_parking import marker as parking_marker
 from tape_metadata import Tape, digest, read, rows
 
@@ -44,7 +44,8 @@ def local_catalog(base, number):
     fields = (2, 8, 9, 10, 11, 18, 19, 12, 13, 14, 15)
     return {
         r[1]: dict(Tape=r[1], **{key: r[i] for key, i in zip(CATALOG, fields)})
-        for r in master_catalog.combine(number, items, evidence, old)
+        for r in master_catalog.combine(number, items, evidence, old,
+                                        {s["tape"] for s in rows(folder / "source_inventory.tsv")})
     }
 
 
@@ -170,6 +171,11 @@ def registered(tape, work, inventory, originals):
 def channel_receipts(tape, work, channels, originals, flutter):
     """Adopt only complete generations. Leave partial channels for their stage's own resume."""
     completed = defaultdict(list)
+    marker = restoration_journal(tape)
+    retired = bool(flutter and marker.is_file())
+    if retired and read(marker) != restoration_record(tape, channels):
+        raise ValueError(f"Restoration cleanup belongs to a different edition {marker}")
+    absent = set()
     for ch in channels:
         stem = f"CH{ch:02}"
         folder = tape.path / "channels" / stem
@@ -184,8 +190,11 @@ def channel_receipts(tape, work, channels, originals, flutter):
                 continue
             path = working_receipt(tape, work, generation, f"{stem}/{receipt}.json")
             wav = tape.audio(work, generation) / stem / AUDIO[generation].format(ch=stem)
-            if not (path.is_file() and wav.is_file()):
+            missing = not wav.is_file()
+            if not path.is_file() or missing and not (retired and stage in ("denoise", "crosstalk")):
                 continue
+            if missing:
+                absent.add(stage)
             selected, saved = read(portable), read(path)
             if (selected["status"] != "complete" or saved["status"] != "complete"
                     or selected.get("tape", tape.name) != tape.name or selected.get("channel", ch) != ch):
@@ -195,7 +204,7 @@ def channel_receipts(tape, work, channels, originals, flutter):
             sample = audio["deflutter"] if stage == "flutter" else audio
             other = saved["audio"]["deflutter"] if stage == "flutter" else saved["audio"]
             frames = sample.get("frames", selected.get("frames"))
-            if (not sample[key] or sample[key] != other[key] or wav.stat().st_size < 4 * frames
+            if (not sample[key] or sample[key] != other[key] or (not missing and wav.stat().st_size < 4 * frames)
                     or (stage == "denoise" and
                         (selected["cleanup_version"] != "v2" or selected["source"]["channel"] != ch
                          or selected["original_sha256"] != originals[selected["source"]["path"]]["sha256"]))
@@ -224,6 +233,10 @@ def channel_receipts(tape, work, channels, originals, flutter):
                         or not state["chunks"] or state["chunks"] != state["aligned_chunks"]):
                     raise ValueError(f"Changed or incomplete transcript for {stem}")
                 completed["transcribe"].append(ch)
+    # An incomplete 05b needs actual inputs again, including every 03 donor.
+    if completed.get("flutter") != channels or completed.get("crosstalk") != channels:
+        for stage in absent:
+            completed.pop(stage, None)
     return dict(completed)
 
 

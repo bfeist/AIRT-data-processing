@@ -33,6 +33,25 @@ def offer(tape, stage, priority=4, **extra):
     return dict(tape=tape, stage=stage, state="ready", priority=priority, reason="Eligible", **extra)
 
 
+def test_denoise_tail_releases_local_slots_and_next_pool_can_grow(tmp_path):
+    dispatcher = q.Dispatcher(options(workers=10, genus_workers=16), None, tmp_path)
+    tail = offer("a", "denoise", resources=Counter(local=10, genus=6),
+                 progress=dict(status="running", local_bound=3))
+    dispatcher.rebalance_local([tail])
+    starts, _, _ = dispatcher.resources.plan([offer("b", "denoise")], [tail],
+                                              {"a": info(), "b": info()}, disk(), 1)
+    assert tail["resources"] == Counter(local=3, genus=6)
+    assert starts[0]["resources"] == Counter(local=7)
+    other = starts[0]
+    other.update(log=str(tmp_path / "b.log"), progress=dict(status="running", local_bound=20))
+    tail["progress"]["local_bound"] = 0
+    for _ in range(2):
+        dispatcher.rebalance_local([tail, other])
+        assert q.read(tmp_path / "b.local-grant") == 10
+        assert tail["resources"] == Counter(genus=6)
+        assert other["resources"] == Counter(local=10)
+
+
 def info(started=True):
     return dict(done=["ingest"] if started else [], size=10 * GIB, source=True,
                 started=started, delivered=False, disk={}, channels=list(range(2, 31)))
@@ -40,6 +59,52 @@ def info(started=True):
 
 def disk(free=1500):
     return SimpleNamespace(free=free * GIB, total=2000 * GIB)
+
+
+def test_disk_slots_queue_then_release():
+    planner = Allocator(options(disk_operations=1))
+    records = {"a": info(), "b": info()}
+    jobs = [offer("a", "archive"), offer("b", "park")]
+    active, queue, _ = planner.plan(jobs, [], records, disk(), 0)
+    assert len(active) == 1
+    assert queue[1]["reason"] == "Queued for disk I/O (1/1 slots busy) · Eligible"
+    assert planner.plan(jobs[1:], active, records, disk(), 1)[0] == []
+    assert planner.plan(jobs[1:], [], records, disk(), 2)[0][0]["stage"] == "park"
+
+
+def test_compute_and_parking_can_overlap_with_one_disk_slot():
+    planner = Allocator(options(workers=10, genus_workers=6, disk_operations=1))
+    records = {k: info() for k in "abcd"}
+    jobs = [offer("a", "genus-census"), offer("a", "denoise"), offer("b", "denoise"),
+            offer("c", "park"), offer("d", "genus-census"), offer("d", "denoise")]
+    starts, _, _ = planner.plan(jobs, [], records, disk(), 0)
+    assert [(j["tape"], j["stage"]) for j in starts] == [
+        ("a", "genus-census"), ("a", "denoise"), ("c", "park")]
+    assert starts[0]["resources"]["genus"] == 2
+    assert starts[1]["resources"] == Counter(local=10, genus=4)
+    assert [j["stage"] for j in starts if j["resources"]["disk"]] == ["park"]
+    used = sum((j["resources"] for j in starts), Counter())
+    assert used == Counter(local=10, genus=6, disk=1, parking=1)
+
+
+@pytest.mark.parametrize("stage, local", [("transcribe", 0), ("timing", 1), ("mapping", 2)])
+def test_lead_tape_releases_spare_workers(stage, local):
+    planner = Allocator(options(workers=10, genus_workers=6))
+    records = {k: info() for k in "abcd"}
+    jobs = [offer(k, "denoise") for k in records]
+    starts, _, _ = planner.plan(jobs, [], records, disk(), 0)
+    assert [j["tape"] for j in starts] == ["a"]
+    assert starts[0]["resources"] == Counter(local=10, genus=6)
+    # The waiting tapes age to discovery priority during the long denoise.
+    jobs[0] = offer("a", "crosstalk")
+    starts, _, _ = planner.plan(jobs, [], records, disk(), 12000)
+    assert [j["tape"] for j in starts] == ["a"]
+    assert starts[0]["resources"] == Counter(local=10, genus=6)
+    jobs[0] = offer("a", stage)
+    starts, _, _ = planner.plan(jobs, [], records, disk(), 15000)
+    assert [j["tape"] for j in starts] == ["a", "b"]
+    assert starts[0]["resources"]["local"] == local
+    assert starts[1]["resources"] == Counter(local=10 - local, genus=6)
 
 
 def test_simulation():
@@ -82,9 +147,10 @@ def test_simulation():
         else:
             assert not any(paths.values())
     assert timeline[0][2]["genus"] == timeline[0][2]["local"] == 6
-    assert timeline[0][1][:2] == [("A7_T1", "denoise"), ("A7_T2", "denoise")]
+    assert timeline[0][1] == [("A7_T1", "denoise"), ("A7_T3", "transcribe")]
     assert ("A7_T5", "transcribe") in next(row for t, row, _ in timeline if t == 2)
-    assert ("A7_T2", "crosstalk") in next(row for t, row, _ in timeline if t == 3)
+    assert next(row for t, row, _ in timeline if t == 8) == [("A7_T1", "crosstalk")]
+    assert ("A7_T2", "denoise") in next(row for t, row, _ in timeline if t == 13)
 
 
 def test_same_tape_budget_reallocation_and_recovery():
@@ -101,11 +167,72 @@ def test_same_tape_budget_reallocation_and_recovery():
     assert starts[0]["resources"]["genus"] == 6
 
 
+@pytest.mark.parametrize("stage", ["align", "irig-scan", "genus-census"])
+def test_survey_fits_with_only_scratch_available(stage):
+    planner = Allocator(options())
+    records = {"a": info(), "b": info()}
+    # 64 GiB floor + 80 GiB for audio + 17 GiB for survey scratch.
+    jobs = [offer("a", stage), offer("b", "denoise")]
+    starts, _, stats = planner.plan(jobs, [], records, disk(161), 0)
+    assert len(starts) == 2
+    assert stats["reservations"] == {"a": 17 * GIB, "b": 80 * GIB}
+    assert stats["uncommitted"] == 0
+    starts, waits, _ = planner.plan(jobs, [], records, disk(160), 1)
+    assert [j["tape"] for j in starts] == ["b"]
+    assert "disk space" in waits[0]["reason"]
+
+
+def test_running_census_cannot_admit_audio_on_scratch_alone():
+    planner = Allocator(options())
+    records = {"a": info()}
+    active, _, _ = planner.plan([offer("a", "genus-census")], [], records, disk(90), 0)
+    jobs = [offer("a", "denoise")]
+    starts, waits, stats = planner.plan(jobs, active, records, disk(90), 1)
+    assert not starts and "disk space" in waits[0]["reason"]
+    assert stats["reserved"] == 17 * GIB
+    starts, _, stats = planner.plan(jobs, active, records, disk(144), 2)
+    assert len(starts) == 1
+    assert stats["reserved"] == remaining(records["a"])
+
+
+def test_restart_reserves_four_tapes_even_when_workers_are_busy():
+    scheduler = Allocator(options(workers=1))
+    records = {k: info() for k in "abcde"}
+    records["new"] = info(False)
+    fresh = offer("new", "ingest", 2)
+    jobs = [fresh, *(offer(k, "denoise") for k in "abcde")]
+    starts, queue, storage = scheduler.plan(jobs, [], records, disk(), 0)
+    assert [j["tape"] for j in starts] == ["a"]
+    assert set(storage["reservations"]) == set("abcd")
+    assert {j["tape"] for j in queue if "active tape limit 4" in j["reason"]} == {"e", "new"}
+    # A stage change and an aged backlog must not rotate in another tape.
+    records["a"]["done"].append("denoise")
+    jobs[1] = offer("a", "transcribe")
+    starts, _, _ = scheduler.plan(jobs, [], records, disk(), 14400)
+    assert {j["tape"] for j in starts} == {"a", "b"}
+    assert scheduler.window == set("abcd")
+    # Completion admits the remaining partial tape before even a promoted ZIP.
+    scheduler.plan([fresh, *jobs[2:]], [], records, disk(), 14401)
+    assert scheduler.window == set("bcde")
+    starts, _, _ = scheduler.plan([fresh, *jobs[3:]], [], records, disk(), 14402)
+    assert [j["tape"] for j in starts] == ["c", "new"]
+
+
+@pytest.mark.parametrize("state", ["held", "failed", "waiting"])
+def test_blocked_tape_releases_slot_for_discovery(state):
+    scheduler = Allocator(options(max_active_tapes=1))
+    records = {"a": info(), "b": info(False)}
+    jobs = [offer("b", "ingest", 2), offer("a", "align")]
+    assert scheduler.plan(jobs, [], records, disk(), 0)[0][0]["tape"] == "a"
+    jobs[1]["state"] = state
+    assert scheduler.plan(jobs, [], records, disk(), 1)[0][0]["tape"] == "b"
+
+
 def test_ingest_pressure_lookahead_and_recovery():
     records = {"a": info(), "b": info(False), "c": info(False)}
     scheduler = Allocator(options(max_ingests=2, ingest_lookahead=2))
     jobs = [offer("b", "ingest", 5), offer("a", "irig-scan"), offer("c", "ingest", 5)]
-    starts, waits, stats = scheduler.plan(jobs, [], records, disk(250), 0)
+    starts, waits, stats = scheduler.plan(jobs, [], records, disk(220), 0)
     assert [j["tape"] for j in starts] == ["a"]
     assert stats["reserved"] == remaining(records["a"])
     assert "disk space" in waits[1]["reason"]
@@ -114,7 +241,7 @@ def test_ingest_pressure_lookahead_and_recovery():
     assert "lookahead" in waits[-1]["reason"]
     # Discovery bypasses speculative lookahead, never the actual space budget.
     jobs[2]["priority"] = 2
-    assert scheduler.plan(jobs, starts, records, disk(), 3)[0][0]["tape"] == "c"
+    assert [j["tape"] for j in scheduler.plan(jobs, starts, records, disk(), 3)[0]] == ["a", "c"]
     records["a"]["delivered"] = True
     assert scheduler.plan([offer("a", "finalize")], [], records, disk(2), 4)[0]
 
@@ -218,6 +345,8 @@ mark("done")
 def test_real_process_overlap_failure_isolation_and_event_recovery(tmp_path, worker):
     evidence = FixtureMission(tmp_path, {"A7_T1": ["denoise"], "A7_T2": ["denoise", "crosstalk"],
                                          "A7_T3": ["align"]})
+    # Only two channels remain on the first tape, leaving capacity for T2.
+    evidence.info["A7_T1"]["channel_done"] = {"denoise": list(range(2, 29))}
     scheduler = q.Dispatcher(options(), evidence, tmp_path / "processing")
     with pytest.raises(ValueError, match="isolated fixture failure"):
         scheduler.run()
@@ -250,6 +379,66 @@ def test_drain_then_restart_with_new_limits(tmp_path, worker, monkeypatch):
     assert [r["resources"]["local"] for r in frame["history"]] == [6, 2]
 
 
+def test_drain_stops_serial_worker_between_channels(tmp_path, worker, monkeypatch):
+    evidence = FixtureMission(tmp_path, {"A7_T2": ["denoise"]})
+    scheduler = q.Dispatcher(options(), evidence, tmp_path / "processing")
+    script = tmp_path / "stage.py"
+    script.write_text("""
+import sys, time
+from pathlib import Path
+import one_tape
+from mission_process import DRAINED, Drained, draining
+root = Path(__file__).parent
+def process(row):
+    (root / 'started').touch()
+    for _ in range(200):
+        if draining():
+            break
+        time.sleep(.05)
+    (root / str(row['channel'])).touch()
+try:
+    one_tape.channels(process, (), [dict(channel=i) for i in range(3)], None, 1)
+except Drained:
+    sys.exit(DRAINED)
+""", newline="\n")
+
+    def drain(*args):
+        child = worker(*args)
+        for _ in range(200):
+            if (tmp_path / "started").exists() or child.poll() is not None:
+                break
+            time.sleep(.05)
+        scheduler.interrupt()
+        return child
+
+    monkeypatch.setattr(q, "launch", drain)
+    with pytest.raises(SystemExit, match="130"):
+        scheduler.run()
+    frame = q.read(scheduler.path)
+    assert frame["history"][-1]["status"] == "interrupted"
+    assert not scheduler.failures and not scheduler.holds
+    assert (tmp_path / "0").exists() and not (tmp_path / "1").exists()
+    assert evidence.paths["A7_T2"] == ["denoise"]
+
+
+def test_fast_stop_records_interruption_without_failure(tmp_path, worker, monkeypatch):
+    evidence = FixtureMission(tmp_path, {"A7_T1": ["denoise"]})
+    scheduler = q.Dispatcher(options(), evidence, tmp_path / "processing")
+
+    def stop(*args):
+        child = worker(*args)
+        scheduler.interrupt()
+        scheduler.interrupt()
+        return child
+
+    monkeypatch.setattr(q, "launch", stop)
+    with pytest.raises(SystemExit, match="130"):
+        scheduler.run()
+    assert q.read(scheduler.path)["history"][-1]["status"] == "interrupted"
+    assert not scheduler.failures and not scheduler.holds
+    assert evidence.paths["A7_T1"] == ["denoise"]
+
+
 def test_fast_stop_terminates_stage(tmp_path, worker):
     child = worker(None, None, dict(tape="A7_T1", stage="denoise", log=tmp_path / "run.log"))
     child.stop()
@@ -273,7 +462,7 @@ def test_readonly_mission_and_historical_protection(tmp_path, monkeypatch, capsy
 
 
 def test_subprocess_budget_arguments_and_local_delivery():
-    jobs = [offer("a", "denoise"), offer("a", "genus-census"), offer("b", "mapping")]
+    jobs = [offer("b", "mapping"), offer("a", "denoise"), offer("a", "genus-census")]
     args = options(hgx_requests=1)
     jobs, _, _ = Allocator(args).plan(jobs, [], {"a": info(), "b": info()}, disk(), 0)
     local = remote = 0
@@ -290,7 +479,7 @@ def test_subprocess_budget_arguments_and_local_delivery():
             else:
                 remote += int(cmd[cmd.index("--genus-workers") + 1])
     assert local == remote == 6
-    assert "--local-only" in q.command(args, dict(jobs[0], stage="deliver"))
+    assert "--local-only" in q.command(args, dict(jobs[1], stage="deliver"))
 
 
 def test_storage_only_wait_has_terminal_diagnostic(tmp_path, monkeypatch):
@@ -362,3 +551,79 @@ p.wait()
             break
         time.sleep(.05)
     assert not pid_alive(child)
+
+
+def test_genus_survey_handoff_and_tail_release(tmp_path):
+    scheduler = q.Dispatcher(options(), None, tmp_path)
+
+    def render(name, initial, waiting):
+        return offer(name, "denoise", log=str(tmp_path / f"{name}.log"),
+                     resources=Counter(local=1, genus=initial),
+                     progress=dict(status="running", remote_limit=initial,
+                                   remote_queue=waiting, channel_hosts={}))
+
+    a, b = render("a", 2, 2), render("b", 0, 10)
+    survey = offer("c", "genus-census", resources=Counter(genus=4))
+    scheduler.rebalance_genus([a, b, survey])
+    assert not list(tmp_path.glob("*.grant"))
+    scheduler.remote_retry = 1
+    scheduler.rebalance_genus([a, b])
+    assert not list(tmp_path.glob("*.grant"))
+    scheduler.remote_retry = 0
+    for _ in range(2):  # two heartbeats before the child reads its grant
+        scheduler.rebalance_genus([a, b])
+        assert [q.read(tmp_path / f"{k}.grant") for k in "ab"] == [4, 2]
+    a["progress"].update(remote_limit=4, remote_queue=0, channel_hosts={"CH03": "Genus"})
+    scheduler.rebalance_genus([a, b])
+    assert a["resources"]["genus"] == 1
+    assert q.read(tmp_path / "b.grant") == 5
+    scheduler.interrupts = 1
+    a["progress"]["channel_hosts"].clear()
+    scheduler.rebalance_genus([a, b])
+    assert q.read(tmp_path / "b.grant") == 5
+
+
+@pytest.mark.parametrize("stage, cap", [("denoise", 6), ("crosstalk", 6), ("genus-census", 8),
+                                        ("flutter", 10), ("retime", 12), ("deliver", 12),
+                                        ("irig-scan", 16)])
+def test_genus_stage_limits(stage, cap):
+    planner = Allocator(options(workers=2, genus_workers=16))
+    records = {"a": info(), "b": info()}
+    starts, _, _ = planner.plan([offer("a", stage)], [], records, disk(), 0)
+    assert starts[0]["resources"]["genus"] == cap
+    assert planner.genus_limits[stage] == cap
+    if stage == "genus-census":
+        later, queue, _ = planner.plan([offer("b", stage)], starts, records, disk(), 1)
+        assert not later and "census limit" in queue[0]["reason"]
+
+
+def test_mixed_genus_budget_and_dynamic_cap(tmp_path):
+    args = options(workers=10, genus_workers=12)
+    scheduler = q.Dispatcher(args, None, tmp_path)
+    records = {"a": info(), "b": info()}
+    jobs = [offer("a", "genus-census"), offer("a", "denoise")]
+    starts, _, _ = scheduler.resources.plan(jobs, [], records, disk(), 0)
+    assert [j["resources"]["genus"] for j in starts] == [6, 6]
+    render = starts[1]
+    render.update(log=str(tmp_path / "render.log"),
+                  progress=dict(status="running", remote_limit=6, remote_queue=12))
+    scheduler.rebalance_genus([render])
+    assert not (tmp_path / "render.grant").exists()
+    render["resources"]["genus"] = render["progress"]["remote_limit"] = 2
+    scheduler.rebalance_genus([render])
+    assert q.read(tmp_path / "render.grant") == 6
+
+
+def test_genus_limit_override_across_tapes():
+    parser = argparse.ArgumentParser()
+    q.add_options(parser)
+    args = parser.parse_args(["--genus-stage-limit", "denoise=10", "--genus-stage-limit", "deliver=16"])
+    args.workers, args.genus_workers = 2, 12
+    planner = Allocator(args)
+    assert planner.genus_limits["deliver"] == 12
+    active = [offer("a", "denoise", resources=Counter(local=1, genus=4))]
+    starts, _, _ = planner.plan([offer("b", "denoise")], active, {"a": info(), "b": info()}, disk(), 0)
+    assert starts[0]["resources"]["genus"] == 6
+    for invalid in ("denoise=17", "denoise=0", "typo=6"):
+        with pytest.raises(SystemExit):
+            parser.parse_args(["--genus-stage-limit", invalid])

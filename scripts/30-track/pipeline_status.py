@@ -8,6 +8,7 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
+from mission_process import Drained, draining
 from tape_metadata import put
 
 
@@ -47,16 +48,20 @@ class Job:
         self.publish(baseline=reused, done=counts["complete"], total=sum(counts.values()), unit="blocks",
                      hosts=record["hosts"], detail=f"{len(record['failures'])} failures")
 
-    def track(self, items, label):
+    def track(self, items, label, *, denoise=False, baseline=0):
         items = list(items)
         completed = []
         for i, item in enumerate(items):
+            if draining():
+                self.publish(done=i, completed_channels=completed)
+                raise Drained()
             channel = label(item)
             self.publish(done=i, total=len(items), detail=channel, channel_hosts={channel: self.host},
+                         assigned={channel: item["frames"]} if denoise else {}, baseline=baseline,
                          completed_channels=list(completed))
             yield item
             completed.append(channel)
-        self.publish(done=len(items), total=len(items), detail="verifying", channel_hosts={},
+        self.publish(done=len(items), total=len(items), detail="verifying", channel_hosts={}, assigned={},
                      completed_channels=completed)
 
     @contextmanager
@@ -72,6 +77,9 @@ class Job:
         thread.start()
         try:
             yield
+        except Drained:
+            self.publish(status="interrupted", detail="Drained", channel_hosts={}, hosts={}, assigned={})
+            raise
         except BaseException as error:
             self.publish(status="held", detail=str(error) or type(error).__name__, channel_hosts={}, hosts={})
             raise

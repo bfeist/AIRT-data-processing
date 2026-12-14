@@ -33,6 +33,25 @@ def test_roundtrip(sample):
     assert not p.marker(tape).exists() and not (store / tape.name).exists()
 
 
+def test_retry_named_parked(sample, monkeypatch):
+    from types import SimpleNamespace
+    import mission_queue
+
+    tape, work, store, original, restored = sample
+    monkeypatch.setattr(p, "STORE", store)
+    p.transfer(tape, work, store, "park", "denoise", reserve=0)
+    seen = []
+    evidence = SimpleNamespace(records={tape.name: {}}, tapes={tape.name: tape}, work=work,
+                               info={tape.name: {"parking": "parked"}}, refresh=seen.append)
+    with pytest.raises(ValueError, match="Unknown tape"):
+        mission_queue.restore_parked(evidence, [tape.name, "A8_T100"], 0)
+    assert p.marker(tape).exists()
+    mission_queue.restore_parked(evidence, [tape.name, tape.name], 0)
+    mission_queue.restore_parked(evidence, [tape.name], 0)
+    assert seen == [tape.name]
+    assert original.read_bytes() == b"original" and restored.read_bytes() == b"restored"
+
+
 def test_corrupt_copy_and_resume(sample, monkeypatch):
     tape, work, store, original, restored = sample
     with monkeypatch.context() as patch:

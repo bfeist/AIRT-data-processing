@@ -17,10 +17,51 @@ from contextlib import ExitStack, contextmanager, redirect_stdout
 ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = ROOT / "research/benchmarks/denoise_fused_20261114"
 slots = 0
+compute_permits = None
+
+
+class TransferStream:
+    """Count tar bytes without changing buffering or the underlying SSH stream."""
+
+    def __init__(self, stream, path, record):
+        self.stream = stream
+        self.path = path
+        self.record = record
+        self.last = time.monotonic()
+        self.size = 0
+
+    def count(self, size):
+        self.size += size
+        now = time.monotonic()
+        if now - self.last >= 1:
+            self.last = now
+            transfer_status(self.path, dict(self.record, bytes=self.size))
+
+    def write(self, data):
+        size = self.stream.write(data)
+        self.count(size)
+        return size
+
+    def read(self, size):
+        data = self.stream.read(size)
+        self.count(len(data))
+        return data
+
+
+def transfer_status(path, record=None):
+    from tape_metadata import put, encoded
+
+    try:
+        if record is None:
+            path.unlink(missing_ok=True)
+        else:
+            put(path, encoded(record), replace=True)
+    except OSError:
+        pass
 
 
 @contextmanager
-def transfer_slot(direction, name):
+def transfer_slot(direction, name, stream=None):
     """Lease a wire slot across stage subprocesses, not during remote compute.
 
     OS locks survive telemetry failure and are released on process death. The
@@ -28,15 +69,18 @@ def transfer_slot(direction, name):
     """
     root = os.environ.get("AIRT_MISSION_JOBS")
     if not root:
-        yield
+        yield stream
         return
     from flutter_plan_store import planning_lock
-    from tape_metadata import put, encoded
 
     limit = int(os.environ.get("AIRT_GENUS_TRANSFERS", 2))
     if limit < 1:
         raise ValueError("Need a positive Genus transfer limit")
+    waiting = Path(root) / "transfers/queue" / f"{os.getpid()}-{threading.get_ident()}.json"
+    record = dict(tape=os.environ["AIRT_MISSION_TAPE"], stage=os.environ["AIRT_MISSION_STAGE"],
+                  direction=direction, file=Path(name).name, since=time.time(), pid=os.getpid())
     with ExitStack() as stack:
+        queued = False
         while True:
             for index in range(limit):
                 path = Path(root) / "transfers" / f"{index}.json"
@@ -48,30 +92,29 @@ def transfer_slot(direction, name):
                 else:
                     break
             else:
+                if not queued:
+                    transfer_status(waiting, record)
+                    stack.callback(transfer_status, waiting)
+                    queued = True
                 time.sleep(0.2)
                 continue
             break
-        record = dict(tape=os.environ["AIRT_MISSION_TAPE"], stage=os.environ["AIRT_MISSION_STAGE"],
-                      direction=direction, file=Path(name).name, since=time.time(), pid=os.getpid())
-        try:
-            put(path, encoded(record), replace=True)
-        except OSError:
-            pass
-        try:
-            yield
-        finally:
-            try:
-                path.unlink(missing_ok=True)
-            except OSError:
-                pass
+        if queued:
+            transfer_status(waiting)
+        now = time.time()
+        record.update(wait_seconds=now - record["since"], since=now, bytes=0)
+        transfer_status(path, record)
+        stack.callback(transfer_status, path)
+        yield TransferStream(stream, path, record) if stream is not None else None
 
 
-def active_transfers(processing):
+def active_transfers(processing, *, queued=False):
     from mission_store import pid_alive
     from tape_metadata import read
 
     active = []
-    for path in (Path(processing) / "jobs/transfers").glob("*.json"):
+    folder = Path(processing) / "jobs/transfers"
+    for path in (folder / "queue" if queued else folder).glob("*.json"):
         try:
             record = read(path)
             if pid_alive(record["pid"]):
@@ -103,7 +146,7 @@ def renew(stream):
         sender.join(timeout=1)
 
 
-def supervised(command):
+def supervised(command, *, gated=False):
     """Use SSH stdin as a lifetime lease on the remote process group.
 
     SSH sessions without a PTY can leave Python grandchildren running after
@@ -117,6 +160,16 @@ def disconnect(*args):
     raise SystemExit('Genus coordinator disconnected')
 signal.signal(signal.SIGHUP, disconnect)
 signal.signal(signal.SIGTERM, disconnect)
+if sys.argv[2:] == ['prefetch']:
+    # Stay under the heartbeat lease while waiting for a compute permit.
+    while True:
+        if not select.select([0], [], [], 120)[0]:
+            disconnect()
+        data = os.read(0, 65536)
+        if not data:
+            disconnect()
+        if b'!' in data:
+            break
 p = subprocess.Popen(sys.argv[1], shell=True, stdin=subprocess.DEVNULL, start_new_session=True)
 try:
     last = time.monotonic()
@@ -133,7 +186,7 @@ finally:
         p.wait()
 sys.exit(p.returncode)
 """
-    return shlex.join(["python3", "-c", watcher, command])
+    return shlex.join(["python3", "-c", watcher, command] + (["prefetch"] if gated else []))
 
 
 def distribute(items, workers, submit, *, processes=False, status=None):
@@ -146,6 +199,8 @@ def distribute(items, workers, submit, *, processes=False, status=None):
     )
     from collections import deque
 
+    from mission_process import Drained, draining
+
     queue = deque(items)
     pending = {}
     with ExitStack() as stack:
@@ -155,6 +210,8 @@ def distribute(items, workers, submit, *, processes=False, status=None):
             executor = ProcessPoolExecutor if processes else ThreadPoolExecutor
             pool = stack.enter_context(executor(max_workers=limit))
             for _ in range(min(limit, len(queue))):
+                if draining():
+                    break
                 item = queue.pop() if remote else queue.popleft()
                 pending[submit(pool, item, remote)] = (pool, item, remote)
         completed = []
@@ -170,13 +227,15 @@ def distribute(items, workers, submit, *, processes=False, status=None):
             for task in wait(pending, return_when=FIRST_COMPLETED)[0]:
                 pool, item, remote = pending.pop(task)
                 result = task.result()
-                if queue:
+                if queue and not draining():
                     next_item = queue.pop() if remote else queue.popleft()
                     pending[submit(pool, next_item, remote)] = (pool, next_item, remote)
                 if status:
                     completed.append(f"CH{item['channel']:02}")
                     report()
                 yield item, result, sum(r for _, _, r in pending.values()), len(pending)
+        if queue:
+            raise Drained()
 
 
 def irig_probe(parent, row):
@@ -256,6 +315,17 @@ def run(parent, task, inputs, **args):
         raise ValueError(f"Incomplete Genus {task} transfer") from exc
 
 
+def start_prefetched(stack, stream):
+    """Only release an uploaded channel to Genus while still admitting work."""
+    from mission_process import check_drain
+
+    check_drain()
+    stack.enter_context(compute_permits)
+    check_drain()
+    stream.write(b"!")
+    stream.flush()
+
+
 @contextmanager
 def transfer(parent, task, inputs, **args):
     from flutter_detection import GENUS
@@ -274,6 +344,7 @@ def transfer(parent, task, inputs, **args):
             "scripts/30-track/genus_jobs.py",
         ]
     )
+    gated = task == "denoise" and compute_permits is not None
     script = (
         """set -eu
 umask 077
@@ -286,7 +357,7 @@ cd "$d"
 tar -B -b 20 -xf -
 export AIRT_PORTABLE_TAPE=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
 """
-        + supervised(cmd)
+        + supervised(cmd, gated=gated)
     )
     files = {
         name: dict(sha=sha(path), mtime=path.stat().st_mtime_ns)
@@ -326,8 +397,8 @@ export AIRT_PORTABLE_TAPE=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THR
             command, stdin=subprocess.PIPE, stdout=subprocess.PIPE
         ) as proc, ExitStack() as lease:
             with (
-                transfer_slot("upload", next(iter(inputs.values()))),
-                tarfile.open(fileobj=proc.stdin, mode="w|", bufsize=1 << 20) as upload,
+                transfer_slot("upload", next(iter(inputs.values())), proc.stdin) as wire,
+                tarfile.open(fileobj=wire, mode="w|", bufsize=1 << 20) as upload,
             ):
                 for path in code:
                     upload.add(path, path.relative_to(ROOT).as_posix())
@@ -337,11 +408,14 @@ export AIRT_PORTABLE_TAPE=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THR
             proc.stdin.flush()
             lease.enter_context(renew(proc.stdin))
             # Wait for the first result bytes without tying up a transfer slot.
-            if not proc.stdout.peek(1):
-                raise RuntimeError(f"Genus {task} returned no output")
+            with ExitStack() as compute:
+                if gated:
+                    start_prefetched(compute, proc.stdin)
+                if not proc.stdout.peek(1):
+                    raise RuntimeError(f"Genus {task} returned no output")
             with (
-                transfer_slot("download", next(iter(inputs.values()))),
-                tarfile.open(fileobj=proc.stdout, mode="r|", bufsize=1 << 20) as download,
+                transfer_slot("download", next(iter(inputs.values())), proc.stdout) as wire,
+                tarfile.open(fileobj=wire, mode="r|", bufsize=1 << 20) as download,
             ):
                 for member in download:
                     if (

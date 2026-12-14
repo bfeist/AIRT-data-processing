@@ -7,6 +7,23 @@ import subprocess
 import sys
 
 
+DRAINED = 75
+
+
+class Drained(Exception):
+    """The stage left unassigned work for a later mission run."""
+
+
+def draining():
+    path = os.environ.get("AIRT_STAGE_DRAIN")
+    return bool(path and Path(path).exists())
+
+
+def check_drain():
+    if draining():
+        raise Drained()
+
+
 class WindowsJob:
     """Use a non-inheritable kill-on-close Job so a crashed owner leaves no pool."""
 
@@ -55,12 +72,15 @@ class Stage:
     def __init__(self, command, env, log):
         self.job = WindowsJob() if os.name == "nt" else None
         self.process = None
+        self.marker = log.with_suffix(".drain").resolve()
+        self.drain_sent = False
         try:
             log.parent.mkdir(parents=True, exist_ok=True)
             with log.open("xb") as stream:
                 self.process = subprocess.Popen(
                     [sys.executable, "-u", str(Path(__file__).resolve()), *command],
-                    env=env, stdout=stream, stderr=subprocess.STDOUT, stdin=subprocess.PIPE,
+                    env=dict(env, AIRT_STAGE_DRAIN=str(self.marker)),
+                    stdout=stream, stderr=subprocess.STDOUT, stdin=subprocess.PIPE,
                     creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if self.job else 0,
                     start_new_session=not self.job,
                 )
@@ -76,6 +96,11 @@ class Stage:
             if self.job:
                 self.job.close()
             raise
+
+    def drain(self):
+        if not self.drain_sent:
+            self.marker.touch()
+            self.drain_sent = True
 
     def poll(self):
         code = self.process.poll()

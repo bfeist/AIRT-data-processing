@@ -6,11 +6,87 @@ import re
 
 import mission_catalog
 from processing_files import AUDIO, remove_empty, stage_receipts
-from tape_metadata import Tape, archive, digest, put, read, rows
+from tape_metadata import Tape, archive, digest, encoded, put, read, rows
 
 
 def journal(tape):
     return tape.processing / "jobs" / tape.name / "cleanup.json"
+
+
+def restoration_journal(tape):
+    return journal(tape).with_name("restoration-cleanup.json")
+
+
+def restoration_record(tape, channels):
+    return dict(tape=tape.name, plan=digest(tape.path / "flutter/plan.json"),
+                channels={f"CH{ch:02}": {
+                    name: digest(tape.path / f"channels/CH{ch:02}/{name}.json")
+                    for name in ("denoised", "crosstalk", "flutter")
+                } for ch in sorted(channels)})
+
+
+def reclaim_restoration(tape, work, status):
+    """Run under the tape lock after 05b has returned its sidecars."""
+    from mission_evidence import channel_receipts
+
+    status.stage("05b verify restoration")
+    plan = read(tape.path / "flutter/plan.json")
+    inventory = plan["inventory"]["channels"]
+    channels = [row["channel"] for row in inventory]
+    originals = {r["archived_wav"]: r for r in rows(tape.path / "originals.tsv")}
+    if (not channels or len(set(channels)) != len(channels) or len(channels) != len(originals)
+            or any(type(ch) is not int or not 1 <= ch <= 30 for ch in channels)
+            or {r["path"] for r in inventory} != originals.keys()
+            or plan["inventory"]["tape"] != tape.name or plan["cleanup_version"] != "v2"
+            or not all(plan[k] for k in ("qualified", "complete", "tape_level", "full_tape"))
+            or plan["map"]["file"] != "tape_map.npy"
+            or digest(tape.path / "flutter/tape_map.npy") != plan["map"]["sha256"]):
+        raise ValueError("Incomplete restoration inventory or shared map")
+    proof = restoration_record(tape, channels)
+    done = channel_receipts(tape, work, channels, originals, plan)
+    if any(done.get(stage) != channels for stage in ("denoise", "crosstalk", "flutter")):
+        raise ValueError("Incomplete restoration receipts")
+    checked = {}
+    remove = []
+    for index, row in enumerate(inventory):
+        ch = row["channel"]
+        stem = f"CH{ch:02}"
+        status.progress(index, len(channels), stem, unit="channels")
+        folder = tape.path / "channels" / stem
+        den = read(folder / "denoised.json")
+        cross = read(folder / "crosstalk.json")
+        render = read(folder / "flutter.json")
+        name = row["path"]
+        if (Path(name).name != name or den["source"]["path"] != name
+                or cross["sources"][str(ch)]["audio_sha256"] != den["audio"]["sha256"]
+                or render["source_audio_sha256"] != cross["audio"]["sha256"]):
+            raise ValueError(f"Different restoration inputs for {stem}")
+        files = [(tape.audio(work, "orig_concatenated") / name, originals[name]["sha256"])]
+        for generation, audio in (("defluttered_shared", render["audio"]["deflutter"]),
+                                  ("denoised", den["audio"]), ("crosstalk_removed", cross["audio"])):
+            path = tape.audio(work, generation) / stem / AUDIO[generation].format(ch=stem)
+            if generation != "defluttered_shared":
+                if not path.exists() and restoration_journal(tape).is_file():
+                    continue
+                remove.append(path)
+            files.append((path, audio["sha256"]))
+        for path, expected in files:
+            checked[path] = identity(path)
+            if digest(path) != expected:
+                raise ValueError(f"Changed restoration file {path}")
+    if (proof != restoration_record(tape, channels)
+            or any(identity(path) != before for path, before in checked.items())):
+        raise ValueError("Restoration changed during verification")
+    put(restoration_journal(tape), encoded(proof))
+    status.stage("05b reclaim denoise and crosstalk")
+    reclaimed = 0
+    for index, path in enumerate(remove, 1):
+        if identity(path) != checked[path]:
+            raise ValueError(f"Working file changed during cleanup {path}")
+        path.unlink()
+        remove_empty(path.parent)
+        reclaimed += checked[path][2]
+        status.publish(done=index, total=len(remove), detail=path.name, unit="files", reclaimed=reclaimed)
 
 
 def verify_archive(tape, target, destination, receipt, status=None):

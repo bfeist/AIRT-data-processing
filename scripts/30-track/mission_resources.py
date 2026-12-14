@@ -4,10 +4,25 @@ from collections import Counter
 
 GIB = 1 << 30
 GENERATIONS = ("denoise", "crosstalk", "flutter", "retime", "deliver")
+SURVEYS = {"align", "irig-scan", "genus-census"}
 REMOTE = {*GENERATIONS, "irig-scan", "irig-rows"}
+# Apollo 15 measured the denoise and census pools. The other starting
+# limits follow the production configurations in docs/rolling_missions.md.
+GENUS_DEFAULTS = {"denoise": 6, "crosstalk": 6, "genus-census": 8, "flutter": 10,
+                  "retime": 12, "deliver": 12}
+
+
+def genus_limits(args):
+    host = args.genus_workers or 0
+    caps = GENUS_DEFAULTS | dict(getattr(args, "genus_stage_limit", ()))
+    return {stage: min(host, caps.get(stage, host)) for stage in sorted(REMOTE | {"genus-census"})}
+
+
 PARALLEL = {*GENERATIONS, "irig-rows", "mapping", "companion"}
 IO = {"ingest", "archive", "finalize"}
-HEAVY = {*GENERATIONS, *IO, "genus-census", "companion", "cross-check", "park"}
+# Only reserve a whole-stage slot for bulk file movement or verification.
+# DSP and surveys use worker pools and separately bounded Genus transfers.
+BULK_IO = {*IO, "park"}
 LABELS = {
     "local": "Proprius workers", "genus": "Genus workers", "disk": "disk operations",
     "gpu": "GPU transcription", "ingest": "ingest", "archive": "archive",
@@ -22,10 +37,18 @@ def capacity(args):
                 transfers=args.genus_transfers, parking=1)
 
 
+def disk_wait(used, limit):
+    return f"Queued for disk I/O ({used}/{limit} slots busy)"
+
+
+def scratch(info):
+    return info["size"] * 3 // 2 + 2 * GIB
+
+
 def remaining(info):
     """Conservative high water mark, in addition to bytes already on disk.
 
-    PCM16 -> five float generations with 5% growth, plus metadata, maps,
+    PCM16 -> overlapping float generations with 5% growth, plus metadata, maps,
     sidecars, transfer and render scratch. Partial generations get no credit.
     """
     done = set(info["done"])
@@ -34,13 +57,17 @@ def remaining(info):
     size = info["size"]
     if not size and not info["source"] and not info["started"]:
         return 0
-    return (size * ("ingest" not in done) + size * 21 * len(set(GENERATIONS) - done) // 10
-            + size * 3 // 2 + 2 * GIB)
+    # Successful 05b retires 03 and 04 before 07b and delivery start.
+    # Existing files already reduce measured free space, including leftovers
+    # from an interrupted cleanup. Never add projected deletions to free.
+    peak = max(len(set(GENERATIONS[:3]) - done), len(set(GENERATIONS[3:]) - done))
+    return (size * ("ingest" not in done) + size * 21 * peak // 10
+            + scratch(info))
 
 
 def minimum(stage):
     demand = Counter()
-    if stage in HEAVY:
+    if stage in BULK_IO:
         demand["disk"] = 1
     if stage == "park":
         demand["parking"] = 1
@@ -74,35 +101,44 @@ def compatible(a, b):
     return True
 
 
-def distribute(selected, free, info):
-    # Reserve one slot for each runnable stage first. Grow those assignments
-    # round-robin, without disturbing work already running in a process pool.
-    for host in ("local", "genus"):
-        while free[host] > 0:
-            before = free[host]
-            for job in selected:
-                stage, resources = job["stage"], job["resources"]
-                if not free[host]:
-                    break
-                if host == "local":
-                    if stage not in PARALLEL:
-                        continue
-                    if stage == "retime" and not info[job["tape"]].get("native", False):
-                        continue
-                    if stage == "mapping":
-                        if resources["hgx"] == 2 or not free["hgx"]:
-                            continue
-                        resources["hgx"] += 1
-                        free["hgx"] -= 1
-                elif stage not in REMOTE and stage != "genus-census":
-                    continue
-                inventory = info[job["tape"]].get("channels")
-                if inventory and stage in GENERATIONS and resources["local"] + resources["genus"] >= len(inventory):
-                    continue
-                resources[host] += 1
-                free[host] -= 1
-            if free[host] == before:
-                break
+def fill_tape(jobs, free, info, stage_free):
+    """Give one tape its usable workers before admitting the next tape."""
+    census = next((j for j in jobs if j["stage"] == "genus-census"), None)
+    for job in jobs:
+        stage, resources = job["stage"], job["resources"]
+        if stage == "genus-census":
+            continue
+        local = free["local"] if stage in PARALLEL else 0
+        remote = free["genus"] if stage in REMOTE else 0
+        if stage == "retime" and not info.get("native"):
+            local = 0
+        if stage == "irig-rows":
+            local = min(local, 8 - resources["local"])
+        if stage == "mapping":
+            local = min(local, free["hgx"], 2 - resources["hgx"])
+            resources["hgx"] += local
+            free["hgx"] -= local
+        if census:
+            # Keep a third of this tape's Genus pool for its simultaneous survey.
+            remote -= min(stage_free["genus-census"], max(0, (remote + 1) // 3 - 1))
+        if remote:
+            remote = min(remote, stage_free[stage])
+        if stage in GENERATIONS and info.get("channels"):
+            completed = info.get("channel_done", {}).get(stage, ())
+            slots = max(0, len(info["channels"]) - len(completed) - resources["local"])
+            local = min(local, slots)
+            remote = min(remote, slots - local)
+        if remote:
+            stage_free[stage] -= remote
+        for host, extra in (("local", local), ("genus", remote)):
+            if extra:
+                resources[host] += extra
+                free[host] -= extra
+    if census:
+        extra = min(free["genus"], stage_free["genus-census"])
+        census["resources"]["genus"] += extra
+        free["genus"] -= extra
+        stage_free["genus-census"] -= extra
 
 
 def identity(job):
@@ -113,15 +149,22 @@ class Allocator:
     def __init__(self, args):
         self.args = args
         self.limits = capacity(args)
+        self.genus_limits = genus_limits(args)
         self.since = {}
+        self.window = set()
+        self.cpu_order = []
 
     def plan(self, decisions, active, info, disk, now, *, remote=True):
         args = self.args
         free = Counter(self.limits)
         live = {j["tape"] for j in active}
         busy = {identity(j) for j in active}
+        stage_free = self.genus_limits.copy()
         for job in active:
             free.subtract(job["resources"])
+            if job["stage"] in stage_free:
+                stage = job["stage"]
+                stage_free[stage] = max(0, stage_free[stage] - job["resources"].get("genus", 0))
         if not remote:
             free["genus"] = 0
         queue = []
@@ -131,7 +174,7 @@ class Allocator:
             job = dict(d)
             if job["stage"] == "genus-census" and (job["tape"], "flutter", None) in busy:
                 continue
-            if job["stage"] == "genus-census" and not free["genus"]:
+            if job["stage"] == "genus-census" and not (free["genus"] and stage_free["genus-census"]):
                 # With a busy or disconnected remote host, local 05 can
                 # finish the same qualified survey once 04 is complete.
                 if "crosstalk" in info[job["tape"]]["done"]:
@@ -146,11 +189,21 @@ class Allocator:
         for job in [*active, *queue]:
             if job["stage"] == "park":
                 needs[job["tape"]] = 0
-        # Reserve the entire downstream path for work in flight, including
-        # intervals between stages. Held data already reduces measured free.
+        # Surveys write evidence only. A concurrent audio writer on the
+        # same tape still needs the full downstream reservation.
         eligible = {k for k, _, _ in pending}
-        committed = live.copy()
-        reserved = sum(needs[k] for k in committed)
+
+        def budget(job):
+            k = job["tape"]
+            if job["stage"] in SURVEYS:
+                return min(needs[k], scratch(info[k]))
+            return needs[k]
+
+        committed = Counter()
+        for job in active:
+            k = job["tape"]
+            committed[k] = max(committed[k], budget(job))
+        reserved = sum(committed.values())
         pressure = disk.free - floor - reserved < max(needs.values(), default=0)
         for job in queue:
             key = identity(job)
@@ -160,73 +213,99 @@ class Allocator:
                 elif job["priority"] > 1:
                     # A continuously eligible stage moves up one tier per hour.
                     job["priority"] = max(2, job["priority"] - int((now - self.since[key]) / 3600))
-        queue.sort(key=lambda d: (d["state"] != "ready", d["priority"],
-                                  d.get("rank", 0), self.since.get(identity(d), now)))
+        # Keep CPU precedence across stages even when waiting denoises
+        # have aged. Storage relief still comes first.
+        order = {k: i for i, k in enumerate(self.cpu_order)}
+        queue.sort(key=lambda d: (d["state"] != "ready", not info[d["tape"]]["started"],
+                                  d["priority"] != 1, order.get(d["tape"], len(order)),
+                                  d["priority"], d.get("rank", 0), self.since.get(identity(d), now)))
+        # Keep a tape across stage boundaries and worker waits. On restart
+        # rebuild from receipts. Holds and dependency waits have no ready row.
+        # A fresh ZIP takes a slot only when extraction actually starts.
+        window = live.copy()
+        for job in sorted(queue, key=lambda j: j["tape"] not in self.window):
+            if len(window) >= args.max_active_tapes:
+                break
+            k = job["tape"]
+            if (job["state"] == "ready" and info[k]["started"]
+                    and (not budget(job) or budget(job) <= disk.free - floor - reserved)):
+                window.add(k)
         # Give already-started tapes first claim on headroom before admitting
         # speculative originals even if their compute resource is currently busy.
-        for job in queue:
+        # Give writers first claim. Protect future work on survey tapes
+        # before speculative ingest only when the full budget fits.
+        for job in sorted([*queue, *active], key=lambda j: j["stage"] in SURVEYS):
             k = job["tape"]
-            if (k not in committed and k in eligible and info[k]["started"]
-                    and reserved + needs[k] <= disk.free - floor):
-                committed.add(k)
-                reserved += needs[k]
-        lookahead = {k for k in eligible | live if info[k]["started"]
+            extra = needs[k] - committed[k]
+            if (extra and k in window and info[k]["started"]
+                    and reserved + extra <= disk.free - floor):
+                committed[k] = needs[k]
+                reserved += extra
+        lookahead = {k for k in window if info[k]["started"]
                      and "denoise" not in info[k]["done"]}
         for job in active:
             if job["stage"] == "ingest":
                 lookahead.add(job["tape"])
             elif job["stage"] == "denoise":
                 lookahead.discard(job["tape"])
-        selected = []
+        self.cpu_order = [k for k in self.cpu_order if k in window]
+        groups = {}
         for job in queue:
-            if job["state"] != "ready":
-                continue
-            k, stage = job["tape"], job["stage"]
-            need = minimum(stage)
-            extra = 0 if k in committed else needs[k]
-            deficit = reserved + extra + floor - disk.free
-            conflict = next((j for j in [*active, *selected] if not compatible(j, job)), None)
-            short = [LABELS[r] for r in need if need[r] > free[r]]
-            if conflict:
-                reason = f"{conflict['tape']} {conflict['stage']} using shared evidence"
-            elif deficit > 0 and (extra or (needs[k] and k not in live)):
-                reason = f"disk space, need {deficit / GIB:.1f} GiB more"
-            elif k not in live and len(live) >= args.max_active_tapes:
-                reason = f"active tape limit {args.max_active_tapes}"
-            elif (stage == "ingest" and not info[k]["started"] and job["priority"] > 2
-                  and len(lookahead) >= args.ingest_lookahead):
-                reason = f"ingest lookahead {args.ingest_lookahead}"
-            elif short:
-                reason = ", ".join(short) + " capacity"
-            else:
-                job["resources"] = need
-                free.subtract(need)
-                selected.append(job)
-                committed.add(k)
-                reserved += extra
-                live.add(k)
-                if stage == "ingest":
-                    lookahead.add(k)
-                if stage == "denoise":
-                    lookahead.discard(k)
-                continue
-            job.update(state="waiting", reason=f"{reason} · {job['reason']}", resource_wait=True)
-        distribute(selected, free, info)
-        # A parallel blind survey receives a third of a new remote pool
-        # alongside channel work. A lone census can still use every slot.
-        for census in selected:
-            if census["stage"] == "genus-census":
-                for peer in selected:
-                    if (peer["tape"] == census["tape"] and peer["stage"] in GENERATIONS):
-                        a, b = census["resources"], peer["resources"]
-                        total = a["genus"] + b["genus"]
-                        limit = len(info[peer["tape"]].get("channels", [])) or total + b["local"]
-                        shift = min(a["genus"] - max(1, total // 3), limit - b["local"] - b["genus"])
-                        if shift > 0:
-                            a["genus"] -= shift
-                            b["genus"] += shift
+            if job["state"] == "ready":
+                groups.setdefault(job["tape"], []).append(job)
+        selected = []
+        for k, jobs in groups.items():
+            start = len(selected)
+            for job in jobs:
+                stage = job["stage"]
+                need = minimum(stage)
+                extra = max(0, budget(job) - committed[k])
+                deficit = reserved + extra + floor - disk.free
+                conflict = next((j for j in [*active, *selected] if not compatible(j, job)), None)
+                short = [r for r in need if need[r] > free[r]]
+                if conflict:
+                    reason = f"{conflict['tape']} {conflict['stage']} using shared evidence"
+                elif k not in window and len(window) >= args.max_active_tapes:
+                    reason = f"active tape limit {args.max_active_tapes}"
+                elif (stage == "ingest" and not info[k]["started"] and job["priority"] > 2
+                      and len(lookahead) >= args.ingest_lookahead):
+                    reason = f"ingest lookahead {args.ingest_lookahead}"
+                elif stage == "genus-census" and not stage_free[stage]:
+                    reason = f"Genus census limit {self.genus_limits[stage]}"
+                elif "disk" in short:
+                    limit = self.limits["disk"]
+                    reason = disk_wait(limit - free["disk"], limit)
+                    others = [LABELS[r] for r in short if r != "disk"]
+                    if others:
+                        reason += " · " + ", ".join(others) + " busy"
+                elif short:
+                    reason = ", ".join(LABELS[r] for r in short) + " capacity"
+                elif deficit > 0 and (extra or (needs[k] and k not in live)):
+                    reason = f"disk space reservation, need {deficit / GIB:.1f} GiB more"
+                else:
+                    job["resources"] = need
+                    free.subtract(need)
+                    if need["genus"]:
+                        stage_free[stage] -= need["genus"]
+                    selected.append(job)
+                    committed[k] += extra
+                    reserved += extra
+                    live.add(k)
+                    window.add(k)
+                    if stage == "ingest":
+                        lookahead.add(k)
+                    if stage == "denoise":
+                        lookahead.discard(k)
+                    continue
+                job.update(state="waiting", reason=f"{reason} · {job['reason']}", resource_wait=True)
+            admitted = selected[start:]
+            fill_tape(admitted, free, info[k], stage_free)
+            if k not in self.cpu_order and any(j["resources"]["local"] or j["resources"]["genus"]
+                                               for j in admitted):
+                self.cpu_order.append(k)
+        self.window = window
         storage = dict(total=disk.total, free=disk.free, minimum=floor, reserved=reserved,
                        uncommitted=disk.free - reserved - floor,
                        required=sum(needs[k] for k in eligible | live),
-                       reservations={k: needs[k] for k in committed})
+                       reservations=dict(committed))
         return selected, queue, storage

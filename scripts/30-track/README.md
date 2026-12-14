@@ -3,8 +3,8 @@
 The [rolling mission scheduler](../../docs/rolling_missions.md) overlaps independent stages and shares the worker limits across tapes. Run the first command for a read-only inventory and dispatch plan. The second executes the mission, including verified publication and cleanup.
 
 ```powershell
-uv run python scripts/30-track/one_tape.py mission 7 --backend numba --workers 6 --genus-workers 6
-uv run python scripts/30-track/one_tape.py mission 7 --execute --backend numba --workers 6 --genus-workers 6
+uv run python scripts/30-track/one_tape.py mission 7 --backend numba --workers 10 --genus-workers 12
+uv run python scripts/30-track/one_tape.py mission 7 --execute --backend numba --workers 10 --genus-workers 12
 ```
 
 The [companion pilot results](../../docs/39_companion_queue.md) describe timing review. Companion transfer remains experimental after the Apollo 9 excerpt test failed independent validation.

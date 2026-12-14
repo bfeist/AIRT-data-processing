@@ -14,6 +14,9 @@ import json
 import tempfile
 import os
 import multiprocessing
+import sys
+import time
+import traceback
 from concurrent.futures import ProcessPoolExecutor, wait, FIRST_COMPLETED
 from contextlib import nullcontext
 from importlib import import_module
@@ -23,6 +26,7 @@ from _bootstrap import install
 
 install()
 import genus_jobs
+from mission_process import DRAINED, Drained, check_drain, draining
 from pipeline_status import Job
 from processing_files import bind_peak_date, replay_peak_date
 from tape_metadata import ROOT, Tape, digest, encoded, generation_root, protect_history, put, read, rows
@@ -65,7 +69,8 @@ _publication = nullcontext()
 _cpu = nullcontext()
 
 
-def _init_worker(lock, cpu):
+def _init_worker(lock, cpu, permits=None):
+    genus_jobs.compute_permits = permits
     global _publication, _cpu
     _publication = lock
     _cpu = cpu
@@ -80,19 +85,26 @@ def _channel(function, row, context, remote):
         return function(row, *context)
 
 
+def worker_grant(path, current, maximum):
+    try:
+        target = read(Path(path))
+    except (OSError, ValueError):
+        return current
+    return target if type(target) is int and current < target <= maximum else current
+
+
 def channels(function, context, rows, status, workers):
     """Run independent channel work with bounded dispatch and one metadata writer."""
     rows = list(rows)
     extra = genus_jobs.slots
-    if workers == 1 and not extra:
-        if status:
-            rows = status.track(rows, lambda row: f"CH{row['channel']:02}")
-        for row in rows:
-            function(row, *context)
-        return
     ctx = multiprocessing.get_context("spawn")
     pending = {}
     baseline = 0
+    grant = os.getenv("AIRT_GENUS_GRANT") if function is _denoise else None
+    local_grant = os.getenv("AIRT_LOCAL_GRANT") if function is _denoise else None
+    local_max = int(os.environ["AIRT_LOCAL_LIMIT"]) if local_grant else workers
+    maximum = int(os.environ["AIRT_GENUS_LIMIT"]) if grant else extra
+    eligible = set()
     if function is _denoise:
         tape, work = context[:2]
         for row in rows:
@@ -101,19 +113,32 @@ def channels(function, context, rows, status, workers):
                 baseline += 1
             else:
                 path = tape.audio(work, ".denoise-staging") / stem / "checkpoint.json"
+                if not path.parent.exists() and not (tape.audio(work, "denoised") / stem).exists():
+                    eligible.add(row["channel"])
                 if path.exists():
                     baseline += read(path)["cursor"] / row["frames"]
     from collections import deque
     from contextlib import ExitStack
+    if grant:
+        rows.sort(key=lambda row: row["channel"] in eligible)
     queue = deque(rows)
+    if local_max == 1 and not maximum:
+        if status:
+            rows = status.track(rows, lambda row: f"CH{row['channel']:02}",
+                                denoise=function is _denoise, baseline=baseline)
+        for row in rows:
+            check_drain()
+            function(row, *context)
+        return
     with ExitStack() as stack:
         lock = ctx.Lock()
-        cpu = ctx.BoundedSemaphore(workers)
+        cpu = ctx.Semaphore(workers) if local_grant else ctx.BoundedSemaphore(workers)
         pools = {}
-        for host, limit in ((status.host if status else "local",workers),("Genus",extra)):
+        permits = ctx.Semaphore(extra) if grant else None
+        for host, limit in ((status.host if status else "local", local_max), ("Genus", maximum + bool(grant))):
             if limit:
                 pool = stack.enter_context(ProcessPoolExecutor(max_workers=limit, mp_context=ctx,
-                             initializer=_init_worker, initargs=(lock, cpu)))
+                             initializer=_init_worker, initargs=(lock, cpu, permits)))
                 pools[host] = (pool,limit)
         done = 0
         completed = []
@@ -122,25 +147,67 @@ def channels(function, context, rows, status, workers):
             hosts = {}
             for host,(pool,limit) in pools.items():
                 active = list(owners.values()).count(host)
-                while queue and active < limit:
-                    remote = host == "Genus"
+                remote = host == "Genus"
+                if not remote:
+                    limit = workers
+                if remote and grant:
+                    limit = extra
+                # One additional upload can wait for a compute permit on Genus.
+                depth = limit + int(bool(remote and grant and limit))
+                while queue and active < depth and not draining():
+                    if remote and grant and queue[-1]["channel"] not in eligible:
+                        break
                     row = queue.pop() if remote else queue.popleft()
                     task = pool.submit(_channel, function, row, context, remote)
                     owners[task] = host
                     pending[task] = row
                     active += 1
-                hosts[host] = dict(active=active, limit=limit)
+                hosts[host] = dict(active=min(active, limit), limit=limit)
+            if not pending:
+                if status:
+                    status.publish(done=done, completed_channels=completed)
+                check_drain()
+                raise RuntimeError("No worker available for pending channels")
+            available = sum(row["channel"] in eligible for row in queue) if grant and not draining() else 0
             if status:
                 status.publish(done=done, total=len(rows),
                                hosts=hosts,
+                               # Include every undispatched row, even local-only
+                               # recoveries that are invisible to remote_queue.
+                               local_bound=len(queue) + sum(h != "Genus" for h in owners.values()),
+                               **(dict(remote_queue=available, remote_limit=extra) if grant else {}),
                                baseline=baseline,
                                channel_hosts={f"CH{r['channel']:02}": owners[t] for t, r in pending.items()},
                                completed_channels=list(completed),
                                assigned={f"CH{r['channel']:02}": r["frames"] for r in pending.values() if function is _denoise},
                                detail=" ".join(f"{r['channel']:02}" for r in pending.values()))
-            ready, _ = wait(pending, return_when=FIRST_COMPLETED)
+            while True:
+                growing = grant and available and extra < maximum
+                local_growth = local_grant and queue and workers < local_max
+                ready, _ = wait(pending, timeout=2 if growing or local_growth else None, return_when=FIRST_COMPLETED)
+                if local_growth and not draining():
+                    target = worker_grant(local_grant, workers, local_max)
+                    if target > workers:
+                        for _ in range(target - workers):
+                            cpu.release()
+                        workers = target
+                        break
+                if growing and not draining():
+                    target = worker_grant(grant, extra, maximum)
+                    if target > extra:
+                        for _ in range(target - extra):
+                            permits.release()
+                        extra = target
+                        break
+                if ready:
+                    break
             for future in ready:
-                future.result()
+                try:
+                    future.result()
+                except Drained:
+                    # A prefetched Genus upload never started computation.
+                    del owners[future], pending[future]
+                    continue
                 completed.append(f"CH{pending[future]['channel']:02}")
                 del owners[future], pending[future]
                 done += 1
@@ -149,12 +216,42 @@ def channels(function, context, rows, status, workers):
                            completed_channels=completed, channel_hosts={})
 
 
+def retry_publication(write, path, value):
+    """Retry only the final Windows rename while the channel lock is held."""
+    try:
+        return write(path, value)
+    except OSError as error:
+        pending = path.with_suffix(path.suffix + ".partial")
+        if (os.name != "nt" or path.name not in ("checkpoint.json", "denoised.json")
+                or getattr(error, "winerror", None) not in (5, 32, 33)
+                or error.filename != str(pending) or error.filename2 != str(path)):
+            raise
+    for attempt in range(7):
+        time.sleep(.025 * 2**attempt)
+        try:
+            pending.replace(path)
+            return
+        except OSError as error:
+            if attempt == 6 or getattr(error, "winerror", None) not in (5, 32, 33):
+                raise
+
+
+def protect_publication(writer):
+    # Each local worker runs one channel at a time. The reference module is
+    # reused, whereas private_writer loads a new isolated module per channel.
+    if os.name == "nt" and not getattr(writer, "_retry_publication", False):
+        original = writer.atomic_json
+        writer.atomic_json = lambda path, value: retry_publication(original, path, value)
+        writer._retry_publication = True
+
+
 def qualified_writer(backend, machine="windows"):
     """Bind the archived fused implementation without opening a historical cluster job."""
-    from denoise_v2_production import write_channel
+    import denoise_v2_production as production
 
     if backend == "reference":
-        return write_channel
+        protect_publication(production)
+        return production.write_channel
     import denoise_v2_accelerated as adapter
 
     runtime = Path(__file__).parent / "03_denoise/runtime"
@@ -176,7 +273,10 @@ def qualified_writer(backend, machine="windows"):
     for name, sha in (read(manifest) | identity["implementation_sha256"]).items():
         if digest(runtime / name) != sha:
             raise ValueError(f"Changed denoise source {name}")
-    return adapter.private_writer(execution_id, execution, backend)
+    callback = adapter.private_writer(execution_id, execution, backend)
+    if os.name == "nt":
+        protect_publication(sys.modules["_apollo15_accelerated_writer"])
+    return callback
 
 
 def denoise(tape, work, inv, job_status=None, workers=1, backend="reference"):
@@ -730,6 +830,8 @@ def original_irig(tape, work, aligned, status):
         # Only the last-resort pass may send entire untested WAVs to Genus.
         if pool and not probes:
             for candidate in pending[:genus_jobs.slots]:
+                if draining():
+                    break
                 n = candidate["channel"]
                 probes[n] = pool.submit(genus_jobs.irig_probe, tape.processing, candidate)
 
@@ -769,8 +871,15 @@ def original_irig(tape, work, aligned, status):
 
     from concurrent.futures import ThreadPoolExecutor
     with (ThreadPoolExecutor(genus_jobs.slots) if genus_jobs.slots else nullcontext()) as pool:
-        results = scan_irig(tape, work, items, status, decode, available=available,
-                            pool=pool, prefetch=prefetch)
+        try:
+            results = scan_irig(tape, work, items, status, decode, available=available,
+                                pool=pool, prefetch=prefetch)
+        except Drained:
+            # Publish full remote scans already in flight before releasing the pool.
+            for row in items:
+                if row["channel"] in probes:
+                    decode(row, tape.name, work)
+            raise
     return select_survey(results, paths)
 
 
@@ -869,6 +978,7 @@ def scan_irig(tape, work, items, status=None, decoder=None, *, available=None, r
             status.stage(f"{label} · {phase}")
         count = 0
         while pending:
+            check_drain()
             row = pending.pop(0)
             ch = row["channel"]
             if not fallback and needs_preview(row):
@@ -877,6 +987,8 @@ def scan_irig(tape, work, items, status=None, decoder=None, *, available=None, r
                 if pool and count >= 3 and not remote:
                     candidates = [r for r in pending if needs_preview(r)]
                     for other in candidates[:genus_jobs.slots]:
+                        if draining():
+                            break
                         remote[other["channel"]] = pool.submit(irig_preview, tape, other, True, True)
                 if status:
                     status.progress(count, count + 1 + len(pending), f"CH{ch:02} first 30 min")
@@ -1168,6 +1280,7 @@ def retime(tape, work, job_status=None, *, workers=1):
         if job_status:
             channels = job_status.track(channels, lambda row: f"CH{row['channel']:02}")
         for c in channels:
+            check_drain()
             publish(c, render(**arguments(c)))
 
 
@@ -1324,6 +1437,7 @@ def process(args, status, tape, work, original):
         inv = inventory(original)
         survey = mixed = None
         if args.stage in ("irig-scan", "genus-census", "run", "flutter", "irig-render", "irig-plan"):
+            status.stage("Checking original IRIG survey")
             survey = original_irig(tape, work, inv, status)
             if args.stage == "irig-scan":
                 print(f"Selected {survey}" if survey else "No usable IRIG track")
@@ -1335,11 +1449,11 @@ def process(args, status, tape, work, original):
                 status.stage("05 skipped (IRIG)")
                 print(f"Skipping tone census for {survey}")
                 return
-        status.stage("02 align")
         if (
             not (tape.path / "capture-offsets.json").exists()
             or read(tape.path / "capture-offsets.json")["action"] == "review"
         ):
+            status.stage("02 measure capture offsets")
             store = tape.processing / "deflutter_alignment"
             _, report = check(original, store)
             if report["action"] == "review":
@@ -1350,6 +1464,7 @@ def process(args, status, tape, work, original):
             tape.capture(inv, report)
             if report["action"] == "review":
                 raise ValueError(f"Capture timing still unresolved on channels {report['unresolved']}")
+        status.stage("Verifying capture offsets")
         aligned = tape.aligned(inv)
         if args.stage == "genus-census":
             from genus_census import coordinate
@@ -1626,12 +1741,16 @@ def main():
     p.add_argument("--backend", choices=("reference", "numba"), default="reference")
     p.add_argument("--workers", type=int, choices=range(1, 17), default=1,
                    help="local CPU slots for 03, 04, 05, 05b, IRIG rows, IRIG 07b, identification (max 2 model calls) and 08")
-    p.add_argument("--genus-workers", type=int, choices=range(1, 7), metavar="1-6",
+    p.add_argument("--genus-workers", type=int, choices=range(1, 17), metavar="1-16",
                    help="additional Genus CPU slots for mission restoration and delivery")
     p.add_argument("--execute", action="store_true", help="run the mission queue (default prints a read-only plan)")
     mission_queue.add_options(p)
     p.add_argument("--select-companion",action="store_true",help="allow validated companion selections after qualification")
     args = p.parse_args()
+    if args.retry_parked and (args.stage != "mission" or not args.execute):
+        p.error("--retry-parked requires mission --execute")
+    if args.genus_stage_limit and (args.stage != "mission" or not args.genus_workers):
+        p.error("--genus-stage-limit requires mission with --genus-workers")
     if args.genus_workers and args.stage not in ("mission","irig-scan","denoise","crosstalk","flutter","irig-rows","retime","deliver"):
         p.error("Use --genus-workers with mission or a supported restoration stage")
     genus_jobs.slots = args.genus_workers or 0
@@ -1684,7 +1803,15 @@ def main():
             status.audio_root = args.work.resolve()
             with status.monitor(args.stage):
                 run(args, status)
+                if scheduled == "flutter" and os.environ.get("AIRT_RECLAIM_AFTER_FLUTTER") == "1":
+                    from tape_finalize import reclaim_restoration
+
+                    reclaim_restoration(tape, args.work.resolve(), status)
+    except Drained:
+        p.exit(DRAINED, "Drained at channel boundary.\n")
     except (ValueError, OSError, KeyError, RuntimeError, zipfile.BadZipFile, subprocess.CalledProcessError) as error:
+        if args.stage == "irig-rows" and isinstance(error, OSError):
+            traceback.print_exc()
         p.exit(2, f"HOLD {error}\n")
 
 
