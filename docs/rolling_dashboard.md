@@ -11,7 +11,7 @@ These are synthetic records for layout testing. The illustration uses the Rich t
 | Key | What it shows |
 | --- | --- |
 | 1 or Esc | Overview |
-| 2 | One row per operation, including overlapping census and restoration, then worker logs |
+| 2 | Operations, individual worker assignments and stage log paths |
 | 3 | All tapes in catalog order, with one cell per scheduled stage |
 | 4 | Resources, paths, transfers, assigned and reporting workers, performance |
 | 5 | Original survey, independent clock verification, candidate references and fit evidence |
@@ -29,13 +29,21 @@ The pipeline uses ✓ for verified or reused stages, a percentage or ◆ for act
 
 ## Measurement and diagnosis
 
-The scheduler publishes `_processing/<mission>/mission.json` with one progress record per running stage. It retains up to 2,000 recent events and 2,000 stage outcomes across restarts. Logs in `jobs/<tape>/logs` retain child output. Denoise progress includes committed frames. Rates exclude reported resumed work. Elapsed time covers the scheduled operation, while ETA and finish time cover its **current measured substep**. A question mark or dash means that a counter or estimate is unavailable.
+Press **2** or start `.\30-track-dashboard.cmd --view 2` to follow individual channels. The worker table groups assignments by host and tape. PID identifies a process when the monitor can match it to the channel. Source labels come from the original filenames. Use the arrow keys or PgUp and PgDn to scroll to later workers and logs.
+
+For denoise, progress, audio position, speed and ETA follow the current scan or render pass. The bar starts over when rendering begins. A dash means no measurement is available yet. Assigned means the stage has named the channel without reporting a cursor. Pending marks extra Genus work when all compute slots already report progress. Stages that only publish aggregate counters remain in the operations summary.
+
+The scheduler publishes `_processing/<mission>/mission.json` with one progress record per running stage. It retains up to 2,000 recent events and 2,000 stage outcomes across restarts. Logs in `jobs/<tape>/logs` retain child output. Local render progress uses the staged WAV size so neither monitor opens the live checkpoint. This estimate can lead the committed cursor by one block. Recovery uses the verified checkpoint. Rates exclude reported resumed work. Elapsed time covers the scheduled operation, while ETA and finish time cover its **current measured substep**. A question mark or dash means that a counter or estimate is unavailable.
+
+During rolling denoise, the active row shows busy Proprius and Genus slots. The resource rows compare busy workers with reservations. A prefetched upload waits for a Genus slot. The progress bar counts rendered channel equivalents, including partial checkpoints. Activity shows average scan and render progress among workers in each phase. Scan speed and the render Rate each measure source audio hours per wall hour. They cover separate passes over the same audio, so do not add them.
+
+The monitor measures each channel from its first observed cursor in each phase. Rates need at least 45 seconds of samples and use about five minutes of history. A one-shot snapshot shows warm-up. The denoise ETA uses measured pass speeds and the longest remaining worker queue, including prefetched work. It stays blank while necessary measurements are missing. Transfer and verification delays can extend the estimate.
 
 The monitor refreshes every two seconds. Job or scheduler heartbeats older than 45 seconds are flagged. An exited scheduler can leave a final waiting or idle report. If it ages out, read the last queue and events to distinguish a normal stop from an unexpected exit. A stalled-progress warning requires unchanged measured units over a continuous monitoring period, ranging from 30 minutes for ingest or identification to two hours for denoise and crosstalk. The monitor does not infer a stall from a long operation without counters.
 
 The bars show measured utilization. Slots are scheduler assignments and can include preparation, transfer and verification. Local CPU and memory use psutil when installed. Windows working-volume rates use logical disk performance counters when available. GPU statistics use the first device returned by nvidia-smi, sampled every ten seconds. The GPU mean covers up to 720 samples from this monitor. HGX counts come from the stage 10 request queue. An idle client cannot establish model service availability. The monitor does not submit inference probes.
 
-When Genus is configured and the scheduler is running, the monitor samples Linux CPU and RAM over a noninteractive SSH connection at most once per 90 seconds. Use `--no-remote` to skip these requests. Cached drive and archive checks refresh about every 30 seconds. Hardware and network probes run independently from rendering. Stale samples retain the last good values with an alert. Monitor-local connectivity events last for this window. The scheduler preserves production events independently.
+When Genus is configured and the scheduler is running, the monitor samples Linux CPU and RAM over a noninteractive SSH connection every 90 seconds. During remote denoise the same probe reads scan and render cursors every 15 seconds. Use `--no-remote` to skip these requests. Cached drive and archive checks refresh about every 30 seconds. Hardware and network probes run independently from rendering. Stale samples retain the last good values with an alert. Monitor-local connectivity events last for this window. The scheduler preserves production events independently.
 
 Storage headroom excludes active reservations and the safety floor. Estimated need includes eligible work and can exceed free space. View 4 lists the roots. The forecast uses historical stage times scaled by original PCM size, accounts for native and missing-clock paths and completed stages, divides estimated slot-seconds by resource capacity, then checks the longest remaining tape chain. It is a low-confidence delivery estimate. An unresolved hold or failure blocks the estimate. Unknown routes and unobserved stages show Learning. Mean tape duration uses recorded ingest-to-archive spans. The 24-hour count is limited to recorded archive completions.
 

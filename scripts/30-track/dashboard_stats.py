@@ -1,5 +1,5 @@
 """Measured throughput, bottlenecks and monitor-only health checks."""
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, deque
 from statistics import median
 import time
 
@@ -36,7 +36,118 @@ def stage_stats(job, now):
             f"{rate/3600:.1f} files/s" if rate >= 3600 else f"{rate/60:.1f} files/m")
     else:
         speed = f"{rate:.1f} {unit}/h"
+    if state == "running" and "audio_rate" in rec:
+        speed = f"{rec['audio_rate']:.1f}x audio" if rec["audio_rate"] else "warming up"
+        if not rec.get("renders") and rec.get("scan_rate"):
+            speed = f"{rec['scan_rate']:.1f}x scan"
+        eta = rec["audio_eta"]
     return rec, state, speed, eta
+
+
+class DenoiseRates:
+    """Follow each cursor independently so resumed work never counts as new audio."""
+
+    def __init__(self):
+        self.samples = defaultdict(deque)
+        self.speeds = {}
+
+    def update(self, data, now):
+        remote = data["telemetry"].get("genus", {})
+        live = set()
+        for job in data["active"]:
+            rec = job.get("progress") or {}
+            if job["stage"] != "denoise" or not rec.get("assigned") or rec.get("status") != "running":
+                continue
+            run = job["tape"], job["started"]
+            live.add(run)
+            # A cached scheduler snapshot may be displayed more than once.
+            rec = job["progress"] = rec.copy()
+            scans = rec["scans"] = rec.get("scans", {}).copy()
+            renders = rec["renders"] = rec.get("renders", {}).copy()
+            hosts = rec["channel_hosts"]
+            frames = rec["assigned"]
+            if not remote.get("stale") and now - remote.get("updated", 0) <= 30:
+                for ch, size in frames.items():
+                    point = remote.get("denoise", {}).get(f"{job['tape']}/{ch}")
+                    if hosts.get(ch) == "Genus" and point and point[0] >= rec["since"] and size:
+                        fraction = min(1, point[2] / size)
+                        if point[1] == "scan":
+                            scans[ch] = fraction
+                        else:
+                            renders[ch] = fraction
+                            rec["done"] += fraction
+            parts = []
+            rec["worker_rates"] = {}
+            rec["audio_rate"] = 0
+            for phase, values in (("scan", scans), ("render", renders)):
+                if not values:
+                    continue
+                rate = 0
+                for ch, fraction in values.items():
+                    stamp = remote["updated"] if hosts[ch] == "Genus" else rec["updated"]
+                    key = run, ch, phase
+                    history = self.samples[key]
+                    seconds = fraction * frames[ch] / 8000
+                    if history and seconds < history[-1][1]:
+                        history.clear()
+                    if not history or stamp > history[-1][0]:
+                        history.append((stamp, seconds))
+                    while len(history) > 1 and history[1][0] <= stamp - 300:
+                        history.popleft()
+                    elapsed = stamp - history[0][0]
+                    if elapsed >= 45:
+                        speed = (seconds - history[0][1]) / elapsed
+                        rec["worker_rates"][ch] = speed
+                        rate += speed
+                        if speed:
+                            self.speeds[key] = speed
+                text = f"{phase} {sum(values.values()) / len(values):.0%} ({len(values)})"
+                if phase == "scan":
+                    rec["scan_rate"] = rate
+                    if renders and rate:
+                        text += f" {rate:.1f}x"
+                if phase == "render":
+                    rec["audio_rate"] = rate
+                parts.append(text)
+            rec["detail"] = "  ".join([*parts, " ".join(ch[2:] for ch in frames)])
+            rec["audio_eta"] = self.estimate(run, rec) if rec["audio_rate"] else None
+        for cache in (self.samples, self.speeds):
+            for key in list(cache):
+                if key[0] not in live:
+                    del cache[key]
+
+    def estimate(self, run, rec):
+        # Model the two passes separately. A prefetched channel waits for
+        # a free Genus slot and cannot shorten the last worker's finish time.
+        typical = {}
+        for phase in ("scan", "render"):
+            rates = [v for (r, _, p), v in self.speeds.items() if r == run and p == phase]
+            if rates:
+                typical[phase] = median(rates)
+        frames = rec["assigned"]
+        waiting = rec["total"] - len(rec.get("completed_channels", [])) - len(frames)
+        unseen = frames.keys() - rec["scans"].keys() - rec["renders"].keys()
+        if "render" not in typical or ((waiting or unseen or rec["scans"]) and "scan" not in typical):
+            return None
+        loads = defaultdict(list)
+        for ch, size in frames.items():
+            if ch in unseen:
+                continue
+            cost = 0
+            for phase, fraction in (("scan", rec["scans"].get(ch, 1)), ("render", rec["renders"].get(ch, 0))):
+                if fraction < 1:
+                    cost += size / 8000 * (1 - fraction) / self.speeds.get((run, ch, phase), typical[phase])
+            loads[rec["channel_hosts"][ch]].append(cost)
+        for ch in unseen:
+            host = rec["channel_hosts"][ch]
+            pool = loads[host]
+            if not pool or len(pool) < (rec.get("hosts") or {}).get(host, {}).get("active", 1):
+                return None  # missing telemetry, not a known prefetch
+            pool[pool.index(min(pool))] += frames[ch] / 8000 * sum(1 / v for v in typical.values())
+        workers = [t for pool in loads.values() for t in pool]
+        for _ in range(waiting):
+            workers[workers.index(min(workers))] += median(frames.values()) / 8000 * sum(1 / v for v in typical.values())
+        return max(workers, default=None)
 
 
 class Health:
@@ -80,12 +191,13 @@ class Health:
             # A stage without counters is not stalled simply because it is long.
             if rec["total"]:
                 done, changed = self.samples.get(key, (None, now))
-                if done != rec["done"]:
+                sample = (rec["done"], rec.get("scans"))
+                if done != sample:
                     changed = now
-                self.samples[key] = (rec["done"], changed)
+                self.samples[key] = (sample, changed)
                 threshold = {"denoise": 7200, "crosstalk": 7200, "ingest": 1800,
                              "mapping": 1800, "transcribe": 3600}.get(stage, 5400)
-                if now - changed > threshold and done < rec["total"]:
+                if now - changed > threshold and rec["done"] < rec["total"]:
                     alerts.append(f"{label} unchanged for {clock(now - changed)}")
         self.samples = {k: v for k, v in self.samples.items() if k in keys}
         ready = any(q["state"] == "ready" for q in data["queue"])
@@ -158,6 +270,9 @@ def forecast(data, history, now):
             if stage != "genus-census":
                 chain += seconds
             for pool, capacity in data["limits"].items():
+                # Older history charged DSP and surveys for their entire runtime.
+                if pool == "disk" and "disk_stages" in data and stage not in data["disk_stages"]:
+                    continue
                 if capacity:
                     loads[pool] += seconds * median(r.get(pool, 0) for _, r in records) / capacity
         longest = max(longest, chain)

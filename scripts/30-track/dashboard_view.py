@@ -51,6 +51,37 @@ def title(stage):
     return STAGES[stage][0] if stage in STAGES else stage
 
 
+def busy_slots(job, key):
+    allocated = job["resources"].get(key, 0)
+    rec = job.get("progress") or {}
+    if job["stage"] == "denoise" and rec.get("hosts") and key in ("local", "genus"):
+        host = "Genus" if key == "genus" else rec.get("host", "Proprius")
+        return rec["hosts"].get(host, {}).get("active", 0)
+    return allocated
+
+
+def phase_text(operation, rec):
+    """The queue owns the operation number. Workers report individual steps."""
+    phase = rec.get("stage", "")
+    detail = rec.get("detail", "")
+    if phase.lower() in (operation, title(operation).lower()):
+        phase = ""
+    elif phase == "02 align":
+        # Older workers used this for both measurement and saved-offset checks.
+        phase = "Checking capture offsets"
+    else:
+        phase = re.sub(r"^\d{2}[a-z]? +", "", phase)
+        if phase.startswith(("IRIG originals · ", "IRIG · ")) and detail.startswith("CH"):
+            # Channel text distinguishes preview, reuse and full verification.
+            phase = "" if operation == "irig-scan" else phase.split(" · ")[0]
+    return "  ".join(filter(None, (phase, detail))) or ("Running" if rec.get("stage") else "Starting")
+
+
+def percent(done, total):
+    # Fractional frame progress can round up before the last channel finishes.
+    return "100%" if done >= total else f"{min(99, round(100 * done / total))}%"
+
+
 def line(*items):
     out = Text(no_wrap=True, overflow="crop")
     for item in items:
@@ -80,7 +111,7 @@ def row(widths, fields, style=None):
 def bar(fraction, width, style=LIVE):
     if fraction is None:
         return line(("░" * width, MUTED))
-    n = max(0, min(width, round(fraction * width)))
+    n = width if fraction >= 1 else max(0, min(width - 1, round(fraction * width)))
     return line(("█" * n, style), ("░" * (width - n), MUTED))
 
 
@@ -195,11 +226,14 @@ class Frame:
                 stage = j["stage"]
                 progress = j.get("progress") or {}
                 if key == "gpu":
-                    dist.append(f"{j['tape']} {progress.get('detail', '')} {stage_stats(j, self.now)[2]}")
+                    speed = "-" if self.offline else stage_stats(j, self.now)[2]
+                    dist.append(f"{j['tape']} {self.activity(j)} {speed}")
                 elif key == "hgx":
-                    dist.append(f"{j['tape']} {progress.get('stage', stage)} {progress.get('detail', '')}")
+                    dist.append(f"{j['tape']} {self.activity(j)}")
                 else:
-                    dist.append(f"{j['tape']} {STAGES[stage][2] if self.small and stage in STAGES else stage} {j['resources'][key]}")
+                    count = busy_slots(j, key)
+                    label = f"{count}/{j['resources'][key]} busy" if stage == "denoise" else str(count)
+                    dist.append(f"{j['tape']} {STAGES[stage][2] if self.small and stage in STAGES else stage} {label}")
             slots = self.allocation(key)
             if key == "hgx":
                 calls = sum(h["active"] for j in jobs if (j.get("progress") or {}).get("stage", "").startswith("10 assess")
@@ -248,13 +282,27 @@ class Frame:
                     "online" if sample else "n/a")
 
         volumes = "   ".join(f"{k.title()} {connection(k)}" for k in ("source", "metadata", "archive"))
+        disk_label = "Bulk I/O" if "disk_stages" in self.data else "Legacy I/O"
         transfers = "   ".join(f"{label} {self.allocation(k)}" for label, k in (
-            ("Ingest", "ingest"), ("Archive", "archive"), ("Transfer", "transfers"), ("Disk", "disk")))
+            ("Ingest", "ingest"), ("Archive", "archive"), ("Transfer", "transfers"), (disk_label, "disk")))
         result.append(line(("I/O       ", WHITE), transfers, "   ", volumes))
+        waiting = self.data.get("transfer_queue", [])
+        if waiting:
+            result.append(line(("Genus     ", WHITE), f"{len(waiting)} transfers queued   oldest ",
+                               clock(self.now - min(req["since"] for req in waiting))))
         if detailed:
+            if self.data.get("genus_limits") and self.data["limits"].get("genus"):
+                caps = "   ".join(f"{stage} {count}" for stage, count in self.data["genus_limits"].items())
+                result.append(line(("Genus caps", WHITE), "   ", caps))
             for req in self.data.get("transfers", []):
+                elapsed = max(0.001, self.now - req["since"])
+                speed = f"{req['bytes'] / elapsed / 1e6:.1f} MB/s" if req.get("bytes") else ""
                 result.append(line(("Genus     ", WHITE), req["tape"], "   ", req["stage"], "   ",
-                                   req["direction"], "   ", req["file"], "   ", clock(self.now-req["since"])))
+                                   req["direction"], f"   {speed}   ", clock(elapsed),
+                                   "   waited ", clock(req.get("wait_seconds", 0)), "   ", req["file"]))
+            for req in waiting:
+                result.append(line(("Queued    ", WHITE), req["tape"], "   ", req["direction"],
+                                   "   ", clock(self.now - req["since"]), "   ", req["file"]))
             for key, path in self.data.get("paths", {}).items():
                 result.append(line((f"{key:<10}", HEAD), path))
             for j in self.running:
@@ -263,6 +311,15 @@ class Frame:
                 result.append(line((j["tape"], WHITE), "   ", title(j["stage"]), "   ",
                                    f"Allocated {j['resources']}   Reporting {hosts or '-'}"))
         return result
+
+    def activity(self, job):
+        rec, state, _, _ = stage_stats(job, self.now)
+        text = phase_text(job["stage"], rec)
+        if state in ("held", "failed", "complete"):
+            text = state.upper() + (" " + rec["detail"] if rec.get("detail") else "")
+        if self.offline or (state == "stale" and rec.get("detail") != "Preflight"):
+            text = "STALE " + text
+        return text
 
     def active(self):
         bars = 27 if self.large else 15 if not self.small else 8
@@ -281,28 +338,30 @@ class Frame:
                        ("   LAST KNOWN" if self.offline else ""), self.w),
                row(widths, [headers[k] for k in show] + ["Activity"], "bold")]
         for j in self.running:
-            rec, state, speed, eta = stage_stats(j, self.now)
+            rec, _, speed, eta = stage_stats(j, self.now)
             total, done = rec["total"], rec["done"]
             frac = min(done / total, 1) if total else None
-            percent = f"{frac:4.0%}" if total else "   ?"
-            progress = line(bar(frac, bars), (" " + percent, LIVE))
+            pct = percent(done, total) if total else "?"
+            progress = line(bar(frac, bars), (f" {pct:>4}", LIVE))
             alloc = j["resources"]
-            hosts = [(name, alloc[k]) for name, k in (("P", "local"), ("G", "genus"), ("GPU", "gpu"),
+            hosts = [(name, busy_slots(j, k)) for name, k in (("P", "local"), ("G", "genus"), ("GPU", "gpu"),
                                                        ("HGX", "hgx")) if alloc.get(k)]
             host = "+".join(h for h, _ in hosts) or "I/O"
             slots = "+".join(str(n) for _, n in hosts) or "-"
             if self.w < 135:
                 host = " ".join(f"{h}{n}" for h, n in hosts) or "I/O"
             elapsed = max(0, (self.data["updated"] if self.offline else self.now) - j["started"])
-            current = rec.get("stage", "")
-            activity = rec.get("detail", "")
-            if current.lower() not in ("", title(j["stage"]).lower(), j["stage"]):
-                activity = current + "  " + activity
-            if (state == "stale" and rec.get("detail") != "Preflight") or self.offline:
-                eta, speed, activity = None, "-", "STALE " + activity
-            counts = f"{round(done,1):g}/{total:g}" if total else "-"
-            if rec.get("unit") == "bytes" and total:
-                counts = f"{done/GIB:.1f}/{total/GIB:.1f}G"
+            activity = self.activity(j)
+            if self.offline:
+                eta, speed = None, "-"
+            counts = "-"
+            if total:
+                if rec.get("unit") == "bytes":
+                    amount, target, suffix = f"{done/GIB:.1f}", f"{total/GIB:.1f}", "G"
+                else:
+                    amount, target, suffix = f"{round(done, 1):g}", f"{total:g}", ""
+                prefix = "<" if done < total and amount == target else ""
+                counts = f"{prefix}{amount}/{target}{suffix}"
             fields = [(j["tape"], WHITE), title(j["stage"]), host, slots, progress,
                       counts, speed, clock(elapsed),
                       clock(eta), local(self.now + eta) if eta else "-"]
@@ -311,13 +370,82 @@ class Frame:
             out.append(line(("No stages running", MUTED)))
         return out
 
+    def workers(self):
+        """One row per channel assignment. Never substitute a tape's percentage."""
+        telemetry = self.data.get("telemetry", {})
+        local_info = telemetry.get("workers", {})
+        remote = telemetry.get("genus", {})
+        entries = []
+        for job in self.running:
+            rec = job.get("progress") or {}
+            hosts = rec.get("channel_hosts") or {}
+            tape = job["tape"]
+            info = local_info.get("jobs", {}).get((tape, job["started"]), {})
+            scans, renders = rec.get("scans", {}), rec.get("renders", {})
+            measured = Counter(hosts[ch] for ch in scans.keys() | renders.keys() if ch in hosts)
+            stale = self.offline or self.now - rec.get("updated", job["started"]) > 45
+            for ch, host in hosts.items():
+                pid = None
+                if host == "Genus":
+                    if not remote.get("stale") and remote.get("updated", 0) >= job["started"]:
+                        pid = remote.get("pids", {}).get(f"{tape}/{ch}")
+                elif not local_info.get("stale"):
+                    pid = info.get("pids", {}).get(ch)
+                fraction = renders.get(ch, scans.get(ch))
+                phase, color = "Assigned", MUTED
+                active = (rec.get("hosts") or {}).get(host, {}).get("active")
+                if stale:
+                    phase, color = "Stale", HOLD
+                elif ch in renders:
+                    phase, color = "Render", GOOD
+                elif ch in scans:
+                    phase, color = "Scan", LIVE
+                elif host == "Genus" and active and measured[host] >= active and not pid:
+                    phase, color = "Pending", "#f6d879"
+                rate = None if stale else rec.get("worker_rates", {}).get(ch)
+                duration = rec.get("assigned", {}).get(ch, 0) / 8000
+                position, eta = "-", "-"
+                if fraction is not None and duration:
+                    position = f"{clock(duration * fraction)} / {clock(duration)}"
+                    if rate:
+                        eta = clock(duration * (1 - fraction) / rate)
+                entries.append((host, tape, job["stage"], ch, pid, phase, color, fraction,
+                                position, rate, eta, info.get("labels", {}).get(ch, "")))
+        result = [section("WORKER ASSIGNMENTS  /  progress and ETA for the current phase", self.w)]
+        if not entries:
+            return result + [line(("No individual channel assignments reported", MUTED))]
+        bars = max(5, min(38, self.w - (130 if self.w >= 140 else 110)))
+        widths = [9, 7, self.labels, 6, 17, 9, bars + 6, 8, 9, 19]
+        labels = ["Host", "PID", "Tape", "Chan", "Operation", "Phase", "Progress", "Speed", "Phase ETA",
+                  "Position / Duration"]
+        show = list(range(10 if self.w >= 140 else 9))
+        for index in (4, 7, 1, 8):
+            if sum(widths[i]+1 for i in show) <= self.w:
+                break
+            show.remove(index)
+        columns = [widths[i] for i in show]
+        spare = self.w - sum(columns) - len(columns)
+        if spare >= 8:
+            show.insert(4, len(labels))
+            labels.append("Source label")
+            columns.insert(4, min(25, spare))
+        result.append(row(columns, [labels[i] for i in show], "bold"))
+        entries.sort(key=lambda e: (e[0] == "Genus", e[0], e[1], e[2], e[5] == "Pending", e[3]))
+        for host, tape, stage, ch, pid, phase, color, fraction, position, rate, eta, label in entries:
+            amount = percent(fraction, 1) if fraction is not None else "-"
+            progress = line(bar(fraction, bars, color), (f" {amount:>4}", color))
+            fields = [(host, HEAD), str(pid or "-"), tape, (ch, WHITE), title(stage), (phase, color),
+                      progress, f"{rate:.1f}x" if rate is not None else "-", eta, position, label]
+            result.append(row(columns, [fields[i] for i in show]))
+        return result
+
     def cell(self, tape, stage):
         job = self.jobs.get((tape, stage))
         item = self.tapes[tape]
         if job:
             rec = job.get("progress") or {}
             if rec.get("total"):
-                return f"{min(1, rec['done']/rec['total']):.0%}", LIVE
+                return percent(rec["done"], rec["total"]), LIVE
             return MARKS["active"], LIVE
         if stage in item["done"]:
             state = "complete"
@@ -456,7 +584,7 @@ class Frame:
                 continue
             rec = j.get("progress") or {}
             stage = j["stage"]
-            out.extend([section(title(stage), self.w), line("Allocated   ", j["resources"], "   ", rec.get("detail", "")),
+            out.extend([section(title(stage), self.w), line("Allocated   ", j["resources"], "   ", self.activity(j)),
                         line("Log  ", j.get("log", "-"))])
             completed = set(rec.get("completed_channels", []))
             completed.update(f"CH{ch:02}" for ch in item.get("channel_done", {}).get(stage, []))
@@ -499,7 +627,7 @@ class Frame:
         totals = self.data.get("archives", {})
         names = "    ".join(f"{k.replace('_', ' ')}  {v}" for k, v in sorted(totals.items()))
         status = "ARCHIVED FINALS   " + (names or self.data.get("archive_status", "n/a"))
-        controls = "1-7 Views   ↑↓ Select   Enter Detail   H Help   Q Quit"
+        controls = "1-7 Views   2 Workers   ↑↓ Select   Enter Detail   H Help   Q Quit"
         if self.w >= 150:
             controls = "Updated " + local(self.data["updated"]) + "    2s    " + controls
         if self.w < 100:
@@ -561,6 +689,8 @@ class Frame:
                     content.append(detail)
         elif nav.tab == 2:
             content = self.active()
+            content.extend(self.workers())
+            content.append(section("STAGE LOGS", self.w))
             content.extend(line((j["tape"], WHITE), "   ", j.get("log", "-")) for j in self.running)
         elif nav.tab == 4:
             content = self.resources(True) + self.performance(self.w)

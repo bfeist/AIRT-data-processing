@@ -1,8 +1,11 @@
 """Detached, read-only samples. A blocked share never blocks the display thread."""
 from collections import deque
 import ctypes
+import json
 import os
 from pathlib import Path
+import re
+import shlex
 import shutil
 import subprocess
 import threading
@@ -137,21 +140,68 @@ def gpu():
     return dict(cpu=cpu, ram=used * 2**20, total=total * 2**20)
 
 
-def genus():
+def genus(denoise=False):
     # Use the configured analysis host only. No prompts or known-hosts updates.
     from _bootstrap import install
     install()
     from flutter_detection import GENUS
 
+    command = ("head -1 /proc/stat && sleep 0.3 && head -1 /proc/stat && "
+               "grep -E '^Mem(Total|Available):' /proc/meminfo")
+    if denoise:
+        probe = Path(__file__).with_name("dashboard_genus.py").read_text(encoding="utf8")
+        command += " && python3 -c " + shlex.quote(probe)
     data = output("ssh", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes",
                   "-o", "UpdateHostKeys=no", "-o", "ConnectTimeout=3", GENUS["ssh"],
-                  "head -1 /proc/stat && sleep 0.3 && head -1 /proc/stat && "
-                  "grep -E '^Mem(Total|Available):' /proc/meminfo")
-    first, last, total, available = data.strip().splitlines()
+                  command)
+    first, last, total, available, *channels = data.strip().splitlines()
     delta = [int(b) - int(a) for a, b in zip(first.split()[1:9], last.split()[1:9])]
     cpu = 100 * (1 - sum(delta[3:5]) / sum(delta))
     ram = int(total.split()[1]) * 1024
-    return dict(cpu=cpu, ram=ram - int(available.split()[1]) * 1024, total=ram)
+    return dict(cpu=cpu, ram=ram - int(available.split()[1]) * 1024, total=ram,
+                **(json.loads(channels[0]) if channels else {}))
+
+
+def worker_details(state):
+    """Best-effort local PID matches and original recording labels for Operations."""
+    import psutil
+
+    result = {}
+    for job in state["active"]:
+        rec = job.get("progress") or {}
+        tape = job["tape"]
+        hosts = rec.get("channel_hosts") or {}
+        if not hosts or not TAPE.fullmatch(tape):
+            continue
+        key = (tape, job["started"])
+        labels, pids = {}, {}
+        result[key] = dict(labels=labels, pids=pids)
+        folder = Path(state["paths"]["metadata"]) / state["mission"] / "tapes" / tape
+        try:
+            for source in rows(folder / "originals.tsv"):
+                match = re.search(r"_CH(\d+)_(.*?)_\d{3}-", source.get("archived_wav", ""))
+                if match:
+                    labels[f"CH{int(match[1]):02}"] = match[2].replace("_", " ")
+        except (OSError, ValueError):
+            pass
+        if not rec.get("pid") or job["stage"] != "denoise":
+            continue
+        try:
+            children = psutil.Process(rec["pid"]).children()
+        except psutil.Error:
+            continue
+        for child in children:
+            try:
+                for handle in child.open_files():
+                    path = Path(handle.path)
+                    ch = path.parent.name
+                    if (path.parent.parent.name == tape and ch in hosts and hosts[ch] != "Genus"
+                            and path.name in ("cleanup.partial", "unity.wav", "cleanup.jsonl")):
+                        pids[ch] = child.pid
+                        break
+            except (OSError, psutil.Error):
+                continue
+    return dict(jobs=result)
 
 
 def details(paths, mission, tape):

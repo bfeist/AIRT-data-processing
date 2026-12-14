@@ -4,6 +4,7 @@ import csv
 import hashlib
 import io
 import json
+import os
 import re
 import shutil
 import tempfile
@@ -57,8 +58,26 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def shared_reader(path, flags):
+    """Allow other Windows handles to request read, write and delete access."""
+    if os.name != "nt":
+        return os.open(path, flags)
+    import _winapi
+    import msvcrt
+
+    # FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE
+    handle = _winapi.CreateFile(path, _winapi.GENERIC_READ, 7, 0, _winapi.OPEN_EXISTING, 0, 0)
+    try:
+        return msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)
+    except BaseException:
+        _winapi.CloseHandle(handle)
+        raise
+
+
 def read(path):
-    return json.loads(path.read_bytes())
+    with open(path, "rb", opener=shared_reader) as stream:
+        data = stream.read()
+    return json.loads(data)
 
 
 def portable(value):
@@ -94,7 +113,7 @@ def table(columns, rows):
 def rows(path):
     if not path.exists():
         return []
-    with path.open(encoding="utf-8-sig", newline="") as stream:
+    with open(path, encoding="utf-8-sig", newline="", opener=shared_reader) as stream:
         return list(csv.DictReader(stream, delimiter="\t"))
 
 

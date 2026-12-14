@@ -110,6 +110,46 @@ def test_mixed_workers_and_committed_frames(tmp_path):
         assert "3/3" in result.get()
 
 
+def test_serial_denoise_scan_and_render(tmp_path):
+    from dashboard_progress import enrich_progress
+
+    job = Job(tmp_path, "A7_T106", "denoise")
+    job.audio_root = tmp_path / "audio"
+    job.stage("03 denoise")
+    scan = tmp_path / "hints/A7_T106/CH02/cleanup.partial"
+    scan.parent.mkdir(parents=True)
+    scan.write_bytes(b'{"start_frame": 0, "end_frame": 480000}\n{"start_frame": 240')
+    for _ in job.track([{"frames": 960000}], lambda r: "CH02", denoise=True):
+        progress = json.loads(job.path.read_bytes())
+        enrich_progress(tmp_path, progress)
+        assert progress["done"] == 0 and progress["detail"] == "CH02 scan 25.0%"
+        checkpoint = job.audio_root / ".denoise-staging/A7_T106/CH02/checkpoint.json"
+        checkpoint.parent.mkdir(parents=True)
+        checkpoint.write_bytes(b'{"cursor": 240000}')
+        with checkpoint.with_name("unity.wav").open("wb") as wav:
+            wav.truncate(56 + 4 * 480000)
+        progress = json.loads(job.path.read_bytes())
+        enrich_progress(tmp_path, progress)
+        assert progress["done"] == .5 and progress["detail"] == "CH02 render 50.0%"
+        assert progress["scans"] == {}
+    assert job.state["done"] == 1 and not job.state["assigned"]
+
+
+def test_older_serial_worker_frame_count_from_ingest(tmp_path):
+    from dashboard_progress import enrich_progress
+
+    receipt = tmp_path / "receipts/orig_concatenated/A7_T107/ingest.json"
+    receipt.parent.mkdir(parents=True)
+    receipt.write_bytes(b'{"outputs":{"A7_T107_CH2_MD.wav":{"sources":[{"frames":400},{"frames":600}]}}}')
+    checkpoint = tmp_path / "checkpoints/A7_T107/CH02/checkpoint.json"
+    checkpoint.parent.mkdir(parents=True)
+    checkpoint.write_bytes(b'{"cursor": 400}')
+    progress = dict(tape="A7_T107", channel_hosts={"CH02": "Proprius"}, done=0,
+                    status="running", stage="03 denoise", assigned={})
+    enrich_progress(tmp_path, progress)
+    assert progress["done"] == .4 and progress["detail"] == "CH02 render 40.0%"
+
+
 def test_discover_offline_tapes_and_ignore_legacy_duplicates(tmp_path):
     metadata = tmp_path / "metadata"
     audio = tmp_path / "offline"

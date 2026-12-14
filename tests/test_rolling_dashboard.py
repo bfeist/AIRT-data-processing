@@ -1,4 +1,5 @@
 """Run directly with a destination to reproduce all simulated terminal previews."""
+import io
 import json
 from pathlib import Path
 import sys
@@ -16,6 +17,54 @@ from dashboard_telemetry import GIB, Samples
 
 SIZES = [(120, 30), (160, 45), (200, 60), (240, 75)]
 NOW = time.mktime((2026, 12, 10, 21, 42, 18, 0, 0, -1))
+
+
+def test_denoise_uses_fresh_phase_deltas_and_accounts_for_prefetch():
+    from dashboard_stats import DenoiseRates, stage_stats
+    from dashboard_view import busy_slots
+
+    metrics = DenoiseRates()
+
+    def frame(t, stale=False):
+        progress = dict(status="running", stage="03 denoise", total=4, done=1, since=NOW,
+                        updated=NOW+t, completed_channels=["CH01"], unit="ch", baseline=1,
+                        assigned=dict.fromkeys(["CH02", "CH03", "CH04"], 8000*6000),
+                        channel_hosts=dict(CH02="Proprius", CH03="Genus", CH04="Genus"),
+                        hosts=dict(Proprius=dict(active=1), Genus=dict(active=1)),
+                        scans=dict(CH02=.5+t/600), renders={})
+        job = dict(stage="denoise", tape="A7_T100", started=NOW, resources=dict(local=10, genus=1),
+                   progress=progress)
+        genus = dict(updated=NOW+t, stale=stale, denoise={
+            "A7_T100/CH03": [NOW+t, "render", (3000+t*20)*8000],
+            "A7_T100/CH04": [NOW-1, "render", 8000],
+        })
+        metrics.update(dict(active=[job], telemetry=dict(genus=genus)), NOW+t)
+        assert progress["done"] == 1
+        assert busy_slots(job, "local") == 1
+        return stage_stats(job, NOW+t)
+
+    assert frame(0)[2:] == ("warming up", None)
+    rec, _, speed, eta = frame(60)
+    assert rec["worker_rates"] == {"CH02": 10, "CH03": 20}
+    assert rec["done"] == pytest.approx(1.7)
+    assert "scan 60% (1) 10.0x" in rec["detail"]
+    assert speed == "20.0x audio"
+    assert eta == pytest.approx(90 + 600 + 300)
+    assert frame(120, stale=True)[2:] == ("10.0x scan", None)
+
+
+def test_genus_probe_reads_only_completed_scan_lines_and_prefers_checkpoint(tmp_path):
+    from dashboard_genus import cursors
+
+    directory = tmp_path / "job.abc"
+    hint = directory / "hints/A7_T100/CH12/cleanup.partial"
+    hint.parent.mkdir(parents=True)
+    hint.write_bytes(b'{"start_frame":240000}\n{"start_f')
+    assert cursors(tmp_path)["A7_T100/CH12"][1:] == ("scan", 480000)
+    checkpoint = directory / "work/A7_T100/CH12/checkpoint.json"
+    checkpoint.parent.mkdir(parents=True)
+    checkpoint.write_bytes(b'{"cursor":123456}')
+    assert cursors(tmp_path)["A7_T100/CH12"][1:] == ("render", 123456)
 
 
 def sample():
@@ -102,6 +151,143 @@ def render(data, width, height, nav=None, ascii_only=False):
     return output
 
 
+@pytest.mark.parametrize("width", [80, 120, 160, 220])
+def test_operations_worker_table(width):
+    data = sample()
+    job = data["active"][0]
+    data["active"] = [job]
+    job["progress"].update(
+        channel_hosts=dict(CH19="Proprius", CH27="Genus", CH28="Genus"),
+        hosts={"Genus": dict(active=1, limit=1)},
+        assigned=dict.fromkeys(["CH19", "CH27", "CH28"], 3600 * 8000),
+        scans={"CH19": .25}, renders={"CH27": .5},
+        worker_rates={"CH19": 10, "CH27": 20})
+    data["telemetry"]["workers"] = dict(jobs={
+        (job["tape"], job["started"]): dict(pids={"CH19": 12345}, labels={"CH19": "TEST LOOP"})})
+    data["telemetry"]["genus"] = dict(updated=NOW, pids={"A7_T89/CH27": 123456})
+    nav = Navigation()
+    nav.key("2", data)
+    text = render(data, width, 30, nav, True)
+    assert text.index("ACTIVE PROCESSING") < text.index("WORKER ASSIGNMENTS") < text.index("STAGE LOGS")
+    rows = text.split("WORKER ASSIGNMENTS")[1].splitlines()
+    scan, render_row, pending = rows[2:5]
+    assert all(token in scan for token in ("Proprius", "CH19", "Scan", "25%"))
+    assert all(token in render_row for token in ("Genus", "CH27", "Render", "50%"))
+    assert "Pending" in pending and "CH28" in pending and "%" not in pending
+    if width >= 120:
+        assert "12345" in scan and "TEST LOOP" in scan and "0:04:30" in scan
+        assert "123456" in render_row and "20.0x" in render_row and "0:01:30" in render_row
+    if width >= 160:
+        assert "0:30:00 / 1:00:00" in render_row
+    job["progress"]["updated"] = NOW - 60
+    stale = render(data, width, 30, nav).split("WORKER ASSIGNMENTS")[1]
+    assert "Stale" in stale and "20.0x" not in stale
+
+
+def test_operations_no_channel_counters():
+    data = sample()
+    for job in data["active"]:
+        job["progress"].pop("channel_hosts", None)
+    text = render(data, 160, 45, Navigation(tab=2))
+    assert "No individual channel assignments reported" in text
+    assert "logs/A7_T89/denoise.log" in text
+
+
+def test_genus_transfer_rate_and_queue():
+    data = sample()
+    base = dict(tape="A7_T89", stage="denoise", file="CH02.wav", since=NOW-10)
+    data.update(transfers=[dict(base, direction="download", bytes=123000000, wait_seconds=3)],
+                transfer_queue=[dict(base, direction="upload")])
+    frame = Frame(data, Navigation(), 220, 60, NOW)
+    text = "\n".join(row.plain for row in frame.resources(detailed=True))
+    assert "12.3 MB/s" in text and "waited" in text and "upload" in text and "queued" in text
+
+
+def test_windows_overview_writes_every_advertised_row():
+    data = sample()
+    data["active"].extend(data["active"][:4])
+    data["alerts"] = ["Attention"]
+    frame = Frame(data, Navigation(selected=3), 193, 54, NOW).render()
+    console = Console(width=193, height=54, force_terminal=True, color_system="truecolor",
+                      no_color=False, legacy_windows=False)
+    with console.capture() as capture:
+        console.print(frame)
+    lines = capture.get().splitlines()
+    assert len(capture.get()) > 8192
+
+    class WindowsOutput(io.StringIO):
+        def write(self, text):
+            assert len(text) <= 8192
+            return super().write(text)
+
+    output = WindowsOutput()
+    dashboard.write_frame(output, lines)
+    assert output.getvalue() == "".join(
+        f"\033[{n};1H{line}\033[K" for n, line in enumerate(lines, 1)
+    ) + "\033[J"
+    rows = frame.plain.splitlines()
+    assert "1-15 of 16" in rows[24]
+    assert [row.split()[0] for row in rows[26:41]] == list(data["tapes"])[:15]
+    assert "READY & WAITING" in rows[41]
+    assert "RECENT EVENTS" in rows[48]
+    assert "ARCHIVED FINALS" in rows[-1]
+
+
+@pytest.mark.parametrize("operation,phase,detail,expected", [
+    ("denoise", "02 align", "", "Checking capture offsets"),
+    ("genus-census", "02 align", "", "Checking capture offsets"),
+    ("crosstalk", "Verifying capture offsets", "", "Verifying capture offsets"),
+    ("flutter", "02 measure capture offsets", "", "measure capture offsets"),
+    ("align", "02 confirm capture offsets across the tape", "", "confirm capture offsets across the tape"),
+    ("irig-scan", "01 IRIG originals · full fallback", "CH11 full fallback", "CH11 full fallback"),
+    ("transcribe", "07i verify corrected IRIG", "CH22", "verify corrected IRIG  CH22"),
+    ("deliver", "10 verify selection", "", "verify selection"),
+    ("denoise", "03 denoise", "CH11 render 42.0%", "CH11 render 42.0%"),
+])
+def test_operation_and_activity(operation, phase, detail, expected):
+    data = sample()
+    job = data["active"][0]
+    job.update(stage=operation, tape="A7_T100")
+    job["progress"].update(stage=phase, detail=detail, done=0, total=0)
+    data["active"] = [job]
+    frame = Frame(data, Navigation(detail=job["tape"]), 220, 60, NOW)
+    row = frame.active()[-1].plain.strip()
+    assert STAGES[operation][0] in row and row.endswith(expected)
+    assert row.count(expected) == 1
+    if phase != expected:
+        assert phase not in row
+    assert any(expected in line.plain for line in frame.details())
+
+
+def test_denoise_verifies_existing_offsets_before_starting(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    import one_tape
+    import flutter_planning
+
+    (tmp_path / "originals.tsv").touch()
+    (tmp_path / "capture-offsets.json").write_bytes(b'{"action":"reuse"}')
+    phases = []
+    tape = SimpleNamespace(path=tmp_path, aligned=lambda inv: phases.append("checked"))
+    args = SimpleNamespace(stage="denoise", workers=1, backend="local")
+    monkeypatch.setattr(flutter_planning, "inventory", lambda original: {})
+    monkeypatch.setattr(one_tape, "denoise", lambda *args: phases.append("started"))
+    one_tape.process(args, SimpleNamespace(stage=phases.append), tape, tmp_path, tmp_path)
+    assert phases == ["Verifying capture offsets", "checked", "03 denoise", "started"]
+
+
+def test_fractional_progress_and_worker_exit():
+    data = sample()
+    job = data["active"][0]
+    job["progress"].update(done=28.99, total=29, detail="CH29 render")
+    frame = Frame(data, Navigation(), 220, 60, NOW)
+    assert frame.cell(job["tape"], job["stage"])[0] == "99%"
+    assert "░  99%" in frame.active()[2].plain and "<29/29" in frame.active()[2].plain
+    job["progress"].update(status="complete", done=29, detail="")
+    assert "100%" in frame.active()[2].plain and "COMPLETE" in frame.active()[2].plain
+    job["progress"].update(status="held", detail="Missing input")
+    assert "HELD Missing input" in frame.active()[2].plain
+
+
 @pytest.mark.parametrize("width,height", SIZES)
 def test_views(width, height):
     data = sample()
@@ -163,6 +349,20 @@ def test_initial_and_complete():
     item.update(delivered=False, state="waiting", done=[s for s in STAGES if s != "archive"])
     assert "Learning" in forecast(data, [], NOW)
     assert "low confidence" in forecast(data, data["history"], NOW)
+
+
+def test_legacy_disk_wait(tmp_path):
+    data = sample()
+    reason = "disk operations capacity · Tone survey"
+    data["tapes"]["A7_T101"].update(state="waiting", reason=reason)
+    data["queue"] = [dict(state="waiting", reason=reason)]
+    path = tmp_path / "_processing/Apollo_07/mission.json"
+    path.parent.mkdir(parents=True)
+    path.write_bytes(json.dumps(data).encode())
+    frame = dashboard.Monitor([], [], tmp_path, tmp_path).mission(7)
+    for item in (frame["tapes"]["A7_T101"], frame["queue"][0]):
+        assert item["reason"] == "Queued for disk I/O (4/4 slots busy) · Tone survey"
+    assert json.loads(path.read_bytes())["queue"][0]["reason"] == reason
 
 
 def test_atomic_record_and_legacy_fallback(tmp_path, monkeypatch):

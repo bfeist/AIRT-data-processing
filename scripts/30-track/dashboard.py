@@ -2,7 +2,6 @@
 
 import argparse
 import os
-import json
 import shutil
 import time
 import sys
@@ -21,9 +20,10 @@ from tape_metadata import ROOT, TAPE, mission, read, rows, processing_root
 
 
 from dashboard_progress import enrich_progress, measure
-from dashboard_stats import Health, clock, stage_stats
-from dashboard_telemetry import DiskRates, Samples, capacity, details, genus, gpu
+from dashboard_stats import DenoiseRates, Health, clock, stage_stats
+from dashboard_telemetry import DiskRates, Samples, capacity, details, genus, gpu, worker_details
 from dashboard_view import Frame, Navigation
+from mission_resources import disk_wait
 
 
 def cluster_job(record, path):
@@ -200,6 +200,26 @@ class Monitor:
                         "events", "queue", "started", "updated", "performance", "active"):
                 if key not in state:
                     raise ValueError(f"Missing {key} in {path}")
+            # A new monitor can follow a still-draining older dispatcher.
+            if "disk" in state["limits"] and "disk" in state["used"]:
+                for item in [*state["tapes"].values(), *state["queue"]]:
+                    if item.get("state") != "waiting":
+                        continue
+                    prefix, sep, detail = item.get("reason", "").partition(" · ")
+                    if prefix.startswith("disk operations") and prefix.endswith(" capacity"):
+                        other = prefix.removeprefix("disk operations").removesuffix(" capacity")
+                        wait = disk_wait(state["used"]["disk"], state["limits"]["disk"])
+                        item["reason"] = wait + (other + " busy" if other else "") + sep + detail
+            for job in state["active"]:
+                progress = job.get("progress") or {}
+                if job["stage"] == "denoise" and "renders" not in progress and progress.get("status") == "running":
+                    try:
+                        raw = read(path.parent / "jobs" / job["tape"] / "stages/denoise.json")
+                        if raw["started"] == progress["started"]:
+                            enrich_progress(path.parent, raw)
+                            job["progress"] = raw
+                    except (OSError, KeyError, ValueError):
+                        pass
             return state
         return None
 
@@ -263,7 +283,7 @@ class Monitor:
                                 max_width=16 if label != "Decision" else None)
         for path in sorted(self.metadata.glob("Apollo_*/companions/*.json")):
             try:
-                state = json.loads(path.read_bytes())["summary"]
+                state = read(path)["summary"]
             except (ValueError, OSError, KeyError):
                 warnings.append(f"Unreadable companion record {path}")
                 continue
@@ -286,6 +306,7 @@ class Operations:
         self.monitor, self.number, self.remote = monitor, number, remote
         self.nav, self.health = Navigation(), Health()
         self.samples, self.rates = Samples(), DiskRates()
+        self.denoise = DenoiseRates()
         self.state = None
         self.updated = None
 
@@ -313,17 +334,25 @@ class Operations:
         for key in ("metadata", "archive", "source", "work"):
             samples.refresh(key, periods[key], capacity, paths[key])
         if self.remote and state["limits"].get("genus") and state["state"] in ("running", "draining") and time.time() - state["updated"] < 45:
-            periods["genus"] = 90
-            samples.refresh("genus", 90, genus)
+            tracking = any(j["stage"] == "denoise" and j["resources"].get("genus") for j in state["active"])
+            periods["genus"] = 15 if tracking else 90
+            samples.refresh("genus", periods["genus"], genus, tracking)
         samples.refresh("finals", 30, self.archive_counts)
+        if self.nav.tab == 2 and not self.nav.detail:
+            periods["workers"] = 15
+            samples.refresh("workers", 15, worker_details, state)
         if self.nav.detail:
             samples.refresh(self.nav.detail, 15, details, paths, state["mission"], self.nav.detail)
         if once:
-            samples.wait(1.5)
+            # The one-shot worker table has no subsequent refresh to fill
+            # in the SSH sample. Allow the bounded probe to finish.
+            samples.wait(7 if "workers" in periods else 3 if "genus" in periods else 1.5)
         now = time.time()
         current = dict(state, events=state["events"] + list(samples.events),
                        archives=samples.get("finals", {}), telemetry=samples.snapshot(now, periods),
                        detail={self.nav.detail: samples.get(self.nav.detail, {})})
+        current["active"] = [job.copy() for job in state["active"]]
+        self.denoise.update(current, now)
         alerts = self.health.alerts(current, now)
         if "scheduler" in samples.errors:
             alerts.insert(0, "Snapshot unreadable. Showing last good state")
@@ -355,6 +384,15 @@ def keystroke():
     if key in ("\x00", "\xe0"):
         return {"H": "up", "P": "down", "I": "prior", "Q": "next"}.get(msvcrt.getwch(), "")
     return {"\r": "enter", "\x1b": "esc"}.get(key, key.lower())
+
+
+def write_frame(stream, lines):
+    # Capturing Rich output bypasses its Windows console write limit. Keep
+    # each write small and position rows independently of terminal wrapping.
+    for row, line in enumerate(lines, 1):
+        stream.write(f"\033[{row};1H{line}\033[K")
+    stream.write("\033[J")
+    stream.flush()
 
 
 def main():
@@ -414,8 +452,7 @@ def main():
                 with console.capture() as output:
                     console.print(frame)
                 lines = output.get().splitlines()[:size.lines]
-                sys.stdout.write("\033[H" + "\033[K\n".join(lines) + "\033[K\033[J")
-                sys.stdout.flush()
+                write_frame(sys.stdout, lines)
             time.sleep(.08)
     except KeyboardInterrupt:
         pass
