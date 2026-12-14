@@ -1,0 +1,155 @@
+{
+  "586-AAA": {
+    "reel": "586-AAA",
+    "file": "586-AAA.wav",
+    "sha256": "55bf44d372f465223665c4ae47bf679318c75edb6935aef419325342d7725559",
+    "duration_s": 11049.3,
+    "known_edits_s": [],
+    "anchors": 100,
+    "status": "fitted",
+    "rate_from": "reel",
+    "degree": 2,
+    "drift_coefficients_s": [
+      47.555173,
+      14.184875
+    ],
+    "drift_scale_s": 11049.3,
+    "slope_se_ppm": 85.1,
+    "rate_start_ppm": 4303.9,
+    "rate_end_ppm": 6871.5,
+    "fit_mad_s": 0.294,
+    "fit_p95_s": 0.833,
+    "cv_mae_s": 0.412,
+    "cv_p95_s": 1.066,
+    "cv_mae_by_degree_s": {
+      "1": 1.684,
+      "2": 0.412
+    },
+    "residual_steps_s": [],
+    "residual_steps_applied": false,
+    "segments": [
+      {
+        "segment": 0,
+        "source_start_s": 0.0,
+        "source_end_s": 5184.26,
+        "first_anchor_s": 779.701,
+        "last_anchor_s": 4550.3,
+        "anchors": 38,
+        "constant_s": 778538.7,
+        "get_at_start": "216:15:39",
+        "boundary": "file_start"
+      },
+      {
+        "segment": 1,
+        "source_start_s": 5184.26,
+        "source_end_s": 6717.19,
+        "first_anchor_s": 5818.22,
+        "last_anchor_s": 6358.25,
+        "anchors": 10,
+        "constant_s": 783603.144,
+        "get_at_start": "219:06:53",
+        "boundary": "recorder_gap"
+      },
+      {
+        "segment": 2,
+        "source_start_s": 6717.19,
+        "source_end_s": 11049.3,
+        "first_anchor_s": 7076.13,
+        "last_anchor_s": 10698.3,
+        "anchors": 52,
+        "constant_s": 786230.653,
+        "get_at_start": "220:16:22",
+        "boundary": "recorder_gap"
+      }
+    ],
+    "note": ""
+  },
+  "597-AAA": {
+    "reel": "597-AAA",
+    "file": "597-AAA.wav",
+    "sha256": "56982de53a50d4d6ba53cd6bb55acc6e8fb1d386562b77b894e5861f167e215c",
+    "duration_s": 11653.9,
+    "known_edits_s": [],
+    "anchors": 77,
+    "status": "fitted",
+    "rate_from": "reel",
+    "degree": 1,
+    "drift_coefficients_s": [
+      47.003008
+    ],
+    "drift_scale_s": 11653.9,
+    "slope_se_ppm": 50.9,
+    "rate_start_ppm": 4033.2,
+    "rate_end_ppm": 4033.2,
+    "fit_mad_s": 0.573,
+    "fit_p95_s": 1.852,
+    "cv_mae_s": 0.979,
+    "cv_p95_s": 1.91,
+    "cv_mae_by_degree_s": {
+      "1": 0.979,
+      "2": 1.255
+    },
+    "residual_steps_s": [
+      6964.9
+    ],
+    "residual_steps_applied": false,
+    "segments": [
+      {
+        "segment": 0,
+        "source_start_s": 0.0,
+        "source_end_s": 11653.9,
+        "first_anchor_s": 2926.89,
+        "last_anchor_s": 10181.9,
+        "anchors": 77,
+        "constant_s": 966422.126,
+        "get_at_start": "268:27:02",
+        "boundary": "file_start"
+      }
+    ],
+    "note": ""
+  },
+  "600-AAA": {
+    "reel": "600-AAA",
+    "file": "600-AAA.wav",
+    "sha256": "c82327cda2ef9db3e36729782c068361bf6c2b1fb2c78485da82168508942746",
+    "duration_s": 11534.0,
+    "known_edits_s": [],
+    "anchors": 60,
+    "status": "fitted",
+    "rate_from": "reel",
+    "degree": 1,
+    "drift_coefficients_s": [
+      45.561514
+    ],
+    "drift_scale_s": 11534.0,
+    "slope_se_ppm": 264.7,
+    "rate_start_ppm": 3950.2,
+    "rate_end_ppm": 3950.2,
+    "fit_mad_s": 2.305,
+    "fit_p95_s": 4.736,
+    "cv_mae_s": 3.063,
+    "cv_p95_s": 6.073,
+    "cv_mae_by_degree_s": {
+      "1": 3.063
+    },
+    "residual_steps_s": [
+      1219.6,
+      5116.0
+    ],
+    "residual_steps_applied": false,
+    "segments": [
+      {
+        "segment": 0,
+        "source_start_s": 0.0,
+        "source_end_s": 11534.0,
+        "first_anchor_s": 569.128,
+        "last_anchor_s": 5562.83,
+        "anchors": 60,
+        "constant_s": 1057090.727,
+        "get_at_start": "293:38:11",
+        "boundary": "file_start"
+      }
+    ],
+    "note": ""
+  }
+}

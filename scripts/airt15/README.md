@@ -1,5 +1,33 @@
 # Apollo 15 web export
 
+## Space-to-ground background audio
+
+See the [MP3 rebuild and verification guide](../../docs/apollo15_sg_export.md)
+and the [open T510105 timing investigation](../../docs/apollo15_T510105_investigation.md).
+
+Run `uv run python scripts/airt15/sg_media.py --index-only` to export the cataloged
+GET schedule to `../AiRT2/public/15/indexes/sgAudio.json`. Add `--check` to
+compare without writing. Override the mission folder with `--public`.
+
+Run `uv run python scripts/airt15/sg_media.py` to rebuild the schedule, export
+the index and stage MP3s under `N:/Projects/Apollo/media.apolloinrealtime.org/A15/SG_audio`. Run it with
+`--check` to read back and decode the files, check their SHA-256 digests, rebuild
+the timeline in memory, compare it with both JSON copies and probe the referenced
+CAPCOM files. Media sync is separate.
+
+The exporter uses FFmpeg and ffprobe, the retimed IA and NARA deliveries under
+`N:/Projects/Apollo/Mission Data/Apollo 15/Audio`, three additional IA masters
+in `Internet Archive`, and the sibling AiRT2 checkout's Apollo 15 tape ranges.
+Use `--audio`, `--media`, and `--ranges` to override these defaults. Stage
+MOCR media first. The 8 kHz mono work cache under `.local/airt15/sg` is reusable.
+Set aside about 20 GB for this cache and one temporary WAV during a fresh build.
+
+The [mission catalog](../../MISSION_DATA/15/catalog/sg_web/) contains the
+reviewed cuts and encode receipts. See the [timing audit](../../docs/apollo15_sg_replay_audit.md)
+and the [AiRT2 handoff](../../docs/apollo15_sg_website_prompt.md).
+
+## Mission Control export
+
 From the data-processing checkout run
 
 ```powershell
