@@ -40,6 +40,24 @@ To verify an existing delivery without rewriting it, omit the first command. For
 
 The staging destination is `N:/Projects/Apollo/media.apolloinrealtime.org/A15/SG_audio`. The 14 December 2026 delivery has 60 MP3s and 430 scheduled segments, including 113 replay segments. These counts describe that edit and may change. The exporter also writes [encodes.json](../MISSION_DATA/15/catalog/sg_web/encodes.json) and [manifest.json](../MISSION_DATA/15/catalog/sg_web/manifest.json) in the repository. Media upload and website deployment are separate.
 
+## GOSS reels
+
+The 15 December 2026 edit contains 65 MP3s and 436 ranges. Five NARA GOSS reels supply 7:42:55 of playback between GET 286:45:05 and 294:28:20. T510111 CH15 covers 291:30:50–291:31:10 across the gap between 03187 and 03188. Return to IA 600 in the quiet after the VHF check to retain commentary through entry. All five MP3s include the complete retimed reels.
+
+The normal build includes GOSS. To reuse the other encodes and verify the staged result, run
+
+```powershell
+uv run python scripts/airt15/sg_media.py --goss-only
+uv run python scripts/airt15/sg_media.py --check
+uv run python scripts/airt15/sg_goss_check.py
+```
+
+To refit, run `uv run python scripts/airt15/sg_goss_fit.py .local/airt15/goss-scan --scan` with CUDA and a fresh work directory. Omit `--scan` to reuse its search tables. Review the changes to `goss_maps.json` before rendering. Use the original MP3s under `Audio/NARA/255-AVTa-15-0318*`. The source receipt records SHA-256 and TEC identifications. The initial scan used staged T510111 CH15 and the original IA 600 fit. CH14 is absent on this tape.
+
+The search compares two-second spectral windows at half-second intervals. The fit takes medians in 120-second bins inside reviewed delay ranges, interpolates between knots and extends the local slope to each end. On 03188 the offset changes from about −43.5 to −40.6 seconds across a quiet stretch at file seconds 1051–1254. The interpolation there has no independent speech clock. IA 600 extends the unused tail of 03189. A 180 Hz high-pass reduces hum before windowed-sinc retiming and standard SG encoding.
+
+Two passages per reel were withheld from the fit. On 15 December the decoded playback differed from CH15 by at most 50 ms in 105 accepted eight-second windows. The 17 overlapping IA 600 matches differed by at most 225 ms. These measure agreement with the mission edit. Absolute GET still depends on the reference clocks. After the T510105 repair the transcript exporter locates the original scan by its stage 03 hash under `pause-scan/original-105`.
+
 ## Inputs
 
 - Install the project environment with `uv`. Put FFmpeg with `libmp3lame` and ffprobe on PATH. Allow about 20 GB of local scratch space for the PCM cache and temporary WAV during a fresh build. Replay scans require additional space.

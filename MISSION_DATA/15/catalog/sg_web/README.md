@@ -10,6 +10,8 @@
 
 NARA uses the reviewed [voice-row corrections](../nara_voice/nara_voice_offsets.json) and the time-coded extents, switching in the middle of overlapping spans. Tape 655 has no resolved voice-row measurement and uses the time-code clock. The mix includes commentary and sometimes other voices, tones or music. Dedicated launch audio on 540 takes priority from GET −180 through 1230. When overlapping IA reels remain, the earlier active interval wins.
 
+- `goss_maps.json` stores pairs of decoded source seconds and absolute GET seconds for NARA GOSS 03185–03189. The MP3 begins at the first knot. The schedule trims it to the reviewed GET start and end. These mono recordings have no decoded IRIG-B. See the [GOSS rebuild and checks](../../../../docs/apollo15_sg_export.md#goss-reels).
+
 CAPCOM fallback uses the original MOCR media by reference. Prefer CH15 over CH14 except during the identified CH15 rebroadcast around GET 110:01. Subsecond slivers are skipped to avoid starting a player for a fraction of a second. Coverage describes available audio, including original quiet periods.
 
 [Rebuild commands](../../../../scripts/airt15/README.md) · [Replay audit](../../../../docs/apollo15_sg_replay_audit.md) · [Website prompt](../../../../docs/apollo15_sg_website_prompt.md)

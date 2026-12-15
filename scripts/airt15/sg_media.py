@@ -71,6 +71,8 @@ def prepare(item, cache=CACHE):
 
 
 def filename(tape):
+    if tape.startswith("GOSS"):
+        return f"A15_SG_{tape}.mp3"
     return f"A15_SG_{tape[-7:]}.mp3"
 
 
@@ -290,6 +292,7 @@ def export_index(public, encoded, check=False):
 
 
 def main():
+    import sg_goss
     from sg_late import LATE, prepare_late
     from sg_replay import RANGES
     from sg_timeline import manifest
@@ -306,6 +309,9 @@ def main():
         help="Export the cataloged edit without accessing recordings",
     )
     p.add_argument("--check", action="store_true")
+    p.add_argument(
+        "--goss-only", action="store_true", help="Reuse cataloged non-GOSS encodes"
+    )
     args = p.parse_args()
     catalog = CATALOG / "manifest.json"
     if args.index_only:
@@ -325,6 +331,12 @@ def main():
 
         with ThreadPoolExecutor(3) as pool:
             list(pool.map(check, records))
+    elif args.goss_only:
+        records = [
+            r for r in json.loads((CATALOG / "encodes.json").read_bytes())
+            if "goss_sha256" not in r
+        ]
+        edition(records, plan)
     else:
         args.media.mkdir(parents=True, exist_ok=True)
         CACHE.mkdir(parents=True, exist_ok=True)
@@ -354,6 +366,9 @@ def main():
             for p in sorted(pcms)
         ]
         edition(records, plan)
+    if not args.check:
+        records.extend(sg_goss.render(args.audio, args.media))
+    sg_goss.check(records)
     durations = {"SG_audio/" + r["file"]: r["duration"] for r in records}
     data = manifest(args.audio, durations, args.ranges)
     validate(data, args.media, durations)

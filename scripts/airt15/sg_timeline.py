@@ -230,8 +230,11 @@ def resolve(clips, start=START, end=END):
 
 
 def manifest(audio, durations, ranges):
+    from sg_goss import clips as goss_clips
+
     clips = [
         *replay_clips(),
+        *goss_clips(),
         *ia_clips(durations),
         *nara_clips(audio, durations),
         *fallback(ranges),

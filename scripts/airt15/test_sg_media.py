@@ -21,6 +21,34 @@ def test_get():
     assert get("295:11:53") == 1062713
 
 
+def test_goss_delivery():
+    from sg_goss import check, clips, maps, name
+    from sg_media import filename
+
+    records = json.loads((CATALOG / "encodes.json").read_bytes())
+    check(records)
+    rows = json.loads((CATALOG / "manifest.json").read_bytes())["segments"]
+    by_file = {r["file"]: r for r in records}
+    assert len(maps()) == 5
+    for reel, fit in maps().items():
+        record = by_file[filename(name(reel))]
+        knots = fit["knots"]
+        assert record["duration"] == pytest.approx(
+            knots[-1][1] - knots[0][1], abs=0.002
+        )
+        index = next(
+            i for i, s in enumerate(rows) if s["file"] == "SG_audio/" + record["file"]
+        )
+        row = rows[index]
+        assert rows[index - 1]["end"] == row["start"] == fit["start"]
+        assert rows[index + 1]["start"] == row["end"] == fit["end"]
+        assert row["start"] - row["offset"] == pytest.approx(knots[0][1], abs=0.001)
+    assert sum(s.end - s.start for s in clips()) == 27775
+    record["goss_sha256"] = "stale"
+    with pytest.raises(ValueError, match="GOSS timing edition"):
+        check(records)
+
+
 def test_replay_interrupts_at_original_time_only():
     primary = Clip(0, 10, 2, "a")
     replay = Clip(3, 5, 99, "b", priority=0)
