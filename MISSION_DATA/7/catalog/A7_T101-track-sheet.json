@@ -1,0 +1,161 @@
+{
+  "tape": "A7_T101",
+  "head": "HR2U",
+  "layout": "reverse-30-irig01-annotation30-odd-early",
+  "source": "Tape images.zip/Tape images/A7/A7_101_HR2U_heatmap.jpg",
+  "sha256": "40bbc9ab942453218dfec016302f0bed48d91dd645b13955d26e3257f441001c",
+  "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68",
+  "note": "Recorded tracks only. No delivered channel assignments.",
+  "tracks": {
+    "1": {
+      "label": "TIME GMT IRIG B FORMAT",
+      "position": "",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "2": {
+      "label": "MISSION DIRECTOR",
+      "position": "POS 98",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "3": {
+      "label": "FLT DIRECTOR",
+      "position": "POS 99",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "4": {
+      "label": "ASST FLT DIRECTOR",
+      "position": "POS 100",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "5": {
+      "label": "O + P OFFICER",
+      "position": "POS 101",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "6": {
+      "label": "FLT DIR LOOP",
+      "position": "I-279",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "7": {
+      "label": "S/C COMMUNICATOR",
+      "position": "POS 111",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "8": {
+      "label": "BSE NO. 1",
+      "position": "POS 110",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "9": {
+      "label": "BSE NO. 2",
+      "position": "POS 109",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "10": {
+      "label": "EECOM",
+      "position": "POS 106",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "11": {
+      "label": "GNC",
+      "position": "POS 107",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "12": {
+      "label": "FIDO",
+      "position": "POS 114",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "13": {
+      "label": "RETRO",
+      "position": "POS 117",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "14": {
+      "label": "MOCR DYN LOOP",
+      "position": "I-060",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "15": {
+      "label": "A/G-1 LOOP",
+      "position": "I-270",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "16": {
+      "label": "GUIDANCE LEFT",
+      "position": "POS 116",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "17": {
+      "label": "GUIDANCE RIGHT",
+      "position": "POS 115",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "18": {
+      "label": "NETWORK CONTROLLER 2",
+      "position": "POS 105",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "19": {
+      "label": "DOD MANAGER [MOCR]",
+      "position": "POS 103",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "20": {
+      "label": "AFD CONF LOOP",
+      "position": "L-092",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "21": {
+      "label": "MOCR SYS 1 LOOP",
+      "position": "I-045",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "22": {
+      "label": "GOSS CONF LOOP",
+      "position": "I-048",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "23": {
+      "label": "FLT DIRECTOR",
+      "position": "POS 718",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "24": {
+      "label": "NETWORK CONTROLLER",
+      "position": "POS 706",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "25": {
+      "label": "DOD EXEC [REC]",
+      "position": "POS 75",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "26": {
+      "label": "DOD ASST FOR COMM",
+      "position": "POS 78",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "27": {
+      "label": "GOSS 8 LOOP",
+      "position": "I-076",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "28": {
+      "label": "COMM CONTROLLER",
+      "position": "POS 806",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "29": {
+      "label": "DOD MANAGER [RCVY]",
+      "position": "POS 74",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    },
+    "30": {
+      "label": "VOICE ANNOTATION",
+      "position": "",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 2, 06-10-68"
+    }
+  }
+}

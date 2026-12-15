@@ -1,0 +1,161 @@
+{
+  "tape": "A7_T104",
+  "head": "HR1U",
+  "layout": "reverse-30-irig01-annotation30-odd-early",
+  "source": "Tape images.zip/Tape images/A7/A7_104_HR1U_heatmap.JPG",
+  "sha256": "e5538e31c95761a4428c9996f6ec563c93292a62ae7dec3976d13253b2eec4d6",
+  "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68",
+  "note": "Recorded tracks only. No delivered channel assignments.",
+  "tracks": {
+    "1": {
+      "label": "TIME GMT IRIG B FORMAT",
+      "position": "",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "2": {
+      "label": "RTC LOOP",
+      "position": "L-113",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "3": {
+      "label": "GOSS 4 LOOP",
+      "position": "I-055",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "4": {
+      "label": "NETWORK COORD LOOP",
+      "position": "L-107",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "5": {
+      "label": "SPACE ENVIRONMENT",
+      "position": "POS 90",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "6": {
+      "label": "FLT OPS DIR",
+      "position": "POS 720",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "7": {
+      "label": "DOD PIO",
+      "position": "POS 79",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "8": {
+      "label": "COMM CONTROLLER",
+      "position": "POS 205",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "9": {
+      "label": "SPACEFLIGHT METEOROLOGY",
+      "position": "POS 91",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "10": {
+      "label": "ASST NASA RCVY COORD",
+      "position": "POS 83",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "11": {
+      "label": "RECOVERY DISPLAY CONTROL",
+      "position": "POS 84",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "12": {
+      "label": "GOSS 3",
+      "position": "I050",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "13": {
+      "label": "RECOVERY DISPLAY CONT",
+      "position": "POS 641",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "14": {
+      "label": "DOD ASST FOR COMM-2",
+      "position": "POS 89",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "15": {
+      "label": "CMD LOAD CONTROL",
+      "position": "POS 817",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "16": {
+      "label": "REAL TIME CMD CONTROL",
+      "position": "POS 816",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "17": {
+      "label": "TLM INSTR CONTROL",
+      "position": "POS 819",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "18": {
+      "label": "PAO RELEASE LOOP",
+      "position": "I-299",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "19": {
+      "label": "RTCC CMD NTWK LOOP",
+      "position": "L-025",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "20": {
+      "label": "MOCR SYS 2 LOOP",
+      "position": "L-022",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "21": {
+      "label": "NETWORK CALL LOOP",
+      "position": "L-033",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "22": {
+      "label": "NASA RECOVERY COORD",
+      "position": "POS 82",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "23": {
+      "label": "CMD LOAD CONTROL",
+      "position": "POS 815",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "24": {
+      "label": "TLM INST CONTROL",
+      "position": "POS 818",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "25": {
+      "label": "COMMUNICATIONS TECHNICIAN",
+      "position": "POS 820",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "26": {
+      "label": "NAM SAM ASST",
+      "position": "POS 76",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "27": {
+      "label": "MEAFSA",
+      "position": "POS 77",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "28": {
+      "label": "GOSS 9",
+      "position": "I098",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "29": {
+      "label": "GOSS 11",
+      "position": "I066",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    },
+    "30": {
+      "label": "VOICE ANNOTATION",
+      "position": "",
+      "sheet": "Apollo 7 AS-205 Historical Recorder 1, 10-08-68"
+    }
+  }
+}
