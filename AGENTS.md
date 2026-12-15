@@ -2,6 +2,26 @@
 
 Put each mission’s source data, editorial records, and catalogs in `MISSION_DATA/<mission>/`. Keep historical processing code and its templates in `legacy/<mission>/`.
 
+## Outstanding work across sessions
+
+- At the start of each task, after resuming and before finishing, run
+  `uv run python scripts/issues.py`. Read the evidence for related entries,
+  including upstream and downstream dependencies. Look for untracked gaps in
+  the current reports, rejection lists and handoffs as well.
+- Before omitting, substituting, deferring or bypassing suspect data, preserve
+  the source and add or update a row in `MISSION_DATA/<mission>/review/issues.tsv`.
+  Give the affected scope, evidence, next executable step and check for closure.
+  A note in a report alone is insufficient.
+- Work related issues now. Test the next hypothesis, seek alternate evidence,
+  check the result in the actual output and repeat while progress is possible.
+  Record the result and update the next step. Recheck blockers on each related
+  pass. A workaround leaves the underlying issue open. Close only with recorded
+  verification, reopen on regression and retain closed rows.
+- Run `uv run python scripts/issues.py --require-clear 15 surface` (substitute
+  mission and area) before calling that scope complete. A nonzero result means
+  continue or report the specific remaining IDs, impact and blocker. Deliver
+  verified partial results. Keep unrelated changes and approved media intact.
+
 ## Apollo 15 working rules
 
 ## Tape-level flutter correction
