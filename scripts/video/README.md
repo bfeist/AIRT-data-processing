@@ -116,13 +116,22 @@ Prefer the original DVD titles on V: for new processing and production encodes. 
 
 When picture and bitrate are suitable, remux with fast start and omit the redundant soundtrack. Stream copying needs a suitable random access point. For precise trims, start decoding at a preceding keyframe and encode the required frames. Prefer the original DVD or better transfer for that encode after verifying the source frames correspond. Keep the 4:3 display, use H.264 yuv420p, set the first picture to file time zero, and preserve native elapsed duration. Avoid applying the timing correction twice. Keep an approved web derivative separate from its archival source. Check start, middle and end against the edit.
 
-Use **`N:\Projects\Apollo\video.apolloinrealtime.org`** as the final video root. A finished `A15/launch-1.mp4` maps to `https://video.apolloinrealtime.org/A15/launch-1.mp4`. The staging tool expects the same directory structure under the local finished folder. It checks the header, video format, origin and duration, verifies copies by SHA-256 and refuses conflicting existing files. Only approved clips are eligible. The current draft has none.
+The same build includes the [131 broadcast selections](../../MISSION_DATA/15/catalog/video/BBC.md) from the original BBC masters. It validates their SG markers and DVD exclusions, preserves the full MOV raster and removes the 32 extra MXF lines. PAL output is 720 × 576 at 50 fps with a 4:3 display.
+
+Use the temporary root `F:\tempf\Apollo15-web` for the 14 December batch. The eventual video root is `N:\Projects\Apollo\video.apolloinrealtime.org`. Keep that transfer separate. The commands below use the local pilot and chapter stream copies described above. The encoder uses H.264 NVENC and requires the reviewed trims to stay fixed when reusing finished files. For a revised edit, keep the previous encode and use a fresh output directory or filename.
 
 ```powershell
-uv run python scripts/video/video_stage.py --from .local/video/finished
-uv run python scripts/video/video_stage.py --from .local/video/finished --check
-uv run python scripts/video/video_timeline.py --web --out .local/video/videoClips.json
+$stage = 'F:\tempf\Apollo15-web'
+uv run python scripts/video/video_encode.py
+uv run python scripts/video/video_web_check.py
+# Inspect .local/video/web-check and record each approved rendition in web.tsv.
+uv run python scripts/video/video_stage.py --from .local/video/finished --root $stage
+uv run python scripts/video/video_stage.py --from .local/video/finished --root $stage --check
+uv run python scripts/video/video_timeline.py --web --relative --out "$stage/A15/videoClips.json"
+uv run python scripts/video/video_timeline.py --web --relative --exclude-simulations --out "$stage/A15/videoClips-no-simulations.json"
 ```
+
+The checker decodes all output frames with PyAV. It checks frame count, timestamps, progressive scan, keyframe spacing and display aspect. It saves three pictures and their closest mean absolute differences from nearby source fields. Compare the contact sheets before recording approval. The encoder rounds duration up to the next field to cover each exclusive out point. The player stops at the catalog end. The web compiler checks the selected source and GET ranges against the current pilot fits and DVD edit. The staging command checks the header, video format, origin, duration and approved SHA-256 before copying. It verifies the destination digest and refuses conflicting files. Keep both indexes in the mission directory. With --relative and an output under A15/, the exporter writes bare MP4 filenames relative to the index URL. Reserve the shared host root for mission directories. Omit `--relative` for a future index targeting the public video host.
 
 The web index is a handoff for AiRT2. No command here deploys the site, starts a server or uploads media. The dedicated video host has a separate root from the SG and image host. Verify public byte-range requests, seek behavior, MIME type and caching when that host is deployed.
 
@@ -137,3 +146,7 @@ uv run python scripts/video/video_dvd_trials.py
 ```
 
 Inspect `.local/video/chapters/dvd_edges.tsv` locally. The edge check uses half-second source windows and compares each rendered endpoint to individual fields. Inspect high differences and scene changes visually. The first-pass snapshot predates the explicit rawvideo encoder time base, so boundary field counts can differ by one. The trials command reads dvd_picture_trials.tsv and builds a separate local playlist with SG audio at the proposed picture times. Keep trials outside dvd_review.tsv and the pilot edit.
+
+### Simulation flags
+
+Use the simulation column in web.tsv to identify the nine simulation files, including the staged lunar rover demonstration. The full index displays a SIMULATION title prefix and carries simulation=true on these clips. The second index omits them. To copy only the filtered set, pass --exclude-simulations to video_stage.py with a fresh local root and export the filtered index there. The staging command never removes existing MP4s. The full archive analysis and regeneration steps are in [BBC.md](../../MISSION_DATA/15/catalog/video/BBC.md).

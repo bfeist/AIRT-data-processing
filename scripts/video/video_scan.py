@@ -97,7 +97,7 @@ def frames(path, times, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "ids", nargs="+", help="Source IDs or dvd / master5 for a whole collection"
+        "ids", nargs="+", help="Source IDs or dvd / master5 / bbc for a whole collection"
     )
     parser.add_argument(
         "--frames",
@@ -113,7 +113,7 @@ def main():
     parser.add_argument("--masters", type=Path, default=MASTERS)
     args = parser.parse_args()
     rows = sources()
-    unknown = set(args.ids) - rows.keys() - {"dvd", "master5"}
+    unknown = set(args.ids) - rows.keys() - {"dvd", "master5", "bbc"}
     if unknown:
         parser.error(f"Unknown sources {unknown}")
 

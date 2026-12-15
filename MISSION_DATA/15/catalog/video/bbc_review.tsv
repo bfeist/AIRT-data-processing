@@ -1,0 +1,4 @@
+source	in_s	out_s	get_start_s	get_end_s	file_per_get	channel	audio_channel	fit_first_s	fit_last_s	markers	reference	status	filename
+BBC-H-LCA1137L-01	1563	1582	-11.675	7.325	1	Broadcast launch cameras	0	1562	1582	6	SG_audio/A15_SG_540-AAA.mp3	review	BBC-H-LCA1137L-01-launch.mp4
+BBC-DA7265	1144	1292	535164.342814	535312.432186	0.999396496	CBS News EVA 2 simulation	0	1144	1292	38	SG_audio/A15_SG_573-AAA.mp3	review	BBC-DA7265-CBS.mp4
+BBC-DA7329	1622	1684	618216.2	618278.2	1	CBS News lunar ascent animation	0	1622	1686	17	SG_audio/A15_SG_579-AAA.mp3	review	BBC-DA7329-CBS.mp4

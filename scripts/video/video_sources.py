@@ -11,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CATALOG = ROOT / "MISSION_DATA/15/catalog/video"
+BBC = Path("O:/BBC Apollo Coverage/Apollo 15")
 MASTERS = Path("O:/Master 5/Apollo 15")
 sys.path.insert(0, str(ROOT / "scripts/00_common"))
 from dvds.dvd_sources import DVD_ROOT, dvd_label
@@ -51,7 +52,12 @@ def movie_header_first(path):
 
 def probe(item):
     family, path = item
-    sid = dvd_label(path.name) if family == "dvd" else "M5-" + path.stem.split("_20")[0]
+    if family == "bbc":
+        sid = "BBC-" + path.stem.removeprefix("APOLLO_15_").replace("_", "-")
+    elif family == "dvd":
+        sid = dvd_label(path.name)
+    else:
+        sid = "M5-" + path.stem.split("_20")[0]
     streams = json.loads(
         subprocess.check_output(
             [
@@ -60,7 +66,7 @@ def probe(item):
                 "error",
                 "-show_entries",
                 (
-                    "stream=codec_type,codec_name,profile,pix_fmt,width,height,display_aspect_ratio,"
+                    "stream=codec_type,codec_name,codec_tag_string,profile,pix_fmt,width,height,display_aspect_ratio,"
                     "field_order,avg_frame_rate,start_time,duration,channels,bit_rate:format=start_time"
                 ),
                 "-of",
@@ -89,8 +95,13 @@ def probe(item):
         "fps": v["avg_frame_rate"],
         "fields": v.get("field_order", ""),
         "video_bps": v.get("bit_rate", ""),
-        "header_first": movie_header_first(path),
-        "audio": "|".join(f"{a['codec_name']}/{a['channels']}" for a in audio),
+        "header_first": movie_header_first(path)
+        if path.suffix.lower() != ".mxf"
+        else "",
+        "audio": "|".join(
+            f"{a.get('codec_name') or a['codec_tag_string']}/{a['channels']}"
+            for a in audio
+        ),
         "audio_start_s": "|".join(
             str(round(float(a["start_time"]) - origin, 6)) for a in audio
         ),
@@ -105,8 +116,8 @@ def sources(catalog=CATALOG):
     return data
 
 
-def media_path(row, dvd=DVD_ROOT, masters=MASTERS):
-    path = (dvd if row["family"] == "dvd" else masters) / row["filename"]
+def media_path(row, dvd=DVD_ROOT, masters=MASTERS, bbc=BBC):
+    path = {"dvd": dvd, "master5": masters, "bbc": bbc}[row["family"]] / row["filename"]
     if path.stat().st_size != int(row["bytes"]):
         raise ValueError(f"Source size changed for {path}")
     return path
@@ -116,12 +127,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dvd", type=Path, default=DVD_ROOT)
     parser.add_argument("--masters", type=Path, default=MASTERS)
+    parser.add_argument("--bbc", type=Path, default=BBC)
+    parser.add_argument(
+        "--bbc-only",
+        action="store_true",
+        help="Refresh BBC entries using the catalog for other families",
+    )
     parser.add_argument("--out", type=Path, default=CATALOG / "sources.tsv")
     args = parser.parse_args()
     rows = []
-    for family, folder in [("dvd", args.dvd), ("master5", args.masters)]:
+    folders = [("bbc", args.bbc)]
+    if args.bbc_only:
+        rows = [r for r in sources().values() if r["family"] != "bbc"]
+    else:
+        folders = [("dvd", args.dvd), ("master5", args.masters)] + folders
+    for family, folder in folders:
         files = sorted(
-            p for p in folder.iterdir() if p.suffix.lower() in {".mp4", ".mov"}
+            p for p in folder.iterdir() if p.suffix.lower() in {".mp4", ".mov", ".mxf"}
         )
         if not files:
             raise ValueError(f"No videos in {folder}")

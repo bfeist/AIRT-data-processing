@@ -1,0 +1,178 @@
+source	in_s	out_s	decision	subject
+BBC-B-LCA1137L-02	0	164.48	leader	Bars and clock
+BBC-B-LCA1137L-02	164.48	722.2	duplicate	Edited cabin passages from D2T2C01A1
+BBC-B-LCA1137L-02	722.2	725	include	Mission Control after cabin TV
+BBC-B-LCA1137L-02	725	780.44	hold	End of SG match, then signal breakup
+BBC-C-LCA1137L-03	0	288.6	leader	Bars, EBU slate and mission insignia
+BBC-C-LCA1137L-03	288.6	369.96	include	Mission Control during lunar orbit
+BBC-C-LCA1137L-03	369.96	370.12	hold	Camera switch
+BBC-C-LCA1137L-03	370.12	388.6	include	Broadcast studio commentary
+BBC-C-LCA1137L-03	388.6	411	hold	Dissolve and zoom on spacecraft detail
+BBC-C-LCA1137L-03	411	461.12	include	Broadcast studio commentary
+BBC-C-LCA1137L-03	461.12	461.28	hold	Camera switch
+BBC-C-LCA1137L-03	461.28	581.92	include	Mission Control during lunar orbit
+BBC-C-LCA1137L-03	581.92	674	hold	Lunar charts and transitions
+BBC-C-LCA1137L-03	674	1435.68	include	Mission Control during lunar orbit
+BBC-C-LCA1137L-03	1435.68	1543.84	hold	Chart, mission insignia and end of signal
+BBC-H-LCA1137L-01	0	347.32	hold	Leader and crew breakfast replay, no live pad clock
+BBC-H-LCA1137L-01	347.32	377.44	include	Launch pad venting
+BBC-H-LCA1137L-01	377.44	437.44	leader	Bars and insignia
+BBC-H-LCA1137L-01	437.44	833.16	include	Saturn V on the pad
+BBC-H-LCA1137L-01	833.16	1010.88	hold	Pre-recorded crew preparation sequence
+BBC-H-LCA1137L-01	1010.88	1387.76	include	Launch countdown cameras
+BBC-H-LCA1137L-01	1387.76	1409	hold	Low contrast horizon and SG transition
+BBC-H-LCA1137L-01	1409	1562.28	include	Launch countdown cameras
+BBC-H-LCA1137L-01	1562.28	1562.32	hold	One frame guard before existing launch cut
+BBC-H-LCA1137L-01	1562.32	1582.72	existing	bbc-launch
+BBC-H-LCA1137L-01	1582.72	1582.88	hold	Camera switch
+BBC-H-LCA1137L-01	1582.88	1776	include	Saturn V tracking camera
+BBC-H-LCA1137L-01	1776	2170.72	hold	Lost tracking and edited ascent illustration
+BBC-H-LCA1137L-01	2170.72	2222.76	include	Launch pad after liftoff
+BBC-H-LCA1137L-01	2222.76	2372.24	leader	End graphics and signal loss
+BBC-I-LCA1137L-09	0	167.64	leader	Bars and clock
+BBC-I-LCA1137L-09	167.64	2265	hold	Edited compilation spanning launch through return. Repeated TV from discs 1 through 6 and other BBC masters. No distinct live angle confirmed.
+BBC-I-LCA1137L-09	2265	2620.4	leader	Signal loss and blank tail
+BBC-DA7329	0	946.56	hold	Leader, repeated liftoff and signal loss without an independent continuous clock
+BBC-DA7329	946.56	1295.44	duplicate	Surface TV and liftoff from D6T2C01 and D6T2C02
+BBC-DA7329	1295.44	1619.44	include	SIMULATION · CBS News lunar ascent simulation and instruments
+BBC-DA7329	1619.44	1619.52	hold	Transition to existing animation
+BBC-DA7329	1619.52	1685.6	existing	bbc-ascent
+BBC-DA7329	1685.6	2506.04	duplicate	Surface TV and replay of the same CBS ascent sequence after the SG clock jumps back
+BBC-DA7329	2506.04	2574	include	SIMULATION · CBS News lunar ascent simulation above the surface
+BBC-DA7329	2574	2662.32	duplicate	Return to D6T2C03 surface TV and end of transfer
+BBC-G-LCA1137L-07	0	160.6	leader	Clock and insignia
+BBC-G-LCA1137L-07	160.6	276.16	include	Mission Control during trans-Earth EVA
+BBC-G-LCA1137L-07	276.16	1389.96	duplicate	Spacecraft TV from D6T3C01 through C03
+BBC-G-LCA1137L-07	1389.96	1390.12	hold	Camera transition
+BBC-G-LCA1137L-07	1390.12	1535.44	include	Mission Control during trans-Earth EVA
+BBC-G-LCA1137L-07	1535.44	1769.48	hold	Dark spacecraft signal
+BBC-G-LCA1137L-07	1769.48	1844.64	include	Mission Control during trans-Earth EVA
+BBC-G-LCA1137L-07	1844.64	2526.76	hold	Low light spacecraft signal with D6T3C03 repeats
+BBC-G-LCA1137L-07	2526.76	2720.48	hold	Mission Control after SG support ends, then signal breakup
+BBC-DA7440	0	159	leader	Bars and clock
+BBC-DA7440	159	2306.72	duplicate	Disc 3 EVA 1 TV, chapters 8 through 13
+BBC-DA7440	2306.72	2307.84	leader	Bars and switch to Mission Control
+BBC-DA7440	2307.84	3081.92	include	Mission Control during EVA 1
+BBC-DA7440	3081.92	3084.4	hold	Signal disturbance
+BBC-DA7440	3084.4	3146.92	include	Mission Control during EVA 1
+BBC-DA7440	3146.92	3337.88	leader	Signal breakup, mission insignia and black
+BBC-DA7265	0	155	leader	Clock and bars
+BBC-DA7265	155	691	duplicate	D4T2C17 surface TV and loss of picture
+BBC-DA7265	691	696	hold	Transition from black
+BBC-DA7265	696	828.76	include	Mission Control during EVA 2
+BBC-DA7265	828.76	828.96	hold	Camera switch
+BBC-DA7265	828.96	887.92	include	SIMULATION · CBS News EVA 2 simulation
+BBC-DA7265	887.92	888.52	hold	Camera switch
+BBC-DA7265	888.52	960.56	include	Mission Control during EVA 2
+BBC-DA7265	960.56	964.8	hold	Brief return to model and fade to black
+BBC-DA7265	964.8	1000	include	Mission Control during EVA 2
+BBC-DA7265	1000	1001	hold	Transition to existing simulation
+BBC-DA7265	1001	1319	existing	bbc-eva2
+BBC-DA7265	1319	1321.12	hold	Brief studio insert with no independent SG support
+BBC-DA7265	1321.12	1391.92	include	Mission Control during EVA 2
+BBC-DA7265	1391.92	3272.44	duplicate	D4T2C19 through C22 lunar surface TV
+BBC-DA7265	3272.44	3936.36	leader	Mission insignia, bars and blank tail
+BBC-H-LCA1137L-08	0	209.04	leader	Bars, clock and EBU slate
+BBC-H-LCA1137L-08	209.04	887.88	include	Mission Control during the return flight
+BBC-H-LCA1137L-08	887.88	1089.08	duplicate	D6T4C01 crew TV or distant crescent
+BBC-H-LCA1137L-08	1089.08	1099.36	include	Mission Control during the return flight
+BBC-H-LCA1137L-08	1099.36	1150.2	duplicate	D6T4C01 crew TV or distant crescent
+BBC-H-LCA1137L-08	1150.2	1166.4	include	Mission Control during the return flight
+BBC-H-LCA1137L-08	1166.4	1743.36	duplicate	D6T4C01 crew TV or distant crescent
+BBC-H-LCA1137L-08	1743.36	1745.76	include	Mission Control during the return flight
+BBC-H-LCA1137L-08	1745.76	1746.28	duplicate	D6T4C01 crew TV or distant crescent
+BBC-H-LCA1137L-08	1746.28	1747.84	include	Mission Control during the return flight
+BBC-H-LCA1137L-08	1747.84	1786.08	duplicate	D6T4C01 crew TV or distant crescent
+BBC-H-LCA1137L-08	1786.08	1794.88	include	Mission Control during the return flight
+BBC-H-LCA1137L-08	1794.88	1861.84	duplicate	D6T4C01 crew TV or distant crescent
+BBC-H-LCA1137L-08	1861.84	1871.8	include	Mission Control during the return flight
+BBC-H-LCA1137L-08	1871.8	1912.16	duplicate	D6T4C01 crew TV or distant crescent
+BBC-H-LCA1137L-08	1912.16	1928.2	include	Mission Control during the return flight
+BBC-H-LCA1137L-08	1928.2	1999.68	duplicate	D6T4C01 crew TV or distant crescent
+BBC-H-LCA1137L-08	1999.68	2015.16	include	Mission Control during the return flight
+BBC-H-LCA1137L-08	2015.16	2101.8	duplicate	D6T4C01 crew TV or distant crescent
+BBC-H-LCA1137L-08	2101.8	2112.44	include	Mission Control during the return flight
+BBC-H-LCA1137L-08	2112.44	2245.16	duplicate	D6T4C01 crew TV or distant crescent
+BBC-H-LCA1137L-08	2245.16	2264.68	include	Mission Control during the return flight
+BBC-H-LCA1137L-08	2264.68	2379.4	duplicate	D6T4C01 crew TV or distant crescent
+BBC-H-LCA1137L-08	2379.4	2401	include	Mission Control during the return flight
+BBC-H-LCA1137L-08	2401	2493.16	duplicate	D6T4C01 crew TV or distant crescent
+BBC-H-LCA1137L-08	2493.16	2512.72	include	Mission Control during the return flight
+BBC-H-LCA1137L-08	2512.72	2716.92	duplicate	D6T4C01 crew TV or distant crescent
+BBC-H-LCA1137L-08	2716.92	2776.4	include	Mission Control during the return flight
+BBC-H-LCA1137L-08	2776.4	3345.12	duplicate	D6T4C01 crew TV or distant crescent
+BBC-H-LCA1137L-08	3345.12	3366.2	include	Mission Control during the return flight
+BBC-H-LCA1137L-08	3366.2	3884.36	duplicate	D6T4C01 crew TV or distant crescent
+BBC-H-LCA1137L-08	3884.36	4088.68	include	Mission Control during the return flight
+BBC-H-LCA1137L-08	4088.68	5022	leader	Insignia, interference and blank tail
+BBC-DA7436	0	156.24	leader	Bars, clock and insignia
+BBC-DA7436	156.24	722.96	hold	Edited carrier introduction and recovery rehearsal material
+BBC-DA7436	722.96	791.4	include	Recovery carrier before splashdown
+BBC-DA7436	791.4	792.12	hold	Picture disturbance or camera transition
+BBC-DA7436	792.12	1235.28	include	Recovery carrier before splashdown
+BBC-DA7436	1235.28	1237.56	hold	Picture disturbance or camera transition
+BBC-DA7436	1237.56	1637.16	include	Recovery carrier before splashdown
+BBC-DA7436	1637.16	1685.04	hold	Picture disturbance or camera transition
+BBC-DA7436	1685.04	1978.6	include	Recovery aircraft and parachutes
+BBC-DA7436	1978.6	2006.4	include	Splashdown close-up from the recovery broadcast
+BBC-DA7436	2006.4	2006.6	hold	Picture disturbance or camera transition
+BBC-DA7436	2006.6	2720.4	include	Recovery broadcast from the Pacific
+BBC-DA7436	2720.4	2731.24	hold	Picture disturbance or camera transition
+BBC-DA7436	2731.24	2891.44	include	Recovery swimmers and command module
+BBC-DA7436	2891.44	2892.12	hold	Picture disturbance or camera transition
+BBC-DA7436	2892.12	2907.72	include	Recovery swimmers and command module
+BBC-DA7436	2907.72	2910.4	hold	Picture disturbance or camera transition
+BBC-DA7436	2910.4	3139.04	include	Recovery swimmers and command module
+BBC-DA7436	3139.04	3139.6	hold	Picture disturbance or camera transition
+BBC-DA7436	3139.6	3192.64	include	Recovery swimmers and command module
+BBC-DA7436	3192.64	3193.56	hold	Picture disturbance or camera transition
+BBC-DA7436	3193.56	3521.88	include	Recovery swimmers and command module
+BBC-DA7436	3521.88	3525.84	hold	Picture disturbance or camera transition
+BBC-DA7436	3525.84	3947.44	include	Recovery swimmers and helicopters
+BBC-DA7436	3947.44	3972.12	hold	Picture disturbance or camera transition
+BBC-DA7436	3972.12	4414	include	Helicopter return to the carrier
+BBC-DA7436	4414	4950.72	include	Crew reception on the recovery carrier
+BBC-DA7436	4950.72	4951.6	hold	Picture disturbance or camera transition
+BBC-DA7436	4951.6	4961.2	include	Crew reception on the recovery carrier
+BBC-DA7436	4961.2	5072.08	hold	Closing montage and lost signal
+BBC-DA7443	0	160	leader	Clock and signal start
+BBC-DA7443	160	1859.04	include	Mission Control during EVA 1
+BBC-DA7443	1859.04	1888	duplicate	D3T2C02 lunar TV and breakup
+BBC-DA7443	1888	3410.04	include	Mission Control during EVA 1
+BBC-DA7443	3410.04	5255	duplicate	Lunar TV from D3T2C04 through C09 with a clock break near 4200
+BBC-DA7443	5255	5301.96	leader	End of transfer
+BBC-DA7453	0	151	leader	Clock and signal disturbance
+BBC-DA7453	151	429.76	include	Mission Control before EVA 3
+BBC-DA7453	429.76	429.96	hold	Studio transition
+BBC-DA7453	429.96	487.4	include	SIMULATION · Broadcast studio demonstration of the lunar rover
+BBC-DA7453	487.4	487.6	hold	Camera switch
+BBC-DA7453	487.6	490.68	include	Broadcast studio commentary
+BBC-DA7453	490.68	492	hold	Camera transition and picture disturbance
+BBC-DA7453	492	881.24	include	Mission Control before EVA 3
+BBC-DA7453	881.24	881.44	hold	Camera transition
+BBC-DA7453	881.44	1238.76	include	SIMULATION · CBS News EVA 3 simulation
+BBC-DA7453	1238.76	1238.96	hold	Camera transition
+BBC-DA7453	1238.96	1565.32	include	Mission Control before EVA 3
+BBC-DA7453	1565.32	2248.12	duplicate	Lunar TV from D4T3C02
+BBC-DA7453	2248.12	2249.32	leader	Bars and camera switch
+BBC-DA7453	2249.32	2334.08	include	Mission Control during EVA 3
+BBC-DA7453	2334.08	3268.32	duplicate	D4T3C03 through C06 and signal disturbance
+BBC-DA7453	3268.32	3690.24	include	Mission Control during EVA 3
+BBC-DA7453	3690.24	5342	duplicate	D5T2C01 through C03 lunar TV
+BBC-DA7453	5342	5399.76	hold	End of SG match and signal loss
+BBC-DA7247	0	144	leader	Clock and signal roll
+BBC-DA7247	144	376.64	include	Mission Control during EVA 1
+BBC-DA7247	376.64	1518.4	duplicate	Disc 2 lunar surface TV and bars
+BBC-DA7247	1518.4	4404.2	include	Mission Control during EVA 1
+BBC-DA7247	4404.2	4469.56	duplicate	D2T3C18 and bars
+BBC-DA7247	4469.56	4552.32	include	Mission Control during EVA 1
+BBC-DA7247	4552.32	4865	duplicate	D2T3C19 and C20
+BBC-DA7247	4865	4882.44	include	Mission Control during EVA 1
+BBC-DA7247	4882.44	5211.92	duplicate	D2T3C20 and C21
+BBC-DA7247	5211.92	5291	include	Mission Control during EVA 1
+BBC-DA7247	5291	5507.36	hold	End of SG support and blank tail
+BBC-D-LCA1137L-04	0	150	leader	Bars and clock
+BBC-D-LCA1137L-04	150	699.2	duplicate	D2T3C27 lunar TV and switch to Mission Control
+BBC-D-LCA1137L-04	699.2	1480.28	include	Mission Control during EVA 1
+BBC-D-LCA1137L-04	1480.28	4730.44	duplicate	DA7443 carries the same Mission Control feed and D3T2C02 insert. Six motion comparisons peak at +1320.5 seconds on D-04.
+BBC-D-LCA1137L-04	4730.44	5717.96	duplicate	Disc 3 chapters 4 and 5 also seen on DA7443

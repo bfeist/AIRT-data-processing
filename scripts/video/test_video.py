@@ -31,8 +31,15 @@ def test_real_edit():
     assert not active(index, 524875)
     assert active(index, 0) == launch
     assert "launch-1" not in active(index, index["clips"][0]["end"])
-    with pytest.raises(ValueError, match="No eligible"):
-        compile_index(web=True)
+    web = compile_index(web=True)
+    approved = [r for r in read_table(CATALOG / "web.tsv") if r["status"] == "approved"]
+    assert {c["id"] for c in web["clips"]} == {r["id"] for r in approved}
+    assert set(active(web, 0)) == set(launch) | {"bbc-launch"}
+    for clip in web["clips"]:
+        assert clip["file"] == f"A15/{clip['id']}.mp4"
+        assert clip["offset"] == 0
+        assert "source" not in clip
+    assert not active(web, 524875)
 
 
 def test_review_chapters(tmp_path):
@@ -273,6 +280,9 @@ def test_stage_approved_only(tmp_path):
         stage(build(sources(), [edit], [], web=True), tmp_path / "finished", dest)
     edit.update(out_s="6", get_end_s="-4")
     index = build(sources(), [edit], [], web=True)
+    with pytest.raises(ValueError, match="Changed rendition"):
+        stage(index, tmp_path / "finished", dest, expected={"A15/test.mp4": "0" * 64})
+    assert not (dest / "A15/test.mp4").exists()
     stage(index, tmp_path / "finished", dest)
     stage(index, tmp_path / "finished", dest, check=True)
     target = dest / "A15/test.mp4"

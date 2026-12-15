@@ -26,7 +26,7 @@ These local files are 30 fps review copies with the retimed SG audio. The [cue s
 
 ## Pilot, 14 December 2026
 
-All ten clips are drafts. GET is signed elapsed time from 1971-07-26 13:34:00 UTC. The table reports the largest disagreement between the fitted clock and the included audio markers. It cannot establish picture accuracy.
+All ten pilot source edits remain drafts. See [web.tsv](web.tsv) for separate local rendition approvals. GET is signed elapsed time from 1971-07-26 13:34:00 UTC. The table reports the largest disagreement between the fitted clock and the included audio markers. It cannot establish picture accuracy.
 
 | Picture | GET range | Playback rate | Largest audio residual |
 | --- | --- | ---: | ---: |
@@ -44,7 +44,8 @@ All ten clips are drafts. GET is signed elapsed time from 1971-07-26 13:34:00 UT
 - [observations.tsv](observations.tsv) records sample times and what was visible in 45 DVD files and 28 Master 5 files. Absence means unreviewed. [events.tsv](../../../../.local/video/events.tsv) contains 5 fps dark intervals and scene changes for the nine complete scans. A dark sky can trigger a slate candidate. Inspect both sides before trimming.
 - [phrases.tsv](../../../../.local/video/phrases.tsv) gives 390 search leads from two archived transcripts. [anchors.tsv](anchors.tsv) holds 690 measured eight-second audio matches, including repeated launch soundtracks. [breaks.tsv](../../../../.local/video/breaks.tsv) flags 46 possible discontinuities. Repeated audio, source edits and edits in the reference can all change the measured offset.
 - [clips.tsv](clips.tsv) controls the edit. Set a stable unique ID, title, source, inclusive `in_s`, exclusive `out_s`, status and evidence. For audio timing set `stream`. Optional `fit_in_s` and `fit_out_s` extend the supporting audio interval across continuous sound outside a picture trim. For visual timing leave all three blank and supply `get_start_s` and `get_end_s` from documented evidence. Check film cadence and any speed changes. If the timing is unknown, keep the source in the inventory.
-- Before approval, check the picture against independent events near both ends and inside the clip. Confirm cut points, source identity, framing, rights and rendition timing. Then set `status` to `approved`, `web_file` to a video-root-relative path such as `A15/launch-1.mp4` and `web_offset_s` to the file time corresponding to the clip's first picture. A trimmed file normally starts at zero. Keep the same time scale as the source. Re-measure any change of transfer, cadence, timing or edit.
+- [web.tsv](web.tsv) records local staging decisions. Each row binds a clip ID, source trim and GET range to a specific MP4, SHA-256 and file offset. The pilot keeps its original IDs. DVD chapter IDs use the lower-case chapter and angle code followed by the source in point in milliseconds. See [BBC coverage](BBC.md) for the broadcast exceptions, timing evidence, and simulation flags. Additional BBC IDs end with the source in point in PAL frames. Set a row to `draft` to withhold it from the web export. Recheck the source, picture and digest before approving a replacement. While this table exists it controls web export. The review tables continue to control source edits.
+- Local approval covers the encode and transfer. Before publication, confirm rights and check picture timing against independent events wherever possible. Soundtrack matches alone cannot establish camera phase. Keep timing trials and unresolved footage outside the approved set.
 
 ## Player contract
 

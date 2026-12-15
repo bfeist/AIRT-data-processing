@@ -8,8 +8,8 @@ import subprocess
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from video_sources import CATALOG, movie_header_first
-from video_timeline import VIDEO_ROOT, compile_index, number
+from video_sources import CATALOG, movie_header_first, read_table
+from video_timeline import VIDEO_ROOT, compile_index, number, without_simulations
 
 
 def checksum(path):
@@ -44,7 +44,7 @@ def verify(path, end):
         raise ValueError(f"Check time range of {path}")
 
 
-def stage(index, folder, root=VIDEO_ROOT, check=False):
+def stage(index, folder, root=VIDEO_ROOT, check=False, expected=None):
     required = {}
     for clip in index["clips"]:
         name = clip["file"]
@@ -54,6 +54,8 @@ def stage(index, folder, root=VIDEO_ROOT, check=False):
         path, target = folder / name, root / name
         verify(path, end)
         digest = checksum(path)
+        if expected is not None and expected[name] != digest:
+            raise ValueError(f"Changed rendition at {path}")
         if check or target.exists():
             if checksum(target) != digest:
                 raise ValueError(f"Different file already staged at {target}")
@@ -86,8 +88,29 @@ def main():
     parser.add_argument("--root", type=Path, default=VIDEO_ROOT)
     parser.add_argument("--catalog", type=Path, default=CATALOG)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument(
+        "--exclude-simulations",
+        action="store_true",
+        help="Stage only the filtered index. Existing files in the destination are retained.",
+    )
     args = parser.parse_args()
-    stage(compile_index(args.catalog, web=True), args.folder, args.root, args.check)
+    manifest = args.catalog / "web.tsv"
+    expected = None
+    if manifest.exists():
+        expected = {}
+        for r in read_table(manifest):
+            if r["status"] != "approved":
+                continue
+            if expected.setdefault(r["web_file"], r["sha256"]) != r["sha256"]:
+                raise ValueError(f"Conflicting digests for {r['web_file']}")
+    index = compile_index(args.catalog, web=True)
+    stage(
+        without_simulations(index) if args.exclude_simulations else index,
+        args.folder,
+        args.root,
+        args.check,
+        expected,
+    )
 
 
 if __name__ == "__main__":

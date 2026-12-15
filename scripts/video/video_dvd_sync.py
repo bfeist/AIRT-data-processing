@@ -33,30 +33,35 @@ def windows(x, step):
     return torch.nn.functional.normalize(matrix, dim=1, eps=1e-6).half()
 
 
-def tiles(lo, hi):
+def tiles(lo, hi, tile_seconds=3600):
     with ThreadPoolExecutor(3) as pool:
         pending = []
-        for start in range(lo, hi, 3600):
+        for start in range(lo, hi, tile_seconds):
             pending.append(
-                (start, pool.submit(reference, start, min(start + 3608, hi)))
+                (
+                    start,
+                    pool.submit(reference, start, min(start + tile_seconds + 8, hi)),
+                )
             )
             if len(pending) == 3:
                 yield pending.pop(0)
         yield from pending
 
 
-def search(query, lo, hi):
+def search(query, lo, hi, *, tile_seconds=3600):
     # Compare normalized 8 s vectors, keeping the best and an independent
     # competitor per tile. Recheck the margin across tile boundaries.
     peaks = []
     spans = []
-    for start, future in tiles(lo, hi):
+    for start, future in tiles(lo, hi, tile_seconds):
         try:
             ref, parts = future.result()
         except ValueError as e:
             if "No SG coverage" in str(e):
                 continue
             raise
+        if ref.shape[1] < 320:
+            continue
         spans.extend(parts)
         y = windows(ref, 1)
         pairs = []

@@ -72,3 +72,17 @@ M5-AS15-6	51.101,204.404,357.707,459.909	Panel discussion, placard 1
 M5-AS15-7	297.998,1191.991,2085.984,2681.979	Elevated view of room and monochrome numbered cameras
 M5-AS15-8	420.370,1681.480,2942.590,3783.330	Monochrome facility cameras and launch pad
 M5-AS15-9	115.115,460.460,805.805,1036.035	Pad and ascending rocket. Check for independent launch angle
+BBC-H-LCA1137L-01	150,450,750,1050,1380,1680,1980,2310	Launch pad, onboard and ground camera switches, rising Saturn and programme end graphic. Close views around ignition differ from DVD launch angles.
+BBC-B-LCA1137L-02	150,210,300,360,450,510,600,690	Clock, spacecraft interior, crew and panels. Multiple jumps between DVD cabin TV passages.
+BBC-C-LCA1137L-03	150,330,510,690,900,1080,1260,1470	Clock, Mission Control wide shot and mission insignia.
+BBC-D-LCA1137L-04	150,930,1710,2490,3270,4050,4830,5640	Bars, Mission Control then lunar surface and crew. Also compare DA7443.
+BBC-G-LCA1137L-07	150,480,840,1200,1560,1920,2280,2640	Clock, spacecraft exterior, suited astronaut, dark frames and blank tail.
+BBC-H-LCA1137L-08	150,810,1500,2190,2880,3570,4260,4950	EBU slate, Mission Control, crew, distant bright object and signal breakup.
+BBC-I-LCA1137L-09	150,480,810,1170,1500,1860,2190,2550	Clock, lunar EVA excerpts, LM, crew and blank tail. Edited across multiple DVD titles.
+BBC-DA7247	150,900,1650,2400,3150,3900,4650,5430	Mission Control and lunar surface intercut. Repeated EVA 1 TV.
+BBC-DA7265	150,660,1200,1740,2250,2790,3330,3870	Lunar TV, CBS News simulation at 1200, flag and signal loss. Retain simulation for separate timing.
+BBC-DA7329	150,480,840,1170,1530,1860,2220,2580	LM liftoff and repeats intercut with instruments and CBS News animation. Do not extend one clock through the replays.
+BBC-DA7436	150,840,1530,2220,2910,3600,4290,5010	Carrier and sea recovery. Check spray ring and changes of camera against D6T4C04A1.
+BBC-DA7440	150,570,1020,1470,1920,2370,2820,3270	Lunar EVA and Mission Control. Repeated rover TV.
+BBC-DA7443	150,870,1590,2310,3030,3750,4470,5220	Mission Control then EVA. Compare LCA1137L-04 and DVD 3.
+BBC-DA7453	150,870,1620,2340,3090,3810,4560,5310	Mission Control, astronaut close views and terrain. Matches both DVD 4 and DVD 5.

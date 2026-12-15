@@ -2,9 +2,13 @@
 
 Updated 2026-12-14. Maintain this page after each processing batch or review. Record the source range, evidence, decisions, unresolved issues and next action. Keep diagnostic measurements under `.local/video/`. Local evidence and playlist links require that workspace.
 
+**Network staging** — [294 approved renditions](web.tsv) verified by SHA-256 under `N:\Projects\Apollo\video.apolloinrealtime.org\A15`. Both `videoClips.json` and `videoClips-no-simulations.json` sit beside the MP4s and reference them by filename. Local copies are in `F:\tempf\Apollo15-web\A15`. No public upload.
+
 **Review pass** — [153 current clips](../../../../.local/video/review/dvd/Apollo%2015%20DVD.m3u8) · [source and GET ranges](dvd_review.tsv) · [three picture timing trials](../../../../.local/video/review/dvd/Apollo%2015%20picture%20trials.m3u8) · [original 156](../../../../.local/video/review/dvd/Apollo%2015%20DVD%20first%20pass.m3u8)
 
 **Next task** — Compare the trials with an independent timed transfer. Look for a second visible landmark and check cadence before extending either liftoff view or splashdown. Check the descent jolts against an independent camera record and compare Master 5 candidates. Keep all ten pilot drafts unchanged.
+
+**Broadcast exception, 14 December** — Scanned all 14 masters and included [131 BBC cuts](BBC.md) from 13 masters in local delivery. Nine files are flagged as simulations. Use videoClips-no-simulations.json for the 285-file selection without them. Other picture holds remain in force.
 
 **Picture rule, 14 December** — Only original moving camera footage. Exclude stills, animated photographs, assembled panoramas, simulations, leaders, cards, montages, composites and other editorial material even when their sound matches. Keep genuine live camera movement. Hold uncertain material outside the edit.
 
@@ -15,6 +19,7 @@ Updated 2026-12-14. Maintain this page after each processing batch or review. Re
 | Purpose | Location and decision |
 | --- | --- |
 | Spacecraft Films originals | `V:\Documentaries - Movies\! Spaceflight\Spacecraft Films - Apollo 15 - Man Must Explore` contains six `APOLLO 15 D1.dvdmedia` through `D6.dvdmedia` directories. Prefer these originals for processing and final encodes. |
+| BBC broadcasts | `O:\BBC Apollo Coverage\Apollo 15` holds seven ProRes MOV and seven MPEG-2 MXF masters. See [survey and SD review](BBC.md). |
 | Additional footage | `O:\Master 5\Apollo 15` contains 13 silent ProRes MOVs and 15 MP4s. Keep unidentified and pre/post-flight material off the mission timeline until supported by evidence. |
 | Pilot | Reuse the existing [MP4 inventory](sources.tsv), measurements and `.local/video/input` picture cache. D: reported bad blocks on 14 December. No further bulk reads there are needed for DVD work. |
 | Final web MP4s | Stage under **`N:\Projects\Apollo\video.apolloinrealtime.org`**. The current staging tool puts mission files under `A15\`, with matching case in URLs. Keep review overlays and mosaics local. |
@@ -43,10 +48,19 @@ The [DVD title map](dvd_titles.tsv) comes from the six VIDEO_TS.IFO title tables
 - [x] First batch pass through all remaining DVD titles. Search speech, fit continuous spans, screen moving footage, record exceptions and render local reviews.
 - [x] Check first-pass cuts, separate picture timing trials and holds, and recover supported raw shots. No full-coverage or production approval implied.
 - [ ] Compare Master 5 candidates to timed footage. Use documented visual events and film cadence for silent shots. Hold uncertain placements.
-- [ ] Verify production encodes, assign web filenames and offsets, approve individual rows and stage with SHA-256 verification. **Zero production files staged by this workflow.**
-- [ ] Export the approved index, implement AiRT2 playback and test overlaps, seeking, stalls and gaps with uninterrupted SG audio. Publication is separate.
+- [x] Verify production encodes, assign web filenames and offsets, approve individual rows and stage locally with SHA-256 verification.
+- [x] Export the approved local index.
+- [ ] Implement AiRT2 playback and test overlaps, seeking, stalls and gaps with uninterrupted SG audio. Publication is separate.
 
 ## Decisions and evidence
+
+**14 December — Full BBC pass.** [Coverage](bbc_coverage.tsv) and [decisions](bbc_decisions.tsv) account for the full transfers. Keep I-09 on hold. All 81 DVD exclusions stand. The recovery broadcast follows SG with a documented difference from the physical splashdown cue. See [BBC timing and holds](BBC.md).
+
+**14 December — Temporary web staging.** Encoded the ten DVD pilot selections and the 153 current chapter cuts from the cached original MPEG-2 streams. Preserved the pilot drafts and DVD review inputs. Kept the three trials, held descent, composites and Master 5 material outside this batch. Each silent fast-start H.264 yuv420p MP4 starts at zero. Deinterlacing gives 720 × 480 progressive pictures at 60000/1001 fps with 4:3 display. The index retains each GET fit and rate. File duration rounds up to cover the trim. Stop playback at the exclusive GET end.
+
+Decoded 2,141,243 output frames across 21,652,756,769 bytes. Checked timestamps, keyframe spacing, dimensions, format and duration. Compared the first, middle and last pictures of each encode to nearby DVD fields and reviewed the sample sheets. The largest minimum mean absolute difference was 3.308 gray levels on an 8-bit scale. FFmpeg logged MPEG errors on source reads. A separate source scan found no corrupt-frame flags or timestamp gaps above 2 ms from nominal in the selections. Original interference and possible decoder concealment remain. The samples do not establish frame-by-frame editorial quality or independent picture timing.
+
+The [local staging decisions](web.tsv) bind the source trims, GET endpoints, filenames and offsets to SHA-256 digests. Keep publication separate pending rights review, timing follow-up and player testing.
 
 **14 December — Cut review.** The [first-pass measurements](../../../../.local/video/chapters/dvd_first_pass.tsv) retain the original filenames and audio placements. The revised [edge measurements](../../../../.local/video/chapters/dvd_edges.tsv) cover 153 renders from 100 chapter/angle selections, 34,015.736 clip seconds including overlaps. All passed stream, duration and sampled card checks. Compare the first and last frame to the nearest visual match among 80 × 60 gray DVD fields within about ±0.25 s. The largest minimum mean absolute error was 2.04 gray levels. Duration error was at most 16.67 ms. The maximum step column measures adjacent field differences within each search window. These checks establish local correspondence only. Interior screening remains selective.
 
