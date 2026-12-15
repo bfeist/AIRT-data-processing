@@ -36,6 +36,8 @@ resumable render and crosstalk scratch.
 | 01_sg-nara                     | input `F:/Apollo_15_data/raw/audio/NARA`; `F:/Apollo_15_data/processing/sg_nara/{irig,maps,align,respeed,retimed_transcripts}`                                                              |
 | 02_sg-transcript               | committed `MISSION_DATA/15/` (`sg_reels.tsv`, `raw_manifest.tsv`, `review/` decisions); working `.local/mission_data/` (`sg/sg_anchors.tsv`, journals, scraped data)                          |
 | 03_sg-internetarchive-respeed  | committed `MISSION_DATA/15/catalog/sg_drift/` (drift maps, bound by checksum in respeed provenance); plots `reports/sg_drift/`; respeeded reels `F:/Apollo_15_data/processing/sg/respeed`                   |
+| 04_sg-retimed-delivery | `manifest.tsv`, `segments.tsv` and `manifest.md` beside the delivered IA and NARA recordings |
+| 05_sg-transcript-alignment | [All missions](../scripts/sg-audio/README.md) use the final playback schedule, normally `MISSION_DATA/<mission>/catalog/sg_web/manifest.json`. [Apollo 15](apollo15_sg_export.md) uses `.local/airt15/sg/pause-scan/runs.csv` and writes the audit to `.local/airt15/programme.tsv`. |
 
 ## Other pipelines
 

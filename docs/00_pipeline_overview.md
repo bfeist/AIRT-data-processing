@@ -65,12 +65,16 @@ ceiling, and dithers to 16 bits.
 
 ## Space-to-ground (`scripts/sg-audio/`)
 
+Use the [shared SG workflow](../scripts/sg-audio/README.md) for every mission. Stage 05 runs after the playback schedule is assembled and before the website transcript is published. Repeat it whenever the schedule, speech evidence or transcript changes.
+
 | Stage | Input → output | Stored in | Audio format |
 | ----- | -------------- | --------- | ------------ |
 | 01_sg-internetarchive | IA reels → reel inventory, timing transcript | `P:sg/timing_transcripts` | input 48 kHz, 24-bit stereo |
 | 01_sg-nara ([guide](19_2026-11-24_nara_flight_tapes.md)) | NARA MP3s → IRIG maps, respeed to GET, transcript | `P:sg_nara/{irig,maps,align,respeed,retimed_transcripts}` | MP3 44.1 kHz → 44.1 kHz, 24-bit |
 | 02_sg-transcript ([guide](16_2026-11-23_mission_data_ingestion.md)) | journals, 1971 transcripts, IA transcript → mission transcripts, SG anchors | `MISSION_DATA/15/`, `.local/mission_data/` | (text) |
 | 03_sg-internetarchive-respeed | 02 anchors → drift maps, respeeded reels | `MISSION_DATA/15/catalog/sg_drift/`, `P:sg/respeed` | 48 kHz, 24-bit stereo |
+| 04_sg-retimed-delivery | Retimed recordings → reel and segment manifests | Mission audio delivery folders | TSV, Markdown |
+| 05_sg-transcript-alignment | Editorial events, playback schedule and matched speech → aligned transcript and timing audit | Mission export and local audit directory | TSV or website index |
 
 ## Documents, video and inventory
 

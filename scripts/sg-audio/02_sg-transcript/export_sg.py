@@ -4,6 +4,7 @@ uv run python scripts/sg-audio/02_sg-transcript/export_sg.py D:/Apollo_15_30-Tra
 """
 import argparse
 import csv
+import json
 import math
 import re
 import sys
@@ -13,9 +14,30 @@ from statistics import median
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import _bootstrap  # noqa: F401
-from md_common import LOCAL, REVIEW, SCRAPED, WORK, read_tsv
+from md_common import LOCAL, MISSION_DATA, REPO, REVIEW, SCRAPED, WORK, read_tsv
 from md_reconcile import editorial_classes
 from md_editorial import assemble, tidy
+import sg_onsets
+from sg_respeed import drift
+
+CATALOG = MISSION_DATA / 'catalog'
+
+
+def programme_observations():
+    """Convert Apollo 15 IA source seconds and voice-corrected NARA GET for stage 05."""
+    maps = json.loads((CATALOG / 'sg_drift/sg_drift_maps.json').read_bytes())
+    reels = {r['reel']: r for r in maps['reels']}
+    reels.update(json.loads((CATALOG / 'sg_web/late_maps.json').read_bytes()))
+    for row in sg_onsets.read(LOCAL / 'sg/sg_anchors.tsv'):
+        reel = row['reel']
+        if reel in reels and int(row['run']) >= 3 and float(row['coverage']) >= .65:
+            t = float(row['source_s'])
+            yield dict(event_id=row['event_id'], reel=reel, asr_text=row['asr_text'],
+                       file_s=t + drift(reels[reel], t))
+    for row in sg_onsets.read(LOCAL / 'sg/nara_transcript_check.tsv'):
+        if float(row['follow']) >= .75:
+            yield dict(event_id=row['event_id'], reel=row['tape'], asr_text=row['asr'],
+                       irig_get_s=row['heard_get_s'])
 
 
 def observations(final):
@@ -49,8 +71,9 @@ def time_id(seconds):
     return f'{prefix}{remainder // 60:02d}{remainder % 60:02d}'
 
 
-def export(final, output):
+def export(final, output, timing_audit=None):
     heard = observations(final)
+    audit = []
     decisions = editorial_classes()
     spans = defaultdict(list)
     blocks = {}
@@ -92,7 +115,7 @@ def export(final, output):
         words = ' '.join(published(f'afj:01launch_to_earth_orbit:start+{i}') for i in paragraphs)
         if not words:
             raise ValueError(f'Missing countdown at T-{remaining}')
-        rows.append((-remaining, 0, 'PAO', words, 'P'))
+        rows.append((-remaining, 0, 'PAO', words, 'P', None))
         counts['afj'] += 1
 
     for event_id, group in groups.items():
@@ -127,9 +150,17 @@ def export(final, output):
         role = 'P' if who == 'PAO' else 'C' if who == 'CC' else 'F' if who == 'MCC' else ''
         if who == 'CC' and key and blocks[key]['speaker_label'] in capcoms:
             who = blocks[key]['speaker_label']
-        rows.append((seconds, order.get(key, len(order)), who, words, role))
+        audit.append(dict(event_id=event_id, key=key, stamp=stamp, baseline=seconds, who=who, text=words))
+        rows.append((seconds, order.get(key, len(order)), who, words, role, event_id))
         counts[source] += 1
         counts['adjusted'] += seconds != stamp
+    selected = sg_onsets.align(
+        audit, CATALOG / 'sg_web/manifest.json', observations=programme_observations(),
+        runs=REPO / '.local/airt15/sg/pause-scan/runs.csv', final=final,
+        heads=('HR1',), audit=timing_audit,
+    )
+    counts['programme_changes'] = sum(selected.get(k, t) != t for t, *_, k in rows)
+    rows = [(selected.get(k, t), order, who, text, role) for t, order, who, text, role, k in rows]
     rows.sort(key=lambda r: r[:2])
     with output.open('w', encoding='utf8', newline='') as stream:
         for seconds, _, who, text, role in rows:
@@ -141,5 +172,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('final', type=Path)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--timing-audit', type=Path, help='Report source, baseline and programme times for each event')
     args = parser.parse_args()
-    export(args.final, args.output)
+    export(args.final, args.output, args.timing_audit)

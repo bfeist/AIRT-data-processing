@@ -35,6 +35,24 @@ The staging destination is `N:/Projects/Apollo/media.apolloinrealtime.org/A15/SG
 3. [sg_timeline.py](../scripts/airt15/sg_timeline.py) resolves the [reviewed web catalog](../MISSION_DATA/15/catalog/sg_web/), [IA timing maps](../MISSION_DATA/15/catalog/sg_drift/sg_drift_maps.json), [NARA voice offsets](../MISSION_DATA/15/catalog/nara_voice/nara_voice_offsets.json) and MOCR ranges into one non-overlapping schedule. The exporter writes the catalog manifest and website index.
 4. `--check` hashes and fully decodes the cataloged MP3s, rebuilds the schedule in memory, checks source bounds including referenced MOCR file lengths, and compares both manifests byte for byte. It verifies the staged delivery against the catalog. It does not compare every original WAV with its cached PCM or establish transcript accuracy.
 
+## Aligning the website transcript
+
+The Apollo 15 exporter runs [shared SG stage 05](../scripts/sg-audio/README.md) automatically. After changing the soundtrack schedule, regenerate the transcript from the data-processing root.
+
+```powershell
+uv run python scripts/run.py export_sg.py D:/Apollo_15_30-Track/final ../AiRT2/public/15/indexes/utteranceData.csv --timing-audit .local/airt15/programme.tsv
+uv run python -m pytest tests/test_sg_onsets.py scripts/airt15/test_sg_media.py tests/test_sg_match.py -q
+```
+
+The historical transcript and journal supply the words and source times. The earlier exporter used the median of accepted channel and NARA checks, retaining source times for unmatched lines. Its four-word matcher missed short calls. A reel's correct speed or IRIG time code also cannot tell us when a delayed voice entered the public feed.
+
+[export_sg.py](../scripts/sg-audio/02_sg-transcript/export_sg.py) converts the existing `.local/mission_data/sg/{sg_anchors,nara_transcript_check}.tsv` to reel observations. [sg_onsets.py](../scripts/sg-audio/05_sg-transcript-alignment/sg_onsets.py) checks the baseline against the scheduled programme using these observations, the final tape key and aligned HR1 segment tables, and `.local/airt15/sg/pause-scan/runs.csv` from [sg_scan_report.py](../scripts/airt15/sg_scan_report.py). Reuse the scan for schedule-only changes. Regenerate the spectral matches and report when the underlying reels or CAPCOM recordings change.
+
+- Direct evidence uses the original IA onset after the reel's speed correction and the scheduled cut, or a voice-corrected NARA onset in an active IRIG interval.
+- For a Mission Control onset, at least three channels on the same tape must agree within half a second. A local CAPCOM waveform match supplies the offset to the SG file. Only portions actually played contribute. This measures when the listener hears the voice and can differ from transmission GET.
+- One- and two-word calls need at least four channels and a nearby different line with a consistent shift. Ambiguous matches and unsupported changes that would cross a stationary neighbor are withheld. Two corroborated long lines with the same minute error can establish a short bracket for intervening lines.
+- The optional audit records the source stamp, earlier export baseline, candidate time, reel, channel count, direct evidence flag and selected whole second. A blank selection retains the baseline. A candidate with zero channels and no direct match is a bracket estimate. The opening countdown remains separately keyed. Audio, clock maps, printed records and editorial wording are unchanged.
+
 ## Editing and cache behavior
 
 | File in `MISSION_DATA/15/catalog/sg_web` | Time basis and purpose |

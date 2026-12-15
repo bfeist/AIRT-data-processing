@@ -15,6 +15,8 @@ the index and stage MP3s under `N:/Projects/Apollo/media.apolloinrealtime.org/A1
 the timeline in memory, compare it with both JSON copies and probe the referenced
 CAPCOM files. Media sync is separate.
 
+Finish the [transcript export](../../docs/apollo15_sg_export.md#aligning-the-website-transcript) after the schedule is final. The exporter applies [shared SG stage 05](../sg-audio/README.md) to the timeline listeners will hear.
+
 The exporter uses FFmpeg and ffprobe, the retimed IA and NARA deliveries under
 `N:/Projects/Apollo/Mission Data/Apollo 15/Audio`, three additional IA masters
 in `Internet Archive`, and the sibling AiRT2 checkout's Apollo 15 tape ranges.
