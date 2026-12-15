@@ -22,6 +22,15 @@ def solve(request, tape, references, status):
     verified = []
     best = None
     status.stage("07 companion alignment")
+    mixed = interval_timing.selected(tape)
+    if mixed:
+        clock = interval_timing.reference(tape)
+        heads = read(interval_timing.folder(tape) / "head_rows.json")
+        duration = max(row["knots"][-1][0] for row in heads["channels"].values())
+        if interval_timing.short_edges(clock, duration):
+            # The normal timing stage rechecks input identities and publishes the native map.
+            state["summary"].update(authority="intervals", confidence="verified native span")
+            return state
     for index, reference in enumerate(references):
         key = reference.name
         status.progress(index, len(references), key, unit="references")
@@ -41,8 +50,7 @@ def solve(request, tape, references, status):
     summary = state["summary"]
     if state["holds"]:
         summary["review"] = str(state["holds"])
-    if interval_timing.selected(tape):
-        clock = interval_timing.reference(tape)
+    if mixed:
         channels = attempts[0][3] if attempts else list(one_tape.post_channels(tape, Path(request["work"])))
         try:
             summary.update(reference=", ".join(state["alignments"]), confidence="review",

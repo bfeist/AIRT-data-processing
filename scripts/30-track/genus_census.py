@@ -15,7 +15,7 @@ from _bootstrap import install
 
 install()
 import flutter_detection as detection
-from genus_jobs import renew, supervised, transfer_slot
+from genus_jobs import SCRATCH_RESERVE, renew, supervised, transfer_slot, worker_files
 from flutter_plan_store import planning_lock
 from tape_metadata import digest, read, rows, mission
 
@@ -101,7 +101,7 @@ def transfer(tape, session, record, pending, status, workers):
     scp = ["scp", "-q", "-B", *options]
     status.stage("05 Genus transfer")
     scripts = Path(__file__).resolve().parents[1]
-    files = [*scripts.rglob("*.py"), scripts / "layout.json"]
+    files = worker_files(scripts)
     bundle_bytes = sum(path.stat().st_size + 2048 for path in files) + (2 << 20)
     results = sum(row["bytes"] for row in record["inventory"]["channels"]) // 16
     available = shutil.disk_usage(folder).free
@@ -118,9 +118,10 @@ def transfer(tape, session, record, pending, status, workers):
     existing = {Path(name).name: sha for sha, name in (line.split() for line in listing)}
     uploads = [path.stat().st_size for stem, path in paths.items() if existing.get(stem) != hashes[stem]]
     # Retain staged inputs and allow for the tar, extracted scripts and results.
-    required = sum(uploads) + 2 * bundle_bytes + results
+    required = sum(uploads) + 2 * bundle_bytes + results + SCRATCH_RESERVE
     if required > int(available):
-        raise ValueError(f"05 Genus {remote} requires {required} bytes, available {available.strip()} bytes")
+        raise ValueError(f"Genus scratch space low at {remote}, need {required} bytes including reserve, "
+                         f"available {available.strip()} bytes")
     target = cfg["ssh"] + ":" + remote
     for i, (stem, path) in enumerate(paths.items()):
         status.progress(i, len(paths), stem)

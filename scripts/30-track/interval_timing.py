@@ -148,6 +148,18 @@ def reference(tape):
     return clock
 
 
+MAX_UNSUPPORTED_EDGE_S = 20 * 60
+
+
+def short_edges(clock, duration):
+    """Only a single verified native span may leave short, untimed ends."""
+    if (clock["authority"] != "native" or len(clock["intervals"]) != 1
+            or any(check.get("review") for check in clock["checks"])):
+        return False
+    start, stop, _ = clock["intervals"][0]
+    return 0 <= start < stop <= duration and duration - (stop - start) <= MAX_UNSUPPORTED_EDGE_S + 1e-6
+
+
 def prepare(tape, work, args, status):
     import one_tape
 
@@ -186,6 +198,11 @@ def prepare(tape, work, args, status):
     if args.stage == "irig-rows":
         return
     status.stage("07 interval timing")
+    if short_edges(clock, data["duration"]):
+        # Use only the redecoded span. Preserve unity rate and no GET at both ends.
+        root = candidate(tape, channels, clock, None, None, args.workers, [])
+        tape.publish_timing(root, root / "head_rows.json")
+        return
     raise ValueError(propose(tape, channels, clock, args.sg_reference, args.prior, args.workers, []))
 
 
@@ -297,7 +314,7 @@ def joint_groups(name, duration, native, sg, priors, speech):
     return sorted(groups), details
 
 
-def propose(tape, channels, clock, sg_path, prior, workers, attempts):
+def candidate(tape, channels, clock, sg_path, prior, workers, attempts):
     """Produce an immutable candidate, never an automatic release or a reference clock."""
     import companion_fit as fit
 
@@ -328,5 +345,12 @@ def propose(tape, channels, clock, sg_path, prior, workers, attempts):
     put(root / "review.json", encoded(review))
     if groups:
         fit.solution(tape, review, binding, folder(tape) / "head_rows.json", channels, candidate=root)
+    return root
+
+
+def propose(tape, channels, clock, sg_path, prior, workers, attempts):
+    root = candidate(tape, channels, clock, sg_path, prior, workers, attempts)
+    unsupported = read(root / "review.json")["unsupported"]
+    native = clock["intervals"]
     return (f"Interval timing retained for review. {len(native)} verified IRIG spans, "
             f"{sum(b-a for a, b in unsupported):.1f}s unsupported. See {root}")

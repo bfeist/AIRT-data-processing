@@ -94,6 +94,13 @@ def test_status_per_concurrent_stage(tmp_path):
         assert read(remote.path)["status"] == "complete"
 
 
+def test_worker_bundle_excludes_unrelated_stage_trees():
+    scripts = genus_jobs.ROOT / "scripts"
+    paths = {p.relative_to(scripts).as_posix() for p in genus_jobs.worker_files(scripts)}
+    assert {"layout.json", "_bootstrap.py", "30-track/one_tape.py", "30-track/genus_census.py"} <= paths
+    assert not any(p.startswith("sg-audio/") for p in paths)
+
+
 def test_transfer_limit_and_recovery(tmp_path, monkeypatch):
     for key, value in dict(AIRT_MISSION_STAGE="genus-census", AIRT_MISSION_TAPE="G8_T100",
                            AIRT_MISSION_JOBS=str(tmp_path / "jobs"), AIRT_GENUS_TRANSFERS="1").items():
@@ -107,6 +114,7 @@ def test_transfer_limit_and_recovery(tmp_path, monkeypatch):
 
     with ThreadPoolExecutor(1) as pool:
         with pytest.raises(InterruptedError), genus_jobs.transfer_slot("upload", "CH01.wav"):
+            assert (tmp_path / "jobs/transfers/.planning_locks/0.slot.lock").is_file()
             waiting = pool.submit(receive)
             assert pending.wait(2)
             deadline = time.monotonic() + 3
@@ -141,7 +149,7 @@ def test_remote_transfer_drains_padding_before_wait(tmp_path, monkeypatch):
         def __init__(self, command, **options):
             assert "coordinator disconnected" in command[-1]
             self.stdin = io.BytesIO()
-            self.stdout = io.BufferedReader(io.BytesIO(payload.getvalue() + bytes(1 << 20)))
+            self.stdout = io.BufferedReader(io.BytesIO(b"ready\n" + payload.getvalue() + bytes(1 << 20)))
 
         def __enter__(self):
             return self

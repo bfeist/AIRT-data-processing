@@ -308,12 +308,17 @@ def last_error(job, code):
 
 
 def transport_failure(job):
-    # Only explicit connection failures allow a local retry. Do not silently
+    # Only explicit connection or remote capacity failures allow a local retry. Do not silently
     # bypass qualification errors, provenance conflicts or failed hash checks.
     try:
         with Path(job["log"]).open("rb") as f:
             f.seek(max(0, f.seek(0, 2) - 16384))
             tail = f.read().lower()
+            # Local channels may keep logging progress long after SSH exits.
+            # Never infer a capacity failure from an empty result alone.
+            f.seek(0)
+            if any(b"Genus scratch space low" in line for line in f):
+                return True
     except OSError:
         return False
     return any(marker in tail for marker in (
@@ -350,6 +355,7 @@ class Dispatcher:
         self.processing = processing
         self.path = processing / "mission.json"
         self.started = time.time()
+        self.telemetry_warning_at = float("-inf")
         self.resources = Allocator(args)
         self.active = {}
         self.failures = {}
@@ -716,10 +722,19 @@ class Dispatcher:
 
     def publish(self, queue, disk, now):
         frame = self.frame(queue, disk, now)
-        try:
-            put(self.path, local_json(frame), replace=True)
-        except OSError as error:
-            print(f"Scheduler telemetry pending: {error}", file=sys.stderr)
+        data = local_json(frame)
+        for delay in (.025, .050, .100, 0):
+            try:
+                put(self.path, data, replace=True)
+            except OSError as error:
+                # A Windows reader can briefly prevent replacement of the live snapshot.
+                if delay and getattr(error, "winerror", None) in (5, 32):
+                    time.sleep(delay)
+                    continue
+                if now - self.telemetry_warning_at >= 30:
+                    print(f"Scheduler telemetry pending: {error}", file=sys.stderr)
+                    self.telemetry_warning_at = now
+            break
         return frame
 
     def run(self):

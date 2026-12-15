@@ -18,6 +18,12 @@ ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = ROOT / "research/benchmarks/denoise_fused_20261114"
 slots = 0
 compute_permits = None
+SCRATCH_RESERVE = 32 << 30  # Shared headroom for concurrent channel jobs.
+
+
+def worker_files(scripts):
+    """Ship the shared adapters and 30-track runtime, independent of SG edits."""
+    return [*scripts.glob("*.py"), *(scripts / "30-track").rglob("*.py"), scripts / "layout.json"]
 
 
 class TransferStream:
@@ -85,7 +91,9 @@ def transfer_slot(direction, name, stream=None):
             for index in range(limit):
                 path = Path(root) / "transfers" / f"{index}.json"
                 try:
-                    stack.enter_context(planning_lock(path))
+                    # resolve() on a replaced telemetry file can land in NTFS
+                    # $Deleted. Use a stable slot name independent of the JSON.
+                    stack.enter_context(planning_lock(path.with_suffix(".slot")))
                 except ValueError as exc:
                     if not str(exc).startswith("Another planner"):
                         raise
@@ -346,12 +354,17 @@ def transfer(parent, task, inputs, **args):
     )
     gated = task == "denoise" and compute_permits is not None
     script = (
-        """set -eu
+        f"""set -eu
 umask 077
 mkdir -p ~/.local/share/airt
+if [ "$(df -B1 --output=avail ~/.local/share/airt | tail -1)" -lt {SCRATCH_RESERVE} ]; then
+    echo 'Genus scratch space low'
+    exit 1
+fi
 d=$(mktemp -d ~/.local/share/airt/job.XXXXXXXXXX)
 trap 'rm -rf -- "$d"' EXIT
 cd "$d"
+echo ready
 # Python tarfile pads the stream to whole 10 KiB records. Read those records
 # without waiting for EOF, leaving the SSH input open for the watchdog.
 tar -B -b 20 -xf -
@@ -376,8 +389,7 @@ export AIRT_PORTABLE_TAPE=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THR
     ]
     scripts = ROOT / "scripts"
     code = [
-        *scripts.rglob("*.py"),
-        scripts / "layout.json",
+        *worker_files(scripts),
         scripts / "30-track/03_denoise/runtime/source_manifest.json",
         *(
             EVIDENCE / name
@@ -396,6 +408,12 @@ export AIRT_PORTABLE_TAPE=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THR
         with subprocess.Popen(
             command, stdin=subprocess.PIPE, stdout=subprocess.PIPE
         ) as proc, ExitStack() as lease:
+            # Check admission before writing a tar stream to a closed SSH pipe.
+            reply = proc.stdout.readline(128)
+            if reply == b"Genus scratch space low\n":
+                raise RuntimeError("Genus scratch space low")
+            if reply != b"ready\n":
+                raise RuntimeError(f"Genus {task} failed before upload")
             with (
                 transfer_slot("upload", next(iter(inputs.values())), proc.stdin) as wire,
                 tarfile.open(fileobj=wire, mode="w|", bufsize=1 << 20) as upload,

@@ -497,6 +497,10 @@ def test_transport_retry_uses_local_census_only_after_crosstalk(tmp_path):
     log = tmp_path / "worker.log"
     log.write_text("HOLD Changed Genus transfer")
     assert not q.transport_failure(dict(log=log))
+    log.write_text("HOLD Genus denoise returned no output")
+    assert not q.transport_failure(dict(log=log))
+    log.write_text("Genus scratch space low\n" + "local progress\n" * 2000)
+    assert q.transport_failure(dict(log=log))
     log.write_text("ssh: connect to host genus port 22: Connection timed out")
     assert q.transport_failure(dict(log=log))
     scheduler = Allocator(options())

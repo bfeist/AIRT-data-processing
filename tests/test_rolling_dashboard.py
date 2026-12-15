@@ -412,6 +412,40 @@ def test_dispatcher_publishes_same_tape_parallel_frame(tmp_path, monkeypatch):
     assert monitor.display(200, 60).plain.count("parallel fixture") == 2
 
 
+def test_dispatcher_retries_locked_telemetry(tmp_path, monkeypatch, capsys):
+    from types import SimpleNamespace
+    import mission_queue as queue
+
+    path = tmp_path / "mission.json"
+    frame = {"state": "draining"}
+    dispatcher = SimpleNamespace(path=path, frame=lambda *_: frame, telemetry_warning_at=float("-inf"))
+    error = PermissionError("snapshot is open")
+    error.winerror = 5
+    delays = []
+    monkeypatch.setattr(queue, "time", SimpleNamespace(sleep=delays.append))
+    write = queue.put
+    failures = 2
+
+    def contended_put(*args, **kwargs):
+        nonlocal failures
+        if failures:
+            failures -= 1
+            raise error
+        write(*args, **kwargs)
+
+    monkeypatch.setattr(queue, "put", contended_put)
+    assert queue.Dispatcher.publish(dispatcher, [], {}, 10) == frame
+    assert json.loads(path.read_bytes()) == frame
+    assert delays == [.025, .050]
+    assert not capsys.readouterr().err
+
+    failures = 8
+    queue.Dispatcher.publish(dispatcher, [], {}, 20)
+    queue.Dispatcher.publish(dispatcher, [], {}, 21)
+    assert capsys.readouterr().err.count("Scheduler telemetry pending") == 1
+    assert json.loads(path.read_bytes()) == frame
+
+
 def color_preview(destination):
     """Rasterize the actual 200-column Rich segments with Windows terminal fonts."""
     from PIL import Image, ImageDraw, ImageFont

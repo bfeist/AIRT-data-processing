@@ -124,3 +124,45 @@ def test_review_map_does_not_select_timing(tmp_path):
     assert runner.read(candidate / "plan.json")["support"]["unsupported"] == result["unsupported"]
     tape.publish_timing(candidate, candidate / "head_rows.json")
     assert tape.timing()[0]["method"] == "interval_timing_v1"
+
+
+def test_short_edges_use_fixed_seconds_and_require_one_verified_span():
+    clock = dict(authority="native", checks=[{}], intervals=[[229.2, 60190.2, 500]])
+    assert timing.short_edges(clock, 60507.4)
+    assert timing.short_edges(clock, 61161)
+    assert not timing.short_edges(clock, 61161.1)
+    assert not timing.short_edges(dict(clock, checks=[{"review": "failed"}]), 60507.4)
+    assert not timing.short_edges(dict(clock, intervals=[[0, 30000, 500], [30001, 60507, 500]]), 60507.4)
+    assert not timing.short_edges(dict(clock, intervals=[]), 60507.4)
+    assert not timing.short_edges(dict(clock, intervals=[[66, 41045, 500]]), 60557)
+
+
+def test_short_edges_publish_only_verified_get(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    import mission_match
+
+    tape = runner.Tape(tmp_path / "metadata", "A7_T106")
+    tape.processing.mkdir(parents=True)
+    root = timing.folder(tape)
+    heads = root / "head_rows.json"
+    runner.put(heads, runner.encoded(dict(tape=tape.name, anchors="measured",
+               late_row_gap_s=1.38, channels={"2": dict(knots=[[0, 0], [60507, 0]])})))
+    path = tmp_path / "review.json"
+    runner.put(path, runner.encoded(dict(source=dict(channel=2, absolute_start=100, start_seconds=0),
+                                         map_sha256="shared")))
+    data = dict(duration=60507)
+    clock = dict(authority="native", checks=[{}], intervals=[[229, 60190, 500]],
+                 inputs=timing.irig_rows.key(data), rows=runner.digest(heads))
+    runner.put(root / "clock.json", runner.encoded(clock))
+    monkeypatch.setattr(timing, "selected", lambda tape: True)
+    monkeypatch.setattr(timing, "reference", lambda tape: clock)
+    monkeypatch.setattr(timing.irig_rows, "inventory", lambda *args, **kw: data)
+    monkeypatch.setattr(runner, "post_channels", lambda *args: [dict(review_path=path)])
+    status = SimpleNamespace(stage=lambda *args: None)
+    assert "hold" not in mission_match.solve({}, tape, [object()], status)
+    timing.prepare(tape, tmp_path, SimpleNamespace(stage="timing", workers=1), status)
+    plan, (x, y, rate) = tape.timing()
+    assert plan["support"]["unsupported"] == [[0, 229], [60190, 60507]]
+    segment, = plan["get_placement"]["segments"]
+    assert (segment["first_get_s"], segment["last_get_s"]) == (729, 60690)
+    assert np.allclose(x, y) and np.allclose(rate, 1)

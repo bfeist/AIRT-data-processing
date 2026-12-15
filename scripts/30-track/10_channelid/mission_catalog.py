@@ -182,7 +182,7 @@ def summarize(folder, channels, zero):
         # to the two ends of the delivered output clock.
         start = first + segments[0]["get_equals_output_plus_s"]
         stop = last + segments[-1]["get_equals_output_plus_s"]
-        if plan["method"] == "companion_speech_v1":
+        if plan["method"] in ("companion_speech_v1", "interval_timing_v1"):
             start,stop = segments[0]["first_get_s"],segments[-1]["last_get_s"]
         if not math.isfinite(start) or not math.isfinite(stop) or stop <= start:
             raise ValueError(f"Invalid GET range for {folder.name}")
