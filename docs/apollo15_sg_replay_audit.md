@@ -2,6 +2,8 @@
 
 14 December 2026
 
+**Follow-up.** This audit describes the first web edit. The [subsequent source refit](apollo15_sg_export.md#refitting-the-source-wavs) uses the playback cuts and wider replay intervals to exclude repeated material from the timing evidence. Use that procedure for new deliveries.
+
 **The evidence supports keeping the existing speed corrections for this web edit. It does not establish that every 30-track position is accurate.** A PAO replay can be a valid match to a release-line copy on a controller recording, while the original crew call took place minutes earlier. The web timeline selects the original transmission time. The audit found no evidence of the 30-track mission clock shifting by the full news-conference delays. It found local differences of seconds.
 
 The original retimed masters, 30-track deliveries, timing maps and editorial transcripts are unchanged. The new schedule is [manifest.json](../MISSION_DATA/15/catalog/sg_web/manifest.json). The [website prompt](apollo15_sg_website_prompt.md) describes playback.

@@ -102,3 +102,15 @@ def test_trimmed_pauses():
         ]
     )
     assert [row[4] for row in runs(data)] == [100, 120, 297]
+
+
+def test_encode_edition_matches_source_refit():
+    from sg_media import edition
+
+    plan = json.loads((CATALOG.parent / "sg_refit/map.json").read_bytes())
+    records = json.loads((CATALOG / "encodes.json").read_bytes())
+    edition(records, plan)
+    changed = next(r for r in records if "map_sha256" in r)
+    changed["map_sha256"] = "stale"
+    with pytest.raises(ValueError, match="Wrong SG timing edition"):
+        edition(records, plan)

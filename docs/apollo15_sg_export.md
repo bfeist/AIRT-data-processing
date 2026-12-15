@@ -2,6 +2,25 @@
 
 The entry point is [scripts/airt15/sg_media.py](../scripts/airt15/sg_media.py). Run it from the data-processing repository root. It stages whole recordings and a separate GET playback schedule. The browser follows the schedule to restore pauses, place delayed calls and select CAPCOM fallback. The MP3s themselves still contain the original broadcast sequence.
 
+## Refitting the source WAVs
+
+Stage 03 uses the original transcript fit as its first pass. The 30-track joint fit consumed those SG times and recorded its proposed segment offsets separately. A clock derived from the same reel cannot independently establish a new placement. Use the final 30-track timing maps and the CAPCOM waveform scan of the **first-pass** recordings. Never scan the corrected WAVs back into the same fit.
+
+```powershell
+uv run python scripts/run.py sg_refit.py fit --mission 15 --work .local/mission_data/sg --cache .local/airt15/sg --metadata F:/30-track-processing-metadata/Apollo_15 --key D:/Apollo_15_30-Track/final/tape_channel_key.tsv --audio "N:/Projects/Apollo/Mission Data/Apollo 15/Audio" --output .local/airt15/sg-refit
+uv run python scripts/run.py sg_refit.py render --mission 15 --audio "N:/Projects/Apollo/Mission Data/Apollo 15/Audio" --output .local/airt15/sg-refit
+```
+
+Before fitting, review the [replay audit](apollo15_sg_replay_audit.md). The [audible replay cuts](../MISSION_DATA/15/catalog/sg_web/replays.tsv) cover the selected playback clips. The [wider exclusions](../MISSION_DATA/15/catalog/sg_refit/exclusions.json) cover the full known repeats, including unplayed passages. IA intervals use original source seconds. Flight mixes and the mapped CAPCOM channel use GET. Every interval includes its start and excludes its end. If the review changes, regenerate the fit. The map records both review file hashes.
+
+Stage 03 removes repeat anchors before estimating speed and rejects entire waveform runs whose two-second windows intersect a repeat on either recording. It also disables inherited joint offsets on affected reels. The Apollo 15 fit removed 22 previously used anchors on 551, 558, 579 and 582 and re-estimated those reels from the remaining anchors. This base speed revision applies even where waveform support is weak. The excluded sections retain the first-pass playback map. Stage 05 skips replay cuts and filters the underlying direct and Mission Control evidence. No replay supplies a new transcript time.
+
+Inspect `source-fit.tsv` and [the fitted map](../MISSION_DATA/15/catalog/sg_refit/map.json) before rendering. The fit checks the joint fit's original map hash and the saved anchor residuals. Only covered time-code intervals from the HR1 bank used by the CAPCOM scan are independent clock evidence. For dependent clocks, compare sustained waveform offsets to local transcript residuals. Reject conflicting large shifts. An additional waveform correction needs at least 20 seconds of matched support with a displacement of one second or more in a continuous section. Corrections taper away across long unsupported stretches. Opposing short matches can stop backward extrapolation. Replay cuts stay fixed.
+
+Map knots give first-pass file seconds and displacement in seconds. On IA the renderer composes the polynomial and these knots before a single inverse resampling of the original 48 kHz stereo source. On NARA a delay in the broadcast can occur on an accurately running recorder. The renderer derives a 44.1 kHz communications mix from the verified IRIG mix only where both the dialogue and CAPCOM support the delay. Keep the original IRIG tracks, 30-track maps and first-pass WAVs immutable. The map is monotone, anchors the ends and places faster changes in low-energy pauses. Inspect abrupt changes and remaining disagreements, particularly near noise and music.
+
+Use a fresh output directory for a new edition. Render accepts repeated `--reel` arguments. The current edition needs roughly 70 GB for WAVs plus the initial PCM cache, derived PCM and scratch space. The exporter checks the source map and rendered WAV digests before encoding and keeps an isolated cache per map. Use `--refit-root` if the WAV directory differs. Rebuild the timeline and transcript after a new fit.
+
 ## Build and verify
 
 To refresh only the website index from the current catalog, run
@@ -13,10 +32,11 @@ The full build also exports this index.
 ```powershell
 uv run python scripts/airt15/sg_media.py
 uv run python scripts/airt15/sg_media.py --check
+uv run python scripts/airt15/sg_verify_refit.py
 uv run python -m pytest scripts/airt15/test_sg_media.py -q
 ```
 
-To verify an existing delivery without rewriting it, run only the last two commands. For an editorial change, update the reviewed catalog, run all three commands and inspect the manifest diff. Unchanged encodes can be reused. The normal build requires no replay search, GPU or language model.
+To verify an existing delivery without rewriting it, omit the first command. For an editorial change, update the reviewed catalog, run all four commands and inspect the manifest diff. Unchanged encodes can be reused. The normal build requires no replay search, GPU or language model.
 
 The staging destination is `N:/Projects/Apollo/media.apolloinrealtime.org/A15/SG_audio`. The 14 December 2026 delivery has 60 MP3s and 430 scheduled segments, including 113 replay segments. These counts describe that edit and may change. The exporter also writes [encodes.json](../MISSION_DATA/15/catalog/sg_web/encodes.json) and [manifest.json](../MISSION_DATA/15/catalog/sg_web/manifest.json) in the repository. Media upload and website deployment are separate.
 
@@ -44,14 +64,16 @@ uv run python scripts/run.py export_sg.py D:/Apollo_15_30-Track/final ../AiRT2/p
 uv run python -m pytest tests/test_sg_onsets.py scripts/airt15/test_sg_media.py tests/test_sg_match.py -q
 ```
 
+The [spectral check](../scripts/airt15/sg_verify_refit.py) compares the decoded MP3s and first-pass PCM to the same reference recordings. It tests the rendered displacement and residual timing. It does not establish the accuracy of the reference clock.
+
 The historical transcript and journal supply the words and source times. The earlier exporter used the median of accepted channel and NARA checks, retaining source times for unmatched lines. Its four-word matcher missed short calls. A reel's correct speed or IRIG time code also cannot tell us when a delayed voice entered the public feed.
 
 [export_sg.py](../scripts/sg-audio/02_sg-transcript/export_sg.py) converts the existing `.local/mission_data/sg/{sg_anchors,nara_transcript_check}.tsv` to reel observations. [sg_onsets.py](../scripts/sg-audio/05_sg-transcript-alignment/sg_onsets.py) checks the baseline against the scheduled programme using these observations, the final tape key and aligned HR1 segment tables, and `.local/airt15/sg/pause-scan/runs.csv` from [sg_scan_report.py](../scripts/airt15/sg_scan_report.py). Reuse the scan for schedule-only changes. Regenerate the spectral matches and report when the underlying reels or CAPCOM recordings change.
 
 - Direct evidence uses the original IA onset after the reel's speed correction and the scheduled cut, or a voice-corrected NARA onset in an active IRIG interval.
 - For a Mission Control onset, at least three channels on the same tape must agree within half a second. A local CAPCOM waveform match supplies the offset to the SG file. Only portions actually played contribute. This measures when the listener hears the voice and can differ from transmission GET.
-- One- and two-word calls need at least four channels and a nearby different line with a consistent shift. Ambiguous matches and unsupported changes that would cross a stationary neighbor are withheld. Two corroborated long lines with the same minute error can establish a short bracket for intervening lines.
-- The optional audit records the source stamp, earlier export baseline, candidate time, reel, channel count, direct evidence flag and selected whole second. A blank selection retains the baseline. A candidate with zero channels and no direct match is a bracket estimate. The opening countdown remains separately keyed. Audio, clock maps, printed records and editorial wording are unchanged.
+- One- and two-word calls need at least four channels and a nearby different line with a consistent shift. Ambiguous matches and unsupported changes that would cross a stationary neighbor are withheld. A minute correction needs corroborated neighboring speech and a measured onset for each line.
+- The optional audit records the source stamp, earlier export baseline, candidate time, reel, channel count, direct evidence flag and selected whole second. A blank selection retains the baseline. The audit distinguishes original and rendered onsets, the CAPCOM clock and the reason for each decision. A delayed broadcast alone cannot override a historical time. The opening countdown remains separately keyed. This transcript step leaves the audio, clock maps, printed records and editorial wording unchanged.
 
 ## Editing and cache behavior
 

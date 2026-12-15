@@ -6,6 +6,7 @@ import hashlib
 import json
 import shutil
 import subprocess
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -30,13 +31,13 @@ def sources(audio):
                     yield tape, folder / tape / name, float(row["duration_s"])
 
 
-def prepare(item):
+def prepare(item, cache=CACHE):
     tape, wav, duration = item
-    pcm = CACHE / (tape + ".s16")
+    pcm = cache / (tape + ".s16")
     if not pcm.exists() or pcm.stat().st_mtime_ns < wav.stat().st_mtime_ns:
         temp = pcm.with_suffix(".part")
         # Stage one large sequential read at a time on the archive.
-        with TemporaryDirectory(dir=CACHE) as tmp:
+        with TemporaryDirectory(dir=cache) as tmp:
             local = Path(tmp) / wav.name
             shutil.copyfile(wav, local)
             subprocess.run(
@@ -188,6 +189,48 @@ def encode(pcm, media):
     print(target.name, round(duration, 3), gain, flush=True)
 
 
+def refit_id(plan, name):
+    if str(HERE / "scripts") not in sys.path:
+        sys.path.insert(0, str(HERE / "scripts"))
+    import _bootstrap  # noqa: F401
+    from sg_refit import check_replays, map_id
+
+    check_replays(plan, CATALOG.parent)
+
+    return map_id(plan, name)
+
+
+def refit_pcm(name, plan, directory, media):
+    """Encode only a verified full-resolution stage 03 WAV, in an isolated cache."""
+    identity = refit_id(plan, name)
+    wav = directory / name / (name + ".wav")
+    meta = json.loads(wav.with_suffix(".json").read_bytes())
+    if meta["map_sha256"] != identity or sha(wav) != meta["wav_sha256"]:
+        raise ValueError(f"Stale stage 03 render: {wav}")
+    cache = directory / "pcm" / identity
+    cache.mkdir(parents=True, exist_ok=True)
+    pcm = cache / (name + ".s16")
+    prepare((name, wav, meta["output_duration_s"]), cache)
+    encode(pcm, media)
+    record = json.loads(pcm.with_suffix(".receipt").read_bytes())
+    return {**record, "map_sha256": identity, "wav_sha256": meta["wav_sha256"]}
+
+
+def edition(records, plan):
+    """Never mix first-pass encodes with an updated source map."""
+    for record in records:
+        name = record["file"][-11:-4]
+        if name not in plan["reels"]:
+            if "map_sha256" in record:
+                raise ValueError(f"Unscheduled refit for {name}")
+            continue
+        identity = refit_id(plan, name)
+        if record.get("map_sha256") != identity:
+            raise ValueError(f"Wrong SG timing edition for {name}")
+    if set(plan["reels"]) - {r["file"][-11:-4] for r in records}:
+        raise ValueError("Missing SG refit encodes")
+
+
 def validate(data, media, durations):
     last = data["start"]
     files = {}
@@ -254,18 +297,25 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--audio", type=Path, default=AUDIO)
     p.add_argument("--media", type=Path, default=MEDIA)
+    p.add_argument("--refit-root", type=Path, default=CACHE.parent / "sg-refit")
     p.add_argument("--ranges", type=Path, default=RANGES)
     p.add_argument("--public", type=Path, default=HERE.parent / "AiRT2/public/15")
-    p.add_argument("--index-only", action="store_true",
-                   help="Export the cataloged edit without accessing recordings")
+    p.add_argument(
+        "--index-only",
+        action="store_true",
+        help="Export the cataloged edit without accessing recordings",
+    )
     p.add_argument("--check", action="store_true")
     args = p.parse_args()
     catalog = CATALOG / "manifest.json"
     if args.index_only:
         export_index(args.public, catalog.read_bytes(), args.check)
         return
+    plan = json.loads((CATALOG.parent / "sg_refit/map.json").read_bytes())
     if args.check:
         records = json.loads((CATALOG / "encodes.json").read_text())
+
+        edition(records, plan)
 
         def check(r):
             path = args.media / r["file"]
@@ -279,19 +329,31 @@ def main():
         args.media.mkdir(parents=True, exist_ok=True)
         CACHE.mkdir(parents=True, exist_ok=True)
         pcms = []
+        replacements = {}
+        for name in plan["reels"]:
+            replacements[name] = refit_pcm(name, plan, args.refit_root, args.media)
         for item in sources(args.audio):
             if item[0] == "583-AAA":  # Superseded in full by time-coded NARA.
                 continue
-            prepare(item)
+            if item[0][-7:] not in replacements:
+                prepare(item)
             pcms.append(CACHE / (item[0] + ".s16"))
         for reel in json.loads(LATE.read_text()).values():
             prepare_late(args.audio / "Internet Archive" / reel["file"], reel)
             pcms.append(CACHE / (reel["reel"] + ".s16"))
         with ThreadPoolExecutor(3) as pool:
-            list(pool.map(lambda pcm: encode(pcm, args.media), pcms))
+            list(
+                pool.map(
+                    lambda pcm: encode(pcm, args.media),
+                    [p for p in pcms if p.stem[-7:] not in replacements],
+                )
+            )
         records = [
-            json.loads(p.with_suffix(".receipt").read_text()) for p in sorted(pcms)
+            replacements.get(p.stem[-7:])
+            or json.loads(p.with_suffix(".receipt").read_text())
+            for p in sorted(pcms)
         ]
+        edition(records, plan)
     durations = {"SG_audio/" + r["file"]: r["duration"] for r in records}
     data = manifest(args.audio, durations, args.ranges)
     validate(data, args.media, durations)

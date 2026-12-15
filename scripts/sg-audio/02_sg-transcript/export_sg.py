@@ -19,6 +19,7 @@ from md_reconcile import editorial_classes
 from md_editorial import assemble, tidy
 import sg_onsets
 from sg_respeed import drift
+from sg_refit import check_replays
 
 CATALOG = MISSION_DATA / 'catalog'
 
@@ -45,13 +46,27 @@ def observations(final):
     files = sorted(final.glob('A15_T*/CH*/transcript_times.tsv'))
     if not files:
         raise FileNotFoundError(f'No channel timing checks under {final}')
+    excluded = json.loads((CATALOG / 'sg_refit/exclusions.json').read_bytes())
+    # The headset used for the PAO repeat is a mapped channel number.
+    channels = {(r['tape'], r['delivered_channel']): str(int(r['mapped_track'][2:]))
+                for r in sg_onsets.read(final / 'tape_channel_key.tsv')
+                if r['head'].startswith('HR1') and re.fullmatch(r'CH[0-9]+', r['mapped_track'])}
     heard = defaultdict(list)
+    irig = defaultdict(list)
     for path in [*files, LOCAL / 'sg/nara_transcript_check.tsv']:
+        ch = channels.get((path.parent.parent.name, path.parent.name))
+        blocked = excluded['capcom_get_seconds'].get(ch, ())
         with path.open(encoding='utf-8-sig', newline='') as stream:
             for row in csv.DictReader(stream, delimiter='\t'):
                 if float(row['follow']) >= .75 and float(row['word_p']) >= .3:
-                    heard[row['event_id']].append(float(row['heard_get_s']))
-    return heard
+                    t = float(row['heard_get_s'])
+                    spans = excluded['flight_get_seconds'].get(row.get('tape'), blocked)
+                    if any(lo <= t < hi for lo, hi in spans):
+                        continue
+                    heard[row['event_id']].append(t)
+                    if row.get('timing') == 'timecode':
+                        irig[row['event_id']].append(float(row['heard_get_s']))
+    return heard, irig
 
 
 def onset(stamp, matches):
@@ -72,7 +87,8 @@ def time_id(seconds):
 
 
 def export(final, output, timing_audit=None):
-    heard = observations(final)
+    check_replays(json.loads((CATALOG / 'sg_refit/map.json').read_bytes()), CATALOG)
+    heard, irig = observations(final)
     audit = []
     decisions = editorial_classes()
     spans = defaultdict(list)
@@ -150,14 +166,16 @@ def export(final, output, timing_audit=None):
         role = 'P' if who == 'PAO' else 'C' if who == 'CC' else 'F' if who == 'MCC' else ''
         if who == 'CC' and key and blocks[key]['speaker_label'] in capcoms:
             who = blocks[key]['speaker_label']
-        audit.append(dict(event_id=event_id, key=key, stamp=stamp, baseline=seconds, who=who, text=words))
+        checks = irig.get(key) or irig.get(event_id)
+        audit.append(dict(event_id=event_id, key=key, stamp=stamp, baseline=seconds, who=who, text=words,
+                          irig_get_s=median(checks) if checks else None))
         rows.append((seconds, order.get(key, len(order)), who, words, role, event_id))
         counts[source] += 1
         counts['adjusted'] += seconds != stamp
     selected = sg_onsets.align(
         audit, CATALOG / 'sg_web/manifest.json', observations=programme_observations(),
         runs=REPO / '.local/airt15/sg/pause-scan/runs.csv', final=final,
-        heads=('HR1',), audit=timing_audit,
+        heads=('HR1',), audit=timing_audit, refit=CATALOG / 'sg_refit/map.json',
     )
     counts['programme_changes'] = sum(selected.get(k, t) != t for t, *_, k in rows)
     rows = [(selected.get(k, t), order, who, text, role) for t, order, who, text, role, k in rows]

@@ -9,6 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import _bootstrap  # noqa: F401
 from sg_onsets import (
     align,
+    allowed_run,
+    check_clocks,
     clusters,
     locate,
     main,
@@ -94,7 +96,10 @@ def test_minute_error_needs_two_confirmed_anchors():
     assert "33" not in result
     result["37"] = (97.3, "reel", 6, True)
     minute_errors(rows, result, defaultdict(dict), {})
-    assert result["33"] == (93.2, "reel", 0, False)
+    assert "33" not in result
+    hits = {("clause", "33"): {"t": [(93.2, ch) for ch in range(5)]}}
+    minute_errors(rows, result, defaultdict(dict, hits), {93: [(90, 95, "reel", 0.0)]})
+    assert result["33"] == (93.2, "reel", 5, False)
 
 
 def test_afj_direct_only_and_unmatched_rows(tmp_path, monkeypatch):
@@ -149,8 +154,8 @@ def test_afj_direct_only_and_unmatched_rows(tmp_path, monkeypatch):
     )
     rows = list(read(output))
     assert [(r["event_id"], r["stamp"], r["get_seconds"]) for r in rows] == [
-        ("a", "101", "104"),
-        ("b", "109", "112"),
+        ("a", "101", "101"),
+        ("b", "109", "109"),
         ("c", "200", "200"),
     ]
     assert rows[0]["text"] == "We have the signal."
@@ -179,7 +184,7 @@ def test_waveform_only_uses_selected_bank_and_full_tape_id(tmp_path):
     )
     runs = tmp_path / "runs.csv"
     runs.write_text(
-        "source,offset,first_center,last_center,peak\nlong-reel-name,97,3,10,0.88\n",
+        "source,offset,first_center,last_center,peak\nlong-reel-name,97,1,10,0.88\n",
         newline="\n",
     )
     key = ["tape\thead\tdelivered_channel\tfinal_wav"]
@@ -193,9 +198,145 @@ def test_waveform_only_uses_selected_bank_and_full_tape_id(tmp_path):
         )
     (tmp_path / "tape_channel_key.tsv").write_text("\n".join(key) + "\n", newline="\n")
     events = [event("call", 102, "We have the signal.")]
-    assert align(events, manifest, runs=runs, final=tmp_path) == {"call": 105}
+    # The feed is three seconds late. Keep the mission time.
+    assert align(events, manifest, runs=runs, final=tmp_path) == {}
+    runs.write_text(runs.read_text().replace(",97,", ",100,"), newline="\n")
+    events[0]["baseline"] = 99
+    assert align(events, manifest, runs=runs, final=tmp_path) == {"call": 102}
     assert align(events, manifest, runs=runs, final=tmp_path, heads=("HR1",)) == {}
     with pytest.raises(ValueError, match="go together"):
         align(events, manifest, runs=runs)
     with pytest.raises(ValueError, match="No alignment evidence"):
         align(events, manifest)
+
+
+def test_clock_checks_preserve_irig_and_allow_verified_adjacent_reply():
+    events = [event("ask", 100, "Ready."), event("reply", 102, "Roger.")]
+    clips = {"a": [{"start": 95, "end": 120, "offset": 25}]}
+    hits = {
+        k: {"T": [(t, ch) for ch in range(6)]}
+        for k, t in [("ask", 102.2), ("reply", 103.8)]
+    }
+    waves = {i: [(99, 110, "a", 4)] for i in (102, 103)}
+    candidates = {"ask": (106.2, "a", 6, False), "reply": (107.8, "a", 6, False)}
+    plan = {"irig": [[98, 108, "T"]]}
+    # Timing the transcript to the delayed programme would move both lines.
+    assert check_clocks(events, candidates, clips, hits, waves, plan)[0] == {}
+    plan["reels"] = {"a": {"knots": [[0, 0], [34, -4], [40, -4], [60, 0]]}}
+    assert check_clocks(events, candidates, clips, hits, waves, plan)[0] == {
+        "ask": 102,
+        "reply": 103,
+    }
+    events[0]["irig_get_s"] = 100.4
+    assert check_clocks(events, candidates, clips, hits, waves, plan)[0] == {}
+
+
+def test_refit_rejects_duplicate_support_and_dependent_clock_bias():
+    from sg_refit import fit_blocks, supported_groups
+
+    seg = {"start": 100, "end": 250, "offset": 0, "timing": "ia"}
+    run = {"first_center": 5, "last_center": 10, "offset": 107, "peak": 0.83}
+    assert not list(supported_groups(seg, [run, run]))
+    run["last_center"] = 105
+    calls = [(t + 0.3, t) for t in range(110, 200, 10)]
+    assert next(iter(fit_blocks(seg, [run], calls, [], 7)))[4] == 0
+    assert next(iter(fit_blocks(seg, [run], calls, [[100, 230, "T"]], 7)))[4] == 7
+    # The same timecode tape with a gap through the call is insufficient.
+    gap = [[100, 130, "T"], [150, 230, "T"]]
+    assert next(iter(fit_blocks(seg, [run], calls, gap, 7)))[4] == 0
+
+
+def test_refit_keeps_full_duration_and_honors_speech():
+    import numpy as np
+    from sg_refit import displacement, fit_curve, inverse_map
+
+    seg = {"start": 0, "end": 60, "offset": 0, "timing": "irig"}
+    audio = np.zeros(60 * 8000, dtype=np.int16)
+    audio[18 * 8000 : 43 * 8000] = 900
+    blocks = [(18, 43, -3, 25, -3, "broadcast delay", 5, -3.1)]
+    knots = fit_curve(seg, blocks, audio)
+    assert displacement(knots, 25) == pytest.approx(-3, abs=0.01)
+    reel = {"drift_scale_s": 60, "drift_coefficients_s": [0.3]}
+    t, u = inverse_map(reel, 60, knots)
+    assert u[0] == 0 and u[-1] == pytest.approx(60.3)
+    assert (np.diff(u) > 0).all()
+    assert np.max(np.abs(np.diff(u[(t >= 20) & (t <= 40)]) / 0.1 - 1.005)) < 0.001
+    assert not fit_curve(seg, [], audio)
+    with pytest.raises(ValueError, match="invalid refit"):
+        inverse_map(reel, 60, [[0, 0], [15, -18], [60, 0]])
+
+
+def test_short_opposite_runs_limit_extrapolation():
+    from sg_refit import fit_blocks
+
+    segment = {"offset": 0, "start": 100, "end": 230, "timing": "ia"}
+    # Three 1.5 s matches are below the six seconds of pooled support.
+    runs = [
+        {"first_center": x, "last_center": x + 1.5, "offset": 98, "peak": 0.9}
+        for x in (2, 20, 35)
+    ]
+    runs.append({"first_center": 50, "last_center": 100, "offset": 102, "peak": 0.9})
+    guard, supported = fit_blocks(segment, runs, [], [[100, 230, "T"]], None)
+    assert guard[4] == 0 and supported[4] == 2
+    assert guard[1] < supported[0]
+    # At the threshold, the earlier matches have their own IRIG support.
+    for run in runs[:3]:
+        run["last_center"] = run["first_center"] + 2
+    first, second = fit_blocks(segment, runs, [], [[100, 230, "T"]], None)
+    assert first[4] == -2 and second[4] == 2
+
+
+def test_replays_are_playback_only():
+    from sg_onsets import direct_index
+
+    clips = programme(
+        [
+            {
+                "kind": "sg",
+                "timing": "replay",
+                "reel": "R",
+                "start": 100,
+                "end": 150,
+                "offset": 0,
+            }
+        ]
+    )
+    row = {"event_id": "a", "reel": "R", "file_s": 2, "asr_text": "We have the signal."}
+    assert not direct_index(clips, [row])
+    run = {
+        "source": "R",
+        "first_center": 1,
+        "last_center": 10,
+        "offset": 100,
+        "channel": "15",
+        "peak": 0.95,
+    }
+    assert not waveform_index(clips, [run])
+    plan = {
+        "exclude_file_s": {"R": [[10.5, 20]]},
+        "exclude_capcom_get": {"15": [[200, 230]]},
+    }
+    assert not allowed_run(run, plan)
+    assert not allowed_run(dict(run, first_center=30, last_center=38, offset=180), plan)
+    assert allowed_run(dict(run, first_center=30, last_center=38, offset=100), plan)
+
+
+def test_replay_intervals_have_zero_displacement():
+    import numpy as np
+    from sg_refit import check_replays, displacement
+
+    root = Path(__file__).resolve().parents[1]
+    path = root / "MISSION_DATA/15/catalog/sg_refit/map.json"
+    plan = json.loads(path.read_bytes())
+    check_replays(plan, path.parent.parent)
+    with pytest.raises(ValueError, match="Replay review changed"):
+        check_replays(dict(plan, replay_inputs={}), path.parent.parent)
+    assert sum(plan["excluded_anchors"].values()) == 22
+    for reel, spans in plan["exclude_file_s"].items():
+        if reel not in plan["reels"]:
+            continue
+        knots = plan["reels"][reel]["knots"]
+        assert np.all(np.diff(np.asarray(knots)[:, 0]) > 0)
+        for a, b in spans:
+            probes = np.array([a, b, *[x for x, _ in knots if a < x < b]])
+            assert np.max(abs(displacement(knots, probes))) < 1e-5

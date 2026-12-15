@@ -33,16 +33,28 @@ def opening(text):
     return tokens(text)[:4]
 
 
-def collect(events, final, heads=()):
+def collect(events, final, heads=(), exclusions=None):
     """Collect only openings close enough to check, including minute errors."""
     index = defaultdict(list)
+    clauses = defaultdict(list)
     for e in events:
         if e["who"] != "PAO":
             index[opening(e["text"])].append((int(e["baseline"]), e["event_id"]))
+            # Recognition can miss an opening interjection. Keep a separate
+            # index for long matching phrases inside a confirmed minute slip.
+            phrase = tokens(e["text"])
+            if len(phrase) >= 7:
+                clauses[phrase[2:7]].append((int(e["stamp"]), e["event_id"]))
     hits = defaultdict(lambda: defaultdict(list))
     for r in read(final / "tape_channel_key.tsv"):
         if heads and not r["head"].startswith(tuple(heads)):
             continue
+        track = re.fullmatch(r"CH(\d+)", r.get("mapped_track", ""))
+        blocked = (
+            (exclusions or {}).get(str(int(track[1])), ())
+            if track and r["head"].startswith("HR1")
+            else ()
+        )
         path = (final / r["final_wav"]).with_name("timed_transcript.tsv")
         with path.open("rb") as src:
             for line in src:
@@ -52,7 +64,15 @@ def collect(events, final, heads=()):
                 if "aligned" not in row[13].split(",") or not row[8]:
                     continue
                 t = float(row[8])
-                words = opening(row[3])
+                if blocked and any(t < b and a < float(row[9]) for a, b in blocked):
+                    continue
+                phrase = tokens(row[3])
+                words = phrase[:4]
+                for stamp, event in clauses.get(phrase[2:7], ()):
+                    if 55 <= abs(t - stamp) <= 65:
+                        hits[("clause", event)][r["tape"]].append(
+                            (t, r["delivered_channel"])
+                        )
                 if words not in index or not words:
                     continue
                 if float(row[9]) - t > max(1.5, 1.1 * len(words)) and len(words) < 4:
@@ -66,7 +86,7 @@ def collect(events, final, heads=()):
 def programme(segments):
     clips = defaultdict(list)
     for s in segments:
-        if s["kind"] == "sg":
+        if s["kind"] == "sg" and s.get("timing") != "replay":
             reel = s.get("reel") or re.sub(r"^A\d+_SG_", "", Path(s["file"]).stem)
             clips[reel].append(s)
     return clips
@@ -77,6 +97,21 @@ def scheduled(clips, reel, file_s):
         t = s["start"] + file_s - s["offset"]
         if s["start"] <= t < s["end"]:
             yield t
+
+
+def allowed_run(r, plan):
+    # The scanner uses two-second windows. Drop a run if even its edge
+    # overlaps either a replay on the reel or a headset rebroadcast.
+    name = r["source"].removeprefix("255-PAOa-")
+    a, b = float(r["first_center"]) - 1, float(r["last_center"]) + 1
+    offset = float(r["offset"])
+    return not (
+        any(a < y and x < b for x, y in plan.get("exclude_file_s", {}).get(name, ()))
+        or any(
+            a + offset < y and x < b + offset
+            for x, y in plan.get("exclude_capcom_get", {}).get(r.get("channel"), ())
+        )
+    )
 
 
 def waveform_index(clips, runs):
@@ -261,9 +296,26 @@ def minute_errors(events, result, hits, waves):
         for e in dialogue[i + 1 : j]:
             key = e["event_id"]
             if key not in result and e["baseline"] == e["stamp"]:
-                # Preserve the position within the bracket. This is an
-                # estimate, distinguishable by zero channels and no direct hit.
-                result[key] = (round(int(e["stamp"]) + (a + b) / 2, 3), reel, 0, False)
+                expected = int(e["stamp"]) + (a + b) / 2
+                support = [
+                    (t + d, count)
+                    for t, _, count in clusters(hits.get(("clause", key), {}))
+                    for lo, hi, name, d in waves.get(math.floor(t), ())
+                    if count >= 4
+                    and name == reel
+                    and lo <= t < hi
+                    and abs(t + d - expected) < 1
+                ]
+                if (
+                    support
+                    and max(t for t, _ in support) - min(t for t, _ in support) < 0.5
+                ):
+                    result[key] = (
+                        round(median(t for t, _ in support), 3),
+                        reel,
+                        max(n for _, n in support),
+                        False,
+                    )
 
 
 def select(events, result):
@@ -312,8 +364,121 @@ def select(events, result):
     return chosen
 
 
+def check_clocks(events, measured, clips, hits, waves, plan):
+    """Check the rendered dialogue against the Mission Control clock.
+
+    A recording may carry the right words late. Retain the original placement
+    on disagreement. A match to the historical stamp may undo a bad previous
+    automatic adjustment even without an independent Mission Control clock.
+    """
+    corrected, clocks, reasons = {}, {}, {}
+    for key, (raw, reel, count, direct) in measured.items():
+        # The onset scan uses first-pass file seconds. Only the WAV renderer
+        # applies the correction to the audio. Here we project a measurement.
+        position = next((s for s in clips[reel] if s["start"] <= raw < s["end"]), None)
+        if position is None:
+            continue
+        onset = raw
+        if reel in plan.get("reels", {}):
+            from sg_refit import displacement
+
+            u = position["offset"] + raw - position["start"]
+            onset += float(displacement(plan["reels"][reel]["knots"], u))
+        if not position["start"] <= onset < position["end"]:
+            reasons[key] = "outside edit"
+            continue
+        corrected[key] = (round(onset, 3), reel, count, direct)
+        if not count:
+            continue
+        matches = {
+            (t, tape)
+            for channel_hits in (hits[key], hits.get(("clause", key), {}))
+            for t, tape, n in clusters(channel_hits)
+            if n == count
+            for a, b, name, d in waves.get(math.floor(t), ())
+            if a <= t < b and name == reel and abs(t + d - raw) <= 0.851
+        }
+        timed = {
+            (t, tape)
+            for t, tape in matches
+            if any(a <= t <= b and tape == ref for a, b, ref in plan.get("irig", ()))
+        }
+        if matches:
+            clocks[key] = (median(t for t, _ in (timed or matches)), bool(timed))
+    candidates = select(events, corrected)
+    accepted = {}
+    adjacent = {}
+    for e in events:
+        key = e["event_id"]
+        if key not in candidates:
+            continue
+        old, stamp = int(e["baseline"]), int(e["stamp"])
+        t, _, count, direct = corrected[key]
+        clock, irig = clocks.get(key, (None, False))
+        if count == 0 and not direct:
+            reasons[key] = "interpolation only"
+            continue
+        if clock is not None and abs(clock - t) <= 0.65:
+            second = math.floor(clock)
+            if not irig and not direct and count < 4:
+                reasons[key] = "weak clock match"
+                continue
+            reason = "30-track IRIG" if irig else "matching speech"
+        elif not irig and abs(t - stamp - 0.31) < 0.8 and (direct or count >= 4):
+            second = stamp
+            reason = "restore source"
+        else:
+            reasons[key] = "unconfirmed or conflicting clocks"
+            continue
+        prior = e.get("irig_get_s")
+        if prior is not None and abs(second - math.floor(prior)) > 1:
+            reasons[key] = "conflicting IRIG measurements"
+            continue
+        if abs(second - old) < 2:
+            if (
+                abs(second - old) == 1
+                and clock is not None
+                and abs(clock - t) <= 0.65
+                and count >= 4
+            ):
+                adjacent[key] = (second, reason)
+            reasons[key] = "within one second"
+            continue
+        accepted[key] = second
+        reasons[key] = reason
+    # Leave rounding differences alone, except when a verified adjacent
+    # reply needs its own measured second to preserve the exchange.
+    ordered = sorted(
+        (int(e["baseline"]), e["event_id"]) for e in events if e["who"] != "PAO"
+    )
+    for (x, i), (y, j) in itertools.pairwise(ordered):
+        if x == y:
+            continue
+        if i in accepted and j in adjacent and y <= accepted[i] < adjacent[j][0]:
+            accepted[j], reasons[j] = adjacent[j]
+        if j in accepted and i in adjacent and adjacent[i][0] < accepted[j] <= x:
+            accepted[i], reasons[i] = adjacent[i]
+    protect_order(events, accepted)
+    for k in candidates:
+        if k not in accepted and reasons.get(k) in (
+            "30-track IRIG",
+            "matching speech",
+            "restore source",
+        ):
+            reasons[k] = "order conflict"
+    return accepted, corrected, clocks, reasons
+
+
 def align(
-    events, manifest, *, observations=(), runs=None, final=None, heads=(), audit=None
+    events,
+    manifest,
+    *,
+    observations=(),
+    runs=None,
+    final=None,
+    heads=(),
+    audit=None,
+    refit=None,
 ):
     """Return accepted GET seconds by stable event ID. Keep the baseline elsewhere."""
     if (runs is None) != (final is None):
@@ -323,13 +488,47 @@ def align(
     if len({e["event_id"] for e in events}) != len(events):
         raise ValueError("Duplicate transcript event ID")
     clips = programme(json.loads(manifest.read_bytes())["segments"])
-    direct = direct_index(clips, observations)
-    waves = waveform_index(clips, read(runs, ",")) if runs is not None else {}
+    plan = json.loads(refit.read_bytes()) if refit else {}
+    if plan and runs is not None:
+        from sg_refit import digest
+
+        if plan["inputs"]["runs"] != digest(runs):
+            raise ValueError("The waveform scan differs from the source refit")
+
+    def eligible(row):
+        reel = row["reel"]
+        if row.get("irig_get_s") not in ("", None):
+            t = float(row["irig_get_s"])
+            positions = [
+                s["offset"] + t - s["start"]
+                for s in clips[reel]
+                if s["start"] <= t < s["end"]
+            ]
+        else:
+            positions = [float(row["file_s"])]
+        return not any(
+            a <= u < b
+            for a, b in plan.get("exclude_file_s", {}).get(reel, ())
+            for u in positions
+        )
+
+    direct = direct_index(clips, (r for r in observations if eligible(r)))
+    waves = (
+        waveform_index(clips, (r for r in read(runs, ",") if allowed_run(r, plan)))
+        if runs is not None
+        else {}
+    )
     if not waves and not direct:
         raise ValueError("No alignment evidence overlaps the scheduled SG reels")
-    hits = collect(events, final, heads) if waves else defaultdict(dict)
+    hits = (
+        collect(events, final, heads, plan.get("exclude_capcom_get"))
+        if waves
+        else defaultdict(dict)
+    )
     measured = measure(events, hits, waves, direct)
-    selected = select(events, measured)
+    selected, corrected, clocks, reasons = check_clocks(
+        events, measured, clips, hits, waves, plan
+    )
     if audit is not None:
         audit.parent.mkdir(parents=True, exist_ok=True)
         with audit.open("w", encoding="utf8", newline="") as stream:
@@ -346,6 +545,11 @@ def align(
                     "selected",
                     "who",
                     "text",
+                    "rendered",
+                    "mission_control",
+                    "timecode",
+                    "decision",
+                    "prior_irig",
                 )
             )
             for e in events:
@@ -359,6 +563,10 @@ def align(
                         selected.get(k, ""),
                         e["who"],
                         e["text"],
+                        corrected[k][0] if k in corrected else "",
+                        *clocks.get(k, ("", "")),
+                        reasons.get(k, ""),
+                        e.get("irig_get_s", ""),
                     )
                 )
     return selected
@@ -389,6 +597,7 @@ def main(argv=None):
     parser.add_argument(
         "--timing-audit", type=Path, help="Write baseline, evidence and decisions (TSV)"
     )
+    parser.add_argument("--refit", type=Path, help="Stage 03 source timing map")
     args = parser.parse_args(argv)
     manifest = (
         args.manifest
@@ -396,7 +605,11 @@ def main(argv=None):
     )
     if not args.direct and not args.runs:
         parser.error("supply --direct and/or --runs with --final")
-    inputs = {p.resolve() for p in (args.events, args.direct, args.runs, manifest) if p}
+    inputs = {
+        p.resolve()
+        for p in (args.events, args.direct, args.runs, args.refit, manifest)
+        if p
+    }
     outputs = [p.resolve() for p in (args.output, args.timing_audit) if p]
     if inputs.intersection(outputs) or len(outputs) != len(set(outputs)):
         parser.error("use separate paths for inputs, aligned events and audit")
@@ -409,6 +622,9 @@ def main(argv=None):
                 "key": row.get("key") or row.get("block_key"),
                 "stamp": stamp,
                 "baseline": int(row.get("baseline") or stamp),
+                "irig_get_s": float(row["irig_get_s"])
+                if row.get("irig_get_s")
+                else None,
                 "who": row.get("who") or row.get("speaker_label", ""),
                 "text": row["text"],
             }
@@ -421,12 +637,22 @@ def main(argv=None):
         final=args.final,
         heads=args.head,
         audit=args.timing_audit,
+        refit=args.refit,
     )
     for e in events:
         e["get_seconds"] = selected.get(e["event_id"], e["baseline"])
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("w", encoding="utf8", newline="") as f:
-        fields = ("event_id", "key", "stamp", "baseline", "get_seconds", "who", "text")
+        fields = (
+            "event_id",
+            "key",
+            "stamp",
+            "baseline",
+            "irig_get_s",
+            "get_seconds",
+            "who",
+            "text",
+        )
         out = csv.DictWriter(f, fields, delimiter="\t", lineterminator="\n")
         out.writeheader()
         out.writerows(sorted(events, key=lambda e: e["get_seconds"]))

@@ -133,6 +133,7 @@
   "sg_transcribe.py": "sg-audio/01_sg-internetarchive/sg_transcribe.py",
   "sg_drift_fit.py": "sg-audio/03_sg-internetarchive-respeed/sg_drift_fit.py",
   "sg_respeed.py": "sg-audio/03_sg-internetarchive-respeed/sg_respeed.py",
+  "sg_refit.py": "sg-audio/03_sg-internetarchive-respeed/sg_refit.py",
   "sg_retimed_manifest.py": "sg-audio/04_sg-retimed-delivery/sg_retimed_manifest.py",
   "sg_onsets.py": "sg-audio/05_sg-transcript-alignment/sg_onsets.py",
   "dvd_sources.py": "video/dvds/dvd_sources.py",
