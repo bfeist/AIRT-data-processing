@@ -28,6 +28,14 @@ runs/
 *.partial
 *.log
 
+# Video masters, review renders and local playlists
+*.[mM][xX][fF]
+*.[mM][oO][vV]
+*.[mM][pP]4
+*.[mM][kK][vV]
+*.[vV][oO][bB]
+*.[mM]3[uU]8
+
 # Local secrets and OS metadata
 .env
 .env.*
