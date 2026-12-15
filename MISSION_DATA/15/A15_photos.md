@@ -69,6 +69,50 @@ Both writes replace the same local AiRT2 file
 existing directory to keep a preview separate. Empty selections leave
 the previous file untouched. No command deploys the site or uploads media.
 
+## LROC surface timing, 15 December 2026
+
+The [LROC traverse](https://lroc.im-ldi.com/featured_sites/apollo-15/temporal-traverse)
+provides image events and separate crew activity records. The
+[comparison](catalog/surface/photo_times.tsv) keeps all 713 events for 686
+different frames, including duplicate entries. Use the EVA **movement** zero
+for the images. The EVA 3 dialogue adjustment does not apply to these times.
+The [review](catalog/surface/photo_retime.tsv) records the previous GET and
+bounds, the chosen GET and bounds, the basis and any exception for each
+reviewed frame. It also covers 45 frames outside the image lists. The master
+keeps journal links, original notes and journal_GET. Current timing decisions
+take precedence over earlier grouping notes.
+
+The export still contains 2,221 estimates, now at 836 different GETs.
+Of the 686 frames referenced by LROC, 565 use a matching LROC image time.
+Repeated intervals in a sweep suggest interpolation. Keep the estimate
+label even where the time is specified to one second.
+
+- **image** uses a published image event. For conflicting entries, check the
+  photographer, adjacent frames and crew activity. The 27 frames at Station 9
+  (11066–11092) now run from 165:05:05 to 165:06:49 in four-second steps.
+- **activity** uses a crew movement or photo annotation, sometimes for a
+  whole group. For example, Scott took 11579–11587 at the short seatbelt
+  basalt stop. The LROC image times extend into ALSEP work in 711-second
+  steps. The EVA 1 Scott activity places the sequence at 123:45:01.
+- **interpolated** means an AiRT estimate within a supported interval.
+  For 11292–11346 the LROC image cadence runs to 145:05:16, past the
+  departure from Station 6. Use the LROC start, the journal vertical strip
+  at 144:47:51 and the completion report at 144:50:48 (AiRT 144:50:50).
+  For the final VIP panorama, use Scott's announcement at 167:48:59 and
+  return to the TV camera at 167:49:38. Round linear steps to seconds.
+- **boundary** gives the nearest supported group time for an adjacent
+  untimed frame or sequence. **dialogue** uses the crew's spoken cue.
+  **prior** keeps the pre-review GET. In particular the EVA 2 image file
+  assigns 34 frames of magazine 88 to the wrong EVA. The
+  [ALSJ image library](https://apollojournals.org/alsj/a15/images15.html#11878)
+  and LROC's EVA 3 crew activities place the trench, jammed pan and later
+  VIP photography on EVA 3. Keep the rejected candidates for comparison.
+
+After a timing edit, update the reviewed selection, run
+`uv run python scripts/airt15/surface_audit.py` to refresh the comparison
+and run `uv run python -m pytest scripts/airt15/test_photos.py`. Then
+regenerate the estimate preview using the commands above.
+
 ## Timing passes
 
 1. Work by magazine and activity. Mark blanks, alternate scans, magazine
@@ -77,9 +121,8 @@ the previous file untouched. No command deploys the site or uploads media.
    to narrow orbital passes by feature, illumination and camera direction.
    Check repeated passes against the spacecraft ground track and crew schedule.
 2. For surface sequences, match before/after sampling, footprints, tools,
-   the other astronaut and rover position to transcripts and TV. For
-   11066–11092 the provisional window runs from Scott announcing the pan
-   to the next pair's journal reference. Frame 11091 has a conflicting link.
+   the other astronaut and rover position to transcripts and TV. Use
+   the LROC review above for the current Station 9 placements.
 3. Start video work with 12329–12338. Synchronize each continuous segment
    using multiple common audio events, checking for cuts, drift and ground
    reception delay. Match the growing LM and docking target to the stills

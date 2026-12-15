@@ -1,0 +1,38 @@
+[
+  {
+    "eva": 1,
+    "roverZeroGET": 430871,
+    "dialogueZeroGET": 430871,
+    "matchedLines": 1499,
+    "within5s": 1475,
+    "stop": "Station 1",
+    "roverSeconds": 8975,
+    "dialogueSeconds": 8975,
+    "get": "122:10:46",
+    "airtDialogueGET": "122:10:44"
+  },
+  {
+    "eva": 2,
+    "roverZeroGET": 512576,
+    "dialogueZeroGET": 512576.0,
+    "matchedLines": 1696,
+    "within5s": 1686,
+    "stop": "Station 6",
+    "roverSeconds": 5460,
+    "dialogueSeconds": 5460,
+    "get": "143:53:56",
+    "airtDialogueGET": "143:53:56"
+  },
+  {
+    "eva": 3,
+    "roverZeroGET": 588002,
+    "dialogueZeroGET": 588722.0,
+    "matchedLines": 898,
+    "within5s": 894,
+    "stop": "Final parking",
+    "roverSeconds": 15322,
+    "dialogueSeconds": 14602,
+    "get": "167:35:24",
+    "airtDialogueGET": "167:35:24"
+  }
+]

@@ -1,3 +1,6 @@
+import csv
+import json
+
 import pytest
 
 from photos import DATA, FIELDS, render
@@ -5,6 +8,41 @@ from photos import DATA, FIELDS, render
 
 def test_master_matches_catalog():
     render(DATA / "A15_photos.csv", DATA / "catalog/flight_photos.tsv", True)
+
+
+def test_traverse_photo_timing():
+    surface = DATA / "catalog/surface"
+    with (surface / "photo_retime.tsv").open(encoding="utf8") as f:
+        rows = list(csv.DictReader(f, delimiter="\t"))
+    decisions = {r["photo_id"]: r for r in rows}
+    assert len(decisions) == len(rows)
+    clocks = json.loads((surface / "sources.json").read_bytes())["launchToEvaSeconds"]
+    with (surface / "photo_times.tsv").open(encoding="utf8") as f:
+        images = list(csv.DictReader(f, delimiter="\t"))
+    assert len(images) == 713
+    candidates = set()
+    for r in images:
+        t = clocks["EVA " + r["eva"]] + int(r["surface_seconds"])
+        assert r["lroc_get"] == f"{t//3600:03d}:{t//60%60:02d}:{t%60:02d}"
+        decision = decisions[r["photo_id"]]
+        assert decision["selected_get"] == r["airt_get"]
+        candidates.add((r["photo_id"], r["lroc_get"]))
+
+    text = render(DATA / "A15_photos.csv", DATA / "catalog/flight_photos.tsv", True)
+    exported = {r[1]: r[0] for r in (line.split("|") for line in text.splitlines())}
+    for key, d in decisions.items():
+        assert exported[key] == d["selected_get"].replace(":", "")
+        if d["basis"] == "image":
+            assert (key, d["selected_get"]) in candidates
+        else:
+            assert d["review"]
+    ids = sorted(exported)
+    for first, second in zip(ids, ids[1:]):
+        if first[:7] == second[:7] and (first in decisions or second in decisions):
+            assert exported[first] <= exported[second], (first, second)
+    assert all(exported[k].startswith("16") for k in decisions if k.startswith("AS15-88-"))
+    assert exported["AS15-84-11346"] <= "1445050"
+    assert exported["AS15-86-11587"] < "1234529"
 
 
 def export(tmp_path, rows, preview=False):

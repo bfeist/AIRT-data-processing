@@ -1,0 +1,89 @@
+{
+  "credit": "NASA/GSFC/Arizona State University, LROC",
+  "traverse": "https://lroc.im-ldi.com/featured_sites/apollo-15/temporal-traverse",
+  "originLonLat": [
+    3.6333,
+    26.13239
+  ],
+  "metresPerDegreeXZ": [
+    27254.446825068877,
+    -30323.35042414948
+  ],
+  "heightFormat": "uint16 little-endian",
+  "heightBaseMetres": -2500,
+  "heightScaleMetres": 0.05,
+  "roverColumns": [
+    "getSeconds",
+    "xEastMetres",
+    "zSouthMetres",
+    "visible"
+  ],
+  "layers": [
+    {
+      "name": "valley",
+      "dem": "NAC_DTM_APOLLO15_2_E260N0036.IMG",
+      "ortho": "NAC_DTM_APOLLO15_2_M1121209902_120CM.IMG",
+      "northWestXZ": [
+        -7450.653137,
+        -3300.880609
+      ],
+      "columns": 12,
+      "rows": 12,
+      "tileMetres": 960,
+      "heightSide": 193,
+      "heightStepMetres": 5.0,
+      "textureSide": 800,
+      "textureStepMetres": 1.2,
+      "overviewHeightSize": [
+        577,
+        577
+      ],
+      "overviewTextureSize": [
+        1920,
+        1920
+      ],
+      "elevationRangeMetres": [
+        -2240.4970703125,
+        -378.41455078125
+      ],
+      "coveredRoverPoints": [
+        1363,
+        2290,
+        1445
+      ]
+    },
+    {
+      "name": "detail",
+      "dem": "NAC_DTM_APOLLO15_E261N0036.IMG",
+      "ortho": "NAC_DTM_APOLLO15_M111571816_50CM.IMG",
+      "northWestXZ": [
+        -2560.153137,
+        -1023.380609
+      ],
+      "columns": 7,
+      "rows": 14,
+      "tileMetres": 512,
+      "heightSide": 257,
+      "heightStepMetres": 2.0,
+      "textureSide": 1024,
+      "textureStepMetres": 0.5,
+      "overviewHeightSize": [
+        449,
+        897
+      ],
+      "overviewTextureSize": [
+        1120,
+        2240
+      ],
+      "elevationRangeMetres": [
+        -2242.03076171875,
+        -1176.3106689453125
+      ],
+      "coveredRoverPoints": [
+        1363,
+        2089,
+        1445
+      ]
+    }
+  ]
+}

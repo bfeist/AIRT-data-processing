@@ -1,0 +1,732 @@
+photo_id	previous_get	previous_earliest	previous_latest	selected_get	earliest	latest	basis	review
+AS15-82-11066	165:05:09	165:05:07	165:07:15	165:05:05			image	Single LROC image entry.
+AS15-82-11067	165:05:09	165:05:07	165:07:15	165:05:09	165:05:07	165:07:15	image	Single LROC image entry.
+AS15-82-11068	165:05:09	165:05:07	165:07:15	165:05:13	165:05:07	165:07:15	image	Single LROC image entry.
+AS15-82-11069	165:05:09	165:05:07	165:07:15	165:05:17	165:05:07	165:07:15	image	Single LROC image entry.
+AS15-82-11070	165:05:09	165:05:07	165:07:15	165:05:21	165:05:07	165:07:15	image	Single LROC image entry.
+AS15-82-11071	165:05:09	165:05:07	165:07:15	165:05:25	165:05:07	165:07:15	image	Single LROC image entry.
+AS15-82-11072	165:05:09	165:05:07	165:07:15	165:05:29	165:05:07	165:07:15	image	Single LROC image entry.
+AS15-82-11073	165:05:09	165:05:07	165:07:15	165:05:33	165:05:07	165:07:15	image	Single LROC image entry.
+AS15-82-11074	165:05:09	165:05:07	165:07:15	165:05:37	165:05:07	165:07:15	image	Single LROC image entry.
+AS15-82-11075	165:05:09	165:05:07	165:07:15	165:05:41	165:05:07	165:07:15	image	Single LROC image entry.
+AS15-82-11076	165:05:09	165:05:07	165:07:15	165:05:45	165:05:07	165:07:15	image	Single LROC image entry.
+AS15-82-11077	165:05:09	165:05:07	165:07:15	165:05:49	165:05:07	165:07:15	image	Single LROC image entry.
+AS15-82-11078	165:05:09	165:05:07	165:07:15	165:05:53	165:05:07	165:07:15	image	Single LROC image entry.
+AS15-82-11079	165:05:09	165:05:07	165:07:15	165:05:57	165:05:07	165:07:15	image	Single LROC image entry.
+AS15-82-11080	165:05:09	165:05:07	165:07:15	165:06:01	165:05:07	165:07:15	image	Single LROC image entry.
+AS15-82-11081	165:05:09	165:05:07	165:07:15	165:06:05	165:05:07	165:07:15	image	Single LROC image entry.
+AS15-82-11082	165:05:09	165:05:07	165:07:15	165:06:09	165:05:07	165:07:15	image	Single LROC image entry.
+AS15-82-11083	165:05:09	165:05:07	165:07:15	165:06:13	165:05:07	165:07:15	image	Single LROC image entry.
+AS15-82-11084	165:05:09	165:05:07	165:07:15	165:06:17	165:05:07	165:07:15	image	Single LROC image entry.
+AS15-82-11085	165:05:09	165:05:07	165:07:15	165:06:21	165:05:07	165:07:15	image	Single LROC image entry.
+AS15-82-11086	165:05:09	165:05:07	165:07:15	165:06:25	165:05:07	165:07:15	image	Single LROC image entry.
+AS15-82-11087	165:05:09	165:05:07	165:07:15	165:06:29	165:05:07	165:07:15	image	Single LROC image entry.
+AS15-82-11088	165:05:09	165:05:07	165:07:15	165:06:33	165:05:07	165:07:15	image	Single LROC image entry.
+AS15-82-11089	165:05:09	165:05:07	165:07:15	165:06:37	165:05:07	165:07:15	image	Single LROC image entry.
+AS15-82-11090	165:05:09	165:05:07	165:07:15	165:06:41	165:05:07	165:07:15	image	Single LROC image entry.
+AS15-82-11091	165:05:09	165:05:07	165:07:15	165:06:45	165:05:07	165:07:15	image	Single LROC image entry.
+AS15-82-11092	165:05:09	165:05:07	165:07:15	165:06:49	165:05:07	165:07:15	image	Single LROC image entry.
+AS15-82-11093	165:07:15			165:07:13			image	Single LROC image entry.
+AS15-82-11094	165:07:15	165:07:15	165:07:51	165:07:15	165:07:15	165:07:51	image	Single LROC image entry.
+AS15-82-11095	165:07:51			165:07:20			image	Single LROC image entry.
+AS15-82-11096	165:07:51	165:07:51	165:07:51	165:07:30			image	Single LROC image entry.
+AS15-82-11097	165:07:51			165:07:40			image	Single LROC image entry.
+AS15-82-11098	165:07:51	165:07:51	165:09:30	165:07:51	165:07:51	165:09:30	image	Single LROC image entry.
+AS15-82-11099	165:07:51	165:07:51	165:09:30	165:08:07	165:07:51	165:09:30	image	Single LROC image entry.
+AS15-82-11100	165:07:51	165:07:51	165:09:30	165:09:27	165:07:51	165:09:30	image	Single LROC image entry.
+AS15-82-11101	165:09:30			165:09:30			image	Single LROC image entry.
+AS15-82-11102	165:09:30	165:09:30	165:09:56	165:09:43	165:09:30	165:09:56	image	Single LROC image entry.
+AS15-82-11103	165:09:56			165:10:11			image	Single LROC image entry.
+AS15-82-11104	165:09:56			165:10:14			image	Single LROC image entry.
+AS15-82-11105	165:10:27			165:10:32			image	Single LROC image entry.
+AS15-82-11106	165:10:27	165:10:27	165:12:53	165:10:40	165:10:27	165:12:53	image	Single LROC image entry.
+AS15-82-11107	165:10:27	165:10:27	165:12:53	165:10:56	165:10:27	165:12:53	image	Single LROC image entry.
+AS15-82-11108	165:10:27	165:10:27	165:12:53	165:11:58	165:10:27	165:12:53	image	Single LROC image entry.
+AS15-82-11109	165:12:53			165:13:00			image	Single LROC image entry.
+AS15-82-11110	165:21:14			165:20:00			image	Single LROC image entry.
+AS15-82-11111	165:21:14	165:21:14	165:21:14	165:20:14			image	Single LROC image entry.
+AS15-82-11112	165:21:14	165:21:14	165:21:14	165:20:28			image	Single LROC image entry.
+AS15-82-11113	165:21:14	165:21:14	165:21:14	165:20:42			image	Single LROC image entry.
+AS15-82-11114	165:21:14	165:21:14	165:21:14	165:20:56			image	Single LROC image entry.
+AS15-82-11115	165:21:14	165:21:14	165:21:14	165:21:10			image	Single LROC image entry.
+AS15-82-11116	165:21:14	165:21:14	165:21:14	165:21:24			image	Single LROC image entry.
+AS15-82-11117	165:21:14	165:21:14	165:21:14	165:21:38			image	Single LROC image entry.
+AS15-82-11118	165:21:14	165:21:14	165:21:14	165:21:52			image	Single LROC image entry.
+AS15-82-11119	165:21:14	165:21:14	165:21:14	165:22:06			image	Single LROC image entry.
+AS15-82-11120	165:21:14	165:21:14	165:21:14	165:22:20			image	Single LROC image entry.
+AS15-82-11121	165:21:14			165:22:34			image	Single LROC image entry.
+AS15-82-11122	165:21:14			165:22:48			image	Single LROC image entry.
+AS15-82-11123	165:21:14			165:23:02			image	Single LROC image entry.
+AS15-82-11124	165:21:14	165:21:14	165:27:02	165:23:16	165:21:14	165:27:02	image	Single LROC image entry.
+AS15-82-11125	165:21:14	165:21:14	165:27:02	165:23:30	165:21:14	165:27:02	image	Single LROC image entry.
+AS15-82-11126	165:21:14	165:21:14	165:27:02	165:23:44	165:21:14	165:27:02	image	Single LROC image entry.
+AS15-82-11127	165:21:14	165:21:14	165:27:02	165:23:58	165:21:14	165:27:02	image	Single LROC image entry.
+AS15-82-11128	165:21:14	165:21:14	165:27:02	165:24:12	165:21:14	165:27:02	image	Single LROC image entry.
+AS15-82-11129	165:27:02			165:24:20			image	Single LROC image entry.
+AS15-82-11130	165:28:10			165:28:10			image	Single LROC image entry.
+AS15-82-11131	165:28:46			165:28:46			image	Single LROC image entry.
+AS15-82-11132	165:28:46	165:28:46	165:34:04	165:29:16	165:28:46	165:34:04	image	Single LROC image entry.
+AS15-82-11134	165:34:04	165:34:04	165:36:09	165:34:04	165:34:04	165:36:09	image	Single LROC image entry.
+AS15-82-11135	165:34:04	165:34:04	165:36:09	165:34:15	165:34:04	165:36:09	image	Single LROC image entry.
+AS15-82-11136	165:36:09			165:34:25			image	Single LROC image entry.
+AS15-82-11137	165:36:09	165:36:09	165:39:02	165:34:35			image	Single LROC image entry.
+AS15-82-11139	165:39:02	165:39:02	165:39:51	165:39:25	165:39:02	165:39:51	image	Single LROC image entry.
+AS15-82-11140	165:39:51			165:40:46			image	Single LROC image entry.
+AS15-82-11141	165:44:46			165:42:07			image	Single LROC image entry.
+AS15-82-11142	165:46:17			165:45:16			image	Earlier image entry precedes 11143. The later Irwin annotation would reverse film order.
+AS15-82-11143	165:46:17			165:45:44			image	Single LROC image entry.
+AS15-82-11145	165:49:55			165:49:33			image	Single LROC image entry.
+AS15-82-11146	165:49:55			165:49:55			prior	Stereo companion of 11145. Scott retrieves the hammer at 165:50:12 before the later LROC time.
+AS15-82-11148	165:52:11			165:52:24			image	Single LROC image entry.
+AS15-82-11149	165:52:40			165:52:28			image	Single LROC image entry.
+AS15-82-11150	165:52:40	165:52:40	165:54:41	165:52:28			activity	Irwin specifies a stereo pair with 11149. The later image entry follows the handover to Scott.
+AS15-82-11154	165:59:56			166:00:16			image	Single LROC image entry.
+AS15-82-11155	166:00:01			166:01:18			image	Single LROC image entry.
+AS15-82-11156	166:00:01	166:00:01	166:01:55	166:02:01	166:01:48	166:02:21	dialogue	Scott says he will take the core photos. After placing gnomon at 166:01:48 and before 11158.
+AS15-82-11157	166:00:01	166:00:01	166:01:55	166:02:01	166:01:48	166:02:21	dialogue	Scott says he will take the core photos. After placing gnomon at 166:01:48 and before 11158.
+AS15-82-11158	166:00:01	166:00:01	166:01:55	166:02:21			image	Scott records first down-sun at 166:02:21.
+AS15-82-11159	166:00:01	166:00:01	166:01:55	166:02:25			image	First locator candidate follows 11158 and precedes Scott joining Irwin at 166:02:48.
+AS15-82-11160	166:00:01	166:00:01	166:01:55	166:03:28			image	Single LROC image entry.
+AS15-82-11163	166:08:23			166:08:23			image	Single LROC image entry.
+AS15-82-11165	166:18:56	166:18:56	166:20:02	166:17:53			image	Single LROC image entry.
+AS15-82-11166	166:18:56	166:18:56	166:20:02	166:17:56			image	Single LROC image entry.
+AS15-82-11167	166:18:56	166:18:56	166:20:02	166:17:59			image	Single LROC image entry.
+AS15-82-11168	166:18:56	166:18:56	166:20:02	166:18:02			image	Single LROC image entry.
+AS15-82-11169	166:18:56	166:18:56	166:20:02	166:18:05			image	Single LROC image entry.
+AS15-82-11170	166:18:56	166:18:56	166:20:02	166:18:08			image	Single LROC image entry.
+AS15-82-11171	166:18:56	166:18:56	166:20:02	166:18:11			image	Single LROC image entry.
+AS15-82-11172	166:18:56	166:18:56	166:20:02	166:18:14			image	Single LROC image entry.
+AS15-82-11173	166:18:56	166:18:56	166:20:02	166:18:17			image	Single LROC image entry.
+AS15-82-11174	166:18:56	166:18:56	166:20:02	166:18:20			image	Single LROC image entry.
+AS15-82-11175	166:18:56	166:18:56	166:20:02	166:18:23			image	Single LROC image entry.
+AS15-82-11176	166:18:56	166:18:56	166:20:02	166:18:26			image	Single LROC image entry.
+AS15-82-11177	166:18:56	166:18:56	166:20:02	166:18:29			image	Single LROC image entry.
+AS15-82-11178	166:18:56	166:18:56	166:20:02	166:18:32			image	Single LROC image entry.
+AS15-82-11179	166:18:56	166:18:56	166:20:02	166:18:35			image	Single LROC image entry.
+AS15-82-11180	166:18:56	166:18:56	166:20:02	166:18:38			image	Single LROC image entry.
+AS15-82-11181	166:18:56	166:18:56	166:20:02	166:18:41			image	Single LROC image entry.
+AS15-82-11182	166:18:56	166:18:56	166:20:02	166:18:44			image	Single LROC image entry.
+AS15-82-11183	166:18:56	166:18:56	166:20:02	166:18:47			image	Single LROC image entry.
+AS15-82-11184	166:18:56	166:18:56	166:20:02	166:18:50			image	Single LROC image entry.
+AS15-82-11185	166:21:59			166:21:45			image	Single LROC image entry.
+AS15-82-11186	166:21:59			166:22:20			image	Single LROC image entry.
+AS15-82-11187	166:21:59	166:21:59	166:40:39	166:22:51	166:21:59	166:40:39	image	Single LROC image entry.
+AS15-82-11188	166:21:59	166:21:59	166:40:39	166:23:38	166:21:59	166:40:39	image	Single LROC image entry.
+AS15-82-11189	166:21:59	166:21:59	166:40:39	166:24:30	166:21:59	166:40:39	image	Single LROC image entry.
+AS15-82-11190	166:21:59	166:21:59	166:40:39	166:25:20	166:21:59	166:40:39	image	Single LROC image entry.
+AS15-82-11191	166:21:59	166:21:59	166:40:39	166:26:21	166:21:59	166:40:39	image	Single LROC image entry.
+AS15-82-11203	166:48:58			166:48:58			image	Single LROC image entry.
+AS15-84-11292	144:46:38			144:46:22	144:46:22	144:47:51	interpolated	Station 6 telephoto. LROC Scott start to ALSJ vertical strip. The image list extends past departure.
+AS15-84-11293	144:46:38	144:46:38	144:47:51	144:46:27	144:46:22	144:47:51	interpolated	Station 6 telephoto. LROC Scott start to ALSJ vertical strip. The image list extends past departure.
+AS15-84-11294	144:46:38	144:46:38	144:47:51	144:46:32	144:46:22	144:47:51	interpolated	Station 6 telephoto. LROC Scott start to ALSJ vertical strip. The image list extends past departure.
+AS15-84-11295	144:46:38	144:46:38	144:47:51	144:46:38	144:46:22	144:47:51	interpolated	Station 6 telephoto. LROC Scott start to ALSJ vertical strip. The image list extends past departure.
+AS15-84-11296	144:46:38	144:46:38	144:47:51	144:46:43	144:46:22	144:47:51	interpolated	Station 6 telephoto. LROC Scott start to ALSJ vertical strip. The image list extends past departure.
+AS15-84-11297	144:46:38	144:46:38	144:47:51	144:46:48	144:46:22	144:47:51	interpolated	Station 6 telephoto. LROC Scott start to ALSJ vertical strip. The image list extends past departure.
+AS15-84-11298	144:46:38	144:46:38	144:47:51	144:46:53	144:46:22	144:47:51	interpolated	Station 6 telephoto. LROC Scott start to ALSJ vertical strip. The image list extends past departure.
+AS15-84-11299	144:46:38	144:46:38	144:47:51	144:46:59	144:46:22	144:47:51	interpolated	Station 6 telephoto. LROC Scott start to ALSJ vertical strip. The image list extends past departure.
+AS15-84-11300	144:46:38	144:46:38	144:47:51	144:47:04	144:46:22	144:47:51	interpolated	Station 6 telephoto. LROC Scott start to ALSJ vertical strip. The image list extends past departure.
+AS15-84-11301	144:46:38	144:46:38	144:47:51	144:47:09	144:46:22	144:47:51	interpolated	Station 6 telephoto. LROC Scott start to ALSJ vertical strip. The image list extends past departure.
+AS15-84-11302	144:46:38	144:46:38	144:47:51	144:47:14	144:46:22	144:47:51	interpolated	Station 6 telephoto. LROC Scott start to ALSJ vertical strip. The image list extends past departure.
+AS15-84-11303	144:46:38	144:46:38	144:47:51	144:47:20	144:46:22	144:47:51	interpolated	Station 6 telephoto. LROC Scott start to ALSJ vertical strip. The image list extends past departure.
+AS15-84-11304	144:46:38	144:46:38	144:47:51	144:47:25	144:46:22	144:47:51	interpolated	Station 6 telephoto. LROC Scott start to ALSJ vertical strip. The image list extends past departure.
+AS15-84-11305	144:46:38	144:46:38	144:47:51	144:47:30	144:46:22	144:47:51	interpolated	Station 6 telephoto. LROC Scott start to ALSJ vertical strip. The image list extends past departure.
+AS15-84-11306	144:46:38	144:46:38	144:47:51	144:47:35	144:46:22	144:47:51	interpolated	Station 6 telephoto. LROC Scott start to ALSJ vertical strip. The image list extends past departure.
+AS15-84-11307	144:46:38	144:46:38	144:47:51	144:47:41	144:46:22	144:47:51	interpolated	Station 6 telephoto. LROC Scott start to ALSJ vertical strip. The image list extends past departure.
+AS15-84-11308	144:46:38	144:46:38	144:47:51	144:47:46	144:46:22	144:47:51	interpolated	Station 6 telephoto. LROC Scott start to ALSJ vertical strip. The image list extends past departure.
+AS15-84-11309	144:47:51			144:47:51	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11310	144:47:51			144:47:56	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11311	144:47:51			144:48:01	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11312	144:47:51			144:48:05	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11313	144:47:51			144:48:10	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11314	144:47:51			144:48:15	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11315	144:47:51			144:48:20	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11316	144:47:51	144:47:51	144:50:48	144:48:24	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11317	144:47:51	144:47:51	144:50:48	144:48:29	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11318	144:47:51	144:47:51	144:50:48	144:48:34	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11319	144:47:51	144:47:51	144:50:48	144:48:39	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11320	144:47:51	144:47:51	144:50:48	144:48:44	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11321	144:47:51	144:47:51	144:50:48	144:48:48	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11322	144:47:51	144:47:51	144:50:48	144:48:53	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11323	144:50:48			144:48:58	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11324	144:50:48			144:49:03	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11325	144:50:48	144:50:48	144:52:03	144:49:08	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11326	144:50:48	144:50:48	144:52:03	144:49:12	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11327	144:50:48	144:50:48	144:52:03	144:49:17	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11328	144:50:48	144:50:48	144:52:03	144:49:22	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11329	144:50:48	144:50:48	144:52:03	144:49:27	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11330	144:50:48	144:50:48	144:52:03	144:49:31	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11331	144:50:48	144:50:48	144:52:03	144:49:36	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11332	144:50:48	144:50:48	144:52:03	144:49:41	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11333	144:50:48	144:50:48	144:52:03	144:49:46	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11334	144:50:48	144:50:48	144:52:03	144:49:51	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11335	144:50:48	144:50:48	144:52:03	144:49:55	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11336	144:50:48	144:50:48	144:52:03	144:50:00	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11337	144:50:48	144:50:48	144:52:03	144:50:05	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11338	144:50:48	144:50:48	144:52:03	144:50:10	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11339	144:50:48	144:50:48	144:52:03	144:50:15	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11340	144:50:48	144:50:48	144:52:03	144:50:19	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11341	144:50:48	144:50:48	144:52:03	144:50:24	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11342	144:50:48	144:50:48	144:52:03	144:50:29	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11343	144:50:48	144:50:48	144:52:03	144:50:34	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11344	144:50:48	144:50:48	144:52:03	144:50:38	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11345	144:50:48	144:50:48	144:52:03	144:50:43	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-84-11346	144:50:48	144:50:48	144:52:03	144:50:48	144:47:51	144:50:48	interpolated	Station 6 vertical strip to ALSJ completion report (AiRT 144:50:50). Scott later reports four additional frames.
+AS15-85-11416	122:15:25			122:15:25			image	Single LROC image entry.
+AS15-85-11417	122:15:25			122:15:30			image	Single LROC image entry.
+AS15-85-11418	122:17:34			122:17:34			image	Single LROC image entry.
+AS15-85-11419	122:17:37			122:17:37			image	Single LROC image entry.
+AS15-85-11420	122:21:35			122:21:40			image	Single LROC image entry.
+AS15-85-11421	122:21:35			122:21:44			image	Single LROC image entry.
+AS15-85-11445	123:07:37			123:07:37			image	Single LROC image entry.
+AS15-85-11468	125:33:21			125:31:48			image	Single LROC image entry.
+AS15-85-11469	125:33:21			125:33:21			image	Single LROC image entry.
+AS15-85-11470	143:03:51			143:04:34			image	Single LROC image entry.
+AS15-85-11471	143:03:51			143:04:42			image	Single LROC image entry.
+AS15-85-11481	143:55:26			143:55:26			image	Single LROC image entry.
+AS15-85-11482	143:55:26			143:55:36			image	Single LROC image entry.
+AS15-85-11483	143:55:26			143:55:46			image	Single LROC image entry.
+AS15-85-11484	143:55:26			143:55:56			image	Single LROC image entry.
+AS15-85-11485	143:55:26			143:56:06			image	Single LROC image entry.
+AS15-85-11486	143:55:26			143:56:16			image	Single LROC image entry.
+AS15-85-11487	143:55:26			143:56:26			image	Single LROC image entry.
+AS15-85-11488	143:56:47			143:56:36			image	Single LROC image entry.
+AS15-85-11489	143:56:47			143:56:46			image	Single LROC image entry.
+AS15-85-11490	143:56:47			143:56:56			image	Single LROC image entry.
+AS15-85-11491	143:56:47			143:57:06			image	Single LROC image entry.
+AS15-85-11492	143:56:47			143:57:16			image	Single LROC image entry.
+AS15-85-11493	143:56:47			143:57:26			image	Single LROC image entry.
+AS15-85-11494	143:56:47			143:57:36			image	Single LROC image entry.
+AS15-85-11495	143:56:47			143:57:46			image	Single LROC image entry.
+AS15-85-11496	143:56:47			143:57:56			image	Single LROC image entry.
+AS15-85-11497	143:56:47			143:58:06			image	Single LROC image entry.
+AS15-85-11498	143:59:14			143:58:30			image	Single LROC image entry.
+AS15-85-11499	143:59:14			143:59:31			image	Single LROC image entry.
+AS15-85-11500	143:59:14			143:59:54			image	Single LROC image entry.
+AS15-85-11501	144:02:55			144:03:00			image	Single LROC image entry.
+AS15-85-11502	144:02:55			144:03:15			image	Single LROC image entry.
+AS15-85-11503	144:06:26			144:07:00			image	Single LROC image entry.
+AS15-85-11504	144:06:26			144:07:12			image	Single LROC image entry.
+AS15-85-11505	144:11:10			144:10:54			image	Single LROC image entry.
+AS15-85-11506	144:11:10			144:11:38			image	Single LROC image entry.
+AS15-85-11507	144:14:17			144:14:33			image	Single LROC image entry.
+AS15-85-11508	144:14:17			144:14:34			image	Single LROC image entry.
+AS15-85-11509	144:14:17			144:14:35			image	Single LROC image entry.
+AS15-85-11510	144:14:17			144:14:36			image	Single LROC image entry.
+AS15-85-11511	144:14:17			144:14:37			image	Single LROC image entry.
+AS15-85-11512	144:14:17			144:14:38			image	Single LROC image entry.
+AS15-85-11513	144:14:17			144:14:39			image	Single LROC image entry.
+AS15-85-11514	144:14:17			144:14:40			image	Single LROC image entry.
+AS15-85-11515	144:14:17			144:14:41			image	Single LROC image entry.
+AS15-85-11516	144:14:17			144:14:42			image	Single LROC image entry.
+AS15-85-11517	144:14:17			144:14:43			image	Single LROC image entry.
+AS15-85-11518	144:14:17			144:14:44			image	Single LROC image entry.
+AS15-85-11519	144:14:17			144:14:45			image	Single LROC image entry.
+AS15-85-11520	144:14:17			144:14:46			image	Single LROC image entry.
+AS15-85-11521	144:14:17			144:14:47			image	Single LROC image entry.
+AS15-85-11522	144:14:17			144:14:48			image	Single LROC image entry.
+AS15-85-11523	144:14:17			144:20:33			image	Single LROC image entry.
+AS15-85-11524	144:14:17			144:21:28			image	Single LROC image entry.
+AS15-85-11525	144:26:03			144:25:43			image	Single LROC image entry.
+AS15-85-11526	144:26:03			144:26:49			image	Single LROC image entry.
+AS15-85-11527	144:35:08			144:35:38			image	Single LROC image entry.
+AS15-85-11528	144:35:08			144:35:42			image	Single LROC image entry.
+AS15-85-11529	144:35:08			144:35:53			image	Single LROC image entry.
+AS15-86-11532	122:15:25	122:15:25	122:17:34	122:16:28	122:15:25	122:17:34	image	Single LROC image entry.
+AS15-86-11535	122:20:16			122:20:16			image	Single LROC image entry.
+AS15-86-11536	122:21:35			122:21:39			image	Single LROC image entry.
+AS15-86-11537	122:21:35	122:21:35	122:23:17	122:21:45	122:21:35	122:23:17	image	Single LROC image entry.
+AS15-86-11538	122:23:17			122:23:17			image	Single LROC image entry.
+AS15-86-11539	122:23:17	122:23:17	122:24:37	122:23:42	122:23:17	122:24:37	image	Single LROC image entry.
+AS15-86-11546	122:42:27			122:42:15			image	Single LROC image entry.
+AS15-86-11547	122:42:27	122:42:27	122:43:06	122:42:20			image	Single LROC image entry.
+AS15-86-11548	122:43:06			122:43:06			image	Single LROC image entry.
+AS15-86-11549	122:43:06	122:43:06	122:47:21	122:46:39	122:43:06	122:47:21	activity	Scott EVA 1 names frames 11549 to 11551 together.
+AS15-86-11550	122:43:06	122:43:06	122:47:21	122:46:39	122:43:06	122:47:21	activity	Scott EVA 1 names frames 11549 to 11551 together.
+AS15-86-11551	122:43:06	122:43:06	122:47:21	122:46:39	122:43:06	122:47:21	activity	Scott EVA 1 names frames 11549 to 11551 together.
+AS15-86-11560	122:54:12	122:54:12	122:55:50	122:54:40	122:54:12	122:55:50	image	Single LROC image entry.
+AS15-86-11563	122:56:48			122:56:31			image	Single LROC image entry.
+AS15-86-11564	122:56:48	122:56:48	122:57:32	122:56:48	122:56:48	122:57:32	image	Single LROC image entry.
+AS15-86-11579	123:42:52			123:45:01			activity	Scott EVA 1 seatbelt basalt stop and mini-pan. Reject 711 s steps that continue well after the rover restarted.
+AS15-86-11580	123:45:01			123:45:01			activity	Scott EVA 1 seatbelt basalt stop and mini-pan. Reject 711 s steps that continue well after the rover restarted.
+AS15-86-11581	123:45:01			123:45:01			activity	Scott EVA 1 seatbelt basalt stop and mini-pan. Reject 711 s steps that continue well after the rover restarted.
+AS15-86-11582	123:45:01			123:45:01			activity	Scott EVA 1 seatbelt basalt stop and mini-pan. Reject 711 s steps that continue well after the rover restarted.
+AS15-86-11583	123:45:01			123:45:01			activity	Scott EVA 1 seatbelt basalt stop and mini-pan. Reject 711 s steps that continue well after the rover restarted.
+AS15-86-11584	123:45:01			123:45:01			activity	Scott EVA 1 seatbelt basalt stop and mini-pan. Reject 711 s steps that continue well after the rover restarted.
+AS15-86-11585	123:45:01			123:45:01			activity	Scott EVA 1 seatbelt basalt stop and mini-pan. Reject 711 s steps that continue well after the rover restarted.
+AS15-86-11586	123:45:01			123:45:01			activity	Scott EVA 1 seatbelt basalt stop and mini-pan. Reject 711 s steps that continue well after the rover restarted.
+AS15-86-11587	123:45:01			123:45:01			activity	Scott EVA 1 seatbelt basalt stop and mini-pan. Reject 711 s steps that continue well after the rover restarted.
+AS15-86-11592	125:35:38			125:35:57			image	Single LROC image entry.
+AS15-86-11593	125:35:38	125:35:38	125:36:56	125:35:57	125:35:57	125:36:56	boundary	Following the Central Station frame. Use its time as a group lower bound before 11597.
+AS15-86-11594	125:35:38	125:35:38	125:36:56	125:35:57	125:35:57	125:36:56	boundary	Following the Central Station frame. Use its time as a group lower bound before 11597.
+AS15-86-11595	125:35:38	125:35:38	125:36:56	125:35:57	125:35:57	125:36:56	boundary	Following the Central Station frame. Use its time as a group lower bound before 11597.
+AS15-86-11596	125:35:38	125:35:38	125:36:56	125:35:57	125:35:57	125:36:56	boundary	Following the Central Station frame. Use its time as a group lower bound before 11597.
+AS15-86-11600	125:45:00	125:45:00	125:45:12	125:45:05	125:45:00	125:45:12	image	Single LROC image entry.
+AS15-86-11601	125:45:00	125:45:00	125:45:12	125:45:12	125:45:00	125:45:12	activity	Scott EVA 1 takes pictures between 11600 and 11603.
+AS15-86-11602	125:45:00	125:45:00	125:45:12	125:45:12	125:45:00	125:45:12	activity	Scott EVA 1 takes pictures between 11600 and 11603.
+AS15-86-11603	125:45:00	125:45:00	125:45:12	125:46:07			image	Single LROC image entry.
+AS15-86-11604	142:56:47			142:34:53			image	Single LROC image entry.
+AS15-86-11605	142:56:47	142:56:47	142:56:47	142:35:02			image	Single LROC image entry.
+AS15-86-11606	142:56:47			142:35:08			image	Single LROC image entry.
+AS15-86-11607	142:56:47	142:56:47	142:56:47	142:35:20			image	Single LROC image entry.
+AS15-86-11608	142:56:47			142:36:00			image	Single LROC image entry.
+AS15-86-11609	143:59:14			143:59:14			image	Single LROC image entry.
+AS15-86-11610	143:59:14			143:59:22			image	Single LROC image entry.
+AS15-86-11611	143:59:14	143:59:14	144:02:22	143:59:30	143:59:14	144:02:22	image	Single LROC image entry.
+AS15-86-11612	144:02:22			144:02:22			image	Single LROC image entry.
+AS15-86-11613	144:02:22	144:02:22	144:02:22	144:02:31			image	Single LROC image entry.
+AS15-86-11614	144:02:22	144:02:22	144:02:22	144:02:40			image	Single LROC image entry.
+AS15-86-11615	144:02:22	144:02:22	144:02:22	144:02:49			image	Single LROC image entry.
+AS15-86-11616	144:02:22			144:03:10			image	Single LROC image entry.
+AS15-86-11617	144:02:22	144:02:22	144:02:55	144:03:11			image	Single LROC image entry.
+AS15-86-11618	144:02:55			144:03:12			image	Single LROC image entry.
+AS15-86-11619	144:02:55	144:02:55	144:06:26	144:03:12	144:03:12	144:07:05	boundary	Group at 11618 before moving to the third sample site.
+AS15-86-11620	144:02:55	144:02:55	144:06:26	144:03:12	144:03:12	144:07:05	boundary	Group at 11618 before moving to the third sample site.
+AS15-86-11621	144:06:26			144:07:05			image	Single LROC image entry.
+AS15-86-11622	144:06:26			144:07:11			image	Single LROC image entry.
+AS15-86-11623	144:08:12			144:08:25			image	Single LROC image entry.
+AS15-86-11624	144:11:10			144:11:26			image	Single LROC image entry.
+AS15-86-11625	144:11:10			144:11:32			image	Single LROC image entry.
+AS15-86-11626	144:11:26			144:11:48			image	Single LROC image entry.
+AS15-86-11627	144:11:26			144:12:59			image	Single LROC image entry.
+AS15-86-11628	144:13:47			144:14:10			image	Single LROC image entry.
+AS15-86-11629	144:14:17			144:14:49			image	Single LROC image entry.
+AS15-86-11630	144:14:17	144:14:17	144:15:48	144:15:37	144:14:17	144:15:48	image	Single LROC image entry.
+AS15-86-11631	144:15:48			144:16:25			image	Single LROC image entry.
+AS15-86-11632	144:17:46			144:17:56			image	Single LROC image entry.
+AS15-86-11633	144:19:25			144:19:25			image	Single LROC image entry.
+AS15-86-11634	144:19:25			144:19:59			image	Single LROC image entry.
+AS15-86-11635	144:21:02			144:21:07			image	Single LROC image entry.
+AS15-86-11636	144:21:02	144:21:02	144:22:18	144:21:42	144:21:02	144:22:18	image	Single LROC image entry.
+AS15-86-11638	144:23:19			144:23:34			image	Single LROC image entry.
+AS15-86-11639	144:23:19	144:23:19	144:24:39	144:23:38	144:23:19	144:24:39	image	Single LROC image entry.
+AS15-86-11640	144:24:39			144:24:19			image	Single LROC image entry.
+AS15-86-11641	144:25:45			144:25:26			image	Single LROC image entry.
+AS15-86-11642	144:25:45	144:25:45	144:27:45	144:25:34			image	Single LROC image entry.
+AS15-86-11643	144:27:45			144:27:55			image	Single LROC image entry.
+AS15-86-11644	144:27:45	144:27:45	144:28:41	144:28:33	144:27:45	144:28:41	image	Single LROC image entry.
+AS15-86-11645	144:28:41			144:33:44			image	Single LROC image entry.
+AS15-86-11646	144:28:41	144:28:41	144:35:08	144:34:41	144:28:41	144:35:08	image	Single LROC image entry.
+AS15-86-11647	144:35:08			144:35:46			image	Single LROC image entry.
+AS15-86-11648	144:35:08	144:35:08	144:37:01	144:35:55	144:35:08	144:37:01	image	Single LROC image entry.
+AS15-86-11649	144:37:01			144:37:01			image	Single LROC image entry.
+AS15-86-11650	144:37:15			144:37:56			image	Single LROC image entry.
+AS15-86-11651	144:37:44			144:38:51			image	Single LROC image entry.
+AS15-86-11652	144:39:27			144:39:47			image	Single LROC image entry.
+AS15-86-11653	144:39:27	144:39:27	144:40:30	144:39:53	144:39:27	144:40:30	image	Scott identifies the stereo companion to 11652. Next stop corresponds to 11654.
+AS15-86-11654	144:39:27	144:39:27	144:40:30	144:40:12	144:39:27	144:40:30	activity	Scott photographs tracks again. Next activity identifies 11655 as the companion to 11654.
+AS15-86-11655	144:40:30			144:40:30			image	Single LROC image entry.
+AS15-86-11656	144:42:06			144:42:06			image	Single LROC image entry.
+AS15-86-11657	144:44:03			144:44:03			image	Single LROC image entry.
+AS15-86-11658	145:15:16			145:15:16			image	Single LROC image entry.
+AS15-86-11659	145:15:16			145:15:16			prior	Station 6a green boulder. Scott samples by 145:15:59 and leaves by 145:22:40. The image list bridges to Station 7.
+AS15-86-11660	145:19:17			145:19:17			prior	Station 6a green boulder. Scott samples by 145:15:59 and leaves by 145:22:40. The image list bridges to Station 7.
+AS15-86-11661	145:19:17			145:19:17			prior	Station 6a green boulder. Scott samples by 145:15:59 and leaves by 145:22:40. The image list bridges to Station 7.
+AS15-86-11662	145:33:47			145:34:35			image	Single LROC image entry.
+AS15-86-11663	145:33:47	145:33:47	145:36:59	145:34:40	145:33:47	145:36:59	image	Single LROC image entry.
+AS15-86-11664	145:36:59			145:36:48			image	Single LROC image entry.
+AS15-86-11665	145:36:59	145:36:59	145:37:46	145:37:06	145:36:59	145:37:46	image	Single LROC image entry.
+AS15-86-11667	145:37:46	145:37:46	145:41:01	145:37:56	145:37:46	145:41:01	image	Single LROC image entry.
+AS15-86-11668	145:41:01			145:40:26			image	Single LROC image entry.
+AS15-86-11670	145:42:07			145:42:01			image	Single LROC image entry.
+AS15-86-11671	145:42:07	145:42:07	145:43:41	145:42:07	145:42:07	145:43:41	image	Single LROC image entry.
+AS15-86-11675	145:46:54			145:47:05			image	Single LROC image entry.
+AS15-86-11676	145:46:54	145:46:54	145:49:15	145:47:12	145:46:54	145:49:15	image	Single LROC image entry.
+AS15-86-11678	145:49:51			145:50:15			image	Single LROC image entry.
+AS15-86-11679	145:49:51	145:49:51	145:50:50	145:50:18	145:49:51	145:50:50	image	Single LROC image entry.
+AS15-86-11680	145:50:50			145:51:04			image	Single LROC image entry.
+AS15-86-11681	145:51:50			145:51:57			image	Single LROC image entry.
+AS15-86-11682	145:55:09			145:55:39			image	Single LROC image entry.
+AS15-86-11683	145:55:09	145:55:09	145:58:03	145:55:45	145:55:09	145:58:03	image	Single LROC image entry.
+AS15-86-11684	145:55:09	145:55:09	145:58:03	145:55:52	145:55:09	145:58:03	image	Single LROC image entry.
+AS15-86-11685	145:55:09	145:55:09	145:58:03	145:55:58	145:55:09	145:58:03	image	Single LROC image entry.
+AS15-86-11686	145:55:09	145:55:09	145:58:03	145:56:01	145:55:09	145:58:03	image	Single LROC image entry.
+AS15-86-11687	145:55:09	145:55:09	145:58:03	145:56:06	145:55:09	145:58:03	image	Single LROC image entry.
+AS15-86-11688	145:55:09	145:55:09	145:58:03	145:56:11	145:55:09	145:58:03	image	Single LROC image entry.
+AS15-86-11689	145:55:09	145:55:09	145:58:03	145:56:23	145:55:09	145:58:03	image	Single LROC image entry.
+AS15-86-11690	145:55:09	145:55:09	145:58:03	145:56:35	145:55:09	145:58:03	image	Single LROC image entry.
+AS15-86-11691	145:55:09	145:55:09	145:58:03	145:56:40	145:55:09	145:58:03	image	Single LROC image entry.
+AS15-86-11692	145:55:09	145:55:09	145:58:03	145:56:57	145:55:09	145:58:03	image	Single LROC image entry.
+AS15-86-11693	145:55:09	145:55:09	145:58:03	145:56:59	145:55:09	145:58:03	image	Single LROC image entry.
+AS15-86-11694	145:58:03			145:57:05			image	Single LROC image entry.
+AS15-87-11759	146:33:53			146:33:50			image	Single LROC image entry.
+AS15-87-11760	146:33:53	146:33:53	146:36:32	146:34:00	146:33:53	146:36:32	image	Single LROC image entry.
+AS15-87-11761	146:33:53	146:33:53	146:36:32	146:34:29	146:33:53	146:36:32	image	Single LROC image entry.
+AS15-87-11762	146:33:53	146:33:53	146:36:32	146:36:32	146:33:53	146:36:32	activity	Sort the two reversed Station 4 after shots in film order using Scott's two activity times.
+AS15-87-11763	146:33:53	146:33:53	146:36:32	146:36:37			activity	Sort the two reversed Station 4 after shots in film order using Scott's two activity times.
+AS15-87-11764	146:36:32			146:36:41			image	Single LROC image entry.
+AS15-87-11765	146:37:36			146:37:30			activity	Group with the 11766 stereo view at Scott's first Station 4 boulder photo activity.
+AS15-87-11766	146:37:36	146:37:36	146:37:36	146:37:30			image	Single LROC image entry.
+AS15-87-11767	146:37:36	146:37:36	146:37:36	146:37:36			image	Single LROC image entry.
+AS15-87-11768	146:37:36			146:37:38			image	Single LROC image entry.
+AS15-87-11769	146:37:36	146:37:36	146:37:36	146:37:44			image	Single LROC image entry.
+AS15-87-11770	146:37:36	146:37:36	146:37:36	146:38:00			image	Single LROC image entry.
+AS15-87-11771	146:37:36	146:37:36	146:37:36	146:38:05			image	Single LROC image entry.
+AS15-87-11772	146:37:36	146:37:36	146:37:36	146:38:10			image	Single LROC image entry.
+AS15-87-11773	146:37:36	146:37:36	146:37:36	146:38:15			image	Single LROC image entry.
+AS15-87-11774	146:37:36			146:38:20			image	Single LROC image entry.
+AS15-87-11775	146:37:36	146:37:36	146:45:13	146:38:25	146:37:36	146:45:13	image	Single LROC image entry.
+AS15-87-11776	146:37:36	146:37:36	146:45:13	146:38:30	146:37:36	146:45:13	image	Single LROC image entry.
+AS15-87-11777	146:37:36	146:37:36	146:45:13	146:38:35	146:37:36	146:45:13	image	Single LROC image entry.
+AS15-87-11778	146:37:36	146:37:36	146:45:13	146:38:40	146:37:36	146:45:13	image	Single LROC image entry.
+AS15-87-11779	146:37:36	146:37:36	146:45:13	146:38:41	146:37:36	146:45:13	image	Single LROC image entry.
+AS15-87-11780	146:45:13			146:43:10			image	Single LROC image entry.
+AS15-87-11785	147:27:12			147:24:53	147:19:33	147:24:53	boundary	First LM panorama precedes 11805. Use the start of the second panorama as an upper bound.
+AS15-87-11786	147:27:12	147:27:12	147:27:12	147:24:53	147:19:33	147:24:53	boundary	First LM panorama precedes 11805. Use the start of the second panorama as an upper bound.
+AS15-87-11787	147:27:12	147:27:12	147:27:12	147:24:53	147:19:33	147:24:53	boundary	First LM panorama precedes 11805. Use the start of the second panorama as an upper bound.
+AS15-87-11788	147:27:12	147:27:12	147:27:12	147:24:53	147:19:33	147:24:53	boundary	First LM panorama precedes 11805. Use the start of the second panorama as an upper bound.
+AS15-87-11789	147:27:12	147:27:12	147:27:12	147:24:53	147:19:33	147:24:53	boundary	First LM panorama precedes 11805. Use the start of the second panorama as an upper bound.
+AS15-87-11790	147:27:12	147:27:12	147:27:12	147:24:53	147:19:33	147:24:53	boundary	First LM panorama precedes 11805. Use the start of the second panorama as an upper bound.
+AS15-87-11791	147:27:12	147:27:12	147:27:12	147:24:53	147:19:33	147:24:53	boundary	First LM panorama precedes 11805. Use the start of the second panorama as an upper bound.
+AS15-87-11792	147:27:12	147:27:12	147:27:12	147:24:53	147:19:33	147:24:53	boundary	First LM panorama precedes 11805. Use the start of the second panorama as an upper bound.
+AS15-87-11793	147:27:12	147:27:12	147:27:12	147:24:53	147:19:33	147:24:53	boundary	First LM panorama precedes 11805. Use the start of the second panorama as an upper bound.
+AS15-87-11794	147:27:12	147:27:12	147:27:12	147:24:53	147:19:33	147:24:53	boundary	First LM panorama precedes 11805. Use the start of the second panorama as an upper bound.
+AS15-87-11795	147:27:12	147:27:12	147:27:12	147:24:53	147:19:33	147:24:53	boundary	First LM panorama precedes 11805. Use the start of the second panorama as an upper bound.
+AS15-87-11796	147:27:12	147:27:12	147:27:12	147:24:53	147:19:33	147:24:53	boundary	First LM panorama precedes 11805. Use the start of the second panorama as an upper bound.
+AS15-87-11797	147:27:12	147:27:12	147:27:12	147:24:53	147:19:33	147:24:53	boundary	First LM panorama precedes 11805. Use the start of the second panorama as an upper bound.
+AS15-87-11798	147:27:12	147:27:12	147:27:12	147:24:53	147:19:33	147:24:53	boundary	First LM panorama precedes 11805. Use the start of the second panorama as an upper bound.
+AS15-87-11799	147:27:12	147:27:12	147:27:12	147:24:53	147:19:33	147:24:53	boundary	First LM panorama precedes 11805. Use the start of the second panorama as an upper bound.
+AS15-87-11800	147:27:12	147:27:12	147:27:12	147:24:53	147:19:33	147:24:53	boundary	First LM panorama precedes 11805. Use the start of the second panorama as an upper bound.
+AS15-87-11801	147:27:12	147:27:12	147:27:12	147:24:53	147:19:33	147:24:53	boundary	First LM panorama precedes 11805. Use the start of the second panorama as an upper bound.
+AS15-87-11802	147:27:12	147:27:12	147:27:12	147:24:53	147:19:33	147:24:53	boundary	First LM panorama precedes 11805. Use the start of the second panorama as an upper bound.
+AS15-87-11803	147:27:12	147:27:12	147:27:12	147:24:53	147:19:33	147:24:53	boundary	First LM panorama precedes 11805. Use the start of the second panorama as an upper bound.
+AS15-87-11804	147:27:12	147:27:12	147:27:12	147:24:53	147:19:33	147:24:53	boundary	First LM panorama precedes 11805. Use the start of the second panorama as an upper bound.
+AS15-87-11805	147:27:12	147:27:12	147:27:12	147:24:53			image	Single LROC image entry.
+AS15-87-11806	147:27:12	147:27:12	147:27:12	147:24:55			image	Single LROC image entry.
+AS15-87-11807	147:27:12	147:27:12	147:27:12	147:24:57			image	Single LROC image entry.
+AS15-87-11808	147:27:12	147:27:12	147:27:12	147:24:59			image	Single LROC image entry.
+AS15-87-11809	147:27:12	147:27:12	147:27:12	147:25:01			image	Single LROC image entry.
+AS15-87-11810	147:27:12	147:27:12	147:27:12	147:25:03			image	Single LROC image entry.
+AS15-87-11811	147:27:12	147:27:12	147:27:12	147:25:05			image	Single LROC image entry.
+AS15-87-11812	147:27:12	147:27:12	147:27:12	147:25:07			image	Single LROC image entry.
+AS15-87-11813	147:27:12	147:27:12	147:27:12	147:25:09			image	Single LROC image entry.
+AS15-87-11814	147:27:12	147:27:12	147:27:12	147:25:11			image	Single LROC image entry.
+AS15-87-11815	147:27:12	147:27:12	147:27:12	147:25:13			image	Single LROC image entry.
+AS15-87-11816	147:27:12	147:27:12	147:27:12	147:25:15			image	Single LROC image entry.
+AS15-87-11817	147:27:12	147:27:12	147:27:12	147:25:17			image	Single LROC image entry.
+AS15-87-11818	147:27:12	147:27:12	147:27:12	147:25:19			image	Single LROC image entry.
+AS15-87-11819	147:27:12	147:27:12	147:27:12	147:25:21			image	Single LROC image entry.
+AS15-87-11820	147:27:12	147:27:12	147:27:12	147:25:23			image	Single LROC image entry.
+AS15-87-11821	147:27:12			147:25:25			image	Single LROC image entry.
+AS15-87-11822	147:27:12	147:27:12	147:27:12	147:25:35			image	Single LROC image entry.
+AS15-87-11823	147:27:12	147:27:12	147:27:12	147:25:40			image	Single LROC image entry.
+AS15-87-11824	147:27:12	147:27:12	147:27:12	147:25:45			image	Single LROC image entry.
+AS15-87-11825	147:27:12	147:27:12	147:27:12	147:25:50			image	Single LROC image entry.
+AS15-87-11826	147:27:12	147:27:12	147:27:12	147:25:55			image	Single LROC image entry.
+AS15-87-11827	147:27:12	147:27:12	147:27:12	147:26:00			image	Single LROC image entry.
+AS15-87-11828	147:27:12	147:27:12	147:27:12	147:26:05			image	Single LROC image entry.
+AS15-87-11829	147:27:12	147:27:12	147:27:12	147:26:10			image	Single LROC image entry.
+AS15-87-11830	147:27:12	147:27:12	147:27:12	147:26:15			image	Single LROC image entry.
+AS15-87-11831	147:27:12	147:27:12	147:27:12	147:26:20			image	Single LROC image entry.
+AS15-87-11832	147:27:12	147:27:12	147:27:12	147:26:25			image	Single LROC image entry.
+AS15-87-11833	147:27:12	147:27:12	147:27:12	147:26:30			image	Single LROC image entry.
+AS15-87-11834	147:27:12	147:27:12	147:27:12	147:26:35			image	Single LROC image entry.
+AS15-87-11835	147:27:12			147:26:40			image	Single LROC image entry.
+AS15-87-11836	147:27:12	147:27:12	147:27:12	147:26:45			image	Single LROC image entry.
+AS15-87-11837	147:27:12	147:27:12	147:27:12	147:26:50			image	Single LROC image entry.
+AS15-87-11838	147:27:12	147:27:12	147:27:12	147:26:55			image	Single LROC image entry.
+AS15-87-11839	147:27:12			147:27:00			image	Five-second sequence between 11838 and 11840. The other occurrence follows 11840.
+AS15-87-11840	147:27:12	147:27:12	147:27:12	147:27:05			image	Single LROC image entry.
+AS15-87-11841	147:27:12			147:27:12			prior	Prior ALSJ time falls between 11840 and 11842. Do not assume that the repeated 11839 is a new exposure.
+AS15-87-11842	147:27:12			147:27:13			image	Single LROC image entry.
+AS15-87-11843	147:37:42			147:37:34			image	Single LROC image entry.
+AS15-87-11844	147:37:42	147:37:42	147:37:42	147:37:47			image	Single LROC image entry.
+AS15-87-11845	147:37:42			147:38:00			image	Single LROC image entry.
+AS15-87-11846	147:37:42	147:37:42	147:37:42	147:38:13			image	Single LROC image entry.
+AS15-87-11847	147:37:42			147:38:26			image	Single LROC image entry.
+AS15-87-11848	147:37:42	147:37:42	147:37:42	147:38:39			image	Single LROC image entry.
+AS15-87-11849	147:37:42	147:37:42	147:37:42	147:38:52			image	Single LROC image entry.
+AS15-87-11850	147:37:42	147:37:42	147:37:42	147:39:05			image	Single LROC image entry.
+AS15-87-11851	147:37:42	147:37:42	147:37:42	147:39:18			image	Single LROC image entry.
+AS15-87-11852	147:37:42			147:39:31			image	Single LROC image entry.
+AS15-87-11853	147:37:42	147:37:42	147:38:40	147:39:44			image	Single LROC image entry.
+AS15-87-11854	147:37:42	147:37:42	147:38:40	147:39:57			image	Single LROC image entry.
+AS15-87-11855	147:37:42	147:37:42	147:38:40	147:40:10			image	Single LROC image entry.
+AS15-87-11856	147:37:42	147:37:42	147:38:40	147:40:23			image	Single LROC image entry.
+AS15-87-11857	147:37:42	147:37:42	147:38:40	147:40:36			image	Single LROC image entry.
+AS15-87-11858	147:38:40			147:40:49			image	Single LROC image entry.
+AS15-87-11859	147:38:40	147:38:40	147:41:08	147:41:05	147:38:40	147:41:08	image	Single LROC image entry.
+AS15-87-11860	147:41:08			147:44:02			image	Single LROC image entry.
+AS15-88-11862	163:58:11			163:58:20			activity	Irwin EVA 3 photographs rover placard.
+AS15-88-11863	163:58:27			163:58:44			activity	Irwin photographs Scott at the flag. Confirmed by both crew tracks.
+AS15-88-11864	163:58:27	163:58:27	163:59:05	163:59:15			activity	Scott photographs Irwin at the flag after the camera handover.
+AS15-88-11865	163:58:27	163:58:27	163:59:05	163:59:15			activity	Scott photographs Irwin at the flag after the camera handover.
+AS15-88-11866	163:59:05			163:59:15			activity	Scott photographs Irwin at the flag after the camera handover.
+AS15-88-11871	164:03:40			164:03:40			prior	Magazine 88 belongs to EVA 3. Reject the EVA 2 image list assignment.
+AS15-88-11872	164:21:50			164:21:50			prior	Magazine 88 belongs to EVA 3. Reject the EVA 2 image list assignment.
+AS15-88-11873	164:21:50	164:21:50	164:21:50	164:21:50	164:21:50	164:21:50	prior	Magazine 88 belongs to EVA 3. Reject the EVA 2 image list assignment.
+AS15-88-11874	164:21:50			164:22:17			activity	Irwin EVA 3 moves north for trench stereo pair.
+AS15-88-11875	164:21:50	164:21:50	164:21:50	164:22:17			activity	Irwin EVA 3 moves north for trench stereo pair.
+AS15-88-11876	164:21:50			164:22:17	164:22:17	164:23:13	boundary	South pair follows north pair and precedes partial panorama.
+AS15-88-11877	164:21:50	164:21:50	164:23:13	164:22:17	164:22:17	164:23:13	boundary	South pair follows north pair and precedes partial panorama.
+AS15-88-11878	164:23:13			164:23:13			prior	Magazine 88 belongs to EVA 3. Reject the EVA 2 image list assignment.
+AS15-88-11879	164:23:13			164:23:13			prior	Magazine 88 belongs to EVA 3. Reject the EVA 2 image list assignment.
+AS15-88-11880	164:23:13			164:23:13			prior	Magazine 88 belongs to EVA 3. Reject the EVA 2 image list assignment.
+AS15-88-11881	164:23:13			164:23:13			prior	Magazine 88 belongs to EVA 3. Reject the EVA 2 image list assignment.
+AS15-88-11882	167:01:07			167:01:07			image	EVA 3 roll. Reject the duplicate EVA 2 listing.
+AS15-88-11883	167:01:07	167:01:07	167:04:41	167:01:07	167:01:07	167:04:41	activity	Second deployment photo. At 167:05:06 Scott is already taking sample photos behind the LM.
+AS15-88-11884	167:04:41			167:04:41			prior	Magazine 88 belongs to EVA 3. Reject the EVA 2 image list assignment.
+AS15-88-11885	167:04:41	167:04:41	167:07:16	167:04:41	167:04:41	167:07:16	prior	Magazine 88 belongs to EVA 3. Reject the EVA 2 image list assignment.
+AS15-88-11886	167:04:41	167:04:41	167:07:16	167:04:41	167:04:41	167:07:16	prior	Magazine 88 belongs to EVA 3. Reject the EVA 2 image list assignment.
+AS15-88-11887	167:07:16			167:07:16			prior	Magazine 88 belongs to EVA 3. Reject the EVA 2 image list assignment.
+AS15-88-11888	167:09:06			167:09:06			image	EVA 3 roll. Reject the duplicate EVA 2 listing.
+AS15-88-11889	167:09:06			167:09:06			activity	Scott identifies a solar wind stereo pair with 11888. At 167:16:58 the postal demonstration is underway.
+AS15-88-11890	167:22:43	167:22:43	167:38:54	167:24:50	167:22:43	167:38:54	image	EVA 3 roll. Reject the duplicate EVA 2 listing.
+AS15-88-11891	167:38:54			167:39:16			image	EVA 3 roll. Reject the duplicate EVA 2 listing.
+AS15-88-11892	167:38:54			167:39:16			activity	Scott identifies mirror pictures as a group before the memorial photos.
+AS15-88-11893	167:38:54			167:39:16	167:39:16	167:48:59	boundary	After the battery mirror pair and before the VIP panorama. Use lower bound.
+AS15-88-11894	167:38:54			167:39:16	167:39:16	167:48:59	boundary	After the battery mirror pair and before the VIP panorama. Use lower bound.
+AS15-88-11895	167:48:59			167:48:59	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11896	167:48:59	167:48:59	167:49:38	167:49:00	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11897	167:48:59	167:48:59	167:49:38	167:49:02	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11898	167:48:59	167:48:59	167:49:38	167:49:03	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11899	167:48:59	167:48:59	167:49:38	167:49:04	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11900	167:48:59	167:48:59	167:49:38	167:49:05	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11901	167:49:38			167:49:07	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11902	167:49:38	167:49:38	167:51:17	167:49:08	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11903	167:49:38	167:49:38	167:51:17	167:49:09	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11904	167:49:38	167:49:38	167:51:17	167:49:11	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11905	167:49:38	167:49:38	167:51:17	167:49:12	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11906	167:49:38	167:49:38	167:51:17	167:49:13	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11907	167:49:38	167:49:38	167:51:17	167:49:15	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11908	167:49:38	167:49:38	167:51:17	167:49:16	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11909	167:49:38	167:49:38	167:51:17	167:49:17	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11910	167:49:38	167:49:38	167:51:17	167:49:19	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11911	167:49:38	167:49:38	167:51:17	167:49:20	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11912	167:49:38	167:49:38	167:51:17	167:49:21	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11913	167:49:38	167:49:38	167:51:17	167:49:22	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11914	167:49:38	167:49:38	167:51:17	167:49:24	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11915	167:49:38	167:49:38	167:51:17	167:49:25	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11916	167:49:38	167:49:38	167:51:17	167:49:26	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11917	167:49:38	167:49:38	167:51:17	167:49:28	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11918	167:49:38	167:49:38	167:51:17	167:49:29	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11919	167:49:38	167:49:38	167:51:17	167:49:30	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11920	167:49:38	167:49:38	167:51:17	167:49:31	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11921	167:49:38	167:49:38	167:51:17	167:49:33	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11922	167:49:38	167:49:38	167:51:17	167:49:34	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11923	167:49:38	167:49:38	167:51:17	167:49:35	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11924	167:49:38	167:49:38	167:51:17	167:49:37	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-88-11925	167:49:38	167:49:38	167:51:17	167:49:38	167:48:59	167:49:38	interpolated	EVA 3 VIP pan. Scott announces the pan then returns to the TV camera. The image list continues past his departure.
+AS15-89-12015	165:26:44			165:26:34			image	Single LROC image entry.
+AS15-89-12016	165:26:44	165:26:44	165:26:44	165:26:35			image	Single LROC image entry.
+AS15-89-12017	165:26:44	165:26:44	165:26:44	165:26:36			image	Single LROC image entry.
+AS15-89-12018	165:26:44	165:26:44	165:26:44	165:26:37			image	Single LROC image entry.
+AS15-89-12019	165:26:44	165:26:44	165:26:44	165:26:38			image	Single LROC image entry.
+AS15-89-12020	165:26:44	165:26:44	165:26:44	165:26:39			image	Single LROC image entry.
+AS15-89-12021	165:26:44	165:26:44	165:26:44	165:26:40			image	Single LROC image entry.
+AS15-89-12022	165:26:44	165:26:44	165:26:44	165:26:41			image	Single LROC image entry.
+AS15-89-12023	165:26:44	165:26:44	165:26:44	165:26:42			image	Single LROC image entry.
+AS15-89-12024	165:26:44	165:26:44	165:26:44	165:26:43			image	Single LROC image entry.
+AS15-89-12025	165:26:44	165:26:44	165:26:44	165:26:44			image	Single LROC image entry.
+AS15-89-12026	165:26:44			165:26:45			image	Single LROC image entry.
+AS15-89-12027	165:26:44	165:26:44	165:27:24	165:26:46	165:26:44	165:27:24	image	Single LROC image entry.
+AS15-89-12028	165:27:24			165:26:47			image	Single LROC image entry.
+AS15-89-12029	165:27:24	165:27:24	165:28:46	165:26:48			image	Single LROC image entry.
+AS15-89-12030	165:27:24	165:27:24	165:28:46	165:26:49			image	Single LROC image entry.
+AS15-89-12031	165:27:24	165:27:24	165:28:46	165:26:50			image	Single LROC image entry.
+AS15-89-12032	165:27:24	165:27:24	165:28:46	165:26:51			image	Single LROC image entry.
+AS15-89-12033	165:27:24	165:27:24	165:28:46	165:26:52			image	Single LROC image entry.
+AS15-89-12034	165:27:24	165:27:24	165:28:46	165:26:53			image	Single LROC image entry.
+AS15-89-12035	165:27:24	165:27:24	165:28:46	165:26:54			image	Single LROC image entry.
+AS15-89-12036	165:27:24	165:27:24	165:28:46	165:26:55			image	Single LROC image entry.
+AS15-89-12037	165:27:24	165:27:24	165:28:46	165:26:56			image	Single LROC image entry.
+AS15-89-12038	165:27:24	165:27:24	165:28:46	165:26:57			image	Single LROC image entry.
+AS15-89-12039	165:27:24	165:27:24	165:28:46	165:26:58			image	Single LROC image entry.
+AS15-89-12040	165:27:24	165:27:24	165:28:46	165:26:59			image	Single LROC image entry.
+AS15-89-12041	165:27:24	165:27:24	165:28:46	165:27:00			image	Single LROC image entry.
+AS15-89-12042	165:27:24	165:27:24	165:28:46	165:27:01			image	Single LROC image entry.
+AS15-89-12043	165:27:24	165:27:24	165:28:46	165:27:02			image	Single LROC image entry.
+AS15-89-12044	165:27:24	165:27:24	165:28:46	165:27:03			image	Single LROC image entry.
+AS15-89-12045	165:28:46			165:27:04			image	Single LROC image entry.
+AS15-89-12046	165:28:46	165:28:46	165:29:16	165:27:05			image	Single LROC image entry.
+AS15-89-12047	165:28:46	165:28:46	165:29:16	165:27:06			image	Single LROC image entry.
+AS15-89-12048	165:28:46	165:28:46	165:29:16	165:27:07			image	Single LROC image entry.
+AS15-89-12049	165:28:46	165:28:46	165:29:16	165:27:08			image	Single LROC image entry.
+AS15-89-12050	165:28:46	165:28:46	165:29:16	165:27:09			image	Single LROC image entry.
+AS15-89-12051	165:28:46	165:28:46	165:29:16	165:27:10			image	Single LROC image entry.
+AS15-89-12052	165:28:46	165:28:46	165:29:16	165:27:11			image	Single LROC image entry.
+AS15-89-12053	165:28:46	165:28:46	165:29:16	165:27:12			image	Single LROC image entry.
+AS15-89-12054	165:28:46	165:28:46	165:29:16	165:27:13			image	Single LROC image entry.
+AS15-89-12055	165:28:46	165:28:46	165:29:16	165:27:14			image	Single LROC image entry.
+AS15-89-12056	165:28:46	165:28:46	165:29:16	165:27:15			image	Single LROC image entry.
+AS15-89-12057	165:29:16			165:27:16			image	Single LROC image entry.
+AS15-89-12058	165:29:16	165:29:16	165:31:38	165:27:17			image	Single LROC image entry.
+AS15-89-12059	165:29:16	165:29:16	165:31:38	165:27:18			image	Single LROC image entry.
+AS15-89-12060	165:29:16	165:29:16	165:31:38	165:27:19			image	Single LROC image entry.
+AS15-89-12061	165:29:16	165:29:16	165:31:38	165:27:20			image	Single LROC image entry.
+AS15-89-12062	165:29:16	165:29:16	165:31:38	165:27:21			image	Single LROC image entry.
+AS15-89-12063	165:29:16	165:29:16	165:31:38	165:27:22			image	Single LROC image entry.
+AS15-89-12064	165:29:16	165:29:16	165:31:38	165:27:23			image	Single LROC image entry.
+AS15-89-12065	165:29:16	165:29:16	165:31:38	165:27:24			image	Single LROC image entry.
+AS15-89-12066	165:29:16	165:29:16	165:31:38	165:27:25			image	Single LROC image entry.
+AS15-89-12067	165:29:16	165:29:16	165:31:38	165:27:26			image	Single LROC image entry.
+AS15-89-12068	165:29:16	165:29:16	165:31:38	165:27:27			image	Single LROC image entry.
+AS15-89-12069	165:29:16	165:29:16	165:31:38	165:27:28			image	Single LROC image entry.
+AS15-89-12070	165:29:16	165:29:16	165:31:38	165:27:29			image	Single LROC image entry.
+AS15-89-12071	165:29:16	165:29:16	165:31:38	165:27:30			image	Single LROC image entry.
+AS15-89-12072	165:29:16	165:29:16	165:31:38	165:27:31			image	Single LROC image entry.
+AS15-89-12073	165:29:16	165:29:16	165:31:38	165:27:32			image	Single LROC image entry.
+AS15-89-12074	165:31:38			165:27:33			image	Single LROC image entry.
+AS15-89-12075	165:31:38	165:31:38	165:35:02	165:27:34			image	Single LROC image entry.
+AS15-89-12076	165:31:38	165:31:38	165:35:02	165:27:35			image	Single LROC image entry.
+AS15-89-12077	165:31:38	165:31:38	165:35:02	165:27:36			image	Single LROC image entry.
+AS15-89-12078	165:31:38	165:31:38	165:35:02	165:27:37			image	Single LROC image entry.
+AS15-89-12079	165:31:38	165:31:38	165:35:02	165:27:38			image	Single LROC image entry.
+AS15-89-12080	165:31:38	165:31:38	165:35:02	165:27:39			image	Single LROC image entry.
+AS15-89-12081	165:31:38	165:31:38	165:35:02	165:27:40			image	Single LROC image entry.
+AS15-89-12082	165:31:38	165:31:38	165:35:02	165:27:41			image	Single LROC image entry.
+AS15-89-12083	165:31:38	165:31:38	165:35:02	165:27:42			image	Single LROC image entry.
+AS15-89-12084	165:31:38	165:31:38	165:35:02	165:27:43			image	Single LROC image entry.
+AS15-89-12085	165:31:38	165:31:38	165:35:02	165:27:44			image	Single LROC image entry.
+AS15-89-12086	165:31:38	165:31:38	165:35:02	165:27:45			image	Single LROC image entry.
+AS15-89-12087	165:35:02			165:34:05			image	Single LROC image entry.
+AS15-89-12088	165:35:02	165:35:02	165:35:29	165:34:06			image	Single LROC image entry.
+AS15-89-12089	165:35:02	165:35:02	165:35:29	165:34:07			image	Single LROC image entry.
+AS15-89-12090	165:35:02	165:35:02	165:35:29	165:34:08			image	Single LROC image entry.
+AS15-89-12091	165:35:02	165:35:02	165:35:29	165:34:09			image	Single LROC image entry.
+AS15-89-12092	165:35:02	165:35:02	165:35:29	165:34:10			image	Single LROC image entry.
+AS15-89-12093	165:35:02	165:35:02	165:35:29	165:34:11			image	Single LROC image entry.
+AS15-89-12094	165:35:02	165:35:02	165:35:29	165:34:12			image	Single LROC image entry.
+AS15-89-12095	165:35:02	165:35:02	165:35:29	165:34:13			image	Single LROC image entry.
+AS15-89-12096	165:35:29			165:34:14			image	Single LROC image entry.
+AS15-89-12097	166:20:51			166:18:56			image	Single LROC image entry.
+AS15-89-12098	166:20:51	166:20:51	166:20:51	166:18:58			image	Single LROC image entry.
+AS15-89-12099	166:20:51	166:20:51	166:20:51	166:19:00			image	Single LROC image entry.
+AS15-89-12100	166:20:51	166:20:51	166:20:51	166:19:02			image	Single LROC image entry.
+AS15-89-12101	166:20:51	166:20:51	166:20:51	166:19:04			image	Single LROC image entry.
+AS15-89-12102	166:20:51	166:20:51	166:20:51	166:19:06			image	Single LROC image entry.
+AS15-89-12103	166:20:51	166:20:51	166:20:51	166:19:08			image	Single LROC image entry.
+AS15-89-12104	166:20:51	166:20:51	166:20:51	166:19:10			image	Single LROC image entry.
+AS15-89-12105	166:20:51	166:20:51	166:20:51	166:19:12			image	Single LROC image entry.
+AS15-89-12106	166:20:51	166:20:51	166:20:51	166:19:14			image	Single LROC image entry.
+AS15-89-12107	166:20:51	166:20:51	166:20:51	166:19:16			image	Single LROC image entry.
+AS15-89-12108	166:20:51	166:20:51	166:20:51	166:19:18			image	Single LROC image entry.
+AS15-89-12109	166:20:51	166:20:51	166:20:51	166:19:20			image	Single LROC image entry.
+AS15-89-12110	166:20:51	166:20:51	166:20:51	166:19:22			image	Single LROC image entry.
+AS15-89-12111	166:20:51	166:20:51	166:20:51	166:19:24			image	Single LROC image entry.
+AS15-89-12112	166:20:51	166:20:51	166:20:51	166:19:26			image	Single LROC image entry.
+AS15-89-12113	166:20:51	166:20:51	166:20:51	166:19:28			image	Single LROC image entry.
+AS15-89-12114	166:20:51	166:20:51	166:20:51	166:19:30			image	Single LROC image entry.
+AS15-89-12115	166:20:51	166:20:51	166:23:55	166:19:32			image	Single LROC image entry.
+AS15-89-12116	166:20:51	166:20:51	166:23:55	166:19:34			image	Single LROC image entry.
+AS15-89-12117	166:20:51	166:20:51	166:23:55	166:19:36			image	Single LROC image entry.
+AS15-89-12118	166:20:51	166:20:51	166:23:55	166:19:38			image	Single LROC image entry.
+AS15-89-12119	166:20:51	166:20:51	166:23:55	166:19:40			image	Single LROC image entry.
+AS15-89-12120	166:20:51	166:20:51	166:23:55	166:19:42			image	Single LROC image entry.
+AS15-89-12121	166:20:51	166:20:51	166:23:55	166:19:44			image	Single LROC image entry.
+AS15-89-12122	166:20:51	166:20:51	166:23:55	166:19:46			image	Single LROC image entry.
+AS15-89-12123	166:20:51	166:20:51	166:23:55	166:19:48			image	Single LROC image entry.
+AS15-89-12124	166:20:51	166:20:51	166:23:55	166:19:50			image	Single LROC image entry.
+AS15-89-12125	166:20:51	166:20:51	166:23:55	166:19:52			image	Single LROC image entry.
+AS15-89-12126	166:20:51	166:20:51	166:23:55	166:19:54			image	Single LROC image entry.
+AS15-89-12127	166:20:51	166:20:51	166:23:55	166:19:56			image	Single LROC image entry.
+AS15-89-12128	166:20:51	166:20:51	166:23:55	166:19:58			image	Single LROC image entry.
+AS15-89-12129	166:20:51	166:20:51	166:23:55	166:20:00			image	Single LROC image entry.
+AS15-89-12130	166:20:51	166:20:51	166:23:55	166:20:02			image	Single LROC image entry.
+AS15-89-12131	166:20:51	166:20:51	166:23:55	166:20:04			image	Single LROC image entry.
+AS15-89-12132	166:20:51	166:20:51	166:23:55	166:20:06			image	Single LROC image entry.
+AS15-89-12133	166:20:51	166:20:51	166:23:55	166:20:08			image	Single LROC image entry.
+AS15-89-12134	166:20:51	166:20:51	166:23:55	166:20:10			image	Single LROC image entry.
+AS15-89-12135	166:20:51	166:20:51	166:23:55	166:20:12			image	Single LROC image entry.
+AS15-89-12136	166:20:51	166:20:51	166:23:55	166:20:14			image	Single LROC image entry.
+AS15-89-12137	166:20:51	166:20:51	166:23:55	166:20:16			image	Single LROC image entry.
+AS15-89-12138	166:20:51	166:20:51	166:23:55	166:20:18			image	Single LROC image entry.
+AS15-89-12139	166:20:51	166:20:51	166:23:55	166:20:20			image	Single LROC image entry.
+AS15-89-12140	166:20:51	166:20:51	166:23:55	166:20:22			image	Single LROC image entry.
+AS15-89-12141	166:20:51	166:20:51	166:23:55	166:20:24			image	Single LROC image entry.
+AS15-89-12142	166:20:51	166:20:51	166:23:55	166:20:26			image	Single LROC image entry.
+AS15-89-12143	166:20:51	166:20:51	166:23:55	166:20:28			image	Single LROC image entry.
+AS15-89-12144	166:20:51	166:20:51	166:23:55	166:20:30			image	Single LROC image entry.
+AS15-89-12145	166:20:51	166:20:51	166:23:55	166:20:32			image	Single LROC image entry.
+AS15-89-12146	166:20:51	166:20:51	166:23:55	166:20:34			image	Single LROC image entry.
+AS15-89-12147	166:20:51	166:20:51	166:23:55	166:20:36			image	Single LROC image entry.
+AS15-89-12148	166:20:51	166:20:51	166:23:55	166:20:38			image	Single LROC image entry.
+AS15-89-12149	166:20:51	166:20:51	166:23:55	166:20:40			image	Single LROC image entry.
+AS15-89-12150	166:20:51	166:20:51	166:23:55	166:20:42			image	Single LROC image entry.
+AS15-89-12151	166:20:51	166:20:51	166:23:55	166:20:44			image	Single LROC image entry.
+AS15-89-12152	166:20:51	166:20:51	166:23:55	166:20:46			image	Single LROC image entry.
+AS15-89-12153	166:20:51	166:20:51	166:23:55	166:20:48			image	Single LROC image entry.
+AS15-89-12154	166:20:51	166:20:51	166:23:55	166:20:50			image	Single LROC image entry.
+AS15-89-12155	166:20:51	166:20:51	166:23:55	166:20:52	166:20:51	166:23:55	image	Single LROC image entry.
+AS15-89-12156	166:20:51	166:20:51	166:23:55	166:20:54	166:20:51	166:23:55	image	Single LROC image entry.
+AS15-89-12157	166:20:51	166:20:51	166:23:55	166:20:56	166:20:51	166:23:55	image	Single LROC image entry.
+AS15-89-12158	166:20:51	166:20:51	166:23:55	166:20:58	166:20:51	166:23:55	image	Single LROC image entry.
+AS15-89-12159	166:20:51	166:20:51	166:23:55	166:21:00	166:20:51	166:23:55	image	Single LROC image entry.
+AS15-89-12160	166:20:51	166:20:51	166:23:55	166:21:02	166:20:51	166:23:55	image	Single LROC image entry.
+AS15-89-12161	166:20:51	166:20:51	166:23:55	166:21:04	166:20:51	166:23:55	image	Single LROC image entry.
+AS15-89-12162	166:20:51	166:20:51	166:23:55	166:21:06	166:20:51	166:23:55	image	Single LROC image entry.
+AS15-89-12163	166:20:51	166:20:51	166:23:55	166:21:08	166:20:51	166:23:55	image	Single LROC image entry.
+AS15-89-12164	166:23:55			166:21:10			image	Single LROC image entry.
+AS15-89-12165	167:10:16			166:21:12			image	Single LROC image entry.
+AS15-89-12166	167:10:16			166:21:14			image	Single LROC image entry.
+AS15-89-12167	167:10:16			166:21:16			image	Single LROC image entry.
+AS15-89-12168	167:10:16			166:21:18			image	Single LROC image entry.
+AS15-89-12169	167:10:16			166:21:20			image	Single LROC image entry.
+AS15-89-12170	167:10:16			166:21:22			image	Single LROC image entry.
+AS15-89-12171	167:10:16			166:21:24			image	Single LROC image entry.
+AS15-89-12172	167:10:16			166:21:26			image	Single LROC image entry.
+AS15-89-12173	167:10:16			166:21:28			image	Single LROC image entry.
+AS15-89-12174	167:10:16			166:21:30			image	Single LROC image entry.
+AS15-89-12175	167:10:16			166:21:32			image	Single LROC image entry.
+AS15-89-12176	167:10:16			166:21:34			image	Single LROC image entry.
+AS15-89-12177	167:10:16			166:21:36			image	Single LROC image entry.
+AS15-89-12178	167:10:16			166:21:38			image	Single LROC image entry.
+AS15-90-12179	145:07:16			145:06:18			image	Single LROC image entry.
+AS15-90-12180	145:07:16			145:06:30			image	Single LROC image entry.
+AS15-90-12181	145:07:16			145:06:42			image	Single LROC image entry.
+AS15-90-12182	145:07:16			145:06:54			image	Single LROC image entry.
+AS15-90-12183	145:07:16			145:07:06			image	Single LROC image entry.
+AS15-90-12184	145:07:16			145:07:18			image	Single LROC image entry.
+AS15-90-12185	145:07:16			145:07:30			image	Single LROC image entry.
+AS15-90-12186	145:07:16			145:07:42			image	Single LROC image entry.
+AS15-90-12187	145:07:16			145:07:54			image	Single LROC image entry.
+AS15-90-12188	145:07:16			145:08:06			image	Single LROC image entry.
+AS15-90-12189	145:07:16			145:08:18			image	Single LROC image entry.
+AS15-90-12190	145:07:16			145:08:30			image	Single LROC image entry.
+AS15-90-12191	145:07:16			145:08:42			image	Single LROC image entry.
+AS15-90-12192	145:07:16			145:08:54			image	Single LROC image entry.
+AS15-90-12193	145:07:16			145:09:06			image	Single LROC image entry.
+AS15-90-12194	145:09:18			145:09:18			image	Single LROC image entry.
+AS15-90-12195	145:09:18			145:09:54			image	Single LROC image entry.
+AS15-90-12196	145:09:18			145:10:30			image	Single LROC image entry.
+AS15-90-12197	145:09:18			145:11:06			image	Single LROC image entry.
+AS15-90-12198	145:09:18			145:11:42			image	Single LROC image entry.
+AS15-90-12199	145:12:18			145:12:20			image	Single LROC image entry.
+AS15-90-12200	145:12:18			145:12:30			image	Single LROC image entry.
+AS15-90-12223	145:33:47			145:34:42			image	Single LROC image entry.
+AS15-90-12224	145:34:52			145:34:47			image	Single LROC image entry.
+AS15-90-12225	145:37:46			145:37:59			image	Single LROC image entry.
+AS15-90-12226	145:37:46	145:37:46	145:42:07	145:38:00	145:37:46	145:42:07	image	Single LROC image entry.
+AS15-90-12227	145:42:07			145:42:00			image	Single LROC image entry.
+AS15-90-12228	145:42:07	145:42:07	145:46:54	145:42:06			image	Single LROC image entry.
+AS15-90-12229	145:46:54			145:47:16			image	Single LROC image entry.
+AS15-90-12230	145:50:50			145:50:17			image	Single LROC image entry.
+AS15-90-12231	145:58:03			145:58:22			image	Single LROC image entry.
+AS15-90-12232	145:58:03	145:58:03	146:04:50	145:58:32	145:58:03	146:04:50	image	Single LROC image entry.
+AS15-90-12233	146:04:50			146:04:50			image	Single LROC image entry.
+AS15-90-12234	146:04:50	146:04:50	146:07:51	146:04:52	146:04:50	146:07:51	image	Single LROC image entry.
+AS15-90-12235	146:07:51			146:07:54			image	Single LROC image entry.
+AS15-90-12236	146:07:51			146:07:55			image	Single LROC image entry.
+AS15-92-12406	147:42:50			147:47:00			image	Single LROC image entry.
+AS15-92-12407	147:48:26			147:47:05			image	Single LROC image entry.
+AS15-92-12408	147:48:26	147:48:26	147:53:19	147:47:23			image	Single LROC image entry.
+AS15-92-12409	147:48:26	147:48:26	147:53:19	147:48:23			image	Single LROC image entry.
+AS15-92-12410	147:53:19			147:52:02			image	Single LROC image entry.
+AS15-92-12411	147:53:19	147:53:19	147:55:01	147:52:05			image	Single LROC image entry.
+AS15-92-12412	147:53:19	147:53:19	147:55:01	147:52:10	147:52:05	147:52:15	interpolated	Missing frame in the interval between 12411 and 12413.
+AS15-92-12413	147:53:19	147:53:19	147:55:01	147:52:15			image	Single LROC image entry.
+AS15-92-12414	147:53:19	147:53:19	147:55:01	147:52:18			image	Single LROC image entry.
+AS15-92-12415	147:53:19	147:53:19	147:55:01	147:52:30			image	Single LROC image entry.
+AS15-92-12417	148:01:13			148:01:48			activity	Scott EVA 2 first trench stereo frame, followed one second later by 12418.
+AS15-92-12418	148:01:13	148:01:13	148:02:00	148:01:49	148:01:13	148:02:00	activity	Scott EVA 2 explicitly identifies second trench stereo exposure. Image list repeats 12418.
+AS15-92-12439	148:09:39			148:10:00			activity	Scott EVA 2 identifies 12439 and 12440 at the trench.
+AS15-92-12440	148:09:39	148:09:39	148:10:44	148:10:00	148:09:39	148:10:44	activity	Scott EVA 2 identifies 12439 and 12440 at the trench.
+AS15-92-12441	148:10:44			148:10:24			activity	Scott identifies both trench frames. Reports photos complete at 148:10:34.
+AS15-92-12442	148:10:44			148:10:24			activity	Scott identifies both trench frames. Reports photos complete at 148:10:34.
+AS15-92-12444	148:55:33			148:55:33			image	Single LROC image entry.
+AS15-92-12445	148:55:33	148:55:33	148:56:32	148:55:41	148:55:33	148:56:32	image	Single LROC image entry.
+AS15-92-12446	148:55:33	148:55:33	148:56:32	148:55:49	148:55:33	148:56:32	image	Single LROC image entry.
+AS15-92-12447	148:55:33	148:55:33	148:56:32	148:55:57	148:55:33	148:56:32	image	Single LROC image entry.
+AS15-92-12448	148:56:32			148:56:08			image	Select Irwin's sequence of Scott at the flag. The second set credits the subject.
+AS15-92-12449	148:56:32			148:56:09			image	Select Irwin's sequence of Scott at the flag. The second set credits the subject.
+AS15-92-12450	148:56:32			148:56:10			image	Select Irwin's sequence of Scott at the flag. The second set credits the subject.
+AS15-92-12451	148:56:32			148:56:11			image	Select Irwin's sequence of Scott at the flag. The second set credits the subject.

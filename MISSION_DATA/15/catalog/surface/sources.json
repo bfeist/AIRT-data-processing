@@ -1,0 +1,164 @@
+{
+  "page": "https://lroc.im-ldi.com/featured_sites/apollo-15/temporal-traverse",
+  "originLonLat": [
+    3.6333,
+    26.13239
+  ],
+  "launchToEvaSeconds": {
+    "EVA 1": 430871,
+    "EVA 2": 512576,
+    "EVA 3": 588002
+  },
+  "files": {
+    "NAC_DTM_APOLLO15_2_E260N0036.IMG": {
+      "url": "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/APOLLO15_2/NAC_DTM_APOLLO15_2_E260N0036.IMG",
+      "bytes": 127404864,
+      "sha256": "d9d111a70c7b9a1e9288e8c6cb43a4a3585aafb11398efa13cd6ac7a653bdfdb"
+    },
+    "NAC_DTM_APOLLO15_2_M1121209902_120CM.IMG": {
+      "url": "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/APOLLO15_2/NAC_DTM_APOLLO15_2_M1121209902_120CM.IMG",
+      "bytes": 1105766154,
+      "sha256": "44afb358fad779478ad4d79bce71dc61cfce4f2aae7d4d34ee40d7ba0e65d226"
+    },
+    "NAC_DTM_APOLLO15_2_M1121209902_5M.IMG": {
+      "url": "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/APOLLO15_2/NAC_DTM_APOLLO15_2_M1121209902_5M.IMG",
+      "bytes": 63696464,
+      "sha256": "1c2cedea9a0ff35b5face3e589c960dce86cb1c00d13bb441765d2d09ac3973a"
+    },
+    "NAC_DTM_APOLLO15_E261N0036.IMG": {
+      "url": "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/APOLLO15/NAC_DTM_APOLLO15_E261N0036.IMG",
+      "bytes": 146268640,
+      "sha256": "bcde1fa153f30d1f81e67c60b179d109921e301851ac8f5a6274a84938c5e63f"
+    },
+    "NAC_DTM_APOLLO15_M111571816_2M.IMG": {
+      "url": "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/APOLLO15/NAC_DTM_APOLLO15_M111571816_2M.IMG",
+      "bytes": 146268640,
+      "sha256": "997fac016d3d81b36bb4b3a98adbaf844b489f2e6d5fea605d7844be55707ba3"
+    },
+    "NAC_DTM_APOLLO15_M111571816_50CM.IMG": {
+      "url": "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/APOLLO15/NAC_DTM_APOLLO15_M111571816_50CM.IMG",
+      "bytes": 2339758512,
+      "sha256": "ec520395480f89054d680d3255f00d2ac68a1a5f229a149fd251bb0d7ba60125"
+    },
+    "apollo_15_eva1_cdr_scott_point.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_15_eva1_cdr_scott_point.geojson",
+      "bytes": 87596,
+      "sha256": "8454b4d0044a2bc68e81667d7dd2f1a44ce8474c7990eb1b5f6423d3d9b1745a"
+    },
+    "apollo_15_eva1_cdr_scott_route.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_15_eva1_cdr_scott_route.geojson",
+      "bytes": 102926,
+      "sha256": "156c6ddb36b1986dd31bfbc35de7df4c349546ffc7faefdc2b18cf656f0473fb"
+    },
+    "apollo_15_eva1_fullTranscript.json": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_15_eva1_fullTranscript.json",
+      "bytes": 363717,
+      "sha256": "541efb434ff723cb1ee39bcd86a5f1bc4edc6c916dfb0892900eeb78f870e973"
+    },
+    "apollo_15_eva1_images.json": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_15_eva1_images.json",
+      "bytes": 3225,
+      "sha256": "c92d6320522ee6e6693d919aea730b549075931332bf07aa51db0befc47d65d9"
+    },
+    "apollo_15_eva1_lmp_irwin_point.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_15_eva1_lmp_irwin_point.geojson",
+      "bytes": 61653,
+      "sha256": "dd50e48ca59d5d8b0d2b3415118f1f570b2263b86b551df817fdb4a64edce06b"
+    },
+    "apollo_15_eva1_lmp_irwin_route.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_15_eva1_lmp_irwin_route.geojson",
+      "bytes": 72821,
+      "sha256": "fd6d8f37705cd5f0647074dd8d0371378e56d2b3b8cd1452f109c73b6cdb8ac9"
+    },
+    "apollo_15_eva1_lrv_rover_point.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_15_eva1_lrv_rover_point.geojson",
+      "bytes": 510193,
+      "sha256": "dea6def4039e470e66c7d6103f860e73b127c0a111a47f91aa2d29879b9e65aa"
+    },
+    "apollo_15_eva1_lrv_rover_route.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_15_eva1_lrv_rover_route.geojson",
+      "bytes": 126736,
+      "sha256": "b38e1d849cc30e06ab01440029bf137c75d480ae67a8586f49cbdcc89bba40c3"
+    },
+    "apollo_15_eva2_cdr_scott_point.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_15_eva2_cdr_scott_point.geojson",
+      "bytes": 138303,
+      "sha256": "77af3eeda40af3e21e97d2d5cdfdda19f324f3339aafce0c2a3ebc72dd325ac4"
+    },
+    "apollo_15_eva2_cdr_scott_route.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_15_eva2_cdr_scott_route.geojson",
+      "bytes": 137754,
+      "sha256": "d53126d84357881a2dc6ca37ea8569cfd68e30751fc3ea41e223baf679c4fbee"
+    },
+    "apollo_15_eva2_fullTranscript.json": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_15_eva2_fullTranscript.json",
+      "bytes": 509874,
+      "sha256": "ceb8dd95fea60c3de2f209289bc5d91bdec865c5d1e7100cb99e5231385462b4"
+    },
+    "apollo_15_eva2_images.json": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_15_eva2_images.json",
+      "bytes": 35105,
+      "sha256": "a7eec1a41bdb0908e65ec23d2173e5714a138a92f9dca230bc2b3302527e3e3b"
+    },
+    "apollo_15_eva2_lmp_irwin_point.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_15_eva2_lmp_irwin_point.geojson",
+      "bytes": 108045,
+      "sha256": "9474664056d3574fe9d48e6cd1b031ae48a53d7006ac75380e4581ce4487a18c"
+    },
+    "apollo_15_eva2_lmp_irwin_route.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_15_eva2_lmp_irwin_route.geojson",
+      "bytes": 98534,
+      "sha256": "6d9dd02db8bc3a96cb016c5e46b16de660b02e84ea00b99007c929f69eee72f8"
+    },
+    "apollo_15_eva2_lrv_rover_point.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_15_eva2_lrv_rover_point.geojson",
+      "bytes": 857746,
+      "sha256": "ad7ffe314cf55e76890fae67f2991b61d66db30b9eef7bcb5366f289723eab6d"
+    },
+    "apollo_15_eva2_lrv_rover_route.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_15_eva2_lrv_rover_route.geojson",
+      "bytes": 213003,
+      "sha256": "9c5ebd1b19853bcdbaec9195b9de4a81d3cc4779f6c876bc8a8d3d336d7a9bd0"
+    },
+    "apollo_15_eva3_cdr_scott_point.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_15_eva3_cdr_scott_point.geojson",
+      "bytes": 76951,
+      "sha256": "248f43ca2fe1e56c370bfe0ddb9fea2e3205285351f11bc2cee5b6b010fa9d34"
+    },
+    "apollo_15_eva3_cdr_scott_route.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_15_eva3_cdr_scott_route.geojson",
+      "bytes": 98798,
+      "sha256": "08f00cdffa52f8cfb4221cc9f8078d459f8a060840668a882fdab557351d7f66"
+    },
+    "apollo_15_eva3_fullTranscript.json": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_15_eva3_fullTranscript.json",
+      "bytes": 303077,
+      "sha256": "ceaeccfdc8ee212d87d1fcffcb4bb6901b0a853c95e5a366cbb3ae25ee9a842b"
+    },
+    "apollo_15_eva3_images.json": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_15_eva3_images.json",
+      "bytes": 31192,
+      "sha256": "0ae9fd2e96478ae7a3232ae13d34fcc4d2705af1e6aa442c2d2f563bd4e9050d"
+    },
+    "apollo_15_eva3_lmp_irwin_point.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_15_eva3_lmp_irwin_point.geojson",
+      "bytes": 71046,
+      "sha256": "38c5212605c32af254d99c6a2e0c9effb24536da61ac947a215ef3329397a2cc"
+    },
+    "apollo_15_eva3_lmp_irwin_route.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_15_eva3_lmp_irwin_route.geojson",
+      "bytes": 84522,
+      "sha256": "e65a50ba0abb1f6fce4fb4d6c7e4b8445c0b549fc64a509095dbbd5771ce9779"
+    },
+    "apollo_15_eva3_lrv_rover_point.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_15_eva3_lrv_rover_point.geojson",
+      "bytes": 540983,
+      "sha256": "5f6837ff9af4ac180765326157ddc22cf50a7bf8d2d19d9cc079ddf808c32508"
+    },
+    "apollo_15_eva3_lrv_rover_route.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_15_eva3_lrv_rover_route.geojson",
+      "bytes": 135484,
+      "sha256": "729498a512743c3081c27743fdb8feb4dd85dd6c1483cdea8a89c4668b932e59"
+    }
+  }
+}
