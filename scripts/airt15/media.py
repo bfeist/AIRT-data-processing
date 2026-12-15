@@ -16,6 +16,7 @@ import subprocess
 import wave
 
 import numpy as np
+from tail105 import delivery
 
 SOURCE = Path("D:/Apollo_15_30-Track/final")
 OUTPUT = Path("N:/Projects/Apollo/media.apolloinrealtime.org/A15/MOCR_audio")
@@ -109,7 +110,7 @@ def main():
     mode.add_argument("--check", action="store_true", help="Check pairs without encoding")
     args = parser.parse_args()
     jobs = [
-        (tape, channel, path) for (tape, channel), path in channels(args.final).items()
+        (tape, channel, delivery(path)) for (tape, channel), path in channels(args.final).items()
         if args.tape in (None, tape) and args.channel in (None, channel)
     ]
     if not jobs:

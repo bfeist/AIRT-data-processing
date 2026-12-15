@@ -19,9 +19,19 @@ from md_reconcile import editorial_classes
 from md_editorial import assemble, tidy
 import sg_onsets
 from sg_respeed import drift
-from sg_refit import check_replays
+from sg_refit import check_replays, digest
 
 CATALOG = MISSION_DATA / 'catalog'
+
+
+def refit_runs():
+    """Use the exact first-pass scan even after a later tape repair."""
+    root = REPO / '.local/airt15/sg/pause-scan'
+    expected = json.loads((CATALOG / 'sg_refit/map.json').read_bytes())['inputs']['runs']
+    for path in (root / 'runs.csv', *sorted(root.glob('*/runs.csv'))):
+        if path.is_file() and digest(path) == expected:
+            return path
+    raise ValueError(f'Missing waveform scan for source refit {expected}')
 
 
 def programme_observations():
@@ -174,7 +184,7 @@ def export(final, output, timing_audit=None):
         counts['adjusted'] += seconds != stamp
     selected = sg_onsets.align(
         audit, CATALOG / 'sg_web/manifest.json', observations=programme_observations(),
-        runs=REPO / '.local/airt15/sg/pause-scan/runs.csv', final=final,
+        runs=refit_runs(), final=final,
         heads=('HR1',), audit=timing_audit, refit=CATALOG / 'sg_refit/map.json',
     )
     counts['programme_changes'] = sum(selected.get(k, t) != t for t, *_, k in rows)

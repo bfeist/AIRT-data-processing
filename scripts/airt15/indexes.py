@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 
 import numpy as np
+from tail105 import Clock, PLAN, ZERO, delivery
 
 REPO = Path(__file__).resolve().parents[2]
 MISSION = REPO / "MISSION_DATA/15"
@@ -52,7 +53,7 @@ LAST_ACTIVE_MINUTE = {
     "T510086": 6219, "T510087": 6122, "T510088": 7122, "T510089": 7221,
     "T510090": 8125, "T510092": 8748, "T510095": 10124, "T510097": 10930,
     "T510098": 11722, "T510099": 11859, "T510100": 12712, "T510102": 13659,
-    "T510103": 13873, "T510105": 14870, "T510106": 15652,
+    "T510103": 13873, "T510106": 15652,
 }
 
 
@@ -63,6 +64,11 @@ def handovers(ranges):
     for recording in reversed(ranges):
         minute = LAST_ACTIVE_MINUTE.get(recording.tape)
         successor = upcoming.get(recording.channel)
+        if recording.tape == "T510105":
+            # Both reels are live at 247:47:15. Keep CH14 through the end
+            # of the programme since the next reel has no left CAPCOM.
+            overlap = successor and successor.tape == "T510107" and successor.start <= 892035
+            recording = replace(recording, end=min(recording.end, 892035 if overlap else 892068))
         if minute is not None and recording.end > minute * 60:
             # Switch while both reels carry speech. For absent tracks keep
             # the last active minute, then expose a gap to the next reel.
@@ -112,6 +118,10 @@ def recordings(final, metadata):
         if digest != shared["sha256"] or not wav.is_file() or record["status"] != "complete":
             raise ValueError(f"Check delivery and plan for {wav}")
         origin = shared["output_start_seconds"]
+        if tape == "A15_T510105":
+            if digest != PLAN or len(segments) != 1 or segments[0][2]["get_equals_output_plus_s"] != ZERO:
+                raise ValueError("Unexpected T510105 placement")
+            delivery(wav)
         for left, right, segment in segments:
             begin = max(origin, left)
             end = min(origin + record["output_duration_seconds"], right)
@@ -164,6 +174,7 @@ def transcribe(channel, ranges, media, activity):
     lines = []
     previous = float("-inf")
     for recording in ranges:
+        clock = Clock() if recording.tape == "T510105" else None
         left = max(previous, recording.start)
         right = recording.end
         previous = max(previous, right)
@@ -172,6 +183,8 @@ def transcribe(channel, ranges, media, activity):
             # overlap in GET. Only use speech from the selected segment.
             if abs(start - file_start - (recording.start - recording.offset)) > CLOCK_TOLERANCE:
                 continue
+            if clock is not None and end > ZERO + clock.first:
+                start, end = ZERO + clock.convert(np.array([start, end]) - ZERO)
             if left <= start < right:
                 second = max(START, floor(start))
                 lines.append((second, text))

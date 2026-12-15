@@ -3,7 +3,7 @@
 ## Space-to-ground background audio
 
 See the [MP3 rebuild and verification guide](../../docs/apollo15_sg_export.md)
-and the [open T510105 timing investigation](../../docs/apollo15_T510105_investigation.md).
+and the [T510105 delivery correction](../../docs/apollo15_T510105_investigation.md).
 
 Run `uv run python scripts/airt15/sg_media.py --index-only` to export the cataloged
 GET schedule to `../AiRT2/public/15/indexes/sgAudio.json`. Add `--check` to
@@ -29,6 +29,13 @@ reviewed cuts and encode receipts. See the [timing audit](../../docs/apollo15_sg
 and the [AiRT2 handoff](../../docs/apollo15_sg_website_prompt.md).
 
 ## Mission Control export
+
+T510105 uses corrected WAVs in `D:/Apollo_15_30-Track/corrected/A15_T510105`.
+On a fresh machine run `uv run python scripts/airt15/tail105.py` once before
+export. Keep the original stage-08 tree intact. The corrected tree sits next
+to `final` and contains the WAVs and their correction receipts. The exporters
+check the receipts and use the original tape key and transcript sources.
+Rebuild the media and indexes together if the timing table changes.
 
 From the data-processing checkout run
 
@@ -100,7 +107,9 @@ Recheck them if source alignment or transcript processing changes.
 The outgoing range ends at the start of that last active minute if another
 recording of the channel is available. Otherwise it retains that minute,
 then shows a gap. Playback, transcripts and activity all use those same
-shortened ranges. No audio files or GET origins are shifted or truncated.
+shortened ranges. The range cuts preserve the audio files and GET origins.
+For T510105 the measured overlap takes precedence over the minute census.
+Playback switches at 247:47:15, with CH14 available through 247:47:48.
 For example, T510087 gives way to T510088 at 102:02:00 on channel 15.
 At 104:42:28 the transcript then contains "Contact." Other long quiet tails
 occur on T510084, T510097 and T510099.

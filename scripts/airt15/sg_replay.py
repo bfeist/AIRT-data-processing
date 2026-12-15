@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import soundfile as sf
+from tail105 import delivery
 from scipy import fft, ndimage
 
 HERE = Path(__file__).resolve().parents[2]
@@ -56,7 +57,7 @@ def capcom(start, end, channel):
             continue
         i, j = round((lo - start) * 8000), round((hi - start) * 8000)
         x, rate = sf.read(
-            paths[tape],
+            delivery(paths[tape]),
             start=round((lo - float(a) + float(offset)) * 8000),
             frames=j - i,
             dtype="float32",

@@ -8,6 +8,8 @@
 
 The original retimed masters, 30-track deliveries, timing maps and editorial transcripts are unchanged. The new schedule is [manifest.json](../MISSION_DATA/15/catalog/sg_web/manifest.json). The [website prompt](apollo15_sg_website_prompt.md) describes playback.
 
+**15 December follow-up.** The [T510105 correction](apollo15_T510105_investigation.md) cleared 27 flags from the first scan. The refreshed report has 30. The remaining NARA 649 CH15 flag at file second 20458 is outside T510105. TEC p1377 r02 at 249:01:09 records the instruction to skip the fifth mass spectrometer retraction. The original 649 exchange includes the crew reply and tones. A later, partial copy cuts off mid-sentence with a pitch change. Three two-second windows centered at 20458, 20460 and 20462 correlate against 649 itself 759.46 s earlier at 0.85–0.88. The evidence supports a replay. There is no confirmed explanation for the repeat. Keep the original for timing and preserve the replay in the source.
+
 ## Which evidence was tested
 
 I searched the corrected PAO transcript and the reel ASR for references to recordings, briefings and returns to live coverage. I checked the surrounding air-to-ground text against the technical transcript, journals, saved IA anchors and the timed CAPCOM waveforms. PAO segment 204 explicitly says there were no air-ground conversations during that conference. Video-only replays do not establish an audio repeat.
