@@ -1,0 +1,23 @@
+[
+  {
+    "eva": 1,
+    "lrocZeroGET": 421430,
+    "matchedLines": 928,
+    "medianAiRTMinusLrocSeconds": 1.0,
+    "within5sOfSource": 798
+  },
+  {
+    "eva": 2,
+    "lrocZeroGET": 506396,
+    "matchedLines": 1151,
+    "medianAiRTMinusLrocSeconds": -65,
+    "within5sOfSource": 0
+  },
+  {
+    "eva": 3,
+    "lrocZeroGET": 589143,
+    "matchedLines": 957,
+    "medianAiRTMinusLrocSeconds": -18,
+    "within5sOfSource": 70
+  }
+]

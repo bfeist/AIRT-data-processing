@@ -1,0 +1,57 @@
+{
+  "page": "https://lroc.im-ldi.com/featured_sites/apollo-11/temporal-traverse",
+  "originLonLat": [
+    23.47314,
+    0.67416
+  ],
+  "launchToEvaSeconds": {
+    "EVA 1": 392853
+  },
+  "files": {
+    "NAC_DTM_APOLLO11_E008N0234.IMG": {
+      "url": "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/APOLLO11/NAC_DTM_APOLLO11_E008N0234.IMG",
+      "bytes": 118038676,
+      "sha256": "cfdd25a32cabc3ef6306269a59b7d466c09fbd7b83f6b9dfdb7ee24df78eee44"
+    },
+    "NAC_DTM_APOLLO11_M150361817_2M.IMG": {
+      "url": "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/APOLLO11/NAC_DTM_APOLLO11_M150361817_2M.IMG",
+      "bytes": 59023560,
+      "sha256": "56d34b937e740f6c4fb7bbf711e8879da7bc895c041c0d9055ddca95fad23dcf"
+    },
+    "NAC_DTM_APOLLO11_M150361817_50CM.IMG": {
+      "url": "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/APOLLO11/NAC_DTM_APOLLO11_M150361817_50CM.IMG",
+      "bytes": 943743920,
+      "sha256": "334ebe9744e46af8017862f28b5457c7e34ec495d8ea630b2e55fec6e026e453"
+    },
+    "apollo_11_eva1_cdr_armstrong_point.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_11_eva1_cdr_armstrong_point.geojson",
+      "bytes": 103429,
+      "sha256": "8c0b9675b92fbc5ec1bcde58f83c800f970adc719d35bccb84f7ec1e33de3cca"
+    },
+    "apollo_11_eva1_cdr_armstrong_route.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_11_eva1_cdr_armstrong_route.geojson",
+      "bytes": 122462,
+      "sha256": "3a06ee59e59b0cbcc2bcd3a0a2a01f78b66d03e701badbf153059aac1241a4eb"
+    },
+    "apollo_11_eva1_full_transcript.json": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_11_eva1_full_transcript.json",
+      "bytes": 141957,
+      "sha256": "4521500d6886053dc2a37bcd6302c5db7d640feb7140e0487a44302112488d55"
+    },
+    "apollo_11_eva1_images.json": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_11_eva1_images.json",
+      "bytes": 15138,
+      "sha256": "a08a5dde81045bdaa6affede3d8c32842ff7f8160f2cc26c70005a3c3b5c66cc"
+    },
+    "apollo_11_eva1_lmp_aldrin_point.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_11_eva1_lmp_aldrin_point.geojson",
+      "bytes": 95858,
+      "sha256": "efdc62812f498699a7f646826785393cb2e5519a1f5f83edb8401f95b0c8b353"
+    },
+    "apollo_11_eva1_lmp_aldrin_route.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_11_eva1_lmp_aldrin_route.geojson",
+      "bytes": 99607,
+      "sha256": "02386c3bb38fd45b17bf66b5c5174e90e09e46903e8c00878b9b2fe77eb2f55d"
+    }
+  }
+}

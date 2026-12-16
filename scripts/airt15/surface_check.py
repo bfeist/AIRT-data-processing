@@ -18,6 +18,30 @@ def check_jpeg(path, size):
             raise ValueError(f"Unexpected texture {path}")
 
 
+def check_layers(out, meta, tracks, **projection):
+    origin = meta["originLonLat"]
+    for layer in meta["layers"]:
+        folder = out / layer["name"]
+        n = layer["heightSide"] - 1
+        dem = Raster(layer["dem"], origin, **projection)
+        xz = np.array(layer["northWestXZ"])
+        start = np.rint(dem.lm + xz / dem.step).astype(int)
+        grid = heights(dem.window(*start, n*layer["columns"]+1, n*layer["rows"]+1), meta["heightBaseMetres"])
+        # Both sides of each shared edge must match the same original posts.
+        for r in range(layer["rows"]):
+            for c in range(layer["columns"]):
+                path = folder / f"{c}_{r}.u16"
+                if path.read_bytes() != grid[r*n:r*n+n+1, c*n:c*n+n+1].tobytes():
+                    raise ValueError(f"Unexpected height data in {path}")
+                check_jpeg(path.with_suffix(".jpg"), [layer["textureSide"]]*2)
+        if (folder / "overview.u16").read_bytes() != grid[::4, ::4].tobytes():
+            raise ValueError(f"Bad overview in {folder}")
+        check_jpeg(folder / "overview.jpg", layer["overviewTextureSize"])
+        if tracks and coverage(layer, tracks) != layer["coveredRoverPoints"]:
+            raise ValueError(f"Wrong coverage in {folder}")
+        print(layer["name"], layer["rows"]*layer["columns"], "tiles", coverage(layer, tracks))
+
+
 def check(out):
     sources = json.loads(LOCK.read_bytes())
     acquire(sources, offline=True)
@@ -37,26 +61,7 @@ def check(out):
             if row != [p["surface_seconds"]+zero, x, z, p["show_position"]]:
                 raise ValueError(f"Bad rover point {row}")
 
-    for layer in meta["layers"]:
-        folder = out / layer["name"]
-        n = layer["heightSide"] - 1
-        dem = Raster(layer["dem"], origin)
-        xz = np.array(layer["northWestXZ"])
-        start = np.rint(dem.lm + xz / dem.step).astype(int)
-        grid = heights(dem.window(*start, n*layer["columns"]+1, n*layer["rows"]+1))
-        # Both sides of each shared edge must match the same original posts.
-        for r in range(layer["rows"]):
-            for c in range(layer["columns"]):
-                path = folder / f"{c}_{r}.u16"
-                if path.read_bytes() != grid[r*n:r*n+n+1, c*n:c*n+n+1].tobytes():
-                    raise ValueError(f"Unexpected height data in {path}")
-                check_jpeg(path.with_suffix(".jpg"), [layer["textureSide"]]*2)
-        if (folder / "overview.u16").read_bytes() != grid[::4, ::4].tobytes():
-            raise ValueError(f"Bad overview in {folder}")
-        check_jpeg(folder / "overview.jpg", layer["overviewTextureSize"])
-        if coverage(layer, tracks) != layer["coveredRoverPoints"]:
-            raise ValueError(f"Wrong coverage in {folder}")
-        print(layer["name"], layer["rows"]*layer["columns"], "tiles", coverage(layer, tracks))
+    check_layers(out, meta, tracks)
 
     files = sorted(p for p in out.rglob("*") if p.is_file())
     if len(files) != 490:

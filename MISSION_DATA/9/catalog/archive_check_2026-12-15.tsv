@@ -1,0 +1,12 @@
+tape	rar_wavs	rar_7zip_test	hansen_wav_crc_test	hansen_rar_name_size_crc_matches	concat_name_size_crc_matches_from_fragments
+A9_T305	957	pass	pass	957	29
+A9_T306	986	pass	pass	986	29
+A9_T307	1015	pass	pass	1015	29
+A9_T308	986	pass	pass	986	29
+A9_T309	957	pass	absent	-	29
+A9_T323	1015	pass	pass	1015	29
+A9_T324	986	pass	pass	986	29
+A9_T326	1015	pass	pass	1015	29
+A9_T327	1015	pass	pass	1015	29
+A9_T329	1015	pass	pass	1015	29
+A9_T336	58	pass	absent	-	29

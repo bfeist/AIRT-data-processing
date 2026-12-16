@@ -390,6 +390,7 @@ export AIRT_PORTABLE_TAPE=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THR
     scripts = ROOT / "scripts"
     code = [
         *worker_files(scripts),
+        scripts / json.loads((scripts / "layout.json").read_bytes())["nara_irig.py"],
         scripts / "30-track/03_denoise/runtime/source_manifest.json",
         *(
             EVIDENCE / name

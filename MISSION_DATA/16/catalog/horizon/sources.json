@@ -1,0 +1,25 @@
+{
+  "page": "https://lroc.im-ldi.com/featured_sites/apollo-16/temporal-traverse",
+  "files": {
+    "NAC_DTM_APOLLO16_E091S0155.IMG": {
+      "url": "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/APOLLO16/NAC_DTM_APOLLO16_E091S0155.IMG",
+      "sha256": "09f472bf7ef524780b706eb239038787c603ec6a21601308595be91c491f398b",
+      "bytes": 750452760
+    },
+    "apollo_16_eva1_lrv_rover_point.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_16_eva1_lrv_rover_point.geojson",
+      "sha256": "62bcdfb17e370acd0ca8173da0e7b0439ccfaf1be218589a1827f71d7b3d9e3e",
+      "bytes": 332839
+    },
+    "apollo_16_eva2_lrv_rover_point.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_16_eva2_lrv_rover_point.geojson",
+      "sha256": "19e8310b629dd7419860713de2c4f0ec47b71400123bec7d5d208fcd4dbc2795",
+      "bytes": 717282
+    },
+    "apollo_16_eva3_lrv_rover_point.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_16_eva3_lrv_rover_point.geojson",
+      "sha256": "4408b4ac0ac90c3cfb35ce083033f564e349f3f1762a311940bd3d81df2f700e",
+      "bytes": 717850
+    }
+  }
+}

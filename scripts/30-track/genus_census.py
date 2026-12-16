@@ -80,12 +80,25 @@ def coordinate(tape, work, status, workers):
                     raise ValueError("Published Genus block changed")
             else:
                 pending[job["block"]] = job
-        if pending:
+        transferred = bool(pending)
+        if transferred:
             transfer(tape, session, record, pending, status, workers)
         status.stage("05 verify census")
         if not (folder / tape.name / "evidence.json").exists():
             detection.finalize_tape(folder, config, record)
         detection.load_census(folder, tape.name)
+        if transferred:
+            # Keep interrupted uploads for retries. Once verified locally, only
+            # the small remote results and provenance need to survive.
+            remote = remote_directory(tape, folder)
+            inputs = [f"staged/CH{row['channel']:02}.wav" for row in record["inventory"]["channels"]]
+            cleanup = shlex.join(["flock", "-n", "census.lock", "rm", "-f", "--", *inputs])
+            try:
+                subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15",
+                                detection.GENUS["ssh"], f"cd {shlex.quote(remote)} && {cleanup}"],
+                               check=True, timeout=60)
+            except (OSError, subprocess.SubprocessError) as exc:
+                print(f"Genus staged input cleanup failed at {remote}: {exc}", flush=True)
 
 
 def remote_directory(tape, folder):

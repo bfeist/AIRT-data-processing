@@ -68,3 +68,39 @@ def test_gate(tmp_path):
     assert review(("15", "a"), tmp_path) == 0
     with pytest.raises(ValueError):
         review(("15", "typo"), tmp_path)
+
+
+@pytest.mark.parametrize("mission,counts,frames", [
+    ("11", [236, 220], 122),
+    ("17", [169, 213, 232, 270, 327, 394], 1092),
+])
+def test_surface_tracks(mission, counts, frames):
+    cat = ROOT / "MISSION_DATA" / mission / "catalog/surface"
+    meta = json.loads((cat / "map.json").read_bytes())
+    sources = json.loads((cat / "sources.json").read_bytes())
+    crew = json.loads((cat / "crew.json").read_bytes())
+    assert meta["provisionalTiming"] == (mission == "17")
+    assert len(crew) == sum(counts)
+    assert meta["layers"][0]["coveredCrewPoints"] == counts
+    for (eva, person), count in zip(meta["crewTracks"], counts, strict=True):
+        track = [p for p in crew if (p["eva"], p["person"]) == (eva, person)]
+        assert len(track) == count
+        assert all(a["get"] < b["get"] for a, b in zip(track, track[1:]))
+        for p in track:
+            assert p["get"] == sources["launchToEvaSeconds"][f"EVA {eva}"] + p["surfaceSeconds"]
+            xyz = (np.array(p["lonLat"]) - meta["originLonLat"]) * meta["metresPerDegreeXZ"]
+            assert np.allclose(xyz, [p["x"], p["z"]], atol=.00051, rtol=0)
+    with (cat / "photo_times.tsv").open() as f:
+        photos = list(csv.DictReader(f, delimiter="\t"))
+    assert len(photos) == frames
+    if mission == "11":
+        assert [p["comparison_id"] for p in photos if p["photo_id"] == "AS11-40-5966"] == [
+            "AS11-40-5966", "AS11-40-5966A"]
+    else:
+        assert meta["layers"][0]["coveredRoverPoints"] == [787, 1990, 1333]
+        with (cat / "rover.tsv").open() as f:
+            rows = list(csv.DictReader(f, delimiter="\t"))
+        assert len(rows) == 4110
+        for row in rows:
+            zero = sources["launchToEvaSeconds"]["EVA " + row["eva"]]
+            assert zero + int(row["surface_seconds"]) == int(row["get_seconds"])

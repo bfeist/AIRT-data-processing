@@ -60,10 +60,10 @@ def sha256(path):
     return digest.hexdigest()
 
 
-def acquire(inventory, offline=False):
-    RAW.mkdir(parents=True, exist_ok=True)
+def acquire(inventory, offline=False, raw=RAW):
+    raw.mkdir(parents=True, exist_ok=True)
     for name, source in inventory["files"].items():
-        path = RAW / name
+        path = raw / name
         pending = path.with_suffix(path.suffix + ".partial")
         candidate = path
         if not path.exists() and not offline:
@@ -73,7 +73,10 @@ def acquire(inventory, offline=False):
                     shutil.copyfileobj(response, out, 1024 * 1024)
                 else:
                     # Keep even malformed upstream JSON as evidence. Only normalize EOL.
-                    out.write(response.read().replace(b"\r\n", b"\n"))
+                    data = response.read()
+                    if name.endswith(".LBL"):
+                        data = data.replace(b"\r\r\n", b"\n")
+                    out.write(data.replace(b"\r\n", b"\n"))
                 if response.headers.get("Content-Length") and name.endswith(".IMG"):
                     if out.tell() != int(response.headers["Content-Length"]):
                         raise ValueError(f"Short download of {name}")

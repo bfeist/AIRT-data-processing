@@ -1,0 +1,132 @@
+{
+  "credit": "NASA/GSFC/Arizona State University, LROC",
+  "traverse": "https://lroc.im-ldi.com/featured_sites/apollo-17/temporal-traverse",
+  "originLonLat": [
+    30.7723,
+    20.1911
+  ],
+  "metresPerDegreeXZ": [
+    28494.628631078514,
+    -30323.35042414948
+  ],
+  "layers": [
+    {
+      "name": "valley",
+      "dem": "NAC_DTM_APOLLO17_E203N0308.IMG",
+      "ortho": "NAC_DTM_APOLLO17_MOSAIC_120CM.IMG",
+      "northWestXZ": [
+        -7679.60703,
+        -3840.699251
+      ],
+      "columns": 12,
+      "rows": 8,
+      "tileMetres": 960,
+      "heightSide": 193,
+      "heightStepMetres": 5.0,
+      "textureSide": 800,
+      "textureStepMetres": 1.2,
+      "overviewHeightSize": [
+        577,
+        385
+      ],
+      "overviewTextureSize": [
+        1920,
+        1280
+      ],
+      "elevationRangeMetres": [
+        -2767.158447265625,
+        -1835.5728759765625
+      ],
+      "coveredCrewPoints": [
+        169,
+        213,
+        232,
+        270,
+        327,
+        394
+      ],
+      "coveredRoverPoints": [
+        787,
+        1990,
+        1333
+      ]
+    },
+    {
+      "name": "detail",
+      "dem": "NAC_DTM_APOLLO17_2M_E201N0307.IMG",
+      "ortho": "NAC_DTM_APOLLO17_2M_MOSAIC_60CM.IMG",
+      "northWestXZ": [
+        -1439.10703,
+        -1919.199251
+      ],
+      "columns": 9,
+      "rows": 11,
+      "tileMetres": 240,
+      "heightSide": 121,
+      "heightStepMetres": 2.0,
+      "textureSide": 400,
+      "textureStepMetres": 0.6,
+      "overviewHeightSize": [
+        271,
+        331
+      ],
+      "overviewTextureSize": [
+        1440,
+        1760
+      ],
+      "elevationRangeMetres": [
+        -2676.977783203125,
+        -2584.294189453125
+      ],
+      "coveredCrewPoints": [
+        152,
+        198,
+        104,
+        120,
+        127,
+        169
+      ],
+      "coveredRoverPoints": [
+        641,
+        515,
+        455
+      ]
+    }
+  ],
+  "heightFormat": "uint16 little-endian",
+  "heightBaseMetres": -3000,
+  "heightScaleMetres": 0.05,
+  "provisionalTiming": true,
+  "crewTracks": [
+    [
+      1,
+      "Cernan"
+    ],
+    [
+      1,
+      "Schmitt"
+    ],
+    [
+      2,
+      "Cernan"
+    ],
+    [
+      2,
+      "Schmitt"
+    ],
+    [
+      3,
+      "Cernan"
+    ],
+    [
+      3,
+      "Schmitt"
+    ]
+  ],
+  "roverColumns": [
+    "getSeconds",
+    "xEastMetres",
+    "zSouthMetres",
+    "visible"
+  ]
+}

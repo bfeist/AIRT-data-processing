@@ -1,0 +1,293 @@
+{
+  "origin": [
+    3.6333,
+    26.13239
+  ],
+  "dem": "NAC_DTM_APOLLO15_2_E260N0036.IMG",
+  "northWest": [
+    -7450.653137,
+    -3300.880609
+  ],
+  "southEast": [
+    4069.3468629999998,
+    8219.119391
+  ],
+  "views": {
+    "LM": [
+      3.6333,
+      26.13239
+    ],
+    "east": [
+      3.680783035380659,
+      25.976822012803495
+    ],
+    "west": [
+      3.558076710740649,
+      26.137602264055584
+    ],
+    "south": [
+      3.679993035857342,
+      25.975447880347247
+    ],
+    "north": [
+      3.611704032894033,
+      26.140444677535413
+    ]
+  },
+  "centerPixel": [
+    1828,
+    -13338
+  ],
+  "biasMetres": -0.7486352366786377,
+  "medianAbsoluteDeviationMetres": 1.752334065094601,
+  "payloads": {
+    "fine": {
+      "file": "fine.i16.gz",
+      "sha256": "a9b7213956b6bf9d88df1238350a7c1802b03277dd26bd7e403f0add33d498a7",
+      "bytes": 443068,
+      "vertices": 305905,
+      "levels": [
+        {
+          "step": 1,
+          "half": 192,
+          "inner": 0,
+          "count": 148225
+        },
+        {
+          "step": 2,
+          "half": 120,
+          "inner": 94,
+          "count": 23112
+        },
+        {
+          "step": 4,
+          "half": 120,
+          "inner": 58,
+          "count": 44856
+        },
+        {
+          "step": 8,
+          "half": 120,
+          "inner": 58,
+          "count": 44856
+        },
+        {
+          "step": 16,
+          "half": 120,
+          "inner": 58,
+          "count": 44856
+        }
+      ]
+    },
+    "small": {
+      "file": "small.i16.gz",
+      "sha256": "0201d8b2cc9d58bf937349b2bf5c0bfa2a1fec5b843aeadb820435a6991b7917",
+      "bytes": 97130,
+      "vertices": 61105,
+      "levels": [
+        {
+          "step": 2,
+          "half": 60,
+          "inner": 0,
+          "count": 14641
+        },
+        {
+          "step": 4,
+          "half": 60,
+          "inner": 28,
+          "count": 11616
+        },
+        {
+          "step": 8,
+          "half": 60,
+          "inner": 28,
+          "count": 11616
+        },
+        {
+          "step": 16,
+          "half": 60,
+          "inner": 28,
+          "count": 11616
+        },
+        {
+          "step": 32,
+          "half": 60,
+          "inner": 28,
+          "count": 11616
+        }
+      ]
+    }
+  },
+  "measurements": [
+    {
+      "view": "LM",
+      "eye": 1.6,
+      "maxScreeningChangeDeg": 0.0,
+      "maxPeakKm": 44.33,
+      "raisedOverPointOnePct": 77.22,
+      "maxRiseDeg": 11.5746,
+      "beyond30GainDeg": 1.0162,
+      "fineAbsDegP95Max": [
+        0.02564,
+        0.10189
+      ],
+      "smallAbsDegP95Max": [
+        0.07681,
+        0.21388
+      ]
+    },
+    {
+      "view": "LM",
+      "eye": 32,
+      "maxScreeningChangeDeg": 0.0,
+      "maxPeakKm": 47.81,
+      "raisedOverPointOnePct": 89.79,
+      "maxRiseDeg": 11.9129,
+      "beyond30GainDeg": 1.1156,
+      "fineAbsDegP95Max": [
+        0.02771,
+        0.1021
+      ],
+      "smallAbsDegP95Max": [
+        0.0784,
+        0.21372
+      ]
+    },
+    {
+      "view": "east",
+      "eye": 1.6,
+      "maxScreeningChangeDeg": 0.0,
+      "maxPeakKm": 47.42,
+      "raisedOverPointOnePct": 68.89,
+      "maxRiseDeg": 12.2545,
+      "beyond30GainDeg": 1.59,
+      "fineAbsDegP95Max": [
+        0.02415,
+        0.09989
+      ],
+      "smallAbsDegP95Max": [
+        0.07631,
+        0.21791
+      ]
+    },
+    {
+      "view": "east",
+      "eye": 32,
+      "maxScreeningChangeDeg": 0.0,
+      "maxPeakKm": 47.42,
+      "raisedOverPointOnePct": 71.39,
+      "maxRiseDeg": 12.8166,
+      "beyond30GainDeg": 1.5981,
+      "fineAbsDegP95Max": [
+        0.02424,
+        0.1006
+      ],
+      "smallAbsDegP95Max": [
+        0.07563,
+        0.21967
+      ]
+    },
+    {
+      "view": "west",
+      "eye": 1.6,
+      "maxScreeningChangeDeg": 0.0,
+      "maxPeakKm": 101.63,
+      "raisedOverPointOnePct": 84.72,
+      "maxRiseDeg": 6.5669,
+      "beyond30GainDeg": 1.2158,
+      "fineAbsDegP95Max": [
+        0.02547,
+        0.09459
+      ],
+      "smallAbsDegP95Max": [
+        0.07628,
+        0.19828
+      ]
+    },
+    {
+      "view": "west",
+      "eye": 32,
+      "maxScreeningChangeDeg": 0.0,
+      "maxPeakKm": 102.08,
+      "raisedOverPointOnePct": 100.0,
+      "maxRiseDeg": 11.1491,
+      "beyond30GainDeg": 1.3937,
+      "fineAbsDegP95Max": [
+        0.02968,
+        0.09455
+      ],
+      "smallAbsDegP95Max": [
+        0.07789,
+        0.19799
+      ]
+    },
+    {
+      "view": "south",
+      "eye": 1.6,
+      "maxScreeningChangeDeg": 0.0,
+      "maxPeakKm": 47.42,
+      "raisedOverPointOnePct": 68.47,
+      "maxRiseDeg": 12.4317,
+      "beyond30GainDeg": 1.5948,
+      "fineAbsDegP95Max": [
+        0.02461,
+        0.09667
+      ],
+      "smallAbsDegP95Max": [
+        0.07784,
+        0.22722
+      ]
+    },
+    {
+      "view": "south",
+      "eye": 32,
+      "maxScreeningChangeDeg": 0.0,
+      "maxPeakKm": 47.42,
+      "raisedOverPointOnePct": 71.25,
+      "maxRiseDeg": 12.9924,
+      "beyond30GainDeg": 1.61,
+      "fineAbsDegP95Max": [
+        0.02455,
+        0.09729
+      ],
+      "smallAbsDegP95Max": [
+        0.07741,
+        0.22638
+      ]
+    },
+    {
+      "view": "north",
+      "eye": 1.6,
+      "maxScreeningChangeDeg": 0.0,
+      "maxPeakKm": 44.57,
+      "raisedOverPointOnePct": 80.28,
+      "maxRiseDeg": 11.2099,
+      "beyond30GainDeg": 0.7044,
+      "fineAbsDegP95Max": [
+        0.02453,
+        0.09611
+      ],
+      "smallAbsDegP95Max": [
+        0.07534,
+        0.21154
+      ]
+    },
+    {
+      "view": "north",
+      "eye": 32,
+      "maxScreeningChangeDeg": 0.0,
+      "maxPeakKm": 47.3,
+      "raisedOverPointOnePct": 99.93,
+      "maxRiseDeg": 11.7798,
+      "beyond30GainDeg": 1.2297,
+      "fineAbsDegP95Max": [
+        0.0296,
+        0.09615
+      ],
+      "smallAbsDegP95Max": [
+        0.08039,
+        0.21194
+      ]
+    }
+  ]
+}

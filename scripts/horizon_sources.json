@@ -1,0 +1,34 @@
+{
+  "files": {
+    "SLDEM2015_512_00N_30N_000_045_FLOAT.IMG": {
+      "url": "https://imbrium.mit.edu/DATA/SLDEM2015/TILES/FLOAT_IMG/SLDEM2015_512_00N_30N_000_045_FLOAT.IMG",
+      "sha256": "9a3ce2afd311cef9a25e7e7f632a0c623a669c29e5da661d97698da1ef3532d7",
+      "bytes": 1415577600
+    },
+    "SLDEM2015_512_00N_30N_000_045_FLOAT.LBL": {
+      "url": "https://imbrium.mit.edu/DATA/SLDEM2015/TILES/FLOAT_IMG/SLDEM2015_512_00N_30N_000_045_FLOAT.LBL",
+      "sha256": "adc7767155f9806413ef087ddc6016376a9e6de2efce09bd8ba824d3ef5b03c0",
+      "bytes": 4589
+    },
+    "SLDEM2015_512_30S_00S_000_045_FLOAT.IMG": {
+      "url": "https://imbrium.mit.edu/DATA/SLDEM2015/TILES/FLOAT_IMG/SLDEM2015_512_30S_00S_000_045_FLOAT.IMG",
+      "sha256": "e2ad2d53282c06e50cb2e631bf57cc150d27de00388d3ef88d1aea981ccfac95",
+      "bytes": 1415577600
+    },
+    "SLDEM2015_512_30S_00S_000_045_FLOAT.LBL": {
+      "url": "https://imbrium.mit.edu/DATA/SLDEM2015/TILES/FLOAT_IMG/SLDEM2015_512_30S_00S_000_045_FLOAT.LBL",
+      "sha256": "0cc1d670fe1600f1892fb4332c6742ad903e40b4ab30762b3891bc308c2ab93e",
+      "bytes": 4587
+    },
+    "SLDEM2015_512_00N_30N_315_360_FLOAT.IMG": {
+      "url": "https://imbrium.mit.edu/DATA/SLDEM2015/TILES/FLOAT_IMG/SLDEM2015_512_00N_30N_315_360_FLOAT.IMG",
+      "sha256": "1f1bdbead0e872362b4e828697de9ff97524b96671f487714ade724547ba8904",
+      "bytes": 1415577600
+    },
+    "SLDEM2015_512_00N_30N_315_360_FLOAT.LBL": {
+      "url": "https://imbrium.mit.edu/DATA/SLDEM2015/TILES/FLOAT_IMG/SLDEM2015_512_00N_30N_315_360_FLOAT.LBL",
+      "sha256": "f5f5b8192bd8b0a4636d4501911f5057a3ca63fe65071c24020de50bbe5df3d8",
+      "bytes": 4593
+    }
+  }
+}

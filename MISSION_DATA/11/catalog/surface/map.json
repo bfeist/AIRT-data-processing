@@ -1,0 +1,61 @@
+{
+  "credit": "NASA/GSFC/Arizona State University, LROC",
+  "traverse": "https://lroc.im-ldi.com/featured_sites/apollo-11/temporal-traverse",
+  "originLonLat": [
+    23.47314,
+    0.67416
+  ],
+  "metresPerDegreeXZ": [
+    30318.73203100544,
+    -30323.35042414948
+  ],
+  "layers": [
+    {
+      "name": "detail",
+      "dem": "NAC_DTM_APOLLO11_E008N0234.IMG",
+      "ortho": "NAC_DTM_APOLLO11_M150361817_50CM.IMG",
+      "northWestXZ": [
+        -2047.076005,
+        -1536.210078
+      ],
+      "columns": 6,
+      "rows": 6,
+      "tileMetres": 512,
+      "heightSide": 257,
+      "heightStepMetres": 2.0,
+      "textureSide": 1024,
+      "textureStepMetres": 0.5,
+      "overviewHeightSize": [
+        385,
+        385
+      ],
+      "overviewTextureSize": [
+        960,
+        960
+      ],
+      "elevationRangeMetres": [
+        -1966.42431640625,
+        -1882.1695556640625
+      ],
+      "coveredCrewPoints": [
+        236,
+        220
+      ],
+      "coveredRoverPoints": []
+    }
+  ],
+  "heightFormat": "uint16 little-endian",
+  "heightBaseMetres": -2500,
+  "heightScaleMetres": 0.05,
+  "provisionalTiming": false,
+  "crewTracks": [
+    [
+      1,
+      "Armstrong"
+    ],
+    [
+      1,
+      "Aldrin"
+    ]
+  ]
+}

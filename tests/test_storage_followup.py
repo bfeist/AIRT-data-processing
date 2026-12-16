@@ -65,6 +65,12 @@ def test_live_worker(tmp_path, monkeypatch):
     with status.monitor("genus-census"):
         genus.coordinate(tape, work, status, 1)
     assert transfers.count(transfers[0]) == 2
+    folder, _ = tape.census(tape.audio(work, "orig_concatenated"))
+    remote = genus.remote_directory(tape, folder)
+    assert not subprocess.check_output([
+        "ssh", "-o", "BatchMode=yes", genus.detection.GENUS["ssh"],
+        f"cd {remote} && test -f request.json && find staged -name 'CH??.wav'",
+    ])
     print(transfers)
     result, = (tape.processing / "census").rglob("result.json")
     execution = read(result)["execution"]

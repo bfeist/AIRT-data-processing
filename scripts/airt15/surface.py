@@ -19,8 +19,8 @@ HEIGHT_BASE = -2500
 HEIGHT_STEP = 0.05
 
 
-def local(lonlat, origin):
-    return (np.asarray(lonlat) - origin) * [EAST, -DEG]
+def local(lonlat, origin, east=EAST):
+    return (np.asarray(lonlat) - origin) * [east, -DEG]
 
 
 def write_json(path, data, pretty=False):
@@ -32,19 +32,20 @@ def write_json(path, data, pretty=False):
 class Raster:
     """Only the pinned PDS3 equirectangular, single-band LROC products."""
 
-    def __init__(self, name, origin):
+    def __init__(self, name, origin, *, raw=RAW, parallel=26):
         self.name = name
-        path = RAW / name
+        path = raw / name
         with path.open("rb") as stream:
             header = stream.read(5600).decode("ascii", errors="ignore")
         labels = dict(re.findall(r"(?m)^\s*([\w^]+)\s*=\s*(\S+)", header))
         if (labels["MAP_PROJECTION_TYPE"] != "EQUIRECTANGULAR"
                 or labels["POSITIVE_LONGITUDE_DIRECTION"] != "EAST"
-                or float(labels["CENTER_LATITUDE"]) != 26
+                or float(labels["CENTER_LATITUDE"]) != parallel
                 or float(labels["A_AXIS_RADIUS"]) != 1737.4
                 or labels["BANDS"] != "1"):
             raise ValueError(f"Unexpected projection or band count in {name}")
-        dtype = {("PC_REAL", "32"): "<f4", ("LSB_UNSIGNED_INTEGER", "16"): "<u2"}[
+        dtype = {("PC_REAL", "32"): "<f4", ("LSB_INTEGER", "16"): "<i2",
+                 ("LSB_UNSIGNED_INTEGER", "16"): "<u2"}[
             labels["SAMPLE_TYPE"], labels["SAMPLE_BITS"]
         ]
         shape = int(labels["LINES"]), int(labels["LINE_SAMPLES"])
@@ -55,7 +56,8 @@ class Raster:
         self.pixels = np.memmap(path, dtype, "r", offset, shape)
         self.step = round(float(labels["MAP_SCALE"]), 6)
         # The PDS projection offsets refer to the first pixel's center.
-        self.lm = local(origin, [float(labels["CENTER_LONGITUDE"]), 0]) / self.step + [
+        east = DEG * math.cos(math.radians(parallel))
+        self.lm = local(origin, [float(labels["CENTER_LONGITUDE"]), 0], east) / self.step + [
             float(labels["SAMPLE_PROJECTION_OFFSET"]), float(labels["LINE_PROJECTION_OFFSET"])
         ]
 
@@ -63,6 +65,7 @@ class Raster:
         data = self.pixels[row:row + height, col:col + width]
         if (col < 0 or row < 0 or data.shape != (height, width)
                 or not np.isfinite(data).all() or np.abs(data).max() > 1e10
+                or (data.dtype.kind == "i" and (data.min() <= -32752 or data.max() >= 32766))
                 or (data.dtype.kind == "u" and (data.min() < 10 or data.max() >= 65534))):
             raise ValueError(f"Missing data in {self.name} at {col}, {row}")
         return data
@@ -80,25 +83,26 @@ class Raster:
         return Image.fromarray(gray.clip(0, 255).astype("uint8"))
 
 
-def heights(metres):
-    codes = np.rint((metres.astype(float) - HEIGHT_BASE) / HEIGHT_STEP)
+def heights(metres, base=HEIGHT_BASE):
+    codes = np.rint((metres.astype(float) - base) / HEIGHT_STEP)
     if not np.all((codes >= 0) & (codes <= 65535)):
         raise ValueError("Height out of range")
     return codes.astype("<u2")
 
 
-def build_layer(out, origin, name, dem, photo, corner, counts, span, stretch):
-    terrain = Raster(dem + ".IMG", origin)
-    texture = Raster(photo + ".IMG", origin)
+def build_layer(out, origin, name, dem, photo, corner, counts, span, stretch,
+                *, base=HEIGHT_BASE, **projection):
+    terrain = Raster(dem + ".IMG", origin, **projection)
+    texture = Raster(photo + ".IMG", origin, **projection)
     cols, rows = counts
     n = round(span / terrain.step)
     size = round(span / texture.step)
-    if n * terrain.step != span or size * texture.step != span:
+    if n % 4 or not math.isclose(n * terrain.step, span) or not math.isclose(size * texture.step, span):
         raise ValueError("Tile dimensions must align with both rasters")
     start = np.rint(terrain.lm + np.array(corner) / terrain.step).astype(int)
     x0, z0 = (start - terrain.lm) * terrain.step
     grid = terrain.window(*start, cols * n + 1, rows * n + 1)
-    codes = heights(grid)
+    codes = heights(grid, base)
     folder = out / name
     folder.mkdir(parents=True, exist_ok=True)
     overview = Image.new("L", (cols * 160, rows * 160))
