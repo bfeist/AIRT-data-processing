@@ -1,0 +1,73 @@
+{
+  "page": "https://lroc.im-ldi.com/featured_sites/apollo-14/temporal-traverse",
+  "originLonLat": [
+    342.52806,
+    -3.64589
+  ],
+  "launchToEvaSeconds": {
+    "EVA 1": 409851,
+    "EVA 2": 472320
+  },
+  "files": {
+    "apollo_14_eva1_cdr_shepard_point.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_14_eva1_cdr_shepard_point.geojson",
+      "bytes": 94223,
+      "sha256": "74d4fff40c5ee62fc07c2e66e718b52689a6d74d7e9a3d2e86e23f03da633350"
+    },
+    "apollo_14_eva1_cdr_shepard_route.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_14_eva1_cdr_shepard_route.geojson",
+      "bytes": 122642,
+      "sha256": "393b947ee669e885a64e1f1ff3c7ae69f7e774d0cf2b8f18d3a82006aff3ff22"
+    },
+    "apollo_14_eva1_full_transcript.json": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_14_eva1_full_transcript.json",
+      "bytes": 334508,
+      "sha256": "1b83fd2257f1c511421af573e9a62709b4ed4f9fa93ceffa96cb114fb1831c48"
+    },
+    "apollo_14_eva1_images.json": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_14_eva1_images.json",
+      "bytes": 15189,
+      "sha256": "5321030beab99cd783bb67c2047a13f2e7264513a07306c96cd493cba960604c"
+    },
+    "apollo_14_eva1_lmp_mitchell_point.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_14_eva1_lmp_mitchell_point.geojson",
+      "bytes": 92702,
+      "sha256": "e7d16deac586741a2e0e65b332d235874d42fdf6e0609ac156943d50a95d1574"
+    },
+    "apollo_14_eva1_lmp_mitchell_route.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_14_eva1_lmp_mitchell_route.geojson",
+      "bytes": 114131,
+      "sha256": "e7c69f602db32e3125627644f62ba194ebd43614ea603cb17c33b9829d1d3d6b"
+    },
+    "apollo_14_eva2_cdr_shepard_point.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_14_eva2_cdr_shepard_point.geojson",
+      "bytes": 88310,
+      "sha256": "4fd7e0def3bf93021a22c0d922fff3eefaa80bb786c923556d400dfd7a1d3bce"
+    },
+    "apollo_14_eva2_cdr_shepard_route.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_14_eva2_cdr_shepard_route.geojson",
+      "bytes": 168079,
+      "sha256": "8ee0588fa36c3276bc97fc8e44b770b36ffa8d52b6a749d9b44be606c1c56676"
+    },
+    "apollo_14_eva2_full_transcript.json": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_14_eva2_full_transcript.json",
+      "bytes": 281146,
+      "sha256": "65124b1a82996991465f64d4d21134190d5d3a0d062fd835f6fee82cfbc8c584"
+    },
+    "apollo_14_eva2_images.json": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_14_eva2_images.json",
+      "bytes": 32060,
+      "sha256": "0b089a9780f021f9fee6b5323bd7ae39cab6ac2a5846bce91a52bf7bfbc689d9"
+    },
+    "apollo_14_eva2_lmp_mitchell_point.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_14_eva2_lmp_mitchell_point.geojson",
+      "bytes": 88230,
+      "sha256": "433f2854270e0470f7b82b7563e1e7c1d018cf105b747d3daaf05add1277154b"
+    },
+    "apollo_14_eva2_lmp_mitchell_route.geojson": {
+      "url": "https://lroc.im-ldi.com/geojson/apollo_14_eva2_lmp_mitchell_route.geojson",
+      "bytes": 163953,
+      "sha256": "d2a19476e4def156893eb31e13018cffd1d964e301b3fcc0b36f4adf844ce51f"
+    }
+  }
+}

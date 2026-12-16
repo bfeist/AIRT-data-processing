@@ -1,0 +1,2 @@
+id	areas	status	issue	evidence	next_step	closure_check	verified_by
+MAP-EVA	surface	verified	Check both EVA inventories and longitude wrap	catalog/surface/sources.json uses 0 to 360 degrees while crew positions use signed longitude.	Rebuild with scripts/lroc_eva.py 14 --offline and compare counts and local distances.	Check all hashes, GET offsets and distances from the landing site.	12 hashes verified, 824 crew positions and 377 distinct photo IDs. Maximum crew distance 1399 m.

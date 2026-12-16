@@ -110,7 +110,10 @@ def tracks(cat, sources, east):
             x, z = local(ll, sources["originLonLat"], east).round(3).tolist()
             sec, visible = p["surface_seconds"], p["show_position"]
             t = zero + sec
-            if p["person"] != person or (points and t <= points[-1][0]):
+            # Apollo 16 has two identical rover fixes at 1832 s. Keep both source IDs.
+            repeated = (name == "apollo_16_eva1_lrv_rover_point.geojson"
+                        and sec == 1832 and points and points[-1] == [t, x, z, visible])
+            if p["person"] != person or (points and t <= points[-1][0] and not repeated):
                 raise ValueError(name)
             points.append([t, x, z, visible])
             if person == "Rover":
