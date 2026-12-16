@@ -65,7 +65,7 @@ class Curator:
         self.lock = Lock()
         self.next_request = 0
 
-    def fetch(self, name, url, data=None):
+    def fetch(self, name, url, data=None, *, base=NASA):
         path = self.cache / name
         if path.exists():
             return path.read_bytes()
@@ -77,7 +77,7 @@ class Curator:
                 self.next_request = time.monotonic() + 0.32
             try:
                 response = self.client.request(
-                    "POST" if data else "GET", NASA + url, data=data
+                    "POST" if data else "GET", base + url, data=data
                 )
                 response.raise_for_status()
                 save(path, response.content)
@@ -141,7 +141,7 @@ def clean(value):
     return " ".join(str(value).replace("|", " ").split())
 
 
-def nasa_papers(path):
+def nasa_papers(path, expected_sample=None):
     data = path.read_bytes()
     if b"No references found" in data:
         return
@@ -170,6 +170,12 @@ def nasa_papers(path):
             )
             if not title and not year:
                 continue
+            if expected_sample is not None and expected_sample not in re.findall(
+                r"\b\d{5}\b", clean(row[header.index("Samples")])
+            ):
+                raise ValueError(
+                    f"NASA reference does not list {expected_sample}: {title}"
+                )
             if doi.startswith("10."):
                 doi = "https://doi.org/" + doi
             yield ["", year, title, authors, journal, volume, "", pages, "", doi]
@@ -189,7 +195,7 @@ def ads_token():
     return ""
 
 
-def fetch_ads(client, token, directory, numbers):
+def fetch_ads(client, token, directory, numbers, *, lunar_only=False):
     for i, number in enumerate(numbers, 1):
         path = directory / f"{number}.json"
         if path.exists():
@@ -199,7 +205,8 @@ def fetch_ads(client, token, directory, numbers):
             ADS,
             headers={"Authorization": "Bearer " + token},
             params={
-                "q": f"Apollo abstract:{number}",
+                "q": f"Apollo abstract:{number}"
+                + (" (lunar OR Moon)" if lunar_only else ""),
                 "rows": 1000,
                 "fl": "bibcode,title,author,year,pub,volume,issue,page,doi",
             },

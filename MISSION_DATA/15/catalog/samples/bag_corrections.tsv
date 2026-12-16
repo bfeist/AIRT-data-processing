@@ -1,0 +1,6 @@
+sample	reported	reviewed	alias_of	evidence
+15259	SCB 5 190	SCB 5 192		MSC 03209 Table IV p30, Ryder Part 1 inventory p xvi and USGS Table 1 p229 agree on the inner bench samples grouped under DB 192, distinct from 15255–57 in DB 190.
+15445	SCB 5 171	SCB 6 171		MSC 03209 Table IV p31 and Ryder Part 1 inventory p xviii put DB 171 in SCB 6. This does not change the number spoken.
+15469		SCB 5 199	15465	Ryder 15465 PDF p14 identifies 15469 as 15465,1. NASA lists four photographs labeled 15465,1.
+15477		SCB 5 203	15475	Ryder 15475 PDF p10 identifies 15477 as 15475,1. NASA lists six orthogonal photographs labeled 15475,1.
+15478		SCB 5 203	15475	Ryder 15475 PDF p10 identifies 15478 as 15475,2. NASA lists six orthogonal photographs labeled 15475,2.

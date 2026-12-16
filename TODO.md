@@ -1,8 +1,8 @@
 # Project to-do list
 
-**24 open · 4 blocked**
+**25 open · 5 blocked**
 
-[Apollo 7 (6)](#apollo-7) · [Apollo 9 (1)](#apollo-9) · [Apollo 11 (2)](#apollo-11) · [Apollo 15 (13)](#apollo-15) · [Apollo 16 (2)](#apollo-16) · [Apollo 17 (4)](#apollo-17)
+[Apollo 7 (6)](#apollo-7) · [Apollo 9 (1)](#apollo-9) · [Apollo 11 (2)](#apollo-11) · [Apollo 15 (15)](#apollo-15) · [Apollo 16 (2)](#apollo-16) · [Apollo 17 (4)](#apollo-17)
 
 Each mission register holds the evidence, closure checks and completed work. Edit the register and run `uv run python scripts/issues.py` to refresh this page.
 
@@ -55,6 +55,8 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | SG-639-TR4 | open | NARA 639 delivery contains only tracks 1 through 3 | Check the donor inventory for 255-PAOa-639-AAA tr4. If supplied, survey it and recheck the shared map and mix in a new edition. |
 | SG-651 | open | NARA 651 tracks 1, 2 and 4 have assumed start offsets | Compare each track with overlapping timed speech and transcript anchors before using it in the final fit. |
 | SG-653 | open | NARA 653 has no usable timecode | Match the first and last 20 minutes against 652 and 654. Check the inferred rate against transcript anchors. |
+| SAMPLE-TIME | open | Two loose rocks and 18 unclassified entries lack a confirmed sampling event | Seek independent LRL intake logs or original field photographs for 15498 and 15558, check curation updates for 15959 and other unassigned numbers. Compare with SCB 6 and 2 transfer records before linking. |
+| SAMPLE-ADS | blocked | Refresh Apollo 15 publication links from NASA ADS | With ADS_API_TOKEN available run uv run python scripts/samples/refresh.py 15 --run 20261216 to resume, review ADS matches and apply with --offline --publish. |
 
 ## Apollo 16
 
