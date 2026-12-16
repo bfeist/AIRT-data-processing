@@ -17,10 +17,23 @@ from sg_onsets import (
     minute_errors,
     programme,
     read,
+    reviewed_openings,
     scheduled,
     select,
     waveform_index,
 )
+
+
+def test_reviewed_openings_require_current_audio():
+    events = [dict(event_id=k, who="PAO") for k in ("a", "b")]
+    sources = {"619": {"get_zero_s": 100, "pao_openings_s": {"a": 10, "b": 3610}}}
+    clips = {"619": [dict(start=105, end=3715, offset=5)]}
+    assert reviewed_openings(events, clips, sources) == {
+        "a": (110, "619"), "b": (3710, "619")
+    }
+    clips["619"][0]["end"] = 3710
+    with pytest.raises(ValueError, match="opening b"):
+        reviewed_openings(events, clips, sources)
 
 
 def event(key, stamp, text, baseline=None):

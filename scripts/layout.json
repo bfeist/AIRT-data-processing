@@ -150,6 +150,7 @@
   "nara_irig_survey.py": "sg-audio/01_sg-nara/nara_irig_survey.py",
   "nara_tape_map.py": "sg-audio/01_sg-nara/nara_tape_map.py",
   "nara_align.py": "sg-audio/01_sg-nara/nara_align.py",
+  "nara_anchors.py": "sg-audio/01_sg-nara/nara_anchors.py",
   "nara_respeed.py": "sg-audio/01_sg-nara/nara_respeed.py",
   "nara_retimed_transcribe.py": "sg-audio/01_sg-nara/nara_retimed_transcribe.py",
   "sg_stage.py": "30-track/07_retime/sg_stage.py",

@@ -119,6 +119,20 @@ def test_mission_manifest():
     assert at(get("295:11:53"))["file"].endswith("600-AAA.mp3")
 
 
+def test_nara_programme():
+    from sg_nara_programme import check, clips
+
+    check(json.loads((CATALOG / "encodes.json").read_bytes()))
+    rows = json.loads((CATALOG / "manifest.json").read_bytes())["segments"]
+    for clip in clips():
+        row = next(s for s in rows if s["start"] == round(clip.start, 3))
+        assert row["file"] == clip.file and row["timing"] == "irig"
+        assert row["offset"] == clip.offset and row["end"] == round(clip.end, 3)
+    for t, reel in [(162030, 548), (241210, 619), (663000, 639)]:
+        row = next(s for s in rows if s["start"] <= t < s["end"])
+        assert row["file"].endswith(f"{reel}-AAA.mp3")
+
+
 def test_trimmed_pauses():
     import numpy as np
     from sg_scan_report import runs

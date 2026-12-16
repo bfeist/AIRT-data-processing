@@ -40,6 +40,41 @@ To verify an existing delivery without rewriting it, omit the first command. For
 
 The staging destination is `N:/Projects/Apollo/media.apolloinrealtime.org/A15/SG_audio`. The 14 December 2026 delivery has 60 MP3s and 430 scheduled segments, including 113 replay segments. These counts describe that edit and may change. The exporter also writes [encodes.json](../MISSION_DATA/15/catalog/sg_web/encodes.json) and [manifest.json](../MISSION_DATA/15/catalog/sg_web/manifest.json) in the repository. Media upload and website deployment are separate.
 
+## Timecoded flight tapes
+
+Update SG playback with each [NARA delivery](19_2026-11-24_nara_flight_tapes.md#adding-a-delivery).
+Only the combined 30-track retiming pass waits for the last delivery.
+Compare speech against the current edit and transcript. Prefer the timecoded recording
+where it carries the same live programme or restores missing material. Keep complete
+calls, intentional replays and older audio across recorder stops. Check both sides of
+each switch for repeated or missing speech.
+
+In [nara_programme.json](../MISSION_DATA/15/catalog/sg_web/nara_programme.json)
+record the selected respeeded track, SHA-256 hashes of its WAV and tape JSON,
+the segment's GET at file zero and half-open spans in file seconds. Use only
+spans within that clock segment. Record confirmed PAO openings in file seconds
+by transcript event ID. The export checks that each opening plays on the expected
+clock. This handles reports sharing a printed timestamp without changing their text.
+
+The 16 December edit has 69 MP3s and 448 ranges. Twenty passages use 611 track 1,
+615 track 1, 619 track 2 and 639 track 1. They replace portions of IA 544, 548
+and 553 and restore material over CAPCOM fallback, including the 67-hour report
+and Glenn Lunney's briefing. Keep IA 548 at 45 hours across the stop on 615.
+Keep IA 600 at splashdown pending SG-03190. The MP3s use a 150 Hz high-pass
+and a narrow 1 kHz notch to reduce timecode bleed.
+
+With verified renders in `Audio/nara_retimed`, reuse the other MP3s and rebuild both indexes.
+For a separate render directory pass `--nara-root` pointing to the respeed folder.
+
+```powershell
+uv run python scripts/airt15/sg_media.py --nara-only
+uv run python scripts/airt15/sg_media.py --check
+uv run python scripts/run.py export_sg.py D:/Apollo_15_30-Track/final ../AiRT2/public/15/indexes/utteranceData.csv --timing-audit .local/airt15/programme.tsv
+```
+
+Compare the transcript and schedule diffs with the reviewed passages. Stage media
+before releasing the indexes. Public uploads and app deployment are separate.
+
 ## GOSS reels
 
 The 15 December 2026 edit contains 65 MP3s and 436 ranges. Five NARA GOSS reels supply 7:42:55 of playback between GET 286:45:05 and 294:28:20. T510111 CH15 covers 291:30:50–291:31:10 across the gap between 03187 and 03188. Return to IA 600 in the quiet after the VHF check to retain commentary through entry. All five MP3s include the complete retimed reels.

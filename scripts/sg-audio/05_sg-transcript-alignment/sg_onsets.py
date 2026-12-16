@@ -469,6 +469,21 @@ def check_clocks(events, measured, clips, hits, waves, plan):
     return accepted, corrected, clocks, reasons
 
 
+def reviewed_openings(events, clips, sources):
+    """Match reviewed PAO openings by ID even where two headers share a time."""
+    pao = {e["event_id"] for e in events if e["who"] == "PAO"}
+    result = {}
+    for reel, source in sources.items():
+        for key, offset in source.get("pao_openings_s", {}).items():
+            times = list(scheduled(clips, reel, offset))
+            if key not in pao or key in result or len(times) != 1 or abs(
+                times[0] - source["get_zero_s"] - offset
+            ) > .001:
+                raise ValueError(f"Check reviewed PAO opening {key} on {reel}")
+            result[key] = (times[0], reel)
+    return result
+
+
 def align(
     events,
     manifest,
@@ -479,6 +494,7 @@ def align(
     heads=(),
     audit=None,
     refit=None,
+    reviewed=None,
 ):
     """Return accepted GET seconds by stable event ID. Keep the baseline elsewhere."""
     if (runs is None) != (final is None):
@@ -529,6 +545,11 @@ def align(
     selected, corrected, clocks, reasons = check_clocks(
         events, measured, clips, hits, waves, plan
     )
+    for key, (t, reel) in reviewed_openings(events, clips, reviewed or {}).items():
+        measured[key] = corrected[key] = (round(t, 3), reel, 0, True)
+        selected[key] = math.floor(t)
+        clocks.pop(key, None)  # No independent Mission Control clock implied.
+        reasons[key] = "reviewed NARA PAO opening"
     if audit is not None:
         audit.parent.mkdir(parents=True, exist_ok=True)
         with audit.open("w", encoding="utf8", newline="") as stream:

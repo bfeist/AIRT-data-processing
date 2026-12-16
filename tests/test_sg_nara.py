@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
 from _bootstrap import install as _install
 _install()
 import nara_align
+import nara_anchors
 import nara_irig
 import nara_tape_map
 
@@ -137,6 +138,31 @@ class AlignmentTests(unittest.TestCase):
                                     b + 0.3 * rng.standard_normal(len(b)).astype(np.float32))
         self.assertEqual(r['status'], 'ok')
         self.assertAlmostEqual(r['offset_s'], 43.8362, places=3)
+
+
+class TranscriptAnchors(unittest.TestCase):
+    def test_sparse_call_uses_its_own_irig_segment(self):
+        clock = [dict(output_start_s=0, output_end_s=50, get_equals_output_plus_s=1000),
+                 dict(output_start_s=50, output_end_s=100, get_equals_output_plus_s=1003.11)]
+        tokens = 'houston this is endeavour'.split()
+        words = [dict(tok=t, s=50 + i / 2, p=0.95) for i, t in enumerate(tokens)]
+        event = dict(t=1053, tokens=tokens, source='TEC', event_id='call', chapter='p1',
+                     who='CDR', basis='printed', text=' '.join(tokens))
+        rows = nara_anchors.timed_matches([dict(words=words)], clock, 'test', [event])
+        self.assertEqual(len(rows), 1)
+        self.assertAlmostEqual(rows[0]['heard_get_s'], 1053.11)
+        self.assertAlmostEqual(rows[0]['d_s'], 0.11)
+        self.assertEqual(nara_anchors.timed_matches([dict(words=words)], [], 'test', [event]), [])
+
+    def test_changed_timecode_metadata_is_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'test.json').write_bytes(b'{}')
+            receipt = dict(identity=dict(collection='sg_nara_respeed', key='sg_nara/test',
+                                         review_sha256='stale'),
+                           source=dict(path=str(root / 'test_mix.wav')))
+            with self.assertRaisesRegex(ValueError, 'Changed NARA metadata'):
+                nara_anchors.timing(receipt)
 
 
 if __name__ == '__main__':

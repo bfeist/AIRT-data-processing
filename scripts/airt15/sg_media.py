@@ -293,6 +293,7 @@ def export_index(public, encoded, check=False):
 
 def main():
     import sg_goss
+    import sg_nara_programme
     from sg_late import LATE, prepare_late
     from sg_replay import RANGES
     from sg_timeline import manifest
@@ -309,7 +310,10 @@ def main():
         help="Export the cataloged edit without accessing recordings",
     )
     p.add_argument("--check", action="store_true")
-    p.add_argument(
+    partial = p.add_mutually_exclusive_group()
+    partial.add_argument("--nara-only", action="store_true", help="Reuse all other cataloged encodes")
+    p.add_argument("--nara-root", type=Path, help="Verified NARA respeed folder")
+    partial.add_argument(
         "--goss-only", action="store_true", help="Reuse cataloged non-GOSS encodes"
     )
     args = p.parse_args()
@@ -331,10 +335,11 @@ def main():
 
         with ThreadPoolExecutor(3) as pool:
             list(pool.map(check, records))
-    elif args.goss_only:
+    elif args.goss_only or args.nara_only:
+        key = "goss_sha256" if args.goss_only else "nara_sha256"
         records = [
             r for r in json.loads((CATALOG / "encodes.json").read_bytes())
-            if "goss_sha256" not in r
+            if key not in r
         ]
         edition(records, plan)
     else:
@@ -345,7 +350,7 @@ def main():
         for name in plan["reels"]:
             replacements[name] = refit_pcm(name, plan, args.refit_root, args.media)
         for item in sources(args.audio):
-            if item[0] == "583-AAA":  # Superseded in full by time-coded NARA.
+            if item[0] == "583-AAA" or item[0][-7:] in sg_nara_programme.sources():
                 continue
             if item[0][-7:] not in replacements:
                 prepare(item)
@@ -366,8 +371,12 @@ def main():
             for p in sorted(pcms)
         ]
         edition(records, plan)
-    if not args.check:
+    if not args.check and not args.nara_only:
         records.extend(sg_goss.render(args.audio, args.media))
+    if not args.check and not args.goss_only:
+        root = args.nara_root or args.audio / "nara_retimed"
+        records.extend(sg_nara_programme.render(root, args.media))
+    sg_nara_programme.check(records)
     sg_goss.check(records)
     durations = {"SG_audio/" + r["file"]: r["duration"] for r in records}
     data = manifest(args.audio, durations, args.ranges)

@@ -186,6 +186,7 @@ def export(final, output, timing_audit=None):
         audit, CATALOG / 'sg_web/manifest.json', observations=programme_observations(),
         runs=refit_runs(), final=final,
         heads=('HR1',), audit=timing_audit, refit=CATALOG / 'sg_refit/map.json',
+        reviewed=json.loads((CATALOG / 'sg_web/nara_programme.json').read_bytes()),
     )
     counts['programme_changes'] = sum(selected.get(k, t) != t for t, *_, k in rows)
     rows = [(selected.get(k, t), order, who, text, role) for t, order, who, text, role, k in rows]

@@ -1,5 +1,87 @@
 # NARA flight tapes: IRIG-B respeed and transcription
 
+## Adding a delivery
+
+Follow [SG-NARA-RETIME in the project to-do list](../TODO.md#apollo-15).
+Ingest, verify and process each new NARA delivery when it arrives. Update the
+[SG playback edit and transcript](apollo15_sg_export.md#timecoded-flight-tapes)
+with verified passages from each batch. Leave 30-track timing unchanged. After the
+owner confirms the last delivery, combine all batches for **one** 30-track refit.
+Use verified IRIG-B as the clock. Use speech to identify the correct copy and
+head row, and transcript anchors to bridge gaps.
+
+Archive the original ZIPs under `Audio/NARA/deliveries/YYYY-MM-DD` and verify SHA-256
+for each ZIP and member. Preserve member filenames under the matching local ID,
+for example `NARA/255-PAOa-615-AAA/255-pao-615-aaa-tr1.mp3`. Set
+`A15_NARA_AUDIO_ROOT` to the verified working copy and `A15_PROCESSING_ROOT` to a
+fresh processing directory. Scope the commands below to the new tapes. Only use
+`all` for an isolated batch. Check the survey even on mono reels.
+
+Before sharing a timing map, inspect the pairwise matches in `align/*.json`.
+Compare the delays of common strict labels over time and use the audio edges
+(timecode band suppressed) for weak or absent labels. A static cut offset is
+expected. A switch between head rows can move speech by about 0.68 s. Investigate
+variable speed, disconnected tracks, assumed starts and conflicting rows before
+using the result as a reference. Check each map segment separately.
+
+Use the existing SG transcript anchors on **both** kinds of recording. For a
+time-coded mix, run the five stages below, then run the following in PowerShell
+on the verified ASR edition. Each identity directory contains `source.json`.
+
+```powershell
+$store = "$env:A15_PROCESSING_ROOT/sg_nara/retimed_transcripts"
+uv run python scripts/run.py nara_retimed_transcribe.py verify --tape all
+$ids = (Get-ChildItem "$store/asr-*/sources/sg_nara/*/*/source.json").DirectoryName
+uv run python scripts/run.py nara_anchors.py $ids --out "$env:A15_PROCESSING_ROOT/anchors"
+```
+
+For uncoded mono audio, decode the original once and use the same SG recognizer.
+Example for GOSS 03190, with catalog GET bounds as a search hint.
+
+```powershell
+$raw = "$env:A15_PROCESSING_ROOT/uncoded"
+New-Item -ItemType Directory -Force $raw
+ffmpeg -v error -xerror -n -i "$env:A15_NARA_AUDIO_ROOT/255-AVTa-15-03190/255-avt-15-03190.mp3" -c:a pcm_s24le "$raw/03190.wav"
+uv run python scripts/run.py sg_transcribe.py run --sg-root $raw --reel 03190 --batch-size 8 --prep-workers 4
+uv run python scripts/run.py sg_transcribe.py verify --sg-root $raw --reel 03190
+$id = (Get-ChildItem "$env:A15_PROCESSING_ROOT/sg/timing_transcripts/asr-*/sources/sg/03190/*/source.json").DirectoryName
+uv run python scripts/run.py nara_anchors.py $id --get 294:41:45 295:53:09 --out "$env:A15_PROCESSING_ROOT/anchors"
+```
+
+`nara_anchors.py` reads the reconciled TEC and journal events and corrected PAO
+rows from stage 02. It reuses `md_sg` for PAO separation, offset voting, word
+matches and rejection flags, then `sg_drift_fit` for an independent candidate.
+Keep all anchor rows. For mixes, `map_minus_transcript_s` uses the segment's
+timecode clock before any voice-row correction. Check support gaps, replays,
+anchor distribution and held-out audio before adopting a fit. For GOSS see
+[waveform checks](apollo15_sg_export.md#goss-reels). A clock transferred from a
+30-track tape cannot independently date that same tape.
+
+For a weak mix, transcribe individual retimed tracks with `sg_transcribe.py`
+using a folder of hard links to the WAVs. Run `nara_anchors.py` on those identities
+with `--renders "$env:A15_PROCESSING_ROOT/sg_nara/respeed"`. The sparse call
+check in `timed_matches.tsv` uses the correct segment for each word. PAO headers
+can cover several reports. Keep them separate from verified call times.
+
+Append each delivery to the [overlap catalog](../MISSION_DATA/15/catalog/nara_overlap.tsv).
+Intersect each mapped segment with `historical_delivery.tsv`. Record full extent
+and actual IRIG support separately. Count only intervals between accepted frames
+less than 30 seconds apart. Keep catalog-only overlaps separate. The final pass
+uses distinct `combined_refit` tapes across all deliveries, including overlaps still
+awaiting a voice match. Reuse existing IRIG tapes as checks. Review the prior
+`timing/anchors/events.tsv` and any competing clocks before fitting.
+
+Store the batch manifest and processing evidence under
+`Audio/nara_retimed/review/YYYY-MM-DD/`. Add reviewed passages to the SG edit
+without changing the original first-pass manifests. For 16 December the [waveform matches](../MISSION_DATA/15/catalog/nara_matches_2026-12-16.tsv)
+are eight-second CH15 comparisons using `sg_replay.match`. Each center is bracketed
+by supported IRIG and has another match within 60 s agreeing within 0.35 s.
+Positive differences mean the current 30-track copy plays later than the NARA
+map. These readings precede voice-row correction. They are evidence for the
+combined fit, not correction values to apply directly.
+
+## Original flight tape edition
+
 `scripts/sg-audio/01_sg-nara/` respeeds the digitized NARA "Historical Apollo 15 Flight Tape" recordings
 (`255-PAOa-608-AAA` and `640-AAA`..`655-AAA`, GET -002:22 to 285:49) to mission rate from the
 IRIG-B timecode recorded on them, and transcribes the result with the same recognizer as
@@ -141,12 +223,8 @@ numba and soundfile; the denoise cluster's venv is left alone. Its ffmpeg 8.0.1 
 bit-identically to this machine's 9.0.1 (same SHA-256 for 300 s of 640 tr4 and all of AVT 03413).
 The command is in `nara_respeed.py`'s docstring.
 
-## Open items
+## Voice placement
 
-1. Voice-versus-timecode position (0 or 0.683 s per tape): measured 2026-11-26, table in
-   `MISSION_DATA/15/catalog/nara_voice/nara_voice_offsets.json`, applied by 07a v3 ([docs/23](23_2026-11-26_head_rows_and_real_time.md)).
-   Previously: calibrate against the IA SG reels where they
-   overlap.
-2. 653-AAA: its first and last ~20 minutes overlap 652 and 654. Correlating against their respeeded
-   audio could give 653 a mean rate and a GET placement.
-3. 651-AAA tr1/tr2/tr4 start offset (see above).
+Stage 07a v3 applies the [voice offsets](../MISSION_DATA/15/catalog/nara_voice/nara_voice_offsets.json)
+measured on 26 November ([method](23_2026-11-26_head_rows_and_real_time.md)).
+The [project to-do list](../TODO.md#apollo-15) tracks the remaining work on 651, 653 and 655.

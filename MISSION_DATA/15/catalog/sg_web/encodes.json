@@ -437,5 +437,33 @@
     "gain_db": -0.31,
     "sha256": "a184347896228268c363aee9576a8b8d06852e571f3f516a25c742f151a47d55",
     "goss_sha256": "5a773a255cc6ee863b24703fb37838b6151f5ec3484f7be7c1befef0bbed5e84"
+  },
+  {
+    "file": "A15_SG_611-AAA.mp3",
+    "duration": 22986.835,
+    "gain_db": 1.88,
+    "sha256": "bc693c2d278e70254d6441a032a938f40429a76dcc213cf82e50936a36b1343e",
+    "nara_sha256": "294985267240667f5106ac5ece89bc3a4b8c2f805282f2f46405cd67979334e9"
+  },
+  {
+    "file": "A15_SG_615-AAA.mp3",
+    "duration": 22419.792,
+    "gain_db": 0.66,
+    "sha256": "58904e5c0943589a2df2b95e6c72a75c892d1f86c1732fe88eda936fd1c89ffb",
+    "nara_sha256": "bc9cafdceb1bb4d64d3a8231b375630e761c82cfbb5b294bad0a05687dfdd5f4"
+  },
+  {
+    "file": "A15_SG_619-AAA.mp3",
+    "duration": 23204.1255,
+    "gain_db": 2.59,
+    "sha256": "1400df69fdc75f5248c6a0738581bcb5d09892e6d5d36139e29ca95e4c645e2c",
+    "nara_sha256": "d5d90b9e8d138640944b0478ffd795a9286d485b51ea9ecaaed06f6e9dfdb23d"
+  },
+  {
+    "file": "A15_SG_639-AAA.mp3",
+    "duration": 23008.662375,
+    "gain_db": -1.07,
+    "sha256": "36902ecadc41410a155e4a833ada7b5c66e8dbcc91dfce30dca667ce779b504f",
+    "nara_sha256": "cc511eebdd1b446677ffffba1a66ae4a41ca0486c32705deb7de3c0ba84a4f72"
   }
 ]
