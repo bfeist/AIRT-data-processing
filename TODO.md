@@ -1,0 +1,77 @@
+# Project to-do list
+
+**24 open · 4 blocked**
+
+[Apollo 7 (6)](#apollo-7) · [Apollo 9 (1)](#apollo-9) · [Apollo 11 (2)](#apollo-11) · [Apollo 15 (13)](#apollo-15) · [Apollo 16 (2)](#apollo-16) · [Apollo 17 (4)](#apollo-17)
+
+Each mission register holds the evidence, closure checks and completed work. Edit the register and run `uv run python scripts/issues.py` to refresh this page.
+
+## Apollo 7
+
+[Mission register](MISSION_DATA/7/review/issues.tsv)
+
+| ID | Status | Task | Next step |
+| --- | --- | --- | --- |
+| ZIP | blocked | T94 T102 T116 missing audio | Locate original transfers via digitization.tsv identifiers and register verified files |
+| SPACE | open | T109 flutter T115 T117 denoise and T106 retime failed on Genus | Check jobs/A7_T115 and A7_T117 stages/denoise.json after local retry. T115 running and T117 waiting for Proprius capacity. Verify both completed channel sets before closure. |
+| TIME | open | T100 and T119 have large unsupported ends | Inspect T100 and T119 tail speech against independent GET evidence and test for recoverable weak timecode |
+| ROWS | open | T120 lacks GET and resolved head rows | Seek an independent HR1U T120 digitization or pre-export capture from Hansen. Compare CH30 timecode and CH09 speech with this transfer and verified T121 before retrying rows. |
+| MAP | open | T101 T106 T107 channel mapping awaits verification | Verify T106 timed inputs after retime and inspect all three stage 10 results |
+| MULTI | open | T89 and T98 have discontinuous timing | Finish row measurement, review each redecoded interval and corroborate the HR2 sheet for T89 |
+
+## Apollo 9
+
+[Mission register](MISSION_DATA/9/review/issues.tsv)
+
+| ID | Status | Task | Next step |
+| --- | --- | --- | --- |
+| ZIP | blocked | T309 and T336 have no independent Hansen delivery | Locate independent transfers for T309 HR2U and T336 HR1U using catalog/digitization.tsv and compare against the retained originals |
+
+## Apollo 11
+
+[Mission register](MISSION_DATA/11/review/issues.tsv)
+
+| ID | Status | Task | Next step |
+| --- | --- | --- | --- |
+| MAP-PHOTO | open | EVA photo times differ by up to 331 seconds | Check LM inspection 5894 to 5899 against TV and the Q1 deflector call before retiming |
+| MAP-SPIKES | open | Isolated SLDEM2015 pixels can distort a distant skyline | Compare flagged elevations outside NAC coverage with LOLA shot data or independent stereo before using the screened grid for production. |
+
+## Apollo 15
+
+[Mission register](MISSION_DATA/15/review/issues.tsv)
+
+| ID | Status | Task | Next step |
+| --- | --- | --- | --- |
+| SG-NARA-RETIME | blocked | Retime Apollo 15 30-track tapes once after the final NARA delivery | Update SG playback and catalog/nara_overlap.tsv with each batch. Wait for final delivery confirmation before retiming 30-track. Then do one combined pass covering T510079â€“T510082, T510097â€“T510099 and any further overlaps. |
+| SG-107-ECHO | open | T510107 mapped CH15 carries a quieter copy after the main voice | Recover T510107 physical CH18 v2 target and donors from the source archive, measure the later copy across the tape and qualify a shared-map stage 04 rerender. |
+| SG-TAIL | open | Other large residuals from the first SG edit | The partial replay at 20458 agrees with TEC 249:01:09 on the original. Check whether that replay belongs in the web edit and recompute scheduled offsets for 646, 652, 654, 655 and 561. |
+| SG-IA | open | IA 567 and 568 contain six PAO reports absent from the background edit | Use SG-092-CLOCK results to time six isolated extracts. Check CH15 activity and report transitions in an isolated playback edit, retaining crew calls and the Honeysuckle check. |
+| SG-092-CLOCK | open | T510092 and T510090 clocks differ during the IA sleep gap | Measure TEC 133:48 through 134:04 voice on T510090 CH15 relative to T510092 CH34. Check competing copies and row shifts against CH50 and CH7. Test later T510093 against the Honeysuckle check and 569. |
+| SG-655 | open | NARA 655 voice offset still unresolved | Separate the late CAPCOM clock from 655 using independent speech and timing evidence. |
+| VID-5 | open | Master 5 AS15-9 excluded pending shot review | Compare camera changes against the eight launch views and check cuts near timing gaps. |
+| MAP-IRWIN | open | Irwin EVA 2 point file contains paths and route JSON is broken | Match Station 7 features to DVD D04-T02-P02 (GET seconds 523904 to 524870) and AS15-90-12233. Check station geometry before assigning any times. |
+| MAP-FRAMES | open | The LROC traverse photo list omits frames on every moonwalk and the stand-up EVA. | Cross-reference A15_photos.csv with ALSJ magazine sequences and the NASA 70 mm index. Separate orbital activity. The 17 cross-EVA IDs were resolved in MAP-PHOTO. Check the remaining unlisted frames against crew activities and TV. |
+| SG-03190 | open | GOSS 03190 has no IRIG and the IA 600 and T510111 clocks diverge | Check late recovery calls against independent timed events and T510112 before choosing a clock. Keep the waveform transfer separate from the live edit. |
+| SG-639-TR4 | open | NARA 639 delivery contains only tracks 1 through 3 | Check the donor inventory for 255-PAOa-639-AAA tr4. If supplied, survey it and recheck the shared map and mix in a new edition. |
+| SG-651 | open | NARA 651 tracks 1, 2 and 4 have assumed start offsets | Compare each track with overlapping timed speech and transcript anchors before using it in the final fit. |
+| SG-653 | open | NARA 653 has no usable timecode | Match the first and last 20 minutes against 652 and 654. Check the inferred rate against transcript anchors. |
+
+## Apollo 16
+
+[Mission register](MISSION_DATA/16/review/issues.tsv)
+
+| ID | Status | Task | Next step |
+| --- | --- | --- | --- |
+| MAP-SPIKES | open | Isolated SLDEM2015 pixels can distort a distant skyline | Compare flagged elevations outside NAC coverage with LOLA shot data or independent stereo before using the screened grid for production. |
+| MAP-PHOTO | open | 69 LROC frame IDs have two candidate times | Compare ALSJ camera activity and TV with both candidate times for each repeated ID. |
+
+## Apollo 17
+
+[Mission register](MISSION_DATA/17/review/issues.tsv)
+
+| ID | Status | Task | Next step |
+| --- | --- | --- | --- |
+| MAP-TIME | blocked | General Apollo 17 clock correction awaits 30-track audio | After 30-track recovery align the mission transcript then rerun the surface comparison and check rover stops |
+| MAP-ROUTES | open | 25 EVA 2 route geometries are null | 5035-40 and 2197-2205 have populated duplicates. Some station 3 IDs lack timed endpoints and five IDs are blank. Compare remaining paths with the original Station 3 traverse drawings |
+| MAP-PHOTO | open | Duplicate frame records and differences between LROC and AiRT | Compare EVA 3 repeated panoramas with adjacent frames and EVA 1 frames 20395 to 20399 against the corrected clock |
+| MAP-SPIKES | open | Isolated SLDEM2015 pixels can distort a distant skyline | Compare flagged elevations outside NAC coverage with LOLA shot data or independent stereo before using the screened grid for production. |

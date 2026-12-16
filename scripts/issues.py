@@ -1,7 +1,8 @@
-"""Review outstanding mission work, optionally checking a delivery scope."""
+"""Review outstanding mission work and refresh TODO.md on unscoped runs."""
 
 import argparse
 import csv
+from collections import defaultdict
 from pathlib import Path
 
 
@@ -31,6 +32,37 @@ def read_issues(root=ROOT):
                 yield mission, row
 
 
+def refresh_todo(root=ROOT):
+    """Keep a single readable index of the mission registers, including blocked work."""
+    missions = defaultdict(list)
+    for mission, row in read_issues(root):
+        if row["status"] != "verified":
+            missions[mission].append(row)
+    order = sorted(missions, key=lambda m: (len(m), m))
+    total = sum(map(len, missions.values()))
+    blocked = sum(row["status"] == "blocked" for rows in missions.values() for row in rows)
+    lines = [
+        "# Project to-do list", "",
+        f"**{total - blocked} open · {blocked} blocked**", "",
+        " · ".join(f"[Apollo {m} ({len(missions[m])})](#apollo-{m})" for m in order), "",
+        "Each mission register holds the evidence, closure checks and completed work. "
+        "Edit the register and run `uv run python scripts/issues.py` to refresh this page.", "",
+    ]
+    for mission in order:
+        lines += [f"## Apollo {mission}", "",
+                  f"[Mission register](MISSION_DATA/{mission}/review/issues.tsv)", "",
+                  "| ID | Status | Task | Next step |", "| --- | --- | --- | --- |"]
+        for row in missions[mission]:
+            cells = (row[k].replace("|", r"\|").replace("\n", " ")
+                     for k in ("id", "status", "issue", "next_step"))
+            lines.append("| " + " | ".join(cells) + " |")
+        lines.append("")
+    target = root / "TODO.md"
+    data = "\n".join(lines).encode()
+    if not target.exists() or target.read_bytes() != data:
+        target.write_bytes(data)
+
+
 def review(scope=None, root=ROOT):
     known = False
     unresolved = 0
@@ -52,4 +84,7 @@ def review(scope=None, root=ROOT):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--require-clear", nargs=2, metavar=("MISSION", "AREA"))
-    raise SystemExit(review(parser.parse_args().require_clear))
+    scope = parser.parse_args().require_clear
+    if scope is None:
+        refresh_todo()
+    raise SystemExit(review(scope))

@@ -4,6 +4,11 @@ Put each mission’s source data, editorial records, and catalogs in `MISSION_DA
 
 ## Outstanding work across sessions
 
+- [TODO.md](TODO.md) is the project-wide list. The command below regenerates it
+  from the mission registers. Record new work and decisions there, including
+  work awaiting future deliveries. Keep procedures and evidence in their
+  respective guides and catalogs. Do not maintain a parallel task list.
+
 - At the start of each task, after resuming and before finishing, run
   `uv run python scripts/issues.py`. Read the evidence for related entries,
   including upstream and downstream dependencies. Look for untracked gaps in
@@ -23,6 +28,11 @@ Put each mission’s source data, editorial records, and catalogs in `MISSION_DA
   verified partial results. Keep unrelated changes and approved media intact.
 
 ## Apollo 15 working rules
+
+- Follow `SG-NARA-RETIME` in `MISSION_DATA/15/review/issues.tsv`. Process each
+  NARA batch and append its coverage to `MISSION_DATA/15/catalog/nara_overlap.tsv`.
+  Wait for the owner to confirm the final batch before a single combined
+  30-track retiming pass. A new delivery alone does not release this hold.
 
 ## Tape-level flutter correction
 

@@ -2,7 +2,9 @@
 
 [Raw source manifest](raw_manifest.tsv) · [Space-to-ground reels](sg_reels.tsv) · [Flight plan](flight_plan/) · [Editorial decisions](review/) · [Indexes](indexes/) · [Timing and channel catalogs](catalog/)
 
-**Status, 1 December 2026.** Retiming is complete for all 1,139 available channels on
+**[Current work](../../TODO.md#apollo-15)** includes the deferred NARA retiming pass (`SG-NARA-RETIME`). The [overlap catalog](catalog/nara_overlap.tsv) collects the evidence from successive deliveries.
+
+**Delivered edition, 1 December 2026.** Retiming is complete for all 1,139 available channels on
 38 reels with program audio. Stage 07b placed the audio and timing transcripts on ground
 elapsed time (GET) using one map per reel and the measured head-row stagger (§10.5, §10.7).
 Five reels use their own IRIG-B time code, with an end-to-end check of 0.68 ms RMS on
