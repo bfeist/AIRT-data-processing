@@ -269,6 +269,18 @@ def test_duplicate_runner_and_standalone_detection(tmp_path):
                 pytest.fail("concurrent standalone")
 
 
+def test_archive_hold_preserves_local_delivery(tmp_path, monkeypatch):
+    evidence = FixtureMission(tmp_path, {"A7_T1": ["archive"]})
+    item = evidence.info["A7_T1"]
+    item["done"].append("deliver")
+    item["disk"]["orig_concatenated"] = item["size"]
+    scheduler = q.Dispatcher(options(), evidence, tmp_path / "processing")
+    scheduler.holds["A7_T1"] = "archive held"
+    selected, queue, _ = scheduler.plan(1)
+    assert not selected
+    assert queue[0]["stage"] == "archive"
+
+
 def test_held_parking_serialized_even_under_pressure(tmp_path, monkeypatch):
     evidence = FixtureMission(tmp_path, {"A7_T1": ["align"], "A7_T2": ["align"]})
     monkeypatch.setattr(q, "storage", lambda _: disk(40))

@@ -36,6 +36,29 @@ def build(tmp_path, monkeypatch):
     return create
 
 
+def test_bulk_original_is_read_only_archive_source(build, monkeypatch):
+    import processing_files
+
+    tape, _ = register(A)
+    archive = master_catalog.ARCHIVE
+    name = f"Hansen-Audio-{A}.zip"
+    stored = archive / "Apollo_09_30-Track/originals" / name
+    stored.parent.mkdir(parents=True)
+    stored.write_bytes(b"source")
+    assert build({A: {}}).info[A]["source_path"] == str(stored)
+    args = SimpleNamespace(work=one_tape.WORK_ROOT / "work", final=None, irig_diagnostics=False,
+                           stage="archive", archive_root=archive, records=[], zip=stored)
+    monkeypatch.setattr(processing_files, "estimate_space", lambda *_: None)
+    processing_files.preflight(tape, args, one_tape.INCOMING)
+    for args.zip in (archive / "Apollo_09_30-Track/final" / name, stored.with_name("other.zip")):
+        with pytest.raises(ValueError, match="Source inside destination"):
+            processing_files.preflight(tape, args, one_tape.INCOMING)
+    one_tape.INCOMING.mkdir()
+    incoming = one_tape.INCOMING / name
+    incoming.touch()
+    assert one_tape.source_zip(tape) == incoming
+
+
 def original(tape, number=2):
     name = f"{tape.name}_HR1L_CH{number}_MD_001-00-00-00_001-00-00-01.wav"
     path = tape.audio(tape.default_work(one_tape.WORK_ROOT), "orig_concatenated") / name

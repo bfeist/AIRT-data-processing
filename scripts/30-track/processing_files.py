@@ -200,7 +200,15 @@ def preflight(tape, args, incoming):
     for i, path in enumerate(roots):
         if any(overlaps(path, other) for other in roots[:i]) or overlaps(path, incoming.resolve()):
             raise ValueError(f"Choose separate working and metadata folders and independent destinations: {path}")
-        if any(p and p.resolve().is_relative_to(path) for p in [args.zip, *args.records]):
+        for source in [args.zip, *args.records]:
+            if not source or not source.resolve().is_relative_to(path):
+                continue
+            # Only the exact read-only Hansen ZIP may share the archive root.
+            # Never follow a redirected originals folder into a writable tree.
+            stored = path / (tape.base.name + "_30-Track") / "originals" / f"Hansen-Audio-{tape.name}.zip"
+            if (args.stage == "archive" and args.archive_root and path == args.archive_root.resolve()
+                    and source is args.zip and source.resolve() == stored):
+                continue
             raise ValueError(f"Source inside destination {path}")
     for path in [work, final, tape.base, tape.processing, tape.path, *roots[2:]]:
         protect_history(path)

@@ -320,6 +320,8 @@ class Evidence:
         state.pop("clock", None)
         state.pop("incomplete_survey", None)
         try:
+            source = one_tape.source_zip(tape, self.archive)
+            info.update(source=source.is_file(), source_path=str(source))
             if parking_marker(tape).exists():
                 record = read(parking_marker(tape))
                 phase = record["state"]
@@ -333,7 +335,6 @@ class Evidence:
                 previous = read(file) if file.is_file() else {}
                 # Old summaries/status are not evidence. Reuse only bound checks.
                 state["checks"] = previous.get("checks", {})
-            info["source"] = source.is_file()
             info["archive_online"] = self.archive.is_dir()
             if self.number == 15:
                 self._history(tape, info, summary)

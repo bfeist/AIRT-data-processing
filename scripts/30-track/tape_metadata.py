@@ -740,7 +740,7 @@ def archive(tape, source, final, root, status=None):
         ):
             raise ValueError("Invalid source ZIP")
     # The owner transfers originals separately in bulk. Keep the source digest
-    # in the receipt without creating or accessing an archive originals folder.
+    # in the receipt without writing to the archive originals folder.
     if status:
         status.stage("Archive source SHA-256")
     source_hash = digest(source)

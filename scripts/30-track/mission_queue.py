@@ -184,7 +184,7 @@ def size(tape, work):
     original = tape.audio(work, "orig_concatenated")
     if original.is_dir():
         return 0, sum(p.stat().st_size for p in original.glob("*.wav"))
-    source = one_tape.INCOMING / f"Hansen-Audio-{tape.name}.zip"
+    source = one_tape.source_zip(tape)
     if not source.is_file():
         return None
     with zipfile.ZipFile(source) as archive:
@@ -519,7 +519,8 @@ class Dispatcher:
                 k = row["tape"]
                 info = evidence.info[k]
                 if (row["state"] == "held" and k not in self.parking_attempts
-                        and not info["delivered"] and k not in getattr(evidence, "clocks", {})
+                        and not info["delivered"] and "deliver" not in info["done"]
+                        and k not in getattr(evidence, "clocks", {})
                         and not info.get("interval_clock")
                         and (info.get("parking") == "park" or (
                             not info.get("parking") and "ingest" in info["done"]

@@ -1392,7 +1392,7 @@ def publish_delivery(args, status, tape, work):
     options = copy(args)
     options.stage = "archive"
     if not journal(tape).exists() and not options.zip:
-        options.zip = INCOMING / f"Hansen-Audio-{tape.name}.zip"
+        options.zip = source_zip(tape, options.archive_root)
     if not options.archive_root:
         raise ValueError("Supply --archive-root for this edition")
     preflight(tape, options, INCOMING)
@@ -1619,6 +1619,18 @@ WORK_ROOT = Path("F:/")
 MISSIONS = Path(__file__).resolve().parents[2] / "MISSION_DATA"
 
 
+def source_zip(tape, archive_root=None):
+    """Prefer incoming media. Bulk-transferred originals are read-only."""
+    incoming = INCOMING / f"Hansen-Audio-{tape.name}.zip"
+    if incoming.is_file() or tape.base.name == "Apollo_15":
+        return incoming
+    if archive_root is None:
+        import master_catalog
+        archive_root = master_catalog.ARCHIVE
+    stored = archive_root / (tape.base.name + "_30-Track") / "originals" / incoming.name
+    return stored if stored.is_file() else incoming
+
+
 def resolve_tape(args):
     """Resolve the standard Hansen layout without changing explicit work editions."""
     if args.tape_id:
@@ -1662,7 +1674,7 @@ def resolve_tape(args):
 
     original = tape.audio(args.work, "orig_concatenated")
     if not args.zip and args.stage in ("run", "resume", "ingest") and not original.exists():
-        args.zip = INCOMING / f"Hansen-Audio-{key}.zip"
+        args.zip = source_zip(tape, args.archive_root)
         if not args.zip.is_file():
             raise ValueError(f"Missing {args.zip}. Supply --zip or choose an existing --work directory")
     if program == "Apollo" and args.stage in ("run", "resume", "timing", "retime", "deliver", "irig-rows", "mapping"):

@@ -280,7 +280,16 @@ def joint_groups(name, duration, native, sg, priors, speech):
     import sg_curve
     from companion_fit import MAX_GAP
 
-    groups = [[[a, a+offset], [b, b+offset]] for a, b, offset in native]
+    # Adjacent half-hour checks can both include the same decoded second.
+    # Keep the knot once, only for touching windows with identical offsets.
+    groups = []
+    previous = None
+    for a, b, offset in sorted(native):
+        if previous == (a, offset) and b > a:
+            groups[-1].append([b, b+offset])
+        else:
+            groups.append([[a, a+offset], [b, b+offset]])
+        previous = (b, offset)
     details = {}
     # A sharp change from unity to the transport rate at a boundary can
     # bias a global spline by seconds. Keep measured speech knots exactly.

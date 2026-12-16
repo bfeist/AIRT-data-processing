@@ -12,6 +12,20 @@ import interval_timing as timing
 import sg_curve
 
 
+def test_shared_native_endpoint_preserves_gaps_and_rejects_disagreement():
+    native = [[10, 20, 100], [20, 30, 100], [30, 40, 100], [41, 50, 100]]
+    groups, _ = timing.joint_groups("A7_T117", 60, native, None, {}, [])
+    assert groups == [[[10, 110], [20, 120], [30, 130], [40, 140]], [[41, 141], [50, 150]]]
+    grid, output, rate, segments = fit.map_arrays(dict(groups=groups), 60, review=True)
+    assert len(segments) == 2
+    np.testing.assert_allclose(output, grid)
+    np.testing.assert_allclose(rate, 1)
+    native[1][2] += .001
+    groups, _ = timing.joint_groups("A7_T117", 60, native, None, {}, [])
+    with pytest.raises(ValueError, match="Conflicting companion anchors"):
+        fit.map_arrays(dict(groups=groups), 60, review=True)
+
+
 def test_single_partial_and_ambiguous_chains():
     assert runner.select_survey({30: "uncovered", 29: "absent"}, {30: "a"}) == "a"
     assert runner.select_survey({30: "gap", 29: "continuous"}, {29: "b"}) == "b"
