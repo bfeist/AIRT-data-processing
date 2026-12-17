@@ -4,6 +4,8 @@
 
 Start here for open and blocked work across missions. Each task links back through its mission register to the evidence and the check needed to close it. Run `uv run python scripts/issues.py` to refresh the list.
 
+**[Start another mission](docs/mission_exports.md)** with `uv run python scripts/mission.py 7 inspect`. The guide covers shared audio, photo, film, flight-plan and sample tools, local previews and mission-specific decisions.
+
 **[Start the 30-track pipeline and dashboard](scripts/30-track/README.md)** for a Hansen ZIP. The guide covers a local pilot, resuming a tape, timing and channel requirements, and verified archival on O:.
 
 **[Process space-to-ground audio](scripts/sg-audio/README.md)** for any mission. Finish each transcript export by aligning the dialogue to the scheduled audio and reviewing the timing audit.

@@ -18,8 +18,10 @@ from video_sources import (
     write_table,
 )
 
-sys.path.insert(0, str(ROOT / "scripts/airt15"))
-from sg_replay import CACHE, features, match
+sys.path.insert(0, str(ROOT / "scripts"))
+from airt.matching import features, match
+
+CACHE = ROOT / ".local/airt15/sg"
 
 SG = CATALOG.parent / "sg_web/manifest.json"
 HZ = 8000

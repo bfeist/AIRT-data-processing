@@ -1,5 +1,9 @@
 # Apollo 15 web export
 
+For another mission, follow [the mission export guide](../../docs/mission_exports.md).
+These commands use [shared code](../airt/) with Apollo 15’s clocks, inputs and reviewed edits.
+Changing an output path alone still produces Apollo 15 content.
+
 ## Space-to-ground background audio
 
 See the [MP3 rebuild and verification guide](../../docs/apollo15_sg_export.md)

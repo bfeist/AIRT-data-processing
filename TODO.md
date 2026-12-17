@@ -15,7 +15,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | ZIP | blocked | T94 T102 T116 missing audio | Locate original transfers via digitization.tsv identifiers and register verified files |
 | TIME | open | T100 T109 T119 have unsupported ends | Verify T109 CH18 lead and CH14 tail audio against timecode. Compare T100 CH03 and T119 CH24 late segments with independent GET evidence |
 | ROWS | open | T120 lacks GET and resolved head rows | Seek an independent HR1U T120 digitization or pre-export capture from Hansen. Compare CH30 timecode and CH09 speech with this transfer and verified T121 before retrying rows. |
-| MAP | open | T101 and T106 map review, T104 interrupted assessment | Retry mapping only for T104. Compare T101 conflicting intervals against measured rows and T106 CH02/03 speech with the photographed sheets before selecting maps |
+| MAP | open | T101 and T106 map review | Compare T101 conflicting intervals against measured rows and T106 CH02/03 speech with the photographed sheets before selecting maps |
 | MULTI | open | T89 T98 T117 have discontinuous timing | Inspect unsupported spans and corroborate T89 sheet before selection |
 | NEXT | open | Before the next mission review scheduling, restarts, storage and completion reporting with owner | Compare stage batches with rolling tapes under disk limits. Review restart without interrupting denoise, worker recovery and Genus capacity, retry policy, residual files on F/D/Genus, source moves, archive paths and verified counts. |
 

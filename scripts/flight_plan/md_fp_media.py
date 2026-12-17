@@ -10,31 +10,16 @@ is unchanged is not rewritten.
 from __future__ import annotations
 
 import hashlib
-import io
 from pathlib import Path
 
-from PIL import Image
+from airt.flight_plan import SIZES, render
 
 from md_common import MEDIA_ROOT, RAW_ROOT, read_tsv, sha256_file, write_tsv
 from md_flightplan import FLIGHT_PLAN, FP_RAW, MEDIA_PREFIX, page_sort_key
 
 MEDIA_FIELDS = ('page_id', 'witness', 'size', 'media_path', 'source', 'source_sha256', 'width', 'height', 'sha256')
-SIZES = (('full', None), ('medium', 640), ('thumbnail', 120))
 CREDIT = {'afj_gif': 'Apollo Flight Journal scan (W. David Woods, Frank O\'Brien), hand-written additions by David Woods',
           'alsj_jpg': 'Apollo Lunar Surface Journal scan by Frank O\'Brien'}
-
-
-def render(source: Path, long_side: int | None) -> tuple[bytes, int, int]:
-    image = Image.open(source)
-    image.load()
-    image = image.convert('L')
-    if long_side and max(image.size) > long_side:
-        scale = long_side / max(image.size)
-        image = image.resize((max(1, round(image.width * scale)), max(1, round(image.height * scale))),
-                             Image.Resampling.LANCZOS)
-    out = io.BytesIO()
-    image.save(out, format='PNG', optimize=True)
-    return out.getvalue(), image.width, image.height
 
 
 def jobs(pages: list[dict]) -> list[tuple[str, str, str, Path]]:

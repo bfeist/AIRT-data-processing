@@ -2,44 +2,21 @@
 
 import csv
 import json
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from itertools import pairwise
 
+from _mission import START, END, GET_ZERO_UTC
+from airt import timeline
+from airt.timeline import Clip, get
 from sg_media import CATALOG, filename
 from sg_replay import DRIFT, HERE, output_time
 
-START, END = -43667, 1069165
 VOICE = HERE / "MISSION_DATA/15/catalog/nara_voice/nara_voice_offsets.json"
 
 
 def table(path):
     with path.open(encoding="utf-8-sig") as f:
         yield from csv.DictReader(f, delimiter="\t")
-
-
-def get(value):
-    h, m, s = map(float, value.lstrip("-").split(":"))
-    return (-1 if value.startswith("-") else 1) * (3600 * h + 60 * m + s)
-
-
-@dataclass(frozen=True)
-class Clip:
-    start: float
-    end: float
-    offset: float
-    file: str
-    kind: str = "sg"
-    channel: int = 0
-    priority: int = 3
-    timing: str = "transcript"
-
-    def at(self, g):
-        return self.offset + (g - self.start)
-
-    def trim(self, lo, hi):
-        a, b = max(lo, self.start), min(hi, self.end)
-        if b > a:
-            yield replace(self, start=a, end=b, offset=self.at(a))
 
 
 def replay_clips():
@@ -205,28 +182,7 @@ def fallback(ranges):
 
 
 def resolve(clips, start=START, end=END):
-    """Earlier reel wins ties. Preserve the source offset when another clip interrupts it."""
-    ordered = sorted(clips, key=lambda x: (x.priority, x.start))
-    cuts = sorted(
-        {start, end, *(t for x in ordered for t in (x.start, x.end) if start < t < end)}
-    )
-    result = []
-    for lo, hi in pairwise(cuts):
-        row = next((x for x in ordered if x.start <= lo and hi <= x.end), None)
-        if row is None:
-            continue
-        prev = result[-1] if result else None
-        if (
-            prev
-            and prev.file == row.file
-            and prev.end == lo
-            and prev.timing == row.timing
-            and abs(prev.at(lo) - row.at(lo)) < 0.0005
-        ):
-            result[-1] = replace(prev, end=hi)
-        else:
-            result.append(replace(row, start=lo, end=hi, offset=row.at(lo)))
-    return result
+    return timeline.resolve(clips, start, end)
 
 
 def manifest(audio, durations, ranges):
@@ -241,27 +197,6 @@ def manifest(audio, durations, ranges):
         *nara_clips(audio, durations),
         *fallback(ranges),
     ]
-    timeline = []
-    for r in resolve(clips):
-        a, b = round(r.start, 3), round(r.end, 3)
-        # Avoid transient decoder starts for rounding and head-row gaps.
-        if b - a < 1:
-            continue
-        entry = {
-            "start": a,
-            "end": b,
-            "file": r.file,
-            "offset": round(r.offset, 3),
-            "kind": r.kind,
-            "timing": r.timing,
-        }
-        if r.channel:
-            entry["channel"] = r.channel
-        timeline.append(entry)
-    return {
-        "version": 1,
-        "getZeroUtc": "1971-07-26T13:34:00Z",
-        "start": START,
-        "end": END,
-        "segments": timeline,
-    }
+    # Avoid transient decoder starts for rounding and head-row gaps.
+    return timeline.build_manifest(clips, start=START, end=END, get_zero_utc=GET_ZERO_UTC,
+                                   min_duration=1)

@@ -2,6 +2,14 @@
 
 Put each mission’s source data, editorial records, and catalogs in `MISSION_DATA/<mission>/`. Keep historical processing code and its templates in `legacy/<mission>/`.
 
+## Processing another mission
+
+After the issue review, read [the mission export guide](docs/mission_exports.md)
+and run `uv run python scripts/mission.py 7 inspect` with the requested number.
+Start with `scripts/airt/` and the existing subject pipelines. Keep source readers,
+clock evidence, handovers and editorial choices with their mission. The commands
+in `scripts/airt15/` still target the Apollo 15 edition.
+
 ## Outstanding work across sessions
 
 - [TODO.md](TODO.md) is the project-wide list. The command below regenerates it
