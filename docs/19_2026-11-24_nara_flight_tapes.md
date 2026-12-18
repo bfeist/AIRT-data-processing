@@ -115,8 +115,9 @@ source, reuses a matching output, and moves a stale one aside.
   enough, and one timing map serves all four files.
 - The CSM Vox tapes (602-605, stereo) and the DSE dumps (AVT 15-03413/03414) carry no timecode on
   either channel. They are surveyed but not respeeded.
-- **653-AAA has no timecode** (3 frames on the whole tape). It is not respeeded: no correction is
-  forced where none is measured.
+- **653-AAA** gave only three strict frames in this pass. The [18 December
+  review](../MISSION_DATA/15/catalog/nara_653/README.md) recovered a weak clock on
+  track 4 and found a temporary programme delay on track 1. The original render is unchanged.
 
 ## 1. Survey (`nara_irig_survey.py`, `nara_irig.py`)
 
@@ -192,7 +193,7 @@ D(τ) = ∫ o'(τ) dτ gives output seconds u = τ + D(τ), and GET = u + c for 
 | 650-AAA | 13,834 | 96 % | -374..2681 | 32.2 | 0.296 | 249:27:33..255:50:45 |
 | 651-AAA | 7,477 | 45 % | 1744..4359 | 67.8 | 0.279 | 255:29:02..261:49:37 |
 | 652-AAA | 12,728 | 99 % | 200..2927 | 33.2 | 0.309 | 261:26:24..267:48:49 |
-| 653-AAA | 3 | none | not respeeded | | | |
+| 653-AAA | 3 | none in strict pass | not respeeded | | | see 18 December review |
 | 654-AAA | 1,274 | 29 % | 624..2274 | 39.7 | 0.433 | 273:32:36..279:30:39 |
 | 655-AAA | 16,883 | 99 % | 832..4348 | 64.8 | 0.329 | 279:26:05..285:48:42 |
 
