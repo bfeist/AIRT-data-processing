@@ -1,8 +1,8 @@
 # Project to-do list
 
-**95 open · 8 blocked**
+**96 open · 9 blocked**
 
-[Apollo 7 (7)](#apollo-7) · [Apollo 9 (1)](#apollo-9) · [Apollo 11 (3)](#apollo-11) · [Apollo 12 (1)](#apollo-12) · [Apollo 14 (1)](#apollo-14) · [Apollo 15 (17)](#apollo-15) · [Apollo 16 (68)](#apollo-16) · [Apollo 17 (5)](#apollo-17)
+[Apollo 7 (9)](#apollo-7) · [Apollo 9 (1)](#apollo-9) · [Apollo 11 (3)](#apollo-11) · [Apollo 12 (1)](#apollo-12) · [Apollo 14 (1)](#apollo-14) · [Apollo 15 (17)](#apollo-15) · [Apollo 16 (68)](#apollo-16) · [Apollo 17 (5)](#apollo-17)
 
 Each mission register holds the evidence, closure checks and completed work. Edit the register and run `uv run python scripts/issues.py` to refresh this page.
 
@@ -13,12 +13,14 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | ID | Status | Task | Next step |
 | --- | --- | --- | --- |
 | ZIP | blocked | T94 T102 T116 missing audio | Locate original transfers via digitization.tsv identifiers and register verified files |
-| TIME | open | T100 T109 T119 selected partial clocks leave ends untimed | Check exported gap rows and investigate remaining speech against independent clocks. |
+| TIME | open | Eight single-interval plans retain untimed ends, longest on T100, T119 and T109 | Check unplaced speech at the ends against independent clocks, starting with T100 and T119. |
 | ROWS | blocked | T120 parked pending Hansen follow-up on the HR1U transfer | Ask Hansen to confirm expected reel contents and locate a pre-export capture, alternate transfer or fresh digitization. Compare any new source with the parked originals. |
 | MAP | open | T101 and T106 archived with unresolved labels | Review T101 unmapped channels and T106 CH02/03 against independent speech evidence before changing labels. |
-| MULTI | open | T89 T98 T117 selected discontinuous clocks leave gaps untimed | T89 spoken HR2 readout corroborates the catalog sheet. Check each selected interval in timed output and seek additional independent support in the gaps. |
+| MULTI | open | T89 T98 T117 selected discontinuous clocks leave gaps untimed | Seek independent timing for unplaced speech in T89, T98 and T117 gaps. Check any extensions against held-out calls. |
 | NEXT | open | Before the next mission review scheduling, restarts, storage and completion reporting with owner | Compare stage batches with rolling tapes under disk limits. Review restart without interrupting denoise, worker recovery and Genus capacity, retry policy, residual files on F/D/Genus, source moves, archive paths and verified counts. |
-| T119-RETIME | open | T119 CH26 failed during distributed retiming | Check local resume from 2026-12-18 07:35 and compare CH26 to the failed Genus attempt. Diagnose remote failure separately. |
+| T119-RETIME | open | T119 CH26 recovered locally and archived. Distributed retiming failure remains unexplained | Reproduce Errno 22 with a separate Genus test render and capture the failing operation. Keep the archived local result. |
+| T119-PART | blocked | T119 delivered CH23 lacks fragment 30 | Request A7_T119_HR2L_CH23_FD_296-08-10-00_296-08-40-00-30.wav from Hansen and ingest it in a separate edition. |
+| HEADS | open | 25 archived channels lack a measured head row | Review independent common speech on the flagged channels, starting with T106. Compare signed delays and strength against measured early and late references. |
 
 ## Apollo 9
 
