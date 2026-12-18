@@ -101,6 +101,30 @@ def test_cached_assessment_integrity(tmp_path, monkeypatch):
         auto.assess("speech", dest, "fixture")
 
 
+def test_partial_clock_must_be_native_and_match_selected_rows(tmp_path, monkeypatch):
+    import interval_timing
+
+    tape = ot.Tape(tmp_path, "A7_T9")
+    heads = dict(timecode_channel=28)
+    rows = tape.path / "timing/head_rows.json"
+    decode = interval_timing.folder(tape) / "decode.json"
+    ot.put(rows, ot.encoded(heads))
+    ot.put(decode, ot.encoded(dict(channel=28, strict=4567)))
+    native = dict(authority="native", intervals=[[20, 5000, 100]],
+                  rows=ot.digest(rows), decode=ot.digest(decode))
+    plan = dict(method="interval_timing_v1", evidence=dict(native=native))
+    monkeypatch.setattr(interval_timing, "reference", lambda t: native.copy())
+    assert auto.clock_anchor(tape, plan, heads) == (28, 4567)
+    for change in (dict(intervals=[]), dict(authority="independent-sg")):
+        other = dict(plan, evidence=dict(native=native | change))
+        assert auto.clock_anchor(tape, other, heads) == (None, None)
+    with pytest.raises(ValueError, match="disagree"):
+        auto.clock_anchor(tape, plan, dict(timecode_channel=29))
+    rows.write_bytes(b"{}")
+    with pytest.raises(ValueError, match="Changed"):
+        auto.clock_anchor(tape, plan, heads)
+
+
 def test_mapping_dispatch_and_resume(tmp_path, monkeypatch):
     tape = ot.Tape(tmp_path, "A7_T9")
     sheet = tmp_path / "7/catalog/A7_T9-track-sheet.json"

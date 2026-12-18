@@ -278,6 +278,29 @@ def markdown(result):
     return "\n".join(lines) + "\n"
 
 
+def clock_anchor(tape, plan, heads):
+    """Use a verified physical timecode track even when only part of it decodes."""
+    evidence = plan.get("evidence", {})
+    if plan["method"] == "irig_timecode_frame_anchored":
+        return evidence["timecode_channel"], evidence.get("strict_frames")
+    native = evidence.get("native")
+    if (plan["method"] != "interval_timing_v1" or not native
+            or native.get("authority") != "native" or not native.get("intervals")):
+        return None, None
+    import interval_timing
+
+    if (interval_timing.reference(tape) != native
+            or digest(tape.path / "timing/head_rows.json") != native["rows"]):
+        raise ValueError("Changed interval clock or measured rows")
+    path = interval_timing.folder(tape) / "decode.json"
+    if digest(path) != native["decode"]:
+        raise ValueError("Changed interval decode")
+    decode = read(path)
+    if decode["channel"] != heads["timecode_channel"]:
+        raise ValueError("Interval clock and head rows disagree")
+    return decode["channel"], decode["strict"]
+
+
 def identify(tape, sheet_path, workers, status, work=None):
     selected = tape.path / "channel-map.json"
     directory = tape.path / "identification"
@@ -299,8 +322,8 @@ def identify(tape, sheet_path, workers, status, work=None):
     if not sheet_path.is_file():
         raise ValueError("Need --maps or --assessments or qualified catalog track sheet before delivery")
     plan, _ = tape.timing()
-    clock = plan["evidence"]["timecode_channel"] if plan["method"] == "irig_timecode_frame_anchored" else None
     heads = read(tape.path / "timing/head_rows.json")
+    clock, strict = clock_anchor(tape, plan, heads)
     sheet = read(sheet_path)
     root, manifest, ev, answers, files = prepare(tape, sheet, workers, status)
     status.stage("10 solve")
@@ -315,7 +338,7 @@ def identify(tape, sheet_path, workers, status, work=None):
             raise ValueError("Need carrier evidence or reviewed map")
     result = solve(ev, answers, tracks, heads, clock, model, carriers)
     result["carrier_db"] = carriers
-    result["irig"] = dict(channel=clock, strict=plan.get("evidence", {}).get("strict_frames"))
+    result["irig"] = dict(channel=clock, strict=strict)
     bundle = dict(system=llm.SYSTEM, records={k: {field: r[field] for field in
                   ("model", "key", "prompt_version", "prompt", "content", "meta", "parsed")}
                   for k, r in records.items()})
