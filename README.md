@@ -10,6 +10,8 @@ Start here for open and blocked work across missions. Each task links back throu
 
 **[Process space-to-ground audio](scripts/sg-audio/README.md)** for any mission. Finish each transcript export by aligning the dialogue to the scheduled audio and reviewing the timing audit.
 
+**[Plan for the expert transcript editor](docs/transcript_editor.md)** covers waveform editing, private Docker hosting, flat-file saves and importing corrections for future audio editions.
+
 Mission inputs, editorial decisions, and catalogs are organized by Apollo mission. The [website](https://github.com/bfeist/apolloinrealtime.org) consumes the published indexes and media.
 
 | Mission | Data and processing |

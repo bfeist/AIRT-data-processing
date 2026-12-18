@@ -1,8 +1,8 @@
 # Project to-do list
 
-**25 open · 6 blocked**
+**26 open · 6 blocked**
 
-[Apollo 7 (7)](#apollo-7) · [Apollo 9 (1)](#apollo-9) · [Apollo 11 (2)](#apollo-11) · [Apollo 15 (15)](#apollo-15) · [Apollo 16 (2)](#apollo-16) · [Apollo 17 (4)](#apollo-17)
+[Apollo 7 (7)](#apollo-7) · [Apollo 9 (1)](#apollo-9) · [Apollo 11 (2)](#apollo-11) · [Apollo 15 (16)](#apollo-15) · [Apollo 16 (2)](#apollo-16) · [Apollo 17 (4)](#apollo-17)
 
 Each mission register holds the evidence, closure checks and completed work. Edit the register and run `uv run python scripts/issues.py` to refresh this page.
 
@@ -58,6 +58,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | SG-597 | open | IA 597 playback drifts and carries delayed press conference audio | Fit IA drift in isolation against 653, keeping the two programme switches separate. Compare held-out calls with track 3 and T510109 and check both CAPCOM joins. |
 | SAMPLE-TIME | open | Two loose rocks and 18 unclassified entries lack a confirmed sampling event | Seek independent LRL intake logs or original field photographs for 15498 and 15558, check curation updates for 15959 and other unassigned numbers. Compare with SCB 6 and 2 transfer records before linking. |
 | SAMPLE-ADS | blocked | Refresh Apollo 15 publication links from NASA ADS | With ADS_API_TOKEN available run uv run python scripts/samples/refresh.py 15 --run 20261216 to resume, review ADS matches and apply with --offline --publish. |
+| SG-EDITOR | open | Build the private expert transcript editor and import saved corrections | Package the 611 PAO opening and adjacent CAPCOM cuts with stable IDs. Check browser seeking from the editor origin. Pilot timing, speaker, wording, reorder, insert, remove, restore, split and merge. Pull and replay the log. |
 
 ## Apollo 16
 
