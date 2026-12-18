@@ -1,8 +1,8 @@
 # Project to-do list
 
-**26 open · 6 blocked**
+**89 open · 8 blocked**
 
-[Apollo 7 (7)](#apollo-7) · [Apollo 9 (1)](#apollo-9) · [Apollo 11 (2)](#apollo-11) · [Apollo 15 (16)](#apollo-15) · [Apollo 16 (2)](#apollo-16) · [Apollo 17 (4)](#apollo-17)
+[Apollo 7 (7)](#apollo-7) · [Apollo 9 (1)](#apollo-9) · [Apollo 11 (2)](#apollo-11) · [Apollo 15 (16)](#apollo-15) · [Apollo 16 (67)](#apollo-16) · [Apollo 17 (4)](#apollo-17)
 
 Each mission register holds the evidence, closure checks and completed work. Edit the register and run `uv run python scripts/issues.py` to refresh this page.
 
@@ -62,12 +62,77 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 
 ## Apollo 16
 
-[Mission register](MISSION_DATA/16/review/issues.tsv)
+[Mission register](MISSION_DATA/16/review/issues.tsv) · [Processing checklist](MISSION_DATA/16/TODO.md)
 
 | ID | Status | Task | Next step |
 | --- | --- | --- | --- |
-| MAP-SPIKES | open | Isolated SLDEM2015 pixels can distort a distant skyline | Compare flagged elevations outside NAC coverage with LOLA shot data or independent stereo before using the screened grid for production. |
-| MAP-PHOTO | open | 69 LROC frame IDs have two candidate times | Compare ALSJ camera activity and TV with both candidate times for each repeated ID. |
+| SRC-MANIFEST | open | Hash the original recordings and freeze the source manifest | Create raw_manifest.tsv with paths, byte counts, checksums and provenance. Compare IA checksums and document mismatches. |
+| SRC-REELS | open | Build sg_reels.tsv with recorder, channel and programme identities | Map the NASA index, PAO ranges, file durations and alternate 700–702 transfers. Identify launch-visit, highlights, recovery and non-flight material. |
+| SG-CLOCK | open | Establish the flight clock changes and compare recorder time with actual GET | Decode both channels through the reels. Check coherent days and advancing seconds. Locate the first change in the 682 audio and verify which clocks changed when against PAO, TEC and GMT. |
+| SG-CHANNELS | open | Prepare the correct channel and listening speed for each source | Compare both channels along each recording. Isolate 737 right at half speed for speech, retain the left tones and separate 710 recovery feeds. Preserve the sample conversion back to the original. |
+| SG-ASR | open | Transcribe every numbered recording from start to finish with word times | Set explicit Apollo 16 input, transcript and evidence roots. Run the verified channel selections including both versions of 700–702 and retain chunk receipts and settings. |
+| SG-EXTRA | open | Transcribe and classify the launch recordings, highlights and NARA excerpts | Decode selected MP3s with preserved offsets and transcribe relevant audio. Compare the two Track 07 versions. Keep unrelated material separate. |
+| SG-ASR-QA | open | Verify transcript chunks and align word starts to the audio | Run verify on the selected store. Inspect silence, missing chunks, repeated text, VAD gaps and collapsed words. Refine uncertain starts with forced alignment. |
+| TXT-SNAPSHOT | open | Freeze the technical, PAO, onboard and journal editions | Record page order, hashes, source URLs and missing pages. Reconcile snapshots against the local scans. |
+| TXT-PRINT | open | Extract and proof the technical, PAO, CM and LM transcripts | Adapt page headers, tape changes, day fields and OCR. Keep source IDs for time and wording decisions. |
+| TXT-JOURNAL | open | Parse the complete Flight Journal and Surface Journal | Extract dialogue blocks, timestamps, speaker labels, editorial spans, media links and onboard sections with stable IDs. |
+| TXT-SPEAKERS | open | Resolve speakers, callsigns and simultaneous conversations | Map crew, CAPCOM and PAO changes. Distinguish onboard, downlink, uplink and concurrent CSM and LM exchanges. |
+| TXT-WORDS | open | Separate spoken words from annotations and reconcile competing readings | Compare printed and journal utterances, listen to disputes and document corrections outside the dataset. |
+| TRANSCRIPT | open | Assemble the corrected dialogue with one resolved GET per utterance | Reconcile TEC and PAO with AFJ and ALSJ. Separate live, onboard and simultaneous conversations. Use only the resolved GET in working rows and document corrections outside the dataset. |
+| TXT-COMMENTARY | open | Assemble timed PAO and journal commentary separately from speech | Locate PAO announcements by their recorded openings. Merge narrative passages with attribution and links. |
+| SG-IRIG | open | Decode timecode through both channels and map valid runs and breaks | Measure advancing labels, marker spacing, day and rate across the full sources. Check carrier speed and the strong 737 left tones. |
+| SG-PAO | open | Identify PAO interruptions before matching crew and CAPCOM | Match ASR words to PAO announcements. Save reel intervals, source event IDs and confidence in sg_pao.tsv. |
+| SG-ANCHORS | open | Match full word transcripts to TEC, AFJ and ALSJ utterance starts | Find distinctive phrase votes and local offsets, then refine onsets with neighboring calls. Save sg_offsets.tsv, sg_anchors.tsv, rejected candidates and coverage by reel. |
+| SG-EDIT | open | Mark source cuts, recorder stops, alternate transfers, silence and replays | Trace repeats back from the 701 announcement, compare both channels and both editions at cuts, then index each jump, silence and replay against TEC and PAO. |
+| SG-REPLAYS | open | Trace repeats to first broadcasts and freeze the excluded intervals | Compare waveform matches, PAO playback announcements and TEC sequences. Record sg_refit/exclusions.json and sg_web/replays.tsv. |
+| SG-DRIFT | open | Fit a gradual drift curve to each reel using verified transcript anchors | Use native sample coordinates with the correct nominal speed. Compare robust linear and quadratic drift on held-out time blocks. Allow separate offsets across verified cuts. Review sparse spans separately. |
+| SG-DRIFT-QA | open | Check each proposed speed curve against independent evidence | Use withheld utterances, coherent IRIG, overlapping reels and independently timed pictures. Review high residuals and unsupported ends. |
+| SG-EVA1 | open | Verify both handoffs and unique coverage on EVA 1 reel 737 | Extend both waveform matches to their boundaries and time the intervening speech locally against TEC and TV. |
+| SG-WAV | open | Render speed-corrected WAVs from approved curves | Apply the inverse speed map once, preserve channels and generate hashes, source-to-output times and the delivery manifest. |
+| SG-HANDOFF | open | Choose live sources and check both sides of every handoff | Build edits and edges from waveform overlaps. Audit PAO-only intervals, sleep, loss of signal, recovery and missing material. |
+| SG-SCHEDULE | open | Build the GET playback schedule and measure coverage | Record offsets and exclusive ends in catalog/sg_web/clips.json. Generate manifest.json and preview sgAudio.json. |
+| SG-MEDIA | open | Encode and verify the SG MP3s and index | Measure levels, encode the reviewed edition and stage SG_audio with receipts. Rebuild the index from the same schedule. |
+| SG-ONSETS | open | Audit transcript onsets against the actual scheduled audio | Run the onset audit with the final map and direct observations. Review disagreements manually where Mission Control corroboration is absent. |
+| TXT-EXPORT | open | Export and check utteranceData.csv and commentary | Write the reviewed Apollo 16 edition with stable speakers, resolved times, original wording and separate editorial notes. |
+| DVD-EXTRACT | open | Finish chapter and angle extraction from all six original DVDs | Cache chapter streams with every audio track under .local/airt16. Start with D01T13 angles 1–5 versus T14–18, then the EVA TV. Reconcile still chapters and check the two empty slots against menu navigation. |
+| DVD-ANGLES | open | Compare duplicate launch titles, alternate angles and gallery material | Compare full picture sequences and sound, including the D05T09 composite and its separate views. Log source intervals and duplicate decisions. |
+| DVD-ASR | open | Transcribe all relevant DVD and broadcast soundtracks with word times | Preserve each track before filtering. Compare dialogue to the reconciled transcript and identify dubs, PAO, repeats and silence. |
+| DVD-AUDIO | open | Screen entire DVD soundtracks for timecode and live speech | Scan all available channels beyond the openings, including material under titles. Keep coherent date sequences. Match live calls to original reels and flag dubs, clock jumps, repeats and silence. |
+| DVD-CLOCK | open | Resolve the 5.26 s difference between Disc 2 and reel 659 | Recheck Young at 008:54:24 and the suspect audio matches at DVD seconds 0 and 768. Compare the TEC and PAO pages, live calls before and after TV and visible events. |
+| DVD-FITS | open | Match DVD audio densely to the corrected SG schedule | Keep multiple candidates until repeats are resolved. Fit local runs, separate jumps and log rejected points and uncovered intervals. |
+| VID-SYNC | open | Identify the FR masters and verify film timing independently of added sound | Identify the shots in FR-9342 and FR-9347 and compare their sound and BBC recovery coverage with live SG and event times. |
+| VID-BBC | open | Review BBC coverage for original pictures, dubs and repeats | Inventory Apollo 16 masters and match the recovery coverage to crew and PAO calls. Classify studio inserts, simulations and reused film. |
+| DVD-EDIT | open | Recover original moving pictures and remove editorial inserts | Review launch and EVA 1 at field rate, split picture and sound changes independently, and log every retained or held interval. Remove titles, stills, simulations and composites. Keep distinct camera angles. |
+| VID-PICTURE | open | Check camera timing, cadence and visual landmarks on every retained shot | Check field order, telecine, film speed, repeated or missing frames and offsets from dubbed audio. Seek a second independent visible event. |
+| VID-REVIEW | open | Render and review the cut list and local playlist | Build catalog/video/clips.tsv and generate review copies from the original sources with cue sheets and separate records for held shots. |
+| VID-ENCODE | open | Encode clean, silent web clips from approved originals | Bind source hashes, trim decisions, camera IDs, selected cadence, audio policy and playback offsets to each output. |
+| VIDEO-WEB | open | Stage verified video and check videoClips.json against the rendered files | After picture review, encode individual silent cuts, bind trims, clock fits, offsets and paths to hashes and stage approved indexes under A16. |
+| PHOTO-SELECT | open | Select the best scan and orientation for each exposure | Review magazines, alternate scans, borders, rotations and dark or bright scenes. Identify six charts separately. |
+| PHOTO-WEB | open | Generate the native 4175, 1024 and 100 flight image sets on Britannia | Compare originals with existing versions across dark sky, bright terrain, Earth and cabin frames. In a separate tree, stage native scans from the preferred sources in `4175/` in place of `full/` and regenerate `1024/` and `100/` at the correct sizes. |
+| MAP-PHOTO | open | Resolve the 69 repeated LROC photo IDs with conflicting times | Compare ALSJ camera activity and TV with both candidate times for each repeated ID. |
+| PHOTO-MASTER | open | Build A16_photos.csv with exposure times, captions and source evidence | Cross-reference the photographic index, magazines and timed TV. Keep one master row per flight scan with unresolved times blank. Exclude charts and identify duplicates. |
+| PHOTO-INDEX | open | Export photoData.csv and test image URLs and ordering | Check the master with flight end 265:51:05. Export only ready rows, preserving unresolved times in the master. |
+| PHOTO-PUBLIC | blocked | Publish and verify the approved flight images | After PHOTO-WEB, obtain release authorization. Inspect dry runs for both hosts and restrict the upload to approved files under `A16/images/flight/`. |
+| FP-PAGES | open | Match plan versions, page scans, printed numbers and revisions | Map 20 plan PDFs and companion material to page IDs, effective revisions and physical page positions in flight_plan/fp_pages.tsv. |
+| FP-OCR | open | Read page geometry, time rulers, OCR and activity blocks | Adapt the reader for Apollo 16. Compare text layers with scans and preserve page coordinates. |
+| FP-ACTUAL | open | Match flight-plan updates to actual mission events | Link read-ups and delays to recorded dialogue, the mission report, signal worksheet and Apollo by the Numbers. |
+| FP-MEDIA | open | Render and verify all plan page sizes | Stage the page images under A16 with input and output hashes. |
+| PLAN | open | Build flightPlanData.json and verify timed page navigation | Map PDF positions to printed pages, separate planned times from actual GET and compare orbit and signal changes against documented events. |
+| NAV | open | Build the table of contents, mission stages and crew status | Generate TOCData.csv, missionStagesData.csv and crewStatusData.csv from reviewed milestones and crew records. |
+| MAP-TIME | open | Verify EVA clock origins and align tracks to dialogue and photographs | Check each EVA start, suit and rover visibility, stops and station changes against independent GET events. |
+| MAP-SPIKES | open | Verify suspect terrain heights against independent elevation data | Compare flagged elevations outside NAC coverage with LOLA shot data or independent stereo before using the screened grid for production. |
+| MAP-EXPORT | open | Export surfaceCrew.json and check terrain and traverse playback | Use Descartes coordinates and verified EVA clocks for crew and rover tracks, station overlays and terrain. |
+| SAMPLE-CATALOG | open | Reconcile the sample inventory, catalog documents and specimen IDs | Stage the catalog, reference documents, specimen metadata and link checks. Resolve duplicates and missing records. |
+| SAMPLE-BAGS | open | Reconcile sample bags, stations and return containers | Cross-check container numbers, transfers, splits and collection contexts against geology transcripts and catalogs. |
+| SURFACE-SAMPLES | open | Connect sample collections to the surface timeline | Build catalog/samples/events.tsv by matching station, bag and sample IDs to dialogue, photographs and original moving footage. Check traverse positions against the same GET. |
+| SAMPLE-PAPERS | open | Refresh and validate the specimen bibliography | Stage references for the reconciled specimen list. Review ambiguous sample numbers and duplicate records. |
+| SAMPLE-WEB | open | Build the sample guide, inventory, details and publication indexes | Generate the Apollo 16 guide, metadata, specimen pages and cross-links to stations and photos. |
+| EDITION-PILOT | open | Build and review the landing and EVA 1 playback trial | Combine the approved schedule, speech, pictures, navigation and photo seeks. Extend through both EVA 1 handoffs. |
+| EDITION | open | Check the full Apollo 16 timeline without Mission Control loops | Build a landing trial at 104:16:08–104:41:26, extend through EVA 1, and integrate approved audio, video, dialogue, navigation and photographs. |
+| WEB-CHECK | open | Validate indexes, paths and staged media together | Regenerate previews, run shared tests and reconcile manifests against the A16 staging roots and AiRT2 indexes. |
+| WEB-MEDIA | open | Publish authorized audio, film and supporting media and verify downloads | After approval inspect both dry runs, scope transfers to approved paths and prevent deletions. |
+| WEB-APP | open | Release and verify the AiRT2 mission configuration and indexes | After authorization deploy the reviewed Apollo 16 configuration and indexes with their matching media edition. |
+| VID-MOCR | blocked | If 30-track recordings arrive, check the seven films with added room audio | Once Apollo 16 30-track arrives, identify the timed CAPCOM and relevant MOCR channels. Match distinctive room speech to them shot by shot and record source positions, tape, channel, GET and any edits or drift. |
 
 ## Apollo 17
 
