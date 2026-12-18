@@ -40,6 +40,32 @@ def test_rover_catalog():
     assert coverage(meta["layers"][1], tracks) == [1363, 2089, 1445]
 
 
+def test_irwin_eva2():
+    meta = json.loads((CATALOG / "map.json").read_bytes())
+    crew = json.loads((CATALOG / "crew.json").read_bytes())
+    track = [p for p in crew if p["eva"] == 2 and p["person"] == "Irwin"]
+    points = [[p["get"], *local(p["lonLat"], meta["originLonLat"]), p["visible"]]
+              for p in track]
+    assert coverage(meta["layers"][0], [{"points": points}]) == [len(track)]
+    assert all(p["basis"].startswith("estimated_") for p in track)
+    assert all(a[0] < b[0] for a, b in zip(points, points[1:]))
+    assert [t - 512576 for t, _, _, visible in points if not visible] == [
+        2680, 9123, 10750, 13812, 15615, 24109]
+
+    # Compare complete polylines, including bends and the four repeated IDs.
+    features = json.loads((CATALOG / "irwin_eva2_path.geojson").read_bytes())["features"]
+    missing = {tuple(map(tuple, f["geometry"]["coordinates"][0])) for f in features}
+    assert len(missing) == 200
+    with (CATALOG / "irwin_eva2.tsv").open() as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            if row["path"].isalpha():
+                continue
+            start, end = int(row["depart_s"]), int(row["arrive_s"])
+            line = tuple(tuple(p["lonLat"]) for p in track if start <= p["get"]-512576 <= end)
+            missing.discard(line[::-1] if row["path"].startswith("-") else line)
+    assert not missing
+
+
 def test_height_encoding():
     h = np.array([-2240.497, -1927.64, -378.415])
     decoded = np.frombuffer(heights(h).tobytes(), "<u2") * HEIGHT_STEP + HEIGHT_BASE

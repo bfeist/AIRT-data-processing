@@ -1,8 +1,8 @@
 # Project to-do list
 
-**26 open · 6 blocked**
+**25 open · 6 blocked**
 
-[Apollo 7 (7)](#apollo-7) · [Apollo 9 (1)](#apollo-9) · [Apollo 11 (2)](#apollo-11) · [Apollo 15 (16)](#apollo-15) · [Apollo 16 (2)](#apollo-16) · [Apollo 17 (4)](#apollo-17)
+[Apollo 7 (7)](#apollo-7) · [Apollo 9 (1)](#apollo-9) · [Apollo 11 (2)](#apollo-11) · [Apollo 15 (15)](#apollo-15) · [Apollo 16 (2)](#apollo-16) · [Apollo 17 (4)](#apollo-17)
 
 Each mission register holds the evidence, closure checks and completed work. Edit the register and run `uv run python scripts/issues.py` to refresh this page.
 
@@ -50,8 +50,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | SG-092-CLOCK | open | T510092 and T510090 clocks differ during the IA sleep gap | Measure TEC 133:48 through 134:04 voice on T510090 CH15 relative to T510092 CH34. Check competing copies and row shifts against CH50 and CH7. Test later T510093 against the Honeysuckle check and 569. |
 | SG-655 | open | NARA 655 voice offset still unresolved | Separate the late CAPCOM clock from 655 using independent speech and timing evidence. |
 | VID-5 | open | Master 5 AS15-9 excluded pending shot review | Compare camera changes against the eight launch views and check cuts near timing gaps. |
-| MAP-IRWIN | open | Irwin EVA 2 point file contains paths and route JSON is broken | Match Station 7 features to DVD D04-T02-P02 (GET seconds 523904 to 524870) and AS15-90-12233. Check station geometry before assigning any times. |
-| MAP-FRAMES | open | The LROC traverse photo list omits frames on every moonwalk and the stand-up EVA. | Cross-reference A15_photos.csv with ALSJ magazine sequences and the NASA 70 mm index. Separate orbital activity. The 17 cross-EVA IDs were resolved in MAP-PHOTO. Check the remaining unlisted frames against crew activities and TV. |
+| MAP-FRAMES | open | The LROC traverse photo list omits frames on every moonwalk and the stand-up EVA. | Continue the missing-frame census with stand-up EVA and the 11254 and 11348 magazine boundaries. Check ALSJ and NASA 70 mm index against orbital shots. Include the reviewed magazine 87 estimates in the next AiRT2 preview refresh. |
 | SG-03190 | open | GOSS 03190 has no IRIG and the IA 600 and T510111 clocks diverge | Check late recovery calls against independent timed events and T510112 before choosing a clock. Keep the waveform transfer separate from the live edit. |
 | SG-639-TR4 | open | NARA 639 delivery contains only tracks 1 through 3 | Check the donor inventory for 255-PAOa-639-AAA tr4. If supplied, survey it and recheck the shared map and mix in a new edition. |
 | SG-651 | open | NARA 651 tracks 1, 2 and 4 have assumed start offsets | Compare each track with overlapping timed speech and transcript anchors before using it in the final fit. |

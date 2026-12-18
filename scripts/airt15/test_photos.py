@@ -43,6 +43,14 @@ def test_traverse_photo_timing():
     assert all(exported[k].startswith("16") for k in decisions if k.startswith("AS15-88-"))
     assert exported["AS15-84-11346"] <= "1445050"
     assert exported["AS15-86-11587"] < "1234529"
+    # Irwin finished the ALSEP pan before the heat-flow pair exhausted mag 87.
+    pan = [exported[f"AS15-87-{frame}"] for frame in range(11843, 11859)]
+    assert pan == sorted(set(pan)) and pan[-1] <= "1473840"
+    assert pan[-1] < exported["AS15-87-11859"] <= exported["AS15-87-11860"] <= "1474108"
+    assert ("AS15-87-11860", "147:44:02") in candidates
+    assert exported["AS15-87-11839"] < exported["AS15-87-11841"] < exported["AS15-87-11842"]
+    assert [r["surface_seconds"] for r in images if r["photo_id"] == "AS15-87-11839"] == [
+        "18244", "18256"]
 
 
 def export(tmp_path, rows, preview=False):

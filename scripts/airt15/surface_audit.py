@@ -85,13 +85,85 @@ def clocks(path, inventory):
     write_json(CATALOG / "clocks.json", result, True)
 
 
+def irwin_eva2(features, zero):
+    """Time the mapped paths in editorial order. The numeric IDs are not chronological."""
+    # Four IDs repeat. Qualify those by one-based occurrence in the pinned file.
+    groups = defaultdict(list)
+    for f in features:
+        groups[f["properties"]["id"]].append(f["geometry"]["coordinates"][0])
+    paths = {str(i) if len(lines) == 1 else f"{i}.{n}": line
+             for i, lines in groups.items() for n, line in enumerate(lines, 1)}
+    used = set()
+    fixes = []
+
+    def point(t, xy, visible=True):
+        if fixes:
+            last = fixes[-1]
+            dt = t + zero - last["get"]
+            distance = np.linalg.norm(local(xy, last["lonLat"]))
+            if dt <= 0 or (visible and last["visible"] and distance > 3 * dt):
+                raise ValueError(f"Check Irwin path {key} at {t}: {distance:.2f} m in {dt:.3f} s")
+        fixes.append(dict(eva=2, person="Irwin", get=zero+t, lonLat=xy, visible=visible,
+                          basis="estimated_path" if source else "estimated_transition",
+                          station=row["station"], sourceId=source))
+
+    with (CATALOG / "irwin_eva2.tsv").open(encoding="utf8") as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            key = row["path"]
+            start, end = int(row["depart_s"]), int(row["arrive_s"])
+            source = None
+            if key in ("ride", "inside"):
+                # Break both browser interpolation and the trail before changing stations.
+                point(start, fixes[-1]["lonLat"], False)
+                continue
+            if key == "dropoff":
+                # Stopped LRV is west of the first mapped LM unloading position.
+                stop = next(f for f in read_track(2, "lrv_rover")
+                            if f["properties"]["surface_seconds"] == 17108)
+                line = [stop["geometry"]["coordinates"]]
+            elif key == "lsm":
+                lsm = next(f for f in read_track(1, "lmp_irwin")
+                           if f["properties"]["surface_seconds"] == 19032
+                           and "LSM" in f["properties"]["description"])
+                line = [lsm["geometry"]["coordinates"]]
+            elif key == "central":
+                line = [paths["1520"][0]]
+            elif key == "ladder":
+                line = [fixes[-1]["lonLat"], *reversed(paths["1"])]
+            else:
+                path_id = key.removeprefix("-")
+                source = int(path_id.split(".")[0])
+                used.add(path_id)
+                line = paths[path_id]
+                if key.startswith("-"):
+                    line = line[::-1]
+
+            # Hold between actions. Allow time to join slightly mismatched endpoints.
+            if fixes and fixes[-1]["visible"]:
+                previous = fixes[-1]
+                gap = np.linalg.norm(local(line[0], previous["lonLat"]))
+                leave = zero + start - max(1, round(gap / 0.8))
+                if gap > 0 and leave > previous["get"]:
+                    fixes.append(dict(previous, get=leave))
+            point(start, line[0])
+            # Keep the bends of each path, allocating time by lunar ground distance.
+            if len(line) > 1:
+                lengths = np.linalg.norm(np.diff(local(line, line[0]), axis=0), axis=1)
+                for xy, fraction in zip(line[1:-1], np.cumsum(lengths)[:-1] / lengths.sum()):
+                    point(round(start + float(fraction) * (end-start), 4), xy)
+            point(end, line[-1])
+    if used != paths.keys() or len(paths) != len(features):
+        raise ValueError("Check MAP-IRWIN against updated path IDs")
+    return fixes
+
+
 def crew(inventory):
-    origin = inventory["originLonLat"]
     tracks = []
     for eva in (1, 2, 3):
         for who in ("cdr_scott", "lmp_irwin"):
             features = read_track(eva, who)
             route = RAW / f"apollo_15_eva{eva}_{who}_route.geojson"
+            zero = inventory["launchToEvaSeconds"][f"EVA {eva}"]
             if eva == 2 and who == "lmp_irwin":
                 # One missing outer closing bracket in each MultiLineString.
                 text = route.read_text(encoding="utf8")
@@ -102,8 +174,8 @@ def crew(inventory):
                 if fixed["features"] != features or len(features) != 200:
                     raise ValueError("Revisit MAP-IRWIN, new path or timing data available")
                 write_json(CATALOG / "irwin_eva2_path.geojson", fixed)
+                tracks.extend(irwin_eva2(features, zero))
                 continue
-            zero = inventory["launchToEvaSeconds"][f"EVA {eva}"]
             for i, f in enumerate(features):
                 p = f["properties"]
                 geometry = f["geometry"]

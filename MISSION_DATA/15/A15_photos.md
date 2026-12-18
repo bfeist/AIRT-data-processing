@@ -108,6 +108,31 @@ label even where the time is specified to one second.
   and LROC's EVA 3 crew activities place the trench, jammed pan and later
   VIP photography on EVA 3. Keep the rejected candidates for comparison.
 
+### Magazine 87 review, 17 December 2026
+
+The [heat flow journal](https://apollojournals.org/alsj/a15/a15.heatflow2.html#1472712)
+ends the third LM panorama at 11840. The staged 11839 is a wide view and
+11841 is a distinct close view under the SEQ bay doors. Keep the second
+LROC 11839 record as supplied. The missing 11841 already has the journal
+estimate at 147:27:12. The ID of the second LROC record remains uncertain.
+
+Irwin reports the ALSEP panorama complete at
+[147:38:40](https://apollojournals.org/alsj/a15/a15.heatflow2.html#1473840).
+The journal identifies frames 11843–11858. LROC's 13-second cadence
+places the last ten beyond that call. Keep the first three estimates
+and interpolate from 11845 at 147:38:00 to 11858 at the completion call.
+In the staged D4T2C14A1 clip, Scott reaches down toward the drill around
+126–129 seconds into the web file, consistent with the staged 11846
+right edge and 11847. Several reaches look similar. These times remain
+estimates.
+
+The journal pairs the final two heat-flow frames with Irwin's
+[147:41:08 film exhaustion report](https://apollojournals.org/alsj/a15/a15.heatflow2.html#1474108).
+Use that upper bound for 11860. He has the replacement by 147:42:50,
+72 seconds before the original LROC candidate. The preview still has
+2,221 estimates at 836 distinct times. Of the 686 frames in LROC,
+551 now use one of its listed times.
+
 After a timing edit, update the reviewed selection, run
 `uv run python scripts/airt15/surface_audit.py` to refresh the comparison
 and run `uv run python -m pytest scripts/airt15/test_photos.py`. Then

@@ -1,0 +1,221 @@
+station	path	depart_s	arrive_s	cue
+LM	1	852	877	Estimated descent to footpad. AiRT LMP down at GET 142:37:33
+LM	5	879	882	-
+LM	10	884	894	Scott 894 antenna rendezvous
+LM	15	902	910	-
+LM	20	999	1019	Estimated MESA shuttles to provision rover
+LM	30	1090	1110	-
+LM	40	1150	1154	-
+LM	50	1218	1239	LMP 1307 tool carrier
+LM	60	1394	1414	-
+LM	70	1435	1456	LMP 1468 bag 7
+LM	90.2	1545	1566	Return to MESA by endpoint match
+LM	90.1	1615	1636	Outbound to rover before SESC stowage at 1669
+LM	110	1710	1714	-
+LM	120	1732	1738	LMP bags under both seats. Scott 1977 PLSS loading
+LM	-130	2336	2355	Reverse to MESA for blanket check at 2356
+LM	150	2361	2379	-
+LM	160	2396	2400	-
+LM	170	2426	2430	-
+NAV	180	2455	2497	LMP 2450 elects to walk. AS15-85-11470/71 steering test
+NAV	190	2646	2677	CC 2677 climbing on
+NAV	ride	2680	2680	LMP 2737 belt. Seated partial pan 4525-4589
+Station 6	220	5524	5531	Scott 5512 frees belt. LMP 5550 pan AS15-85-11481 to 11497
+Station 6	230	5722	5767	CDR 5717 uphill. Scott 5769 at fresh crater
+Station 6	250	5794	5795	AS15-85-11498 to 11500
+Station 6	255	5817	5818	-
+Station 6	260	5840	5845	Scott 5856 assists
+Station 6	265	5925	5933	Scott 5934 east of crater
+Station 6	270	5980	5987	AS15-85-11501
+Station 6	275	6015	6019	AS15-85-11502
+Station 6	285	6076	6082	-
+Station 6	295	6210	6236	CDR 6210 circle rover. AS15-85-11503
+Station 6	305	6253	6256	AS15-85-11504
+Station 6	315	6342	6348	Scott 6349 bagging
+Station 6	325	6437	6474	CDR 6436. AS15-85-11505
+Station 6	345	6507	6513	-
+Station 6	355	6522	6528	-
+Station 6	365	6542	6546	Scott 6546 collection
+Station 6	375	6597	6603	TV 6578 and Scott 6604
+Station 6	380	6682	6696	LMP 6681 second pan AS15-85-11507 to 11522
+Station 6	390	6745	6752	-
+Station 6	395	6774	6783	TV 6809 both at gnomon
+Station 6	400	6854	6859	-
+Station 6	405	6905	6910	-
+Station 6	410	6944	6953	CDR 6944 downhill
+Station 6	415	6954	6989	Scott 6989
+Station 6	430	7002	7043	AS15-85-11523
+Station 6	435	7107	7112	AS15-85-11524
+Station 6	440	7154	7162	-
+Station 6	445	7185	7189	TV 7200 pair sampling
+Station 6	450	7233	7238	Scott 7238 tool swap
+Station 6	455	7270	7275	-
+Station 6	460	7311	7356	CDR 7310 uphill to trench. AS15-85-11525
+Station 6	470	7429	7433	AS15-85-11526
+Station 6	475	7436	7441	TV 7441 trench
+Station 6	480	7452	7455	-
+Station 6	485	7468	7471	-
+Station 6	490	7489	7493	CDR 7489 move left
+Station 6	495	7500	7504	-
+Station 6	500	7510	7515	-
+Station 6	505	7520	7525	TV 7537 Scott back up
+Station 6	515.1	7526	7530	-
+Station 6	515.2	7531	7536	-
+Station 6	520	7552	7555	-
+Station 6	525	7566	7570	-
+Station 6	530	7578	7580	-
+Station 6	535	7592	7599	LMP 7591 retrieve SESC
+Station 6	540	7620	7625	Scott 7626 bag 166
+Station 6	545	7638	7640	-
+Station 6	550	7648	7652	TV 7653 close together
+Station 6	555	7690	7693	-
+Station 6	560	7817	7824	TV 7815 end of SESC work
+Station 6	565	7913	7959	CDR 7910 back downhill. AS15-85-11527
+Station 6	575	7963	7966	-
+Station 6	580	7972	7977	AS15-85-11529
+Station 6	585	8002	8008	-
+Station 6	590	8037	8043	TV 8045 core tube
+Station 6	595	8096	8101	-
+Station 6	600	8138	8143	Scott 8143 stow core
+Station 6	605	8172	8199	Scott 8200 pause
+Station 6	615	8210	8228	-
+Station 6	620	8235	8250	-
+Station 6	630	8305	8312	LMP 8305 bag 6
+Station 6	640	8322	8329	-
+Station 6	645	8331	8336	-
+Station 6	650	8340	8350	-
+Station 6	660	8358	8364	CDR 8366 bulk soil
+Station 6	670	8458	8466	CC 8468 magazine change
+Station 6	680	8742	8754	LMP 8825 cleaning camera
+Station 6	700	8900	8917	-
+Station 6	715	9096	9105	CDR 9084 hop on
+Station 6	725	9116	9121	Scott 9122 and TV 9136 belt assistance
+Station 6	ride	9123	9123	LMP seated before belt fastened at 9161
+6a	5995	9578	9586	LMP 9586 steep slope
+6a	6000	9740	9770	LMP 9739 walks down. LMP 9860 panorama
+6a	6025	9947	9953	LMP moves downslope and finishes pan by 10044
+6a	6030	10055	10076	-
+6a	6050	10158	10164	LMP 10164 picture
+6a-1	6055	10208	10229	LMP 10208 to hold rover while Scott samples
+6a-1	6060	10695	10709	CDR 10694 stand clear
+6a-2	6075	10715	10741	Scott 10741 pickup on flatter ground
+6a-2	ride	10750	10750	CDR 10755 belt
+Stn 7	935	11110	11116	LMP off at 11116. Pan AS15-90-12201 to 12222
+Stn 7	940	11345	11353	CDR 11342 start work
+Stn 7	945	11416	11441	CDR 11416 rim. Scott 11442
+Stn 7	960	11506	11511	AS15-90-12223/24. TV 11523 both in view
+Stn 7	965	11529	11535	-
+Stn 7	975	11628	11634	TV 11639 bag 194
+Stn 7	985	11654	11658	-
+Stn 7	1000	11693	11697	-
+Stn 7	1005	11702	11703	AS15-90-12225
+Stn 7	1010	11704	11705	AS15-90-12226
+Stn 7	1015	11755	11758	-
+Stn 7	1020	11807	11810	-
+Stn 7	1025	11900	11909	CDR 11900 unusual rock
+Stn 7	1035	11940	11944	AS15-90-12227
+Stn 7	1040	11946	11950	AS15-90-12228. AiRT 145:42:05 pictures done
+Stn 7	1050	11977	11981	Genesis Rock inspection. TV away from crew during discovery
+Stn 7	1055	12092	12096	TV 12050 and Scott 12136 bag 170
+Stn 7	106	12187	12198	Between 1055 and 1065 by endpoints. TV 12200
+Stn 7	1065	12228	12232	Scott 12233 frame check
+Stn 7	1075	12256	12260	TV 12256 and AS15-90-12229
+Stn 7	1080	12269	12274	-
+Stn 7	1085	12320	12325	-
+Stn 7	1090	12380	12385	TV 12385 crossing
+Stn 7	1095	12391	12400	-
+Stn 7	100	12403	12406	Between 1095 and 1105 by endpoints. Scott 12405
+Stn 7	1105	12437	12441	AS15-90-12230
+Stn 7	1110	12524	12530	TV 12541 pair at sample
+Stn 7	1115	12592	12599	TV 12600 and 12675 Scott adjusts pack
+Stn 7	1120	12730	12739	CDR 12723 get rake. TV 12720 still together and 12735 separating
+Stn 7	1130	12740	12746	TV 12745 Irwin approaching rover
+Stn 7	1140	12747	12755	TV 12760 Scott alone
+Stn 7	1145	12756	12766	-
+Stn 7	1160	12830	12844	Rake attached near rover
+Stn 7	1180	12885	12892	Scott 12892
+Stn 7	1185	12912	12919	-
+Stn 7	1190	12924	12926	AS15-90-12231
+Stn 7	1195	12934	12936	AS15-90-12232
+Stn 7	1200	13038	13043	Scott 13043 at rake site
+Stn 7	1205	13183	13188	TV 13188 and 13314. AS15-90-12233 Scott beside rake marks at 13314
+Stn 7	1210	13389	13396	-
+Stn 7	1215	13407	13411	LMP 13411 remove rake
+Stn 7	1220	13413	13419	CDR 13419 stow soil
+Stn 7	1225	13447	13453	Scott 13453 reaches seat
+Stn 7	1230	13480	13497	CDR 13496 and AS15-90-12235
+Stn 7	1250	13499	13503	CDR 13499 too far
+Stn 7	1255	13516	13522	-
+Stn 7	1265	13580	13599	LMP 13601 rake stowage
+Stn 7	1280	13798	13811	CDR 13799 get in
+Stn 7	ride	13812	13812	CDR 13812 seated
+4	4000	14794	14802	LMP 14763 stopped. Pan AS15-90-12237 to 12248 from 14857 until jam
+4	4020	15005	15043	Scott 15054 first site
+4	4035	15098	15103	-
+4	4040	15124	15129	-
+4	4045	15216	15221	CDR 15216 back up
+4	4050	15226	15240	Scott 15244 at boulders and 15295 hammer
+4	4075	15410	15416	Scott 15417 stow hammer
+4	4080	15506	15548	CDR 15505 head back
+4	4190	15593	15610	CC 15622 settling in
+4	ride	15615	15615	CDR 15614 seatbelt
+LM	dropoff	17217	17420	LMP 17217 climbing off at rover stop. LMP 17387 carry to MESA
+LM	1460	17436	17439	-
+LM	1465	17467	17473	-
+LM	1470	17502	17506	-
+LM	1475	17791	17810	Solar wind and pan AS15-87-11781 to 11804 west of LM
+LM	1480	18080	18109	AS15-87-11805 to 11821 north of LM
+LM	1490	18150	18175	AS15-87-11822 to 11842 southeast of LM
+LM	1495	18264	18285	-
+LM	1500	18302	18309	-
+LM	1505	18347	18374	LMP 18448 flag unpacked
+Stn 8	1515	18554	18695	LMP 18695 arrives ALSEP
+Stn 8	lsm	18735	18770	LMP 18695 to magnetometer. Approximate excursion via EVA 1 Irwin 1020
+Stn 8	central	18821	18947	LMP 18827 checks bubble near Central Station before pan
+Stn 8	1520	18950	18983	LMP 18827 Central Station and 18944 pan complete. TV 19000 second suit
+Stn 8	1525	19003	19008	-
+Stn 8	1535	19014	19024	-
+Stn 8	1540	19041	19052	-
+Stn 8	1545	19073	19081	-
+Stn 8	1550	19093	19118	LMP 19092 change magazine at rover
+Stn 8	1565	19160	19165	-
+Stn 8	1670.1	19170	19180	First of two 1670/1675 pairs by endpoint match near rover
+Stn 8	1675.1	19203	19207	-
+Stn 8	1580	19216	19221	-
+Stn 8	1585	19230	19265	AS15-87-11860 time conflicts with mag change. Return to experiments
+Stn 8	1600	19397	19425	AS15-92-12406 to 12409 heat flow. LMP 19530 photos complete
+Stn 8	-1600	19552	19580	Retrace toward rock pickup and Central Station check at 19894
+Stn 8	1600	19926	19953	LMP 19925 returns to HFE. TV 20000 both at cable
+Stn 8	1605	20033	20060	LMP 20032 return to rover
+Stn 8	1610	20113	20119	Scott 20121
+Stn 8	1620	20245	20262	LMP 20235 trench first. TV 20600 digging
+Stn 8	1635	20790	20794	LMP 20790 steps clear
+Stn 8	1640	20804	20810	-
+Stn 8	1645	20869	20880	TV 20904 pair filling SESC
+Stn 8	1650	21038	21042	-
+Stn 8	1655	21170	21181	TV 21182 near camera
+Stn 8	1660	21190	21198	LMP 21197 top sample
+Stn 8	1665	21268	21275	LMP 21275 get bags and penetrometer
+Stn 8	1670.2	21415	21427	TV 21419 walking. LMP 21436 cone installed
+Stn 8	1675.2	21480	21492	LMP 21494 adjacent to trench
+Stn 8	1690	21525	21530	LMP 21527 trench bottom
+Stn 8	1695	21605	21624	LMP 21631 rover tracks
+Stn 8	1700	21662	21677	LMP 21680 adjacent to tracks
+Stn 8	1705	21789	21814	LMP 21822 trench bottom. TV 21900 penetrometer
+Stn 8	1710	22119	22160	LMP 22118 leaving on foot and 22160 back at LM
+LM	-1800	22198	22207	Estimated move to MESA for rock box. LMP 22223 and 22391 packing
+LM	1800	22822	22829	LMP 22821 picking up remaining samples
+LM	1805	22830	22837	LMP 22915 samples collected. TV 23026 close to rover
+LM	-1805	23226	23232	LMP 23225 TV cable. TV 23225 passing camera
+LM	-1800	23283	23291	TV 23330 both loading at LM
+LM	1800	23349	23356	TV 23362 leaving LM with staff
+LM	1760	23369	23418	CC 23421 position approved. TV 23448 Irwin places staff
+LM	-1760	23478	23491	TV 23478 moves toward camera. Estimated return along approach
+LM	1760	23522	23540	TV 23526 flag raised and LMP 23545 posing. TV 23557 portrait
+LM	1790	23583	23591	TV 23575 and 23592 change places. AS15-92-12448
+LM	1795	23655	23684	TV 23660 flag alone and 23730 crew back at LM
+LM	1800	23749	23757	-
+LM	1805	23828	23838	TV 23842 rover mirror then dusting
+LM	1815	24030	24046	LMP 24046 footpad battery
+LM	ladder	24074	24108	LMP 24069 LEC handoff. Inside by 24219
+LM	inside	24109	24109	Estimated ingress after ladder

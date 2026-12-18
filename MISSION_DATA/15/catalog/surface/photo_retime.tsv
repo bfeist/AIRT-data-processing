@@ -426,26 +426,26 @@ AS15-87-11837	147:27:12	147:27:12	147:27:12	147:26:50			image	Single LROC image 
 AS15-87-11838	147:27:12	147:27:12	147:27:12	147:26:55			image	Single LROC image entry.
 AS15-87-11839	147:27:12			147:27:00			image	Five-second sequence between 11838 and 11840. The other occurrence follows 11840.
 AS15-87-11840	147:27:12	147:27:12	147:27:12	147:27:05			image	Single LROC image entry.
-AS15-87-11841	147:27:12			147:27:12			prior	Prior ALSJ time falls between 11840 and 11842. Do not assume that the repeated 11839 is a new exposure.
+AS15-87-11841	147:27:12			147:27:12			prior	Distinct staged close view below the SEQ bay, confirmed by ALSJ a15.heatflow2 at 147:27:12 after the 11822-40 pan. Retain the prior estimate and both raw 11839 records. The second ID is unconfirmed.
 AS15-87-11842	147:27:12			147:27:13			image	Single LROC image entry.
 AS15-87-11843	147:37:42			147:37:34			image	Single LROC image entry.
 AS15-87-11844	147:37:42	147:37:42	147:37:42	147:37:47			image	Single LROC image entry.
 AS15-87-11845	147:37:42			147:38:00			image	Single LROC image entry.
-AS15-87-11846	147:37:42	147:37:42	147:37:42	147:38:13			image	Single LROC image entry.
-AS15-87-11847	147:37:42			147:38:26			image	Single LROC image entry.
-AS15-87-11848	147:37:42	147:37:42	147:37:42	147:38:39			image	Single LROC image entry.
-AS15-87-11849	147:37:42	147:37:42	147:37:42	147:38:52			image	Single LROC image entry.
-AS15-87-11850	147:37:42	147:37:42	147:37:42	147:39:05			image	Single LROC image entry.
-AS15-87-11851	147:37:42	147:37:42	147:37:42	147:39:18			image	Single LROC image entry.
-AS15-87-11852	147:37:42			147:39:31			image	Single LROC image entry.
-AS15-87-11853	147:37:42	147:37:42	147:38:40	147:39:44			image	Single LROC image entry.
-AS15-87-11854	147:37:42	147:37:42	147:38:40	147:39:57			image	Single LROC image entry.
-AS15-87-11855	147:37:42	147:37:42	147:38:40	147:40:10			image	Single LROC image entry.
-AS15-87-11856	147:37:42	147:37:42	147:38:40	147:40:23			image	Single LROC image entry.
-AS15-87-11857	147:37:42	147:37:42	147:38:40	147:40:36			image	Single LROC image entry.
-AS15-87-11858	147:38:40			147:40:49			image	Single LROC image entry.
+AS15-87-11846	147:37:42	147:37:42	147:37:42	147:38:03	147:38:00	147:38:40	interpolated	ALSEP pan 11843-58. Interpolate from LROC 11845 at 147:38:00 to the completion call at 147:38:40. D4T2C14A1 shows Scott reaching for the drill in the interval of 11846-47.
+AS15-87-11847	147:37:42			147:38:06	147:38:00	147:38:40	interpolated	ALSEP pan 11843-58. Interpolate from LROC 11845 at 147:38:00 to the completion call at 147:38:40. D4T2C14A1 shows Scott reaching for the drill in the interval of 11846-47.
+AS15-87-11848	147:37:42	147:37:42	147:37:42	147:38:09	147:38:00	147:38:40	interpolated	ALSEP pan 11843-58. Interpolate from LROC 11845 at 147:38:00 to the completion call at 147:38:40. D4T2C14A1 shows Scott reaching for the drill in the interval of 11846-47.
+AS15-87-11849	147:37:42	147:37:42	147:37:42	147:38:12	147:38:00	147:38:40	interpolated	ALSEP pan 11843-58. Interpolate from LROC 11845 at 147:38:00 to the completion call at 147:38:40. D4T2C14A1 shows Scott reaching for the drill in the interval of 11846-47.
+AS15-87-11850	147:37:42	147:37:42	147:37:42	147:38:15	147:38:00	147:38:40	interpolated	ALSEP pan 11843-58. Interpolate from LROC 11845 at 147:38:00 to the completion call at 147:38:40. D4T2C14A1 shows Scott reaching for the drill in the interval of 11846-47.
+AS15-87-11851	147:37:42	147:37:42	147:37:42	147:38:18	147:38:00	147:38:40	interpolated	ALSEP pan 11843-58. Interpolate from LROC 11845 at 147:38:00 to the completion call at 147:38:40. D4T2C14A1 shows Scott reaching for the drill in the interval of 11846-47.
+AS15-87-11852	147:37:42			147:38:22	147:38:00	147:38:40	interpolated	ALSEP pan 11843-58. Interpolate from LROC 11845 at 147:38:00 to the completion call at 147:38:40. D4T2C14A1 shows Scott reaching for the drill in the interval of 11846-47.
+AS15-87-11853	147:37:42	147:37:42	147:38:40	147:38:25	147:38:00	147:38:40	interpolated	ALSEP pan 11843-58. Interpolate from LROC 11845 at 147:38:00 to the completion call at 147:38:40. D4T2C14A1 shows Scott reaching for the drill in the interval of 11846-47.
+AS15-87-11854	147:37:42	147:37:42	147:38:40	147:38:28	147:38:00	147:38:40	interpolated	ALSEP pan 11843-58. Interpolate from LROC 11845 at 147:38:00 to the completion call at 147:38:40. D4T2C14A1 shows Scott reaching for the drill in the interval of 11846-47.
+AS15-87-11855	147:37:42	147:37:42	147:38:40	147:38:31	147:38:00	147:38:40	interpolated	ALSEP pan 11843-58. Interpolate from LROC 11845 at 147:38:00 to the completion call at 147:38:40. D4T2C14A1 shows Scott reaching for the drill in the interval of 11846-47.
+AS15-87-11856	147:37:42	147:37:42	147:38:40	147:38:34	147:38:00	147:38:40	interpolated	ALSEP pan 11843-58. Interpolate from LROC 11845 at 147:38:00 to the completion call at 147:38:40. D4T2C14A1 shows Scott reaching for the drill in the interval of 11846-47.
+AS15-87-11857	147:37:42	147:37:42	147:38:40	147:38:37	147:38:00	147:38:40	interpolated	ALSEP pan 11843-58. Interpolate from LROC 11845 at 147:38:00 to the completion call at 147:38:40. D4T2C14A1 shows Scott reaching for the drill in the interval of 11846-47.
+AS15-87-11858	147:38:40			147:38:40	147:38:00	147:38:40	dialogue	ALSEP pan 11843-58. Interpolate from LROC 11845 at 147:38:00 to the completion call at 147:38:40. D4T2C14A1 shows Scott reaching for the drill in the interval of 11846-47.
 AS15-87-11859	147:38:40	147:38:40	147:41:08	147:41:05	147:38:40	147:41:08	image	Single LROC image entry.
-AS15-87-11860	147:41:08			147:44:02			image	Single LROC image entry.
+AS15-87-11860	147:41:08			147:41:08	147:38:40	147:41:08	dialogue	Magazine 87 ends with 11859-60. Irwin reports the film is out at 147:41:08 and already has Oboe Oboe by 147:42:50. Use the exhaustion call as an upper bound.
 AS15-88-11862	163:58:11			163:58:20			activity	Irwin EVA 3 photographs rover placard.
 AS15-88-11863	163:58:27			163:58:44			activity	Irwin photographs Scott at the flag. Confirmed by both crew tracks.
 AS15-88-11864	163:58:27	163:58:27	163:59:05	163:59:15			activity	Scott photographs Irwin at the flag after the camera handover.
