@@ -4,6 +4,11 @@ Put each mission’s source data, editorial records, and catalogs in `MISSION_DA
 
 ## Processing another mission
 
+Use NASA SP-4029, [Apollo by the Numbers](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4029.pdf),
+as the definitive source for mission facts. Cite the relevant mission table or
+timeline in the catalog. Use the range-zero row for GET zero. Establish recording
+offsets, gaps and channel assignments from the tape evidence.
+
 After the issue review, read [the mission export guide](docs/mission_exports.md)
 and run `uv run python scripts/mission.py 7 inspect` with the requested number.
 Start with `scripts/airt/` and the existing subject pipelines. Keep source readers,
