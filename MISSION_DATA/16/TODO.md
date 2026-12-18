@@ -2,7 +2,7 @@
 
 # Apollo 16 data processing
 
-**18 verified** · **65 open** · **2 blocked**
+**18 verified** · **66 open** · **2 blocked**
 
 [Mission assessment](README.md) · [Evidence and decisions](review/issues.tsv) · [Project TODO](../../TODO.md)
 
@@ -222,7 +222,7 @@ Update `status` and `verified_by` in the register, then run `uv run python scrip
 
 </details>
 
-## 06 · DVDs and archival film · 4/12 verified
+## 06 · DVDs and archival film · 4/13 verified
 
 - [x] Probe the 39 catalogued video sources for audio and timecode · `VID-INVENTORY`
 - [x] Map the discs and inspect every available title opening · `DVD-MAP`
@@ -236,6 +236,7 @@ Update `status` and `verified_by` in the register, then run `uv run python scrip
 - [ ] Match DVD audio densely to the corrected SG schedule · `DVD-FITS`
 - [ ] Identify the FR masters and verify film timing independently of added sound · `VID-SYNC`
 - [ ] Review BBC coverage for original pictures, dubs and repeats · `VID-BBC`
+- [ ] Account for the longer DVD EVA 2 and shorter trans-Earth program · `VID-JSC`
 
 <details>
 <summary>Evidence, next steps and checks</summary>
@@ -283,6 +284,10 @@ Update `status` and `verified_by` in the register, then run `uv run python scrip
 **VID-BBC** · [Apollo 15 broadcast review](../15/catalog/video/BBC.md) and [BBC scan](../../scripts/video/video_bbc_scan.py).
 - **Next** · Inventory Apollo 16 masters and match the recovery coverage to crew and PAO calls. Classify studio inserts, simulations and reused film.
 - **Check** · Check picture landmarks independently of commentary. Document original views, delays, holds and exclusions.
+
+**VID-JSC** · [DVD and JSC durations](catalog/video/jsc_durations.tsv), 17 Dec 2026. Program lengths only. See docs/jsc_dvd_durations.md.
+- **Next** · Request the EVA 2 part boundaries and 718323/1 log, then check the separate LRV sun-angle source.
+- **Check** · Verify overlapping mission intervals and record any unique TV and retained timecode against the source cuts.
 
 </details>
 

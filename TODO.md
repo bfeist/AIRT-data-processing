@@ -1,8 +1,8 @@
 # Project to-do list
 
-**89 open · 8 blocked**
+**95 open · 8 blocked**
 
-[Apollo 7 (7)](#apollo-7) · [Apollo 9 (1)](#apollo-9) · [Apollo 11 (2)](#apollo-11) · [Apollo 15 (16)](#apollo-15) · [Apollo 16 (67)](#apollo-16) · [Apollo 17 (4)](#apollo-17)
+[Apollo 7 (7)](#apollo-7) · [Apollo 9 (1)](#apollo-9) · [Apollo 11 (3)](#apollo-11) · [Apollo 12 (1)](#apollo-12) · [Apollo 14 (1)](#apollo-14) · [Apollo 15 (17)](#apollo-15) · [Apollo 16 (68)](#apollo-16) · [Apollo 17 (5)](#apollo-17)
 
 Each mission register holds the evidence, closure checks and completed work. Edit the register and run `uv run python scripts/issues.py` to refresh this page.
 
@@ -36,6 +36,23 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | --- | --- | --- | --- |
 | MAP-PHOTO | open | EVA photo times differ by up to 331 seconds | Check LM inspection 5894 to 5899 against TV and the Q1 deflector call before retiming |
 | MAP-SPIKES | open | Isolated SLDEM2015 pixels can distort a distant skyline | Compare flagged elevations outside NAC coverage with LOLA shot data or independent stereo before using the screened grid for production. |
+| VID-JSC | open | Compare the two restoration sets to the DVD EVA | Ask for source and timing logs for each restoration reel, including duplicated margins. |
+
+## Apollo 12
+
+[Mission register](MISSION_DATA/12/review/issues.tsv)
+
+| ID | Status | Task | Next step |
+| --- | --- | --- | --- |
+| VID-JSC | open | Identify overlap in the two camera-failure masters | Compare start and end events for 725252/2 and 743570/5 with the first four DVD chapters. |
+
+## Apollo 14
+
+[Mission register](MISSION_DATA/14/review/issues.tsv)
+
+| ID | Status | Task | Next step |
+| --- | --- | --- | --- |
+| VID-JSC | open | Locate the EVA 2 closeout and equipment jettison on tape | Check 718327/1 end time against D4 T6 and T7 and compare EVA 1 reel boundaries. |
 
 ## Apollo 15
 
@@ -58,6 +75,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | SG-597 | open | IA 597 playback drifts and carries delayed press conference audio | Fit IA drift in isolation against 653, keeping the two programme switches separate. Compare held-out calls with track 3 and T510109 and check both CAPCOM joins. |
 | SAMPLE-TIME | open | Two loose rocks and 18 unclassified entries lack a confirmed sampling event | Seek independent LRL intake logs or original field photographs for 15498 and 15558, check curation updates for 15959 and other unassigned numbers. Compare with SCB 6 and 2 transfer records before linking. |
 | SAMPLE-ADS | blocked | Refresh Apollo 15 publication links from NASA ADS | With ADS_API_TOKEN available run uv run python scripts/samples/refresh.py 15 --run 20261216 to resume, review ADS matches and apply with --offline --publish. |
+| VID-JSC | open | Resolve the post-ascent TV and trans-Earth differences | Check 718270/1 and 718320/1 against D6 T2, request the 718384/1 and 718295/1 breakdown and verify 718317/2 vehicle. |
 | SG-EDITOR | open | Build the private expert transcript editor and import saved corrections | Package the 611 PAO opening and adjacent CAPCOM cuts with stable IDs. Check browser seeking from the editor origin. Pilot timing, speaker, wording, reorder, insert, remove, restore, split and merge. Pull and replay the log. |
 
 ## Apollo 16
@@ -133,6 +151,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | WEB-MEDIA | open | Publish authorized audio, film and supporting media and verify downloads | After approval inspect both dry runs, scope transfers to approved paths and prevent deletions. |
 | WEB-APP | open | Release and verify the AiRT2 mission configuration and indexes | After authorization deploy the reviewed Apollo 16 configuration and indexes with their matching media edition. |
 | VID-MOCR | blocked | If 30-track recordings arrive, check the seven films with added room audio | Once Apollo 16 30-track arrives, identify the timed CAPCOM and relevant MOCR channels. Match distinctive room speech to them shot by shot and record source positions, tape, channel, GET and any edits or drift. |
+| VID-JSC | open | Account for the longer DVD EVA 2 and shorter trans-Earth program | Request the EVA 2 part boundaries and 718323/1 log, then check the separate LRV sun-angle source. |
 
 ## Apollo 17
 
@@ -144,3 +163,4 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | MAP-ROUTES | open | 25 EVA 2 route geometries are null | 5035-40 and 2197-2205 have populated duplicates. Some station 3 IDs lack timed endpoints and five IDs are blank. Compare remaining paths with the original Station 3 traverse drawings |
 | MAP-PHOTO | open | Duplicate frame records and differences between LROC and AiRT | Compare EVA 3 repeated panoramas with adjacent frames and EVA 1 frames 20395 to 20399 against the corrected clock |
 | MAP-SPIKES | open | Isolated SLDEM2015 pixels can distort a distant skyline | Compare flagged elevations outside NAC coverage with LOLA shot data or independent stereo before using the screened grid for production. |
+| VID-JSC | open | Resolve the two liftoff entries and extra DVD EVA 1 time | Compare time ranges for 718271/1 and 718321/2 and cross-reference 718322 and 718319 to the field-sequential sources. |
