@@ -107,7 +107,8 @@ def recordings(final, metadata):
 
 
 def indexes(public, ranges):
-    for name in ("TOCData.csv", "missionStagesData.csv", "crewStatusData.csv"):
+    for name in ("TOCData.csv", "missionStagesData.csv", "crewStatusData.csv",
+                 "telemetryData.csv", "orbitData.csv"):
         text = (MISSION / "indexes" / name).read_text(encoding="utf-8")
         write(public / "indexes" / name, text.replace("-001:30:00|", get_time(START) + "|", 1))
     write(public / "MOCRviz/data/tape_ranges.csv", "".join(r.line() for r in ranges))
