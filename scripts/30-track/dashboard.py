@@ -1,4 +1,4 @@
-"""Read-only Rich monitor for rolling missions, standalone jobs and 03/05 clusters."""
+"""Rich monitor for missions and standalone jobs, with controls for live stage batches."""
 
 import argparse
 import os
@@ -438,7 +438,10 @@ def main():
             if key == "q":
                 break
             if key and ops.state:
-                ops.nav.key(key, ops.state)
+                from mission_controls import request
+
+                if not request(args.metadata_root, ops.state, key):
+                    ops.nav.key(key, ops.state)
             size = os.get_terminal_size(sys.stdout.fileno())
             refresh = key in ("r", "d", "enter") or (not ops.nav.paused and time.monotonic() >= due)
             if refresh or key or size != previous:

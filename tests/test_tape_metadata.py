@@ -254,7 +254,7 @@ def test_dsp_replay_delivery_and_portability(tmp_path, monkeypatch, early_cleanu
     (tmp_path / "meta").rename(tmp_path / "moved")
     tape = Tape(tmp_path / "moved", tape.name)
     from processing_files import stage_receipts
-    for _ in range(2):
+    for attempt in range(2):
         with stage_receipts(tape, work, "retime"):
             retime(tape, work)
             assert float(rows(work / "retimed" / prefix / "timed_transcript.tsv")[0]["get_start_s"]) == 101.0
@@ -262,6 +262,18 @@ def test_dsp_replay_delivery_and_portability(tmp_path, monkeypatch, early_cleanu
         from mission_evidence import channel_receipts
 
         originals = {r["archived_wav"]: r for r in rows(tape.path / "originals.tsv")}
+        if early_cleanup and attempt == 0:
+            from batch_scratch import transfer
+
+            scratch = tmp_path / "scratch"
+            transfer(tape, work, scratch, "save-flutter", 0)
+            transfer(tape, work, scratch, "save-retime", 0)
+            assert not list((work / "retimed").rglob("*.wav"))
+            cold = channel_receipts(tape, work, [2], originals, read(tape.path / "flutter/plan.json"),
+                                    cold=["retime"])
+            assert cold["retime"] == [2]
+            transfer(tape, work, scratch, "fetch-retime", 0)
+            assert not (scratch / tape.name / "final").exists()
         stages = channel_receipts(tape, work, [2], originals, read(tape.path / "flutter/plan.json"))
         assert stages == {s: [2] for s in ("denoise", "crosstalk", "flutter", "transcribe", "retime")}
         with stage_receipts(tape, work, "deliver", tmp_path / "final"):

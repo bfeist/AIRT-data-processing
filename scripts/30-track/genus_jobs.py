@@ -211,18 +211,31 @@ def distribute(items, workers, submit, *, processes=False, status=None):
 
     queue = deque(items)
     pending = {}
+    live = bool(os.getenv("AIRT_BATCH_LIMITS"))
+    pools = {}
+    if live:
+        from mission_controls import targets
+
     with ExitStack() as stack:
         for remote, limit in ((False, workers), (True, slots)):
-            if not limit or not queue:
+            if not live and (not limit or not queue):
                 continue
             executor = ProcessPoolExecutor if processes else ThreadPoolExecutor
-            pool = stack.enter_context(executor(max_workers=limit))
-            for _ in range(min(limit, len(queue))):
-                if draining():
-                    break
-                item = queue.pop() if remote else queue.popleft()
-                pending[submit(pool, item, remote)] = (pool, item, remote)
+            pools[remote] = stack.enter_context(executor(max_workers=16 if live else limit))
         completed = []
+        limits = workers, slots
+
+        def assign():
+            nonlocal limits
+            if live:
+                limits = targets(*limits)
+            for remote, pool in pools.items():
+                room = limits[remote] - sum(r == remote for _, _, r in pending.values())
+                for _ in range(min(room, len(queue))):
+                    if draining():
+                        return
+                    item = queue.pop() if remote else queue.popleft()
+                    pending[submit(pool, item, remote)] = (pool, item, remote)
 
         def report():
             if status:
@@ -230,14 +243,17 @@ def distribute(items, workers, submit, *, processes=False, status=None):
                                               for _, row, remote in pending.values()},
                                completed_channels=list(completed))
 
+        assign()
         report()
         while pending:
-            for task in wait(pending, return_when=FIRST_COMPLETED)[0]:
+            ready = wait(pending, timeout=2 if live else None, return_when=FIRST_COMPLETED)[0]
+            if not ready:
+                assign()
+                report()
+            for task in ready:
                 pool, item, remote = pending.pop(task)
                 result = task.result()
-                if queue and not draining():
-                    next_item = queue.pop() if remote else queue.popleft()
-                    pending[submit(pool, next_item, remote)] = (pool, next_item, remote)
+                assign()
                 if status:
                     completed.append(f"CH{item['channel']:02}")
                     report()

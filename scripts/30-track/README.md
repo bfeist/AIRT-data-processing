@@ -1,5 +1,45 @@
 # 30-track pipeline
 
+## Apollo 8 stage batches
+
+Run from PowerShell at the repository root. Omit `--execute` for a read-only plan.
+
+```powershell
+uv run python -u scripts/30-track/one_tape.py mission 8 --batch all --execute --backend numba --workers 10 --genus-workers 12
+```
+
+The processor opens its dashboard in the same Windows terminal. Use `[` and `]`
+for local workers (1–16), `-` and `+` for Genus (0–16), `3` for the stage
+matrix and `7` for the queue. Host limits apply within the stage caps in the
+[scheduler guide](../../docs/rolling_missions.md). The 03, 04, 05b, 07b and 08
+channel pools adjust dispatch during processing. Running assignments finish.
+Other jobs pick up the limits on their next launch. The command line sets the
+initial limits on each restart.
+
+Press `S` to drain, then repeat the command to resume from checked receipts.
+`P` freezes the display only. `Q` switches to line logs and leaves the processor
+running in that console. Keep the console open. Use `--plain` for line logs from
+startup. A separate `dashboard.py --mission 8` can also control a live batch.
+
+Each pass processes eligible tapes one at a time. A tape on hold stays visible
+while other tapes continue. The native clock path verifies GET before transcription.
+Mixed tapes can need review after transcription. Replace `all` with a pass name
+such as `align` or `denoise` to stop after that pass. Missing sources and unresolved
+holds give a nonzero exit. The archive count requires verified O: deliveries.
+
+Active processing and receipts use F:. Only replaceable intermediate WAVs
+go to `D:/30-track-scratch/<tape>/`. This RAID-0 cache shares a single
+transfer lock with parking. Keep other D: work idle. A verified save can overlap
+processing another tape. The worker releases 03 on F: after saving 04 and restores
+03 for 05. It keeps 05b on F: for timing comparisons and restores 07b from D:
+for delivery. Resume with the same batch command after interruption. A missing
+or changed scratch copy holds the affected tape for recovery from retained inputs.
+Keep ZIPs in `O:/30-track-audio/Apollo_08_30-Track/originals/`. Stage 08 builds
+on F: and the archive step publishes to `O:/30-track-audio/Apollo_08_30-Track/final/`
+before verified local cleanup. D: copies remain disposable.
+
+## Rolling missions
+
 The [rolling mission scheduler](../../docs/rolling_missions.md) overlaps independent stages and shares the worker limits across tapes. Run the first command for a read-only inventory and dispatch plan. The second executes the mission, including verified publication and cleanup.
 
 ```powershell

@@ -1,6 +1,7 @@
 """Admission control shared by the read-only planner and the live dispatcher."""
 
 from collections import Counter
+from mission_batch import TRANSFERS
 
 GIB = 1 << 30
 GENERATIONS = ("denoise", "crosstalk", "flutter", "retime", "deliver")
@@ -22,7 +23,7 @@ PARALLEL = {*GENERATIONS, "irig-rows", "mapping", "companion"}
 IO = {"ingest", "archive", "finalize"}
 # Only reserve a whole-stage slot for bulk file movement or verification.
 # DSP and surveys use worker pools and separately bounded Genus transfers.
-BULK_IO = {*IO, "park"}
+BULK_IO = {*IO, "park", *TRANSFERS}
 LABELS = {
     "local": "Proprius workers", "genus": "Genus workers", "disk": "disk operations",
     "gpu": "GPU transcription", "ingest": "ingest", "archive": "archive",
@@ -69,7 +70,7 @@ def minimum(stage):
     demand = Counter()
     if stage in BULK_IO:
         demand["disk"] = 1
-    if stage == "park":
+    if stage == "park" or stage in TRANSFERS:
         demand["parking"] = 1
     elif stage in IO:
         demand["archive" if stage != "ingest" else "ingest"] = 1
@@ -167,6 +168,9 @@ class Allocator:
                 stage_free[stage] = max(0, stage_free[stage] - job["resources"].get("genus", 0))
         if not remote:
             free["genus"] = 0
+        # A live reduction drains existing work before any new admission.
+        for host in ("genus", "local"):
+            free[host] = max(0, free[host])
         queue = []
         for d in decisions:
             if identity(d) in busy:
@@ -186,6 +190,23 @@ class Allocator:
         self.since = {key: self.since.get(key, now) for key in pending}
         floor = int(args.min_free_gib * GIB)
         needs = {k: remaining(v) for k, v in info.items()}
+        if getattr(args, "batch", None):
+            # Charge only the current pass. Completed generations already reduce
+            # measured free space. Never count a future release as free.
+            needs = dict.fromkeys(info, 0)
+            for job in [*active, *queue]:
+                k, stage = job["tape"], job["stage"]
+                if stage.startswith("fetch-"):
+                    need = info[k]["cached"][stage[6:]]
+                elif stage in TRANSFERS or stage in ("archive", "finalize"):
+                    need = 0
+                else:
+                    need = scratch(info[k])
+                    if stage == "ingest":
+                        need += info[k]["size"]
+                    elif stage in GENERATIONS:
+                        need += info[k]["size"] * 21 // 10
+                needs[k] = max(needs[k], need)
         for job in [*active, *queue]:
             if job["stage"] == "park":
                 needs[job["tape"]] = 0

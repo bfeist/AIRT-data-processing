@@ -54,7 +54,7 @@ def title(stage):
 def busy_slots(job, key):
     allocated = job["resources"].get(key, 0)
     rec = job.get("progress") or {}
-    if job["stage"] == "denoise" and rec.get("hosts") and key in ("local", "genus"):
+    if (job["stage"] == "denoise" or job.get("target")) and rec.get("hosts") and key in ("local", "genus"):
         host = "Genus" if key == "genus" else rec.get("host", "Proprius")
         return rec["hosts"].get(host, {}).get("active", 0)
     return allocated
@@ -189,6 +189,10 @@ class Frame:
         right = f"{local(self.now)}    Uptime {clock(data['updated'] - data['started'])}"
         mission = line((name, WHITE), ("   30-TRACK   ", HEAD), tab, "    ", (state.upper(), style))
         result = [line(fit(mission, w - len(right)), right) if w >= 95 else mission]
+        if data.get("batch"):
+            result.append(line(("PASS  ", HEAD), title(data["phase"]), "   through ", data["batch"],
+                               ("   LIMITS  ", HEAD), data["limits"]["local"], " local   ",
+                               data["limits"]["genus"], " Genus   D scratch   O finals"))
         summary = f"{delivered}/{count} verified    {available} sources"
         result.append(line(("MISSION  ", WHITE), bar(fraction, max(5, w - len(summary) - 18), GOOD),
                            (f" {fraction:5.1%}   ", GOOD), summary))
@@ -612,6 +616,8 @@ class Frame:
             if q["tape"] == tape:
                 out.append(line((title(q["stage"]) + "   ", HEAD), q["state"], "   ", q["reason"]))
         out.append(section("WORKING GENERATIONS", self.w))
+        for stage, size in item.get("cached", {}).items():
+            out.append(line(f"D scratch  {stage:<14} {size/GIB:8.2f} GiB  last verified copy"))
         disk = info.get("disk", item.get("disk", {}))
         out.extend(line(f"{name:<24}  {size/GIB:8.2f} GiB") for name, size in disk.items())
         out.append(section("HISTORY   /   selected or reused  " + "  ".join(item["done"]), self.w))
@@ -632,6 +638,8 @@ class Frame:
             controls = "Updated " + local(self.data["updated"]) + "    2s    " + controls
         if self.w < 100:
             controls = "H Help   Q Quit"
+        if self.data.get("control_session") and not self.offline:
+            controls = "[ ] Local   - + Genus   S Drain   1-7 Views   H Help   Q Detach"
         return line(fit((status, GOOD if totals else MUTED), self.w - cell_len(controls)), (controls, "#64d1ee"))
 
     def overview(self, room):
@@ -659,7 +667,10 @@ class Frame:
         return result
 
     def help(self):
-        return [section("MONITOR KEYS   /   read-only", self.w),
+        live = self.data.get("control_session") and not self.offline
+        return [section("BATCH CONTROLS" if live else "MONITOR KEYS   /   read-only", self.w),
+                *([line("[ / ]  Local down/up    - / +  Genus down/up    S  Drain processing"),
+                   line("Active channels finish. Fixed-size operations use new limits at next launch.")] if live else []),
                 *[line((f"{i}   ", LIVE), label) for i, label in enumerate(TABS, 1)],
                 line("↑ ↓  Select tape or scroll     PgUp / PgDn  Ten rows"),
                 line("Enter or D  Tape detail   Esc  Overview   A  Active tapes only"),

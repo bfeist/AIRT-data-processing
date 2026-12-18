@@ -104,6 +104,10 @@ def channels(function, context, rows, status, workers):
     local_grant = os.getenv("AIRT_LOCAL_GRANT") if function is _denoise else None
     local_max = int(os.environ["AIRT_LOCAL_LIMIT"]) if local_grant else workers
     maximum = int(os.environ["AIRT_GENUS_LIMIT"]) if grant else extra
+    live = bool(os.getenv("AIRT_BATCH_LIMITS"))
+    if live:
+        from mission_controls import targets
+        local_max = maximum = 16
     eligible = set()
     if function is _denoise:
         tape, work = context[:2]
@@ -119,7 +123,7 @@ def channels(function, context, rows, status, workers):
                     baseline += read(path)["cursor"] / row["frames"]
     from collections import deque
     from contextlib import ExitStack
-    if grant:
+    if grant or live and function is _denoise:
         rows.sort(key=lambda row: row["channel"] in eligible)
     queue = deque(rows)
     if local_max == 1 and not maximum:
@@ -132,7 +136,8 @@ def channels(function, context, rows, status, workers):
         return
     with ExitStack() as stack:
         lock = ctx.Lock()
-        cpu = ctx.Semaphore(workers) if local_grant else ctx.BoundedSemaphore(workers)
+        cpu = ctx.Semaphore(workers) if local_grant or live else ctx.BoundedSemaphore(workers)
+        permits_local = workers
         pools = {}
         permits = ctx.Semaphore(extra) if grant else None
         for host, limit in ((status.host if status else "local", local_max), ("Genus", maximum + bool(grant))):
@@ -144,25 +149,32 @@ def channels(function, context, rows, status, workers):
         completed = []
         owners = {}
         while done < len(rows):
+            if live and not draining():
+                workers, extra = targets(workers, extra)
+                while permits_local > workers and cpu.acquire(False):
+                    permits_local -= 1
+                while permits_local < workers:
+                    cpu.release()
+                    permits_local += 1
             hosts = {}
             for host,(pool,limit) in pools.items():
                 active = list(owners.values()).count(host)
                 remote = host == "Genus"
                 if not remote:
                     limit = workers
-                if remote and grant:
+                if remote and (grant or live):
                     limit = extra
                 # One additional upload can wait for a compute permit on Genus.
                 depth = limit + int(bool(remote and grant and limit))
                 while queue and active < depth and not draining():
-                    if remote and grant and queue[-1]["channel"] not in eligible:
+                    if remote and (grant or live and function is _denoise) and queue[-1]["channel"] not in eligible:
                         break
                     row = queue.pop() if remote else queue.popleft()
                     task = pool.submit(_channel, function, row, context, remote)
                     owners[task] = host
                     pending[task] = row
                     active += 1
-                hosts[host] = dict(active=min(active, limit), limit=limit)
+                hosts[host] = dict(active=active if live else min(active, limit), limit=limit)
             if not pending:
                 if status:
                     status.publish(done=done, completed_channels=completed)
@@ -184,7 +196,9 @@ def channels(function, context, rows, status, workers):
             while True:
                 growing = grant and available and extra < maximum
                 local_growth = local_grant and queue and workers < local_max
-                ready, _ = wait(pending, timeout=2 if growing or local_growth else None, return_when=FIRST_COMPLETED)
+                ready, _ = wait(pending, timeout=2 if live or growing or local_growth else None, return_when=FIRST_COMPLETED)
+                if live:
+                    break
                 if local_growth and not draining():
                     target = worker_grant(local_grant, workers, local_max)
                     if target > workers:
@@ -520,9 +534,13 @@ def flutter(tape, work, aligned, qualification, job_status=None, workers=1):
 
 
 def host_counts(status,workers,active,pending):
+    remote = genus_jobs.slots
+    if os.getenv("AIRT_BATCH_LIMITS"):
+        from mission_controls import targets
+        workers, remote = targets(workers, remote)
     hosts = {status.host: dict(active=pending-active,limit=workers)}
-    if genus_jobs.slots:
-        hosts["Genus"] = dict(active=active,limit=genus_jobs.slots)
+    if remote or active:
+        hosts["Genus"] = dict(active=active,limit=remote)
     return hosts
 
 
@@ -1262,7 +1280,7 @@ def retime(tape, work, job_status=None, *, workers=1):
         if transcript.exists() or not primary:
             write_timed_transcript(output / folder, Path(c["wav"]), selected=transcript, compare=not primary)
 
-    if (primary and workers > 1) or genus_jobs.slots:
+    if (primary and workers > 1) or genus_jobs.slots or os.getenv("AIRT_BATCH_LIMITS"):
         slots = min(workers if primary else 1, len(channels))
         def submit(pool,c,remote):
             options = arguments(c)
@@ -1759,6 +1777,8 @@ def main():
     mission_queue.add_options(p)
     p.add_argument("--select-companion",action="store_true",help="allow validated companion selections after qualification")
     args = p.parse_args()
+    if (args.batch or args.plain) and args.stage != "mission":
+        p.error("--batch and --plain are mission options")
     if args.retry_parked and (args.stage != "mission" or not args.execute):
         p.error("--retry-parked requires mission --execute")
     if args.genus_stage_limit and (args.stage != "mission" or not args.genus_workers):

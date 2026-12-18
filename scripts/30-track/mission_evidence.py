@@ -61,6 +61,7 @@ def records(number, base, work, archive, dest):
         (base / "tapes", f"A{number}_T*"),
         (work / ORIGINAL, f"A{number}_T*"),
         (dest / "metadata" / base.name / "tapes", f"A{number}_T*"),
+        (dest / "originals", f"Hansen-Audio-A{number}_T*.zip"),
         (one_tape.INCOMING, f"Hansen-Audio-A{number}_T*.zip"),
     ):
         for path in folder.glob(pattern):
@@ -168,7 +169,7 @@ def registered(tape, work, inventory, originals):
     return True
 
 
-def channel_receipts(tape, work, channels, originals, flutter):
+def channel_receipts(tape, work, channels, originals, flutter, *, cold=()):
     """Adopt only complete generations. Leave partial channels for their stage's own resume."""
     completed = defaultdict(list)
     marker = restoration_journal(tape)
@@ -191,9 +192,9 @@ def channel_receipts(tape, work, channels, originals, flutter):
             path = working_receipt(tape, work, generation, f"{stem}/{receipt}.json")
             wav = tape.audio(work, generation) / stem / AUDIO[generation].format(ch=stem)
             missing = not wav.is_file()
-            if not path.is_file() or missing and not (retired and stage in ("denoise", "crosstalk")):
+            if not path.is_file() or missing and stage not in cold and not (retired and stage in ("denoise", "crosstalk")):
                 continue
-            if missing:
+            if missing and stage not in cold:
                 absent.add(stage)
             selected, saved = read(portable), read(path)
             if (selected["status"] != "complete" or saved["status"] != "complete"
@@ -474,8 +475,16 @@ class Evidence:
                     info["alignment_review"] = capture["tape"] == k and capture["action"] == "review"
                     raise ValueError(f"Capture alignment needs review at {alignment}")
                 finished.append("align")
+            import batch_scratch
+
+            if (tape.processing / "scratch" / k).exists():
+                batch_scratch.inspect(tape, self.work, info)
+                if restoration_journal(tape).is_file() and "denoise" in info["cold"]:
+                    info["cold"].remove("denoise")
+                if info["cold"] and not getattr(self.args, "batch", None):
+                    raise ValueError("Resume with --batch to restore intermediate audio from D")
             done = info["channel_done"] = channel_receipts(
-                tape, self.work, info["channels"], originals, flutter
+                tape, self.work, info["channels"], originals, flutter, cold=info.get("cold", ())
             )
             finished.extend(name for name, items in done.items() if items == info["channels"])
             if (tape.path / "channel-map.json").is_file():
@@ -721,6 +730,7 @@ class Evidence:
                 # The census reads originals using its own lock. It must finish
                 # before the local map assessment can inspect published blocks.
                 survey_due = (not primary and getattr(self.args, "genus_workers", None)
+                              and (not getattr(self.args, "batch", None) or "crosstalk" in done)
                               and "genus-census" not in done)
                 if survey_due:
                     offer("genus-census", why="Tone survey alongside restoration")

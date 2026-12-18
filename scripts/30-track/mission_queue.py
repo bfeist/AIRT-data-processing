@@ -8,6 +8,7 @@ from collections import Counter
 from contextlib import contextmanager
 from copy import deepcopy
 from importlib import import_module
+from uuid import uuid4
 import argparse
 import json
 import os
@@ -19,6 +20,7 @@ import time
 import zipfile
 
 from mission_process import DRAINED, Stage
+from mission_batch import PASSES, TRANSFERS, constrain
 from mission_resources import Allocator, BULK_IO, GIB, REMOTE, genus_limits, identity, remaining
 from tape_metadata import Tape, ROOT, read, digest, encoded, put, rows
 
@@ -157,6 +159,9 @@ def genus_stage_limit(value):
 
 def add_options(parser):
     group = parser.add_argument_group("mission-wide limits")
+    group.add_argument("--batch", nargs="?", const="all", choices=PASSES,
+                       help="one tape at a time across stage passes, optionally stop after this pass")
+    group.add_argument("--plain", action="store_true", help="use line logs instead of the batch dashboard")
     group.add_argument("--genus-stage-limit", type=genus_stage_limit, action="append", default=[],
                        metavar="STAGE=N", help="mission-wide Genus stage cap, repeat for multiple stages")
     group.add_argument("--no-parking", action="store_true", help="leave held working WAVs on F")
@@ -227,7 +232,9 @@ def command(args, job):
 def launch(args, evidence, job):
     stage, k = job["stage"], job["tape"]
     log = Path(job["log"])
-    if stage == "park":
+    if stage in TRANSFERS:
+        cmd = [str(Path(__file__).with_name("batch_scratch.py")), stage, k, str(args.min_free_gib * GIB)]
+    elif stage == "park":
         cmd = [str(Path(__file__).with_name("tape_parking.py")), "park", k, "--reason", job["reason"]]
     elif stage in ("cross-check", "companion"):
         request = log.with_suffix(".request")
@@ -248,6 +255,9 @@ def launch(args, evidence, job):
     env = dict(os.environ, AIRT_MISSION_STAGE=stage, AIRT_GENUS_TRANSFERS=str(args.genus_transfers),
                AIRT_RECLAIM_AFTER_FLUTTER="1" if stage == "flutter" else "0",
                PYTHONUTF8="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
+    if getattr(args, "batch", None) and stage in ("denoise", "crosstalk", "flutter", "retime", "deliver"):
+        env["AIRT_BATCH_LIMITS"] = str(log.with_suffix(".limits"))
+        return Stage(cmd, env, log)
     if stage == "denoise":
         env.update(AIRT_LOCAL_GRANT=str(log.with_suffix(".local-grant")),
                    AIRT_LOCAL_LIMIT=str(args.workers))
@@ -357,6 +367,12 @@ class Dispatcher:
         self.started = time.time()
         self.telemetry_warning_at = float("-inf")
         self.resources = Allocator(args)
+        self.batch = getattr(args, "batch", None)
+        self.phase = self.batch
+        self.session = uuid4().hex
+        self.panel = None
+        self.retried = set()
+        self.errors = Counter()
         self.active = {}
         self.failures = {}
         self.holds = {}
@@ -391,7 +407,44 @@ class Dispatcher:
         now = time.time()
         self.events.append(dict(time=now, tape=tape, message=message))
         del self.events[:-2000]
-        print(time.strftime("%H:%M:%S", time.localtime(now)), tape, message, flush=True)
+        if not self.panel:
+            print(time.strftime("%H:%M:%S", time.localtime(now)), tape, message, flush=True)
+
+    def controls(self):
+        if not self.batch or self.interrupts:
+            return
+        from mission_controls import commands
+
+        for key in commands(self.processing, self.session):
+            if key == "s":
+                self.interrupt()
+                break
+            local = key in "[]"
+            attr, minimum = ("workers", 1) if local else ("genus_workers", 0)
+            target = (getattr(self.args, attr) or 0) + (1 if key in "]+=" else -1)
+            if minimum <= target <= 16:
+                setattr(self.args, attr, target)
+                self.resources.limits["local" if local else "genus"] = target
+                self.resources.genus_limits = genus_limits(self.args)
+                self.event("", f"{'Local' if local else 'Genus'} worker limit now {target}")
+        for job, _ in self.active.values():
+            stage = job["stage"]
+            if stage not in ("denoise", "crosstalk", "flutter", "retime", "deliver"):
+                continue
+            limits = dict(local=self.args.workers, genus=self.resources.genus_limits[stage])
+            if stage == "retime" and not self.evidence.info[job["tape"]].get("native"):
+                limits["local"] = 1
+            if self.remote_retry or (job["tape"], stage) in self.retried:
+                limits["genus"] = 0
+            if job.get("target") != limits:
+                try:
+                    put(Path(job["log"]).with_suffix(".limits"), local_json(limits), replace=True)
+                    job["target"] = limits
+                    job["remote_used"] = bool(job.get("remote_used") or job["resources"].get("genus") or limits["genus"])
+                    for host, count in limits.items():
+                        job["resources"][host] = count
+                except OSError as error:
+                    self.event(job["tape"], f"Retrying worker limit change: {error}")
 
     def check_storage(self, pool, now):
         # The stage preflights remain authoritative. Revisit disconnected
@@ -514,7 +567,9 @@ class Dispatcher:
                     self.event(row["tape"], f"Promoted {row['stage']} · {row['reason']}")
                     self.promoted.add(key)
         active = [j for j, _ in self.active.values()]
-        if not self.args.no_parking and self.args.tape_id != "15":
+        if self.batch:
+            self.phase = constrain(self.batch, decisions, active, evidence.info)
+        elif not self.args.no_parking and self.args.tape_id != "15":
             for row in decisions:
                 k = row["tape"]
                 info = evidence.info[k]
@@ -530,12 +585,14 @@ class Dispatcher:
         if self.remote_retry and now >= self.remote_retry:
             self.remote_retry = 0
             self.event("", "Genus retry window open")
-        if self.args.execute:
+        if self.args.execute and not self.batch:
             self.rebalance_local(active)
             if self.resources.limits["genus"]:
                 self.rebalance_genus(active)
+        local_retry = any((d["tape"], d["stage"]) in self.retried and d["state"] == "ready"
+                          for d in decisions)
         return self.resources.plan(decisions, active, evidence.info, disk, now,
-                                   remote=not self.remote_retry)
+                                   remote=not (self.remote_retry or local_retry))
 
     def start(self, row):
         now = time.time()
@@ -569,7 +626,12 @@ class Dispatcher:
             if stage != "cross-check" and (stage != "companion" or self.args.select_companion):
                 e.refresh(k)
             after = e.info[k]
-            if stage == "park" and not code:
+            if stage in TRANSFERS and not code:
+                action, name = stage.split("-", 1)
+                if (after.get("hold") or name not in after.get("cached", {})
+                        or action == "fetch" and name in after["cold"]):
+                    raise ValueError(after.get("hold") or "Incomplete scratch transfer")
+            elif stage == "park" and not code:
                 if after.get("parking") != "parked":
                     raise ValueError("Missing parked inventory")
                 self.holds[k] = after["hold"]
@@ -603,12 +665,14 @@ class Dispatcher:
         elif drained and not problem:
             status = "interrupted"
             self.event(k, f"{stage} drained · resume from verified receipts")
-        elif code and deficit and int(deficit[1]) > int(deficit[2]):
+        elif code and deficit and stage not in TRANSFERS and int(deficit[1]) > int(deficit[2]):
             self.shortages[k] = dict(bytes=int(deficit[1]), archive=problem.startswith("HOLD archive "),
                                      reason=f"Waiting for disk space · {problem}")
             self.event(k, self.shortages[k]["reason"])
             status = "waiting"
-        elif code and job["resources"].get("genus") and transport_failure(job) and not self.interrupts:
+        elif (code and (job["resources"].get("genus") or job.get("remote_used"))
+              and transport_failure(job) and not self.interrupts and (k, stage) not in self.retried):
+            self.retried.add((k, stage))
             self.remote_retry = time.time() + 600
             self.event(k, f"{stage} lost Genus · retrying from receipts locally, remote paused for 10 min")
             status = "interrupted"
@@ -617,6 +681,11 @@ class Dispatcher:
             reason = f"{stage} {status} · {problem}"
             (self.holds if hold else self.failures)[k] = reason
             self.event(k, reason)
+            if self.batch and (not hold or stage in TRANSFERS):
+                self.errors[reason] += 1
+                if self.errors[reason] >= 2:
+                    self.event("", "Repeated batch failure. Draining for inspection.")
+                    self.interrupt()
         else:
             detail = ""
             if stage == "park":
@@ -710,6 +779,7 @@ class Dispatcher:
             else:
                 status = "completed"
         return dict(mission=self.processing.name, started=self.started, updated=now, pid=os.getpid(),
+                    batch=self.batch, phase=self.phase, control_session=self.session if self.batch and active else None,
                     state=status, active=active, tapes=records, order=list(e.records), queue=queue,
                     disk_stages=sorted(BULK_IO),
                     storage=disk, limits=self.resources.limits, used=dict.fromkeys(self.resources.limits, 0) | dict(used),
@@ -741,6 +811,9 @@ class Dispatcher:
     def run(self):
         import master_catalog
 
+        if self.batch and not self.args.plain and sys.stdout.isatty() and sys.stdin.isatty() and os.name == "nt":
+            from mission_controls import Panel
+            self.panel = Panel(int(self.args.tape_id))
         self.event("", "Mission scheduler started")
         handler = signal.signal(signal.SIGINT, self.interrupt)
         try:
@@ -756,6 +829,8 @@ class Dispatcher:
             self.event("", "Scheduler stopped" if self.interrupts else "Scheduling finished")
             frame = self.publish(frame["queue"], frame["storage"], time.time())
         finally:
+            if self.panel:
+                self.panel.close()
             for _, process in self.active.values():
                 process.stop()
             signal.signal(signal.SIGINT, handler)
@@ -769,6 +844,7 @@ class Dispatcher:
     def loop(self, writer):
         last_interrupt = 0
         while True:
+            self.controls()
             now = time.time()
             for job, _ in self.active.values():
                 for host in ("local", "genus", "gpu"):
@@ -806,21 +882,36 @@ class Dispatcher:
                 self.start(row)
                 queue.remove(row)
             frame = self.publish(queue, disk, time.time())
+            self.draw(True)
             if not self.active:
                 if self.interrupts or not selected:
                     return frame
                 continue
             # Wait for any child or a heartbeat. No join on a batch of stages.
             for _ in range(10):
+                self.draw(False)
                 if last_interrupt != self.interrupts or any(p.poll() is not None for _, p in self.active.values()):
                     break
                 time.sleep(.15)
+
+    def draw(self, refresh):
+        if self.panel:
+            try:
+                if self.panel.draw(refresh):
+                    return
+            except Exception as exc:
+                self.warnings["display"] = str(exc)
+            self.panel.close()
+            self.panel = None
+            self.event("", "Dashboard detached. Processing continues.")
 
 
 def preview(dispatcher):
     evidence = dispatcher.evidence
     selected, queue, disk = dispatcher.plan(time.time())
     print(f"{dispatcher.processing.name} · read-only plan after exclusive takeover")
+    if dispatcher.batch:
+        print(f"Stage batches through {dispatcher.batch} · current pass {dispatcher.phase} · D scratch only · O finals")
     now = time.time()
     files = [*dispatcher.processing.glob("jobs/*/status.json"),
              *dispatcher.processing.glob("jobs/*/stages/*.json")]
