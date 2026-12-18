@@ -1,8 +1,8 @@
 # Project to-do list
 
-**96 open · 9 blocked**
+**99 open · 10 blocked**
 
-[Apollo 7 (9)](#apollo-7) · [Apollo 9 (1)](#apollo-9) · [Apollo 11 (3)](#apollo-11) · [Apollo 12 (1)](#apollo-12) · [Apollo 14 (1)](#apollo-14) · [Apollo 15 (17)](#apollo-15) · [Apollo 16 (68)](#apollo-16) · [Apollo 17 (5)](#apollo-17)
+[Apollo 7 (9)](#apollo-7) · [Apollo 8 (4)](#apollo-8) · [Apollo 9 (1)](#apollo-9) · [Apollo 11 (3)](#apollo-11) · [Apollo 12 (1)](#apollo-12) · [Apollo 14 (1)](#apollo-14) · [Apollo 15 (17)](#apollo-15) · [Apollo 16 (68)](#apollo-16) · [Apollo 17 (5)](#apollo-17)
 
 Each mission register holds the evidence, closure checks and completed work. Edit the register and run `uv run python scripts/issues.py` to refresh this page.
 
@@ -17,10 +17,21 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | ROWS | blocked | T120 parked pending Hansen follow-up on the HR1U transfer | Ask Hansen to confirm expected reel contents and locate a pre-export capture, alternate transfer or fresh digitization. Compare any new source with the parked originals. |
 | MAP | open | T101 and T106 archived with unresolved labels | Review T101 unmapped channels and T106 CH02/03 against independent speech evidence before changing labels. |
 | MULTI | open | T89 T98 T117 selected discontinuous clocks leave gaps untimed | Seek independent timing for unplaced speech in T89, T98 and T117 gaps. Check any extensions against held-out calls. |
-| NEXT | open | Before the next mission review scheduling, restarts, storage and completion reporting with owner | Compare stage batches with rolling tapes under disk limits. Review restart without interrupting denoise, worker recovery and Genus capacity, retry policy, residual files on F/D/Genus, source moves, archive paths and verified counts. |
+| NEXT | open | Before the next mission review scheduling, restarts, storage and completion reporting with owner | Check the first Apollo 8 batch against verified stage counts and recovery receipts. Reconcile remaining Apollo 7 scratch with O: journals before any cleanup. |
 | T119-RETIME | open | T119 CH26 recovered locally and archived. Distributed retiming failure remains unexplained | Reproduce Errno 22 with a separate Genus test render and capture the failing operation. Keep the archived local result. |
 | T119-PART | blocked | T119 delivered CH23 lacks fragment 30 | Request A7_T119_HR2L_CH23_FD_296-08-10-00_296-08-40-00-30.wav from Hansen and ingest it in a separate edition. |
 | HEADS | open | 25 archived channels lack a measured head row | Review independent common speech on the flagged channels, starting with T106. Compare signed delays and strength against measured early and late references. |
+
+## Apollo 8
+
+[Mission register](MISSION_DATA/8/review/issues.tsv)
+
+| ID | Status | Task | Next step |
+| --- | --- | --- | --- |
+| ZIP | blocked | No audio located for T203, T207, T212 and T213 | Check new Hansen transfers for these four reel identities. Preserve the original ZIPs on O: and repeat the batch preview. |
+| MAP | open | Apollo 8 channel identification needs qualified recorder sheets | Read the photographed sheets listed in catalog/digitization.tsv for the ten available reels. Check layout, annotation, measured rows and verified timecode before qualifying each sheet. |
+| REELS | open | Resolve T202 start and T205 reel number before relying on labels | Compare the ingested source manifests, recorded annotations and decoded IRIG with the original photos and adjacent recorder overlaps. |
+| BATCH | open | Verify the first stage-batch run on mission audio | During the owner-started run compare F: receipts and D: transfers with pass counts. Check GPU residency during real Whisper alignment and the first uncached Strata assessment. |
 
 ## Apollo 9
 
