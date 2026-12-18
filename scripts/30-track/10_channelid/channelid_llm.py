@@ -1,7 +1,7 @@
-"""HGX model assessment of one delivered channel's distinctive speech.
+"""Strata model assessment of one delivered channel's distinctive speech.
 
 Transport follows ``scripts/00_common/md_ai.py``: OpenAI-compatible streamed
-``chat/completions`` with ``HGX_URL``/``HGX_API_KEY`` and ``HGX_MODEL`` from the repository
+``chat/completions`` with ``AIRT_STRATA_URL``/``AIRT_STRATA_API_KEY`` and ``AIRT_STRATA_MODEL`` from the repository
 ``.env``. A response is accepted only when it finishes with ``finish_reason: stop`` and
 parses against the schema. Each streamed token is passed to ``on_delta`` so the dashboard
 can show the reasoning and answer live.
@@ -20,8 +20,9 @@ import urllib.request
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
-PROMPT_VERSION = 'channelid-v1'
-DEFAULT_MODEL = 'thinkingmachines/Inkling-2-Small'
+PROMPT_VERSION = 'channelid-strata-v1'
+DEFAULT_MODEL = 'qwen4-35b-a3b-balanced'
+DEFAULT_URL = 'http://192.168.0.2:47832/v1'
 
 SYSTEM = (
     'You are an expert on Apollo-era Mission Control (MOCR) voice loops and console positions. '
@@ -62,36 +63,36 @@ def load_env(path: Path = REPO / '.env') -> dict:
             if line and not line.startswith('#') and '=' in line:
                 key, value = line.split('=', 1)
                 values[key.strip()] = value.strip().strip('"').strip("'")
-    values.update({k: v for k, v in os.environ.items() if k.startswith('HGX_')})
+    values.update({k: v for k, v in os.environ.items() if k.startswith('AIRT_STRATA_')})
     return values
 
 
 def model_id(env=None):
-    """Use the shared HGX setting for both cache keys and inference."""
+    """Use the shared Strata setting for both cache keys and inference."""
     if env is None:
         env = load_env()
-    return env.get('HGX_MODEL', '').strip() or DEFAULT_MODEL
+    return env.get('AIRT_STRATA_MODEL', '').strip() or DEFAULT_MODEL
 
 
 def settings():
     env = load_env()
-    url, key = env.get('HGX_URL', ''), env.get('HGX_API_KEY', '')
+    url, key = env.get('AIRT_STRATA_URL', DEFAULT_URL), env.get('AIRT_STRATA_API_KEY', '')
     model = model_id(env)
-    if not url or not key:
-        raise BackendError('HGX_URL and HGX_API_KEY must be set in .env')
+    if not url:
+        raise BackendError('Expected a Strata endpoint')
     return url.rstrip('/'), key, model
 
 
 def probe():
     url, key, model = settings()
-    request = urllib.request.Request(url + '/models', headers={'Authorization': f'Bearer {key}'})
+    request = urllib.request.Request(url + '/models', headers={'Authorization': f'Bearer {key}'} if key else {})
     try:
         with urllib.request.urlopen(request, timeout=20) as response:
             ids = [m.get('id') for m in json.load(response).get('data', [])]
     except (urllib.error.URLError, OSError, ValueError) as exc:
-        raise BackendError(f'HGX endpoint {url} unreachable: {exc}') from exc
-    if ids and model not in ids:
-        raise BackendError(f'HGX does not list model {model!r}; it offers {ids}')
+        raise BackendError(f'Strata endpoint {url} unreachable: {exc}') from exc
+    if model not in ids:
+        raise BackendError(f'Strata does not list model {model!r}; it offers {ids}')
     return model
 
 
@@ -143,7 +144,9 @@ def stream(prompt: str, *, on_delta=None, timeout=900, max_tokens=12000, system=
     payload = {'model': model, 'messages': [{'role': 'system', 'content': system}, {'role': 'user', 'content': prompt}],
                'max_tokens': max_tokens, 'temperature': 0.1, 'stream': True, 'reasoning_effort': reasoning_effort,
                'response_format': response_format or schema(), 'stream_options': {'include_usage': True}}
-    headers = {'Content-Type': 'application/json', 'Accept': 'text/event-stream', 'Authorization': f'Bearer {key}'}
+    headers = {'Content-Type': 'application/json', 'Accept': 'text/event-stream'}
+    if key:
+        headers['Authorization'] = f'Bearer {key}'
     request = urllib.request.Request(url + '/chat/completions', data=json.dumps(payload).encode('utf-8'),
                                      headers=headers)
     content, reasoning, finish, usage = [], [], None, {}
@@ -174,7 +177,7 @@ def stream(prompt: str, *, on_delta=None, timeout=900, max_tokens=12000, system=
                 if c:
                     content.append(c)
                     on_delta and on_delta('content', c)
-    meta = dict(finish_reason=finish, elapsed_s=round(time.monotonic() - t0, 2), model=model, usage=usage)
+    meta = dict(backend='strata', finish_reason=finish, elapsed_s=round(time.monotonic() - t0, 2), model=model, usage=usage)
     return ''.join(content), ''.join(reasoning), meta
 
 
@@ -213,7 +216,7 @@ def assess(prompt: str, cache_path: Path, *, on_delta=None, retries=3, model=Non
         try:
             content, reasoning, meta = stream(prompt, on_delta=on_delta)
             if meta['model'] != model:
-                raise BackendError('HGX model changed during assessment')
+                raise BackendError('Strata model changed during assessment')
             if meta['finish_reason'] != 'stop':
                 raise BackendError(f'finish_reason {meta["finish_reason"]}')
             parsed = parse(content)

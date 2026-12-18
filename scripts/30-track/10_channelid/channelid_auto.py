@@ -4,6 +4,7 @@ import json
 import re
 import time
 from collections import Counter
+from contextlib import nullcontext
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 
 import channelid_evidence as ce
@@ -11,6 +12,7 @@ import channelid_llm as llm
 import channelid_report as report
 import channelid_shared as shared
 from mission_process import Drained, draining
+from strata_gpu import gpu
 from tape_metadata import digest, encoded, put, read, rows
 
 LAYOUT = "reverse-30-irig01-annotation30-odd-early"
@@ -119,7 +121,6 @@ def prepare(tape, sheet, workers, status):
     tracks = {int(k): dict(sheet=x["label"], position=x["position"], role=x.get("role", ""))
               for k, x in sheet["tracks"].items()}
     model = llm.model_id()
-    status.stage("10 assess " + model)
     answers, files, requests = {}, {}, {}
     for k, stats in ev["channels"].items():
         prompt = llm.build_prompt(sheet["sheet"], tracks, stats, stats["excerpt"])
@@ -143,7 +144,9 @@ def prepare(tape, sheet, workers, status):
         return dict(request_count=len(latency),
                     latency_seconds=sum(latency) / len(latency) if latency else None)
 
-    with ThreadPoolExecutor(limit) as pool:
+    access = gpu(tape, status, load=True) if todo else nullcontext()
+    with access, ThreadPoolExecutor(limit) as pool:
+        status.stage("10 assess " + model)
         while todo or pending:
             while todo and len(pending) < limit and not draining():
                 keys, prompt, path = todo.pop(0)
@@ -152,8 +155,8 @@ def prepare(tape, sheet, workers, status):
                 starts[job] = started
                 pending[job] = keys
             status.publish(done=len(answers), total=len(files), baseline=reused,
-                           hosts={"HGX": dict(active=len(pending), limit=limit)},
-                           channel_hosts={f"CH{int(k):02}": "HGX" for keys in pending.values() for k in keys},
+                           hosts={"Strata": dict(active=len(pending), limit=limit)},
+                           channel_hosts={f"CH{int(k):02}": "Strata" for keys in pending.values() for k in keys},
                            completed_channels=[f"CH{int(k):02}" for k in answers],
                            detail=" ".join(f"CH{int(keys[0]):02}" for keys in pending.values()), **live_metrics())
             if not pending:

@@ -70,7 +70,30 @@ All routes use measured head rows for final placement and export segment and wor
 
 ## Automatic channel identification and delivery
 
-After 07b, run and resume use a selected map or a reviewed catalog map first. Otherwise the runner uses `MISSION_DATA/<mission>/catalog/<tape>-track-sheet.json` with an explicit recorder head and qualified layout. Stage 10 compares synchronized speech, scores the reverse track order with possible gaps, and checks the clock, voice annotation and measured rows. The model never sees filename labels or delivered numbers. Stage 10 reads the shared `HGX_MODEL` setting (default `thinkingmachines/Inkling-2-Small`) along with `HGX_URL` and `HGX_API_KEY`. The dashboard shows evidence preparation, up to two simultaneous model requests, then the solve and bounded parallel stage 08 jobs.
+After 07b, run and resume use a selected map or a reviewed catalog map first. Otherwise the runner uses `MISSION_DATA/<mission>/catalog/<tape>-track-sheet.json` with an explicit recorder head and qualified layout. Stage 10 compares synchronized speech, scores the reverse track order with possible gaps, and checks the clock, voice annotation and measured rows. The model never sees filename labels or delivered numbers.
+
+Stage 10 uses local Strata at `http://192.168.0.2:47832/v1` with `qwen4-35b-a3b-balanced`. Override these with `AIRT_STRATA_URL`, `AIRT_STRATA_MODEL` and optional `AIRT_STRATA_API_KEY` in the environment or repository .env. New assessments use a separate cache key. There is no fallback to HGX. Use `--strata-requests 1` for a single request at a time. The default is two.
+
+### Sharing the GPU with Whisper
+
+The production processor uses Strata Terminal on the Windows PATH to identify
+the current local Desktop runtime (profile `app-1`, overridable with the
+`AIRT_STRATA_PROFILE` environment variable). Leave Desktop running. The
+inference gateway and the runtime control address are separate. The bundled
+Strata client authenticates only to the verified loopback runtime.
+
+Stage 06 waits for Strata requests to finish, unloads the configured model
+and verifies that it has released the engine before starting Whisper and
+alignment. Subsequent tapes check residency again. Stage 10 loads the model
+only for uncached requests. A shared workstation lock covers both operations
+across production 30-track missions. The rolling scheduler also excludes
+simultaneous transcription and mapping.
+
+The dashboard shows the handoff. A model mismatch, a busy runtime after two
+minutes or an unconfirmed transition holds the tape. Resume with the same
+command once the runtime is ready. Other applications can wake Strata by
+sending requests during transcription. The processor leaves their settings
+and the server process alone.
 
 To identify after a completed 07b, run `uv run python scripts/30-track/one_tape.py mapping A7_T121 --workers 6`. To deliver or verify locally, use `deliver` in place of `mapping`. Both operations are included in the normal run. Use `--maps` or `--assessments` for the [explicit input formats](../../docs/27_portable_tape_metadata.md). A changed selection requires a separate edition.
 

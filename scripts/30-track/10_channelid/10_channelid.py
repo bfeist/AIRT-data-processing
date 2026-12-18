@@ -3,7 +3,7 @@
 The digitized tapes were not aligned on the playhead, so delivered CH<n> need not be
 track-sheet channel n. This stage reads the stage-06a timing transcripts (not yet
 retimed; only relative tape time is used), isolates each channel's distinctive speech,
-asks the HGX model which console position it is, and fits one map per tape.
+asks the Strata model which console position it is, and fits one map per tape.
 
     uv run python scripts/30-track/10_channelid/10_channelid.py run --tape A15_T510093
     uv run python scripts/30-track/10_channelid/10_channelid.py run --all-tapes --workers 6
@@ -106,7 +106,7 @@ def run(args):
             cr.write_combined(root)
             line = (f'{m["rule"]:<30} {m["confidence"].upper():<6} median p {m["median_channel_posterior"]:.2f}  '
                     f'anchor {("CH%02d" % m["anchor"]["delivered_channel"]) if m["anchor"]["delivered_channel"] else m["anchor"]["status"]} {"ok" if m["anchor"]["consistent"] else "--"}  '
-                    f'HGX confirmed {m["confirmed"]}/{len(m["channels"])}')
+                    f'Strata confirmed {m["confirmed"]}/{len(m["channels"])}')
             state.result(tape, line)
             say(f'{tape}: {line}')
 

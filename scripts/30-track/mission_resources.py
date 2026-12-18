@@ -27,7 +27,7 @@ BULK_IO = {*IO, "park", *TRANSFERS}
 LABELS = {
     "local": "Proprius workers", "genus": "Genus workers", "disk": "disk operations",
     "gpu": "GPU transcription", "ingest": "ingest", "archive": "archive",
-    "hgx": "HGX requests", "network": "source/archive network", "parking": "D transfer",
+    "hgx": "Strata requests", "network": "source/archive network", "parking": "D transfer",
 }
 
 
@@ -89,6 +89,8 @@ def minimum(stage):
 
 
 def compatible(a, b):
+    if {a["stage"], b["stage"]} == {"transcribe", "mapping"}:
+        return False  # Whisper and the Strata model share the workstation GPU.
     # Each normal stage materializes receipts in its tape's audio tree. The
     # separately locked census is the only same-tape read-only exception.
     if a["tape"] == b["tape"]:

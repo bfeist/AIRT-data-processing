@@ -724,17 +724,22 @@ def transcribe(tape, work, job_status=None):
             raise ValueError(f"Changed or incomplete selected transcript {selected}")
     if not pending:
         return
+    from strata_gpu import gpu
+
     cmd = import_module("06_transcribe")
-    result = cmd.main(
-        [
-            "run",
-            "--tape",
-            tape.name,
-            *(["--prep-workers", "1"] if os.environ.get("AIRT_MISSION_STAGE") else []),
-            *(arg for key, path in storage.items() for arg in ("--" + key, str(path))),
-            *(arg for c in pending for arg in ("--channel", str(c["channel"]))),
-        ]
-    )
+    with gpu(tape, job_status, load=False):
+        if job_status:
+            job_status.stage("06 ASR")
+        result = cmd.main(
+            [
+                "run",
+                "--tape",
+                tape.name,
+                *(["--prep-workers", "1"] if os.environ.get("AIRT_MISSION_STAGE") else []),
+                *(arg for key, path in storage.items() for arg in ("--" + key, str(path))),
+                *(arg for c in pending for arg in ("--channel", str(c["channel"]))),
+            ]
+        )
     if job_status:
         job_status.stage("06 publish")
         pending = job_status.track(pending, lambda row: f"CH{row['channel']:02}")

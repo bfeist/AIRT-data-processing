@@ -69,11 +69,11 @@ def test_non_irig_needs_annotation():
         auto.validate(result, None)
 
 
-def test_inkling_default_and_global_setting(monkeypatch):
-    env = dict(HGX_URL="http://test", HGX_API_KEY="test")
+def test_strata_default_ignores_hgx_and_generic_environment(monkeypatch):
+    env = dict(HGX_URL="http://test", HGX_API_KEY="test", STRATA_MODEL="old", STRATA_URL="http://old")
     monkeypatch.setattr(auto.llm, "load_env", lambda: env)
-    assert auto.llm.model_id() == auto.llm.settings()[2] == "thinkingmachines/Inkling-2-Small"
-    env["HGX_MODEL"] = "fixture"
+    assert auto.llm.settings() == ("http://192.168.0.2:47832/v1", "", "qwen4-35b-a3b-balanced")
+    env["AIRT_STRATA_MODEL"] = "fixture"
     assert auto.llm.model_id() == auto.llm.settings()[2] == "fixture"
 
 
@@ -180,6 +180,12 @@ def test_run_orders_identification_after_retime(tmp_path, monkeypatch):
 
 
 def test_identical_quiet_prompts_and_changed_sheet(tmp_path, monkeypatch):
+    import strata_gpu
+    import tape_metadata
+
+    switches = []
+    monkeypatch.setattr(tape_metadata, "ROOT", tmp_path)
+    monkeypatch.setattr(strata_gpu, "switch", lambda load: switches.append(load))
     tape = ot.Tape(tmp_path, "A7_T9")
     status = ot.Job(tape.processing, tape.name)
     sheet = dict(sheet="recorder", tracks={"1": dict(label="time", position="")})
@@ -187,7 +193,7 @@ def test_identical_quiet_prompts_and_changed_sheet(tmp_path, monkeypatch):
     channels = dict.fromkeys(["2", "3"], stats)
     monkeypatch.setattr(auto, "inputs", lambda t, s: dict(sheet=s, sources=channels))
     monkeypatch.setattr(auto, "evidence", lambda *args: dict(tape=tape.name, channels=channels))
-    monkeypatch.setattr(auto.llm, "load_env", lambda: dict(HGX_MODEL="fixture"))
+    monkeypatch.setattr(auto.llm, "load_env", lambda: dict(AIRT_STRATA_MODEL="fixture"))
     calls = []
 
     def stream(prompt, **kwargs):
@@ -198,6 +204,7 @@ def test_identical_quiet_prompts_and_changed_sheet(tmp_path, monkeypatch):
     for _ in range(2):
         root, _, _, answers, _ = auto.prepare(tape, sheet, 6, status)
         assert set(answers) == {2, 3}
+    assert switches == [True]  # The second pass was entirely cached.
     assert len(calls) == 1
     sheet["tracks"]["1"]["position"] = "new"
     assert auto.prepare(tape, sheet, 6, status)[0] != root

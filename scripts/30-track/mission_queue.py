@@ -174,10 +174,12 @@ def add_options(parser):
         ("min-free-gib", 64, "protected working-drive headroom"),
         ("disk-operations", 3, "concurrent bulk file operations (ingest, archive, finalize, park)"),
         ("transcriptions", 1, "concurrent ASR sessions on the GPU"),
-        ("hgx-requests", 2, "concurrent model requests"),
+        ("hgx-requests", 2, "concurrent Strata model requests"),
         ("genus-transfers", 2, "concurrent Genus transfers"),
     ):
         alias = ["--jobs"] if option == "max-active-tapes" else []
+        if option == "hgx-requests":
+            alias = ["--strata-requests"]
         group.add_argument("--" + option, *alias, type=int, default=default,
                            help=f"{help_text} (default {default})")
 

@@ -220,7 +220,7 @@ class Frame:
         result = [section("RESOURCES  /  measured load and assigned slots", width)]
         if self.offline:
             result.append(line(("Last scheduler allocations at " + local(self.data["updated"]), "#f6d879")))
-        for name, key in (("Proprius", "local"), ("Genus", "genus"), ("GPU", "gpu"), ("HGX", "hgx")):
+        for name, key in (("Proprius", "local"), ("Genus", "genus"), ("GPU", "gpu"), ("Strata", "hgx")):
             jobs = [j for j in self.running if j["resources"].get(key)]
             usage = telemetry.get(key, {})
             cpu = usage.get("cpu")
@@ -349,7 +349,7 @@ class Frame:
             progress = line(bar(frac, bars), (f" {pct:>4}", LIVE))
             alloc = j["resources"]
             hosts = [(name, busy_slots(j, k)) for name, k in (("P", "local"), ("G", "genus"), ("GPU", "gpu"),
-                                                       ("HGX", "hgx")) if alloc.get(k)]
+                                                       ("Strata", "hgx")) if alloc.get(k)]
             host = "+".join(h for h, _ in hosts) or "I/O"
             slots = "+".join(str(n) for _, n in hosts) or "-"
             if self.w < 135:
@@ -600,7 +600,7 @@ class Frame:
                 for ch in channels[i:i+10]:
                     stem = f"CH{ch:02}"
                     host = hosts.get(stem)
-                    symbol = ({"genus":"G", "hgx":"HGX", "gpu":"GPU"}.get(host.lower(), "P"), LIVE) if host else (
+                    symbol = ({"genus":"G", "hgx":"Strata", "strata":"Strata", "gpu":"GPU"}.get(host.lower(), "P"), LIVE) if host else (
                         ("✓", GOOD) if stem in completed else ("·", MUTED))
                     values.extend([stem + " ", symbol, "    "])
                 out.append(line(*values))
@@ -674,8 +674,8 @@ class Frame:
                 *[line((f"{i}   ", LIVE), label) for i, label in enumerate(TABS, 1)],
                 line("↑ ↓  Select tape or scroll     PgUp / PgDn  Ten rows"),
                 line("Enter or D  Tape detail   Esc  Overview   A  Active tapes only"),
-                line("R  Refresh   P  Freeze monitor only   Q or Ctrl+C  Detach"),
-                line("P = Proprius   G = Genus   HGX = model requests   ASR = transcription"),
+                line("R  Refresh   P  Freeze monitor only   Q  Detach"),
+                line("P = Proprius   G = Genus   Strata = model requests   ASR = transcription"),
                 line("Original IRIG % is provisional. Verified span requires an independently checked clock."),
                 line("ETA covers the reporting substep. Elapsed covers the full scheduled operation."),
                 line("Disk headroom excludes reservations and the safety floor. Worker slots are allocations."),
