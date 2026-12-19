@@ -25,7 +25,7 @@ def read(path, delimiter="\t"):
 
 def tokens(text):
     return tuple(
-        re.findall("[a-z0-9]+", text.lower().replace("'", "").replace("’", ""))
+        re.findall("[a-z0-9]+", text.lower().replace("'", "").replace("â€™", ""))
     )
 
 
@@ -470,17 +470,27 @@ def check_clocks(events, measured, clips, hits, waves, plan):
 
 
 def reviewed_openings(events, clips, sources):
-    """Match reviewed PAO openings by ID even where two headers share a time."""
-    pao = {e["event_id"] for e in events if e["who"] == "PAO"}
+    """Bind reviewed openings to the scheduled file, including simultaneous feeds."""
+    speakers = {e["event_id"]: e["who"] for e in events}
     result = {}
     for reel, source in sources.items():
-        for key, offset in source.get("pao_openings_s", {}).items():
-            times = list(scheduled(clips, reel, offset))
-            if key not in pao or key in result or len(times) != 1 or abs(
-                times[0] - source["get_zero_s"] - offset
-            ) > .001:
-                raise ValueError(f"Check reviewed PAO opening {key} on {reel}")
-            result[key] = (times[0], reel)
+        for field, label in (("pao_openings_s", "PAO"), ("crew_openings_s", "crew"),
+                             ("concurrent_openings_s", "concurrent PAO")):
+            for key, offset in source.get(field, {}).items():
+                # A simultaneous announcement can be dated from the same tape
+                # while the edit plays the other track carrying the crew.
+                active = [reel]
+                if field == "concurrent_openings_s":
+                    active = [name for name, other in sources.items()
+                              if other.get("source_tape") == reel
+                              and other["metadata_sha256"] == source["metadata_sha256"]]
+                times = [t for name in active for t in scheduled(clips, name, offset)]
+                valid = key in speakers and (speakers[key] == "PAO") == (label != "crew")
+                if not valid or key in result or len(times) != 1:
+                    raise ValueError(f"Check reviewed {label} opening {key} on {reel}")
+                if source.get("clock") != "schedule" and abs(times[0] - source["get_zero_s"] - offset) > .001:
+                    raise ValueError(f"Check reviewed {label} opening {key} on {reel}")
+                result[key] = (times[0], reel)
     return result
 
 
@@ -549,7 +559,15 @@ def align(
         measured[key] = corrected[key] = (round(t, 3), reel, 0, True)
         selected[key] = math.floor(t)
         clocks.pop(key, None)  # No independent Mission Control clock implied.
-        reasons[key] = "reviewed NARA PAO opening"
+        source = reviewed[reel]
+        if key in source.get("concurrent_openings_s", {}):
+            reasons[key] = "concurrent NARA PAO opening"
+        elif key in source.get("crew_openings_s", {}):
+            reasons[key] = "reviewed NARA crew opening"
+        elif source.get("clock") == "schedule":
+            reasons[key] = "reviewed IA PAO opening"
+        else:
+            reasons[key] = "reviewed NARA PAO opening"
     if audit is not None:
         audit.parent.mkdir(parents=True, exist_ok=True)
         with audit.open("w", encoding="utf8", newline="") as stream:

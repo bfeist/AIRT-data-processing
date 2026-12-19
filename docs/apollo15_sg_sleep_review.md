@@ -60,6 +60,39 @@ timed speech on T510090 and T510093 before preparing a listening edit.
 Check the six reports for overlapping controller traffic before changing
 any fallback ranges. Do not insert the two complete reels over the crew calls.
 
+## 19 December 2026 update, order 172559Z
+
+NARA 630 changes the coverage described above. Track 1 supplies the
+132:53, 133:27, 133:55 and 134:54 announcements. The old CH15 edit
+includes controller traffic during the reports. Keep the talkback
+and other feeds in the source. Retain the distinct 133:45:55 call on
+CH15 and use 630 track 4 for the later crew conversations, including
+presleep and mass spectrometer instructions. The track 4 Honeysuckle
+test at 14471 is simultaneous with the 133:27 report. It is separate
+from the later IA 568 voice check.
+
+The last 630 label is at 135:39:44 and the file ends at 135:45:44.
+IA 568 still needs independent placement for 135:58 and 136:58.
+Use the spoken minutes on PAO PDF pages 580 and 581 in the interim.
+Their heading times would place the first report inside the preceding
+one and the next nearly an hour early.
+
+The second delivery archive contains sleep.tsv and sleep_selected.tsv.
+With a minimum correlation of 0.55, T510092 CH34 minus the unshifted
+630 clock has median offsets of −9.950, −10.425, −10.000 and −7.400 s
+across the four reports. There are 36, 55, 27 and 57 matching windows
+including parallel copies. On the short call around file second 15607,
+T510090 CH15 is −2.325 s and T510092 CH34 is −10.275 s. This reproduces
+the 7.95 s difference. The bracketing label times are at file seconds
+15489.7 and 15846.7. Clock interpolation limits the absolute test here.
+
+Track 4 against T510090 gives −2.325 s around 15737–15794, −2.350 s
+at 15972–16011 and −1.550 s at 16615–16696. None of those intervals
+gives a qualifying track 4 match on T510092 CH34. T510093 CH15 has a
+median of +2.500 s from 21620 to 22598 including non-speech matches.
+Check other T510092 loops and the measured head rows before applying
+any clock change. Keep the four report openings on the 630 clock.
+
 ## Reproduce
 
 Run `uv run python research/sg_ia_sleep.py` with the staged MOCR MP3s,

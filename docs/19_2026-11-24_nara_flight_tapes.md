@@ -80,6 +80,147 @@ Positive differences mean the current 30-track copy plays later than the NARA
 map. These readings precede voice-row correction. They are evidence for the
 combined fit, not correction values to apply directly.
 
+## 19 December 2026 delivery
+
+The four 052754Z ZIPs contain 19 mono MP3s. The owner confirmed that three
+tracks constitute a complete delivery on 616 and 639. The
+[track inventory](../MISSION_DATA/15/catalog/nara_tracks_2026-12-19.tsv)
+gives examples in rendered file seconds. A track can carry several feeds.
+In particular 627 track 3 and 634 track 4 include production coordination,
+cue lights and countdowns. Comtech checks occur on several reels. On 616 the
+news at 13606 s is Allen reading to the crew. The owner also identified
+[unused ground coordination on Apollo 13](../MISSION_DATA/13/README.md#seven-track-audio-and-ground-coordination).
+
+Under the mission Audio folder see NARA/deliveries/2026-12-19 for originals
+and nara_retimed/review/2026-12-19 for the ZIP and member hashes, render hashes,
+segments, processing.zip and matched 24-bit listening excerpts. The excerpts
+use identical bounds, no gain changes and no additional filtering. Compare
+627 tracks 1 and 3 at 10367 s and 634 tracks 1 and 4 at 7808 s. The five mixes
+and all 19 individual tracks have verified ASR identities and anchor tables.
+Use the WAVs and metadata in nara_retimed for playback builds. Leave the
+first edition's manifest and segments unchanged.
+
+### Clock review
+
+All tracks have measured programme placements. The accepted audio edges
+have absolute drift below 0.2 ppm. On 627 the link to track 4 is via 1,
+on 634 via 2. The unsuccessful pairwise searches are in the alignment JSON.
+623, 627 and 634 use the standard strict maps. Their supported GET spans
+sum to 22605, 14169 and 7086 seconds respectively, counting each tape once.
+The gaps include interpolated playback. Keep them out of the independent fit.
+
+612 had no strict frames and 616 had 14 scattered reads. Their initial survey
+and strict results remain in the archive. For these two reels the recorded
+map uses the carrier method of research/sg_653_clock.py. See weak.py,
+scaled.py and blocks.py in processing.zip. Use a sequential 8 kHz decode,
+track the 1 kHz carrier phase and search the BCD and binary fields independently
+over a full day for each of 128 blocks. Scale 612 track 4 by 1/7 before
+envelope clipping. Require the expected day, positive marker separation,
+positive margins and agreement on the second. Sample the measured phase
+grid at whole seconds inside accepted blocks and apply the usual chain,
+segment and spline checks to those samples. The map records block_seconds.
+These are carrier-derived seconds within decoded blocks, not individual
+strict frames. The overlap catalog labels the basis separately. Do not
+replace these maps by rerunning the strict survey alone.
+
+* 612 track 4 supplies 21914 accepted carrier seconds. Independent track 1
+  block starts agree within 2.3 ms except for one 42 ms difference. The
+  speech comparison with T510078 is centred on zero.
+* 616 track 1 supplies 12163 accepted seconds through GET 049:04:47.
+  Three valid track 2 starts around the briefing differ by at most 91 ms.
+  An isolated 1009 Hz peak in source second 21766 does not continue.
+  Beyond the clock loss, 1445 additional CH15 comparisons are in 616_tail.tsv.
+  T510080 minus extrapolated GET grows to a median +17.225 s in file
+  seconds 22000 to 23000. The same late error is visible against IA 549
+  and the timed transcript. Keep IA 549 there. See SG-616-CLOCK.
+* Retain rejected day labels in the block tables. Secondary checks on
+  627 and 634 help test interpolation but do not extend strict coverage.
+
+The [6208 comparisons](../MISSION_DATA/15/catalog/nara_matches_2026-12-19.tsv)
+use CH15 except T510095, where the delivered programme is on CH14. Each
+eight-second window has another consistent match within 60 seconds.
+These can include common background noise. Inspect the words, main copy
+and voice row before fitting. T510078 and T510085 have zero median
+difference on the 25 ms grid. The 5th to 95th percentiles are -8.750 to
+-0.445 s on T510080, +1.875 to +6.850 s on T510088 and +0.675 to +5.275 s
+on T510095. Keep the [combined hold](../TODO.md#apollo-15).
+
+## 19 December 2026 order 172559Z
+
+The David Woods order is separate from 052754Z above. Four ZIPs contain
+20 mono 44.1 kHz 128 kbps MP3s, four each on reels 609, 622, 626, 630 and 638.
+The ZIPs are in Audio/NARA/deliveries/2026-12-19. Use
+Audio/nara_retimed/review/2026-12-19-172559Z for the second manifest,
+segments, evidence and checksums.
+
+The owner requested smaller WAVs on this order. MP3 has no fixed PCM
+bit depth. New renders use 16-bit mono PCM at the original 44.1 kHz.
+All five files on each tape have the same frame count. The render version
+and subtype distinguish them from the earlier 24-bit edition. The
+`decoded_int24_sha256` field uses the existing sg_refit convention for
+both editions. Decode as int32 and shift right by eight before hashing.
+The earlier masters retain their original bytes.
+
+### Clock evidence
+
+The strict survey and original alignment and map results are retained.
+For weak intervals, use the dual-field carrier method described above.
+The raw and scaled searches track the same carrier. Scaling by 1/7 only
+changes the input to the envelope detector. Reject incorrect days,
+including blocks straddling midnight with the wrong day at the first
+second. The saved input arrays give the actual observations for the
+final maps. Use the same chain, spline and coverage rules as the strict
+survey. Do not count extrapolation or gaps of 30 seconds or more.
+
+* On 609 add the first three decoded blocks on track 3. On 622 use early
+  blocks on track 2 before the first sustained strict run. The 622 track
+  1 timecode and programme placements differ by 680 ms. Keep them separate.
+* On 626 track 3 the measured programme start is 0.506891 s and the clock
+  start is 1.1899 s. Track 4 could not be placed by the sparse search.
+  A 60-second grid finds a 39 ms difference from track 3 and a 546 ms
+  difference from track 1. Shared timecode seconds support the 546 ms
+  start. Track 4 also carries a copy another 683 ms away, especially
+  in the last third. Keep the alternate peaks in track626.tsv. The map
+  supplements strict timecode with early track 3 and middle tracks 3 and 4.
+* On 630 no strict chain qualified. Track 2 supplies the first five
+  accepted blocks, then track 4 supplies the remaining clock. Independent
+  track 2 and 4 carrier seconds in their overlap have a median difference
+  under 1 ms. The clock spans GET 129:43:39 to 135:39:44 with gaps.
+* On 638 independent programme measurements show that tracks 1 and 2
+  move together relative to 3 and 4. The change reaches 84.4 ms between
+  source seconds 12147 and 12472. Use track 4 as reference. The knots
+  in `slip_s` give tape seconds and extra file placement in seconds.
+  Apply this placement before pooling strict frames and invert it when
+  sampling each file on the one shared map. Each of nine independent
+  common labels within the transition agrees to within 0.7 ms. Map
+  residual RMS falls from 1.099 to 0.378 ms. See clock638.py and
+  track638.tsv in the processing archive.
+
+All 25 renders have zero clipped samples and total 50,413,953,240 bytes.
+On 638, 102 rendered waveform comparisons with peak prominence above 1.7
+agree within 0.753 ms. The 20 individual tracks and five mixes passed
+transcription verification. All five mixes have transcript fits. Track 4
+on 609 and 638 lacks enough independent text for a fit. Keep the recognizer
+output, rejected anchors and these tracks on their common tape clock.
+
+The [track survey](../MISSION_DATA/15/catalog/nara_tracks_2026-12-19_172559Z.tsv)
+identifies the other feeds. The [6,938 matched windows](../MISSION_DATA/15/catalog/nara_matches_2026-12-19_172559Z.tsv)
+compare CH15 to the tape map before voice placement. They include correlated
+windows and repeated material. Review the bounding timecode readings and
+the speech before using any as anchors. Zero matches on an overlapping
+tape does not rule out a simultaneous feed on another channel.
+
+In processing.zip, opening_clocks.tsv distinguishes 75 openings bracketed
+by labels under 30 seconds apart, 49 interpolated across wider gaps and
+one extrapolated (630 track 1, 676.56 s). The first label on 630 is at
+1068.7 s. The spoken 129:37 agrees to the minute. The separate 183:51
+opening is measured on the already scheduled reel 639. Keep raw map GET
+in segments.tsv. For playback subtract the measured voice delay of 683 ms
+on 609 and 680 ms on 622. Against T510075 and T510085, respectively, the
+637 and 148 strong track 1 comparisons both give a median of −675 ms
+on a 25 ms grid. No fixed row correction is established for the other
+three reels. Review them again at the combined retiming pass.
+
 ## Original flight tape edition
 
 `scripts/sg-audio/01_sg-nara/` respeeds the digitized NARA "Historical Apollo 15 Flight Tape" recordings
@@ -204,7 +345,7 @@ together. Outside it, the rate is held or interpolated; nothing is forced into t
 
 Every file is resampled through one inverse map at its `start_s`, using `sg_respeed.sinc_at` (64-tap
 Kaiser sinc). All outputs of a tape have the same length and timeline: `<tape>_tr1..4.wav` (mono,
-24-bit) and `<tape>_mix.wav`. The mix is the equal-weight mean of the files with each file gated out,
+24-bit in the original edition, 16-bit from order 172559Z) and `<tape>_mix.wav`. The mix is the equal-weight mean of the files with each file gated out,
 with 1 s ramps, within 3 s of its own timecode frame candidates, so IRIG-B does not reach the
 recognizer. Where every file carries timecode the plain mean is used.
 

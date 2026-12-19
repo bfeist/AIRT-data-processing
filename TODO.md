@@ -1,8 +1,8 @@
 # Project to-do list
 
-**99 open · 10 blocked**
+**100 open · 10 blocked**
 
-[Apollo 7 (9)](#apollo-7) · [Apollo 8 (4)](#apollo-8) · [Apollo 9 (1)](#apollo-9) · [Apollo 11 (3)](#apollo-11) · [Apollo 12 (1)](#apollo-12) · [Apollo 14 (1)](#apollo-14) · [Apollo 15 (17)](#apollo-15) · [Apollo 16 (68)](#apollo-16) · [Apollo 17 (5)](#apollo-17)
+[Apollo 7 (9)](#apollo-7) · [Apollo 8 (4)](#apollo-8) · [Apollo 9 (1)](#apollo-9) · [Apollo 11 (3)](#apollo-11) · [Apollo 12 (1)](#apollo-12) · [Apollo 14 (1)](#apollo-14) · [Apollo 15 (18)](#apollo-15) · [Apollo 16 (68)](#apollo-16) · [Apollo 17 (5)](#apollo-17)
 
 Each mission register holds the evidence, closure checks and completed work. Edit the register and run `uv run python scripts/issues.py` to refresh this page.
 
@@ -73,16 +73,16 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 
 | ID | Status | Task | Next step |
 | --- | --- | --- | --- |
-| SG-NARA-RETIME | blocked | Retime Apollo 15 30-track tapes once after the final NARA delivery | Update SG playback and catalog/nara_overlap.tsv with each batch. Wait for final delivery confirmation before retiming 30-track. Then do one combined pass covering T510079â€“T510082, T510097â€“T510099 and any further overlaps. |
+| SG-NARA-RETIME | blocked | Retime Apollo 15 30-track tapes once after the final NARA delivery | Update SG playback and catalog/nara_overlap.tsv with each delivery. Wait for final delivery confirmation before retiming 30-track. Then do one combined pass covering T510073, T510079 through T510084, T510086 through T510090, T510092 through T510095, T510097 through T510099 and any further overlaps. |
 | SG-107-ECHO | open | T510107 mapped CH15 carries a quieter copy after the main voice | Recover T510107 physical CH18 v2 target and donors from the source archive, measure the later copy across the tape and qualify a shared-map stage 04 rerender. |
-| SG-TAIL | open | Other large residuals from the first SG edit | The partial replay at 20458 agrees with TEC 249:01:09 on the original. Check whether that replay belongs in the web edit and recompute scheduled offsets for 646, 652, 654, 655 and 561. |
-| SG-IA | open | IA 567 and 568 contain six PAO reports absent from the background edit | Use SG-092-CLOCK results to time six isolated extracts. Check CH15 activity and report transitions in an isolated playback edit, retaining crew calls and the Honeysuckle check. |
-| SG-092-CLOCK | open | T510092 and T510090 clocks differ during the IA sleep gap | Measure TEC 133:48 through 134:04 voice on T510090 CH15 relative to T510092 CH34. Check competing copies and row shifts against CH50 and CH7. Test later T510093 against the Honeysuckle check and 569. |
+| SG-TAIL | open | Other large residuals from the first SG edit | Check whether the 649 partial repeat belongs in the web edit and recompute scheduled offsets for 646, 652, 654 and 655. Use the verified 561 result as a replay control. |
+| SG-IA | open | Two IA 568 sleep reports still lack independently timed playback | Seek the next time-coded recording after 135:45 or qualify the T510092 to T510093 handoff for the two remaining IA 568 excerpts. Check for live speech at both cuts and retain the Honeysuckle check. |
+| SG-092-CLOCK | open | T510092 and T510090 clocks differ during the IA sleep gap | Test 090 CH7 and 092 CH50 and alternate Endeavour feeds around 630 file seconds 15607–16696 against the measured head rows. Use the later Honeysuckle check and 569 to bridge to 093. Keep SG-NARA-RETIME on hold. |
 | SG-655 | open | NARA 655 voice offset still unresolved | Separate the late CAPCOM clock from 655 using independent speech and timing evidence. |
 | VID-5 | open | Master 5 AS15-9 excluded pending shot review | Compare camera changes against the eight launch views and check cuts near timing gaps. |
 | MAP-FRAMES | open | The LROC traverse photo list omits frames on every moonwalk and the stand-up EVA. | Continue the missing-frame census with stand-up EVA and the 11254 and 11348 magazine boundaries. Check ALSJ and NASA 70 mm index against orbital shots. Include the reviewed magazine 87 estimates in the next AiRT2 preview refresh. |
 | SG-03190 | open | GOSS 03190 has no IRIG and the IA 600 and T510111 clocks diverge | Check late recovery calls against independent timed events and T510112 before choosing a clock. Keep the waveform transfer separate from the live edit. |
-| SG-639-TR4 | open | NARA 639 delivery contains only tracks 1 through 3 | Check the donor inventory for 255-PAOa-639-AAA tr4. If supplied, survey it and recheck the shared map and mix in a new edition. |
+| SG-616-CLOCK | open | 616 has no confirmed IRIG after GET 049:04:47 | Check the next overlapping timecoded delivery against 616 and IA 549. Use shared calls to bound the late drift without treating T510080 as independent evidence for its own fit. |
 | SG-651 | open | NARA 651 tracks 1, 2 and 4 have assumed start offsets | Compare each track with overlapping timed speech and transcript anchors before using it in the final fit. |
 | SG-653 | open | Qualify recovered NARA 653 clock and track 3 speech for the press conference | Build an isolated track 3 review across the two switches at file 10566–10570 and 13566–13578 s. Check for lost words, the 578 s ambiguity and TEC p1429-r03 against other feeds. Compare with SG-597. |
 | SG-597 | open | IA 597 playback drifts and carries delayed press conference audio | Fit IA drift in isolation against 653, keeping the two programme switches separate. Compare held-out calls with track 3 and T510109 and check both CAPCOM joins. |
@@ -90,6 +90,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | SAMPLE-ADS | blocked | Refresh Apollo 15 publication links from NASA ADS | With ADS_API_TOKEN available run uv run python scripts/samples/refresh.py 15 --run 20261216 to resume, review ADS matches and apply with --offline --publish. |
 | VID-JSC | open | Resolve the post-ascent TV and trans-Earth differences | Check 718270/1 and 718320/1 against D6 T2, request the 718384/1 and 718295/1 breakdown and verify 718317/2 vehicle. |
 | SG-EDITOR | open | Build the private expert transcript editor and import saved corrections | Package the 611 PAO opening and adjacent CAPCOM cuts with stable IDs. Check browser seeking from the editor origin. Pilot timing, speaker, wording, reorder, insert, remove, restore, split and merge. Pull and replay the log. |
+| SG-PAO-OVERLAP | open | Review remaining PAO and journal overlaps in the combined transcript | Recheck misplaced rows under GET 4–10 h on pages 20–21, 225–227, 956, 1024 and 1093–1094 against their own recordings. Compare the page 1124 headers and AFJ entries against the actual 649 programme, then check the remaining pairs by source ID and audio. |
 
 ## Apollo 16
 

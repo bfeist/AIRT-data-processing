@@ -111,8 +111,16 @@ def test_mission_manifest():
         assert row["file"].endswith(f"{reel}-AAA.mp3")
         assert row["offset"] + get(t) - row["start"] == pytest.approx(offset, abs=1)
     assert at(696500)["kind"] == "capcom"
-    assert at(get("109:58:12"))["timing"] == "replay"
-    assert at(get("110:01:02"))["channel"] == 14
+    # Live Hadley calls survive on track 3 under the briefing and before
+    # the announced goodnight playback. Never date the calls from the repeat.
+    for time in ("107:31:15", "109:58:12"):
+        assert at(get(time))["file"].endswith("626-TR3.mp3")
+    assert at(get("110:01:02"))["file"].endswith("626-AAA.mp3")
+    for time in ("132:54:00", "133:27:30", "133:56:00", "134:55:00"):
+        assert at(get(time))["file"].endswith("630-AAA.mp3")
+    assert at(get("133:45:55"))["channel"] == 15
+    for time in ("133:48:48", "133:52:10", "134:03:35"):
+        assert at(get(time))["file"].endswith("630-TR4.mp3")
     assert at(get("218:26:25"))["file"].endswith("586-AAA.mp3")
     assert at(get("219:02:36"))["channel"] == 15
     assert at(get("104:42:28"))["file"].endswith("560-AAA.mp3")
@@ -156,3 +164,14 @@ def test_encode_edition_matches_source_refit():
     changed["map_sha256"] = "stale"
     with pytest.raises(ValueError, match="Wrong SG timing edition"):
         edition(records, plan)
+
+def test_nara_voice_row_preserves_file_bounds():
+    from sg_nara_programme import check_clock
+
+    record = dict(segments=[dict(output_start_s=0, output_end_s=50, get_equals_output_plus_s=1000)])
+    item = dict(spans=[[10, 50]], get_zero_s=999.317, voice_late_s=.683)
+    check_clock("test", item, record)
+    with pytest.raises(ValueError):
+        check_clock("test", dict(item, voice_late_s=0), record)
+    with pytest.raises(ValueError):
+        check_clock("test", dict(item, spans=[[10, 50.1]]), record)

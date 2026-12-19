@@ -64,6 +64,23 @@ To verify an existing delivery without rewriting it, omit the first command. For
 
 The staging destination is `N:/Projects/Apollo/media.apolloinrealtime.org/A15/SG_audio`. The 14 December 2026 delivery has 60 MP3s and 430 scheduled segments, including 113 replay segments. These counts describe that edit and may change. The exporter also writes [encodes.json](../MISSION_DATA/15/catalog/sg_web/encodes.json) and [manifest.json](../MISSION_DATA/15/catalog/sg_web/manifest.json) in the repository. Media upload and website deployment are separate.
 
+## Duplicate PAO bulletins
+
+Check the page images in `Transcripts/original_docs/AS15_PAO.PDF` against
+the [source manifest](../MISSION_DATA/15/raw_manifest.tsv). Use PDF page
+order, since a bad time header can sort the later copy first. When the PDF
+itself repeats a bulletin in error, retain the first and suppress the second
+in the export. Record both source IDs and pages, keep the original intact
+and verify that the complete report appears once. Preserve genuine replays
+and unique continuations at page breaks.
+
+The 19 December check used the original 1238-page PDF. The 51:08 report
+occurs once on PDF page 171 (137/1). The closing after the announced replay
+occurs once on page 412 (309/1). Both overlap AFJ text in the combined
+export. Pages 168 and 169 repeat the unfinished phrase about a conjecture
+across a tape break. The export retains that phrase once and continues the
+report. None of these is a second printed bulletin.
+
 ## Timecoded flight tapes
 
 Update SG playback with each [NARA delivery](19_2026-11-24_nara_flight_tapes.md#adding-a-delivery).
@@ -86,6 +103,76 @@ and 553 and restore material over CAPCOM fallback, including the 67-hour report
 and Glenn Lunney's briefing. Keep IA 548 at 45 hours across the stop on 615.
 Keep IA 600 at splashdown pending SG-03190. The MP3s use a 150 Hz high-pass
 and a narrow 1 kHz notch to reduce timecode bleed.
+
+The [19 December delivery](19_2026-11-24_nara_flight_tapes.md#19-december-2026-delivery)
+adds 27 passages (5293 seconds) in six files. The edit has 75 SG MP3s
+and 466 ranges. 612, 616, 627 and 634 use track 1 for commentary, 623
+uses track 2. Keep the 616 shift briefing, the original Endeavour call
+and the announced replay on 627. Keep 634 track 3 from 22374 to 22440
+for both calls to Hadley Base and Scott's German reply. The simultaneous PAO
+opening remains in the transcript and track 1 MP3. The edit switches back
+before Allen continues. The short name 634-TR3 uses the same 634-AAA
+metadata and file clock.
+
+The 46-hour report was embedded in the 45-hour text. The exporter splits
+it at the printed page heading. At the 627 replay closing the AFJ supplies
+the first two sentences and the printed text continues at 3492.6. The
+51:08 report uses the AFJ reading once for both witnesses. The
+[IA opening measurements](../MISSION_DATA/15/catalog/sg_web/ia_openings.json)
+refer to the hash-checked staged 549 MP3 where 616 loses its clock.
+The result retains 23878 utterances, with 35 changed timestamps among
+retained IDs. All 81 start, middle and end waveform checks on the new
+passages gave zero sample lag. Both 634 MP3s decode with 46 extra samples
+of tail padding, over 459 seconds beyond the last selected audio.
+Eleven full-resolution samples clipped across 612 track 1, 616 track 2
+and 627 track 1. Only 627 track 1 has clipping inside a selected span,
+near 3487.26 s. The replay closing is intelligible there. No mix clipped.
+
+The [second 19 December order](19_2026-11-24_nara_flight_tapes.md#19-december-2026-order-172559z)
+adds 62 passages (15,768 seconds) in eight files. There are now 83 staged
+SG MP3s and 548 ranges. All 186 decoded start, middle and end comparisons
+peak at zero samples with correlation at least 0.952. Both 630 MP3s have
+38 samples of tail padding, well beyond the last selected audio.
+
+* On 609, keep the news announcement and the announced SPS replay around
+  the live traffic. On 622 the briefing at 18944 replaces headset audio
+  after crew sign-off. The songs, tests and partial repeat remain in the
+  source. The full briefing recordings on 609, 626 and 630 track 1 are
+  available separately where they conflict with calls.
+* On 626 the direct track 3 calls supersede the 561 replay excerpts
+  previously used at transmission time. Keep replays.tsv unchanged as
+  an input to the historical refit. The 107:31 PAO interruption is timed
+  concurrently from track 1. The announced seven-and-a-half-minute replay
+  starts at 8368. Return to the live feed in the pause at 8571, before the
+  Falcon call at 8580 and the subsequent overlapping Endeavour traffic.
+  Track 3 has the original hammock exchange, track 1 the announced
+  40-second repeat with its closing, and track 2 the 111:26 report.
+  Never use these delayed copies to time the crew.
+* Keep the live calls during the Gold Team briefing on 630 and the
+  announced Hadley replay afterward. See the [sleep review](apollo15_sg_sleep_review.md)
+  for the track 4 calls and four newly available reports.
+* On 638, keep the jettison and impact sequence intact. The 183:51
+  report also plays on 639 at 1431.8. Keep that handoff.
+
+The [PAO](../MISSION_DATA/15/catalog/sg_web/pao_witnesses.tsv) and
+[crew](../MISSION_DATA/15/catalog/sg_web/crew_witnesses.tsv) decisions
+identify printed pages, retained passages and recorded seconds.
+Each digest covers the omitted wording followed by every retained row,
+joined with LF. Recheck the source if either witness changes. The original
+PAO PDF has one announcement per reviewed passage. Pages 573–574 continue
+one report. Pages 930–931 and 953–954 have short continuations already
+covered in the journal. Page 943 overlaps the beginning of the complete
+deorbit account on 944. Page 55 combines two announcements at file seconds
+11928.45 and 12861.9 on 609. Split them without losing any words.
+
+AS15_TEC.PDF pages 360, 636–637 and 1201 establish the sequence of the
+calls. The original file has SHA-256
+`c69e4881c7d49fa7b13046e345575a404790a304b55b7a5e6eb7553d3ef79849`.
+Several second witnesses were placed five hours late. Keep distinct
+repeated calls such as Parker calling in the blind on 638. The export
+retains 23,850 rows after one split and removal of 17 PAO and 12 crew
+overlaps. There are 94 additional scheduled PAO openings including the
+639 overlap, one simultaneous PAO opening and 31 crew openings.
 
 With verified renders in `Audio/nara_retimed`, reuse the other MP3s and rebuild both indexes.
 For a separate render directory pass `--nara-root` pointing to the respeed folder.

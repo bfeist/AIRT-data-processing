@@ -1,4 +1,5 @@
 """NARA flight tapes: IRIG-B decoding, file alignment evidence and the shared timing map."""
+import hashlib
 from pathlib import Path
 import sys
 import tempfile
@@ -13,6 +14,7 @@ _install()
 import nara_align
 import nara_anchors
 import nara_irig
+import nara_respeed
 import nara_tape_map
 
 SR = 44100
@@ -60,6 +62,30 @@ def irig_signal(seconds, start_sod, day=215, speed=1.0, noise=0.0, seed=0):
     x = env * np.sin(2 * np.pi * 1000 * tape_t)
     x += noise * np.random.default_rng(seed).standard_normal(n)
     return (0.3 * x).astype(np.float32), np.array(pr)
+
+
+class RenderTests(unittest.TestCase):
+    def test_file_placement_with_capture_slip(self):
+        tau = np.array([1., 10., 15., 20., 31.])
+        placement = dict(start_s=.5, slip_s=[[10, 0], [20, .084]])
+        result = nara_respeed.file_seconds(tau, placement)
+        np.testing.assert_allclose(result, [.5, 9.5, 14.458, 19.416, 30.416])
+        np.testing.assert_allclose(nara_respeed.file_seconds(tau, dict(start_s=.5)), tau - .5)
+        with self.assertRaises(ValueError):
+            nara_respeed.file_seconds(tau, dict(start_s=0., slip_s=[[10, 0], [11, 2]]))
+
+    def test_pcm16_roundtrip_and_refit_digest(self):
+        samples = np.array([-1.1, -1, -.5, 0, .5, .9999, 1.1])
+        stats = dict(peak=0., clipped=0, digest=hashlib.sha256())
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'mix.wav'
+            with sf.SoundFile(path, 'w', samplerate=SR, channels=1, subtype='PCM_16') as out:
+                nara_respeed.write(out, stats, samples)
+            pcm, rate = sf.read(path, dtype='int32')
+        self.assertEqual(rate, SR)
+        self.assertEqual(stats['clipped'], 2)
+        np.testing.assert_array_equal(pcm >> 16, [-32768, -32768, -16384, 0, 16384, 32765, 32767])
+        self.assertEqual(stats['digest'].digest(), hashlib.sha256((pcm >> 8).tobytes()).digest())
 
 
 class DecoderTests(unittest.TestCase):

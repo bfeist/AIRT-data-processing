@@ -9,7 +9,7 @@ from its first sample (ffmpeg), the origin the survey and the alignment measured
 
 Outputs under ``F:/Apollo_15_data/processing/sg_nara/respeed/<tape>/`` (``--output-root``):
 
-* ``<tape>_<track>.wav``   one per file, mono, 44.1 kHz, 24-bit, all the same length and on
+* ``<tape>_<track>.wav``   one per file, mono, 44.1 kHz, 16-bit, all the same length and on
   the same timeline (Adobe Audition can stack them directly); silence where a file has no
   audio (its later start or earlier end)
 * ``<tape>_mix.wav``       the transcription input: the equal-weight mean of the files, each
@@ -68,9 +68,9 @@ from nara_tape_map import MAP_ROOT
 from sg_respeed import BLOCK_S, HALO, kernel_table, sinc_at
 
 OUTPUT_ROOT = DATA_ROOT / 'respeed'
-VERSION = 'nara-respeed-v1'
+VERSION = 'nara-respeed-v2-pcm16'
 SR = 44100
-FULL = 2 ** 23
+FULL = 2 ** 15
 GATE_BIN_S = 1.0       # timecode gating resolution
 GATE_PAD_S = 3.0       # a file is gated this far around each of its frame candidates
 CROSSFADE_S = 1.0
@@ -125,12 +125,27 @@ class Stream:
         return self.read_frames
 
 
-def gate_weights(track, start_s: float, irig_root: Path, n_bins: int) -> np.ndarray:
+def file_seconds(tau, placement):
+    """Invert the file placement on the shared tape axis, including measured capture slip."""
+    pos = tau - placement['start_s']
+    knots = placement.get('slip_s')
+    if knots:
+        tape, delay = np.asarray(knots, dtype=float).T
+        if not np.isfinite([tape, delay]).all() or np.any(np.diff(tape) <= 0) or np.any(np.diff(tape - delay) <= 0):
+            raise ValueError('Invalid file placement knots')
+        pos -= np.interp(tau, tape, delay)
+    return pos
+
+
+def gate_weights(track, start_s: float, irig_root: Path, n_bins: int, slip=None) -> np.ndarray:
     """1 where the file carries no timecode, 0 where it does (per GATE_BIN_S of tape time)."""
     j = load_survey(irig_root, track)
     w = np.ones(n_bins)
     if j and j['frames']:
         t = np.array(j['frames'], float).reshape(-1, 9)[:, 0] + start_s
+        if slip:
+            tape, delay = np.asarray(slip, dtype=float).T
+            t += np.interp(t, tape - delay, delay)
         pad = int(np.ceil(GATE_PAD_S / GATE_BIN_S))
         for b in np.unique((t // GATE_BIN_S).astype(int)):
             w[max(0, b - pad):max(0, min(n_bins, b + pad + 1))] = 0
@@ -148,6 +163,8 @@ def provenance(tape, align_path, map_path, npz_path, items) -> dict:
 
 
 def render_tape(tape, items, align_root, map_root, irig_root, out_root, replace) -> str:
+    if any(t.sample_rate != SR or t.channels != 1 for t in items):
+        raise ValueError('Expected 44.1 kHz mono flight tape MP3s')
     short = tape_short(tape)
     align_path, map_path = align_root / f'{tape}.json', map_root / f'{tape}.json'
     if not map_path.is_file():
@@ -208,7 +225,9 @@ def _render(tape, short, items, align, m, npz_path, folder, meta_path, want, iri
         start = align['files'][ref]['start_s'] if assumed else f['start_s']
         files[t.name] = dict(start_s=start, start_assumed=assumed, placed_by=f['placed_by'],
                              clock_minus_programme_ms=f.get('clock_minus_programme_ms'))
-        gates[t.name] = gate_weights(t, start, irig_root, n_bins)
+        if f.get('slip_s'):
+            files[t.name]['slip_s'] = f['slip_s']
+        gates[t.name] = gate_weights(t, start, irig_root, n_bins, f.get('slip_s'))
     speed = np.diff(tau) / np.diff(u)
     table = kernel_table(min(1., 1. / float(speed.max())) * .97)
     streams = {t.name: Stream(t) for t in items}
@@ -217,8 +236,8 @@ def _render(tape, short, items, align, m, npz_path, folder, meta_path, want, iri
     for n in names + ['mix']:
         p = folder / f'{short}_{n}.partial.wav'
         tmp[n] = p
-        outs[n] = sf.SoundFile(p, 'w', samplerate=SR, channels=1, subtype='PCM_24',
-                               format='RF64' if count * 3 > 4_000_000_000 else 'WAV')
+        outs[n] = sf.SoundFile(p, 'w', samplerate=SR, channels=1, subtype='PCM_16',
+                               format='RF64' if count * 2 > 4_000_000_000 else 'WAV')
     stats = {n: dict(peak=0., clipped=0, digest=hashlib.sha256()) for n in names + ['mix']}
     started = last = time.monotonic()
     block = int(round(BLOCK_S * SR))
@@ -228,7 +247,7 @@ def _render(tape, short, items, align, m, npz_path, folder, meta_path, want, iri
         bins = np.clip((tau_out / GATE_BIN_S).astype(int), 0, n_bins - 1)
         num, den, plain = np.zeros(len(times)), np.zeros(len(times)), np.zeros(len(times))
         for n in names:
-            pos = (tau_out - files[n]['start_s']) * SR   # fractional file samples
+            pos = file_seconds(tau_out, files[n]) * SR   # fractional file samples
             left = int(np.floor(pos[0])) - HALO
             right = int(np.ceil(pos[-1])) + HALO + 1
             x = streams[n].get(left, right)
@@ -262,7 +281,7 @@ def _render(tape, short, items, align, m, npz_path, folder, meta_path, want, iri
                      untimed_before_s=s['untimed_before_s'], untimed_after_s=s['untimed_after_s'])
                 for s in m['segments']]
     meta = {**want, 'rendered': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'host': socket.gethostname(),
-            'sample_rate': SR, 'output_frames': count, 'output_duration_s': count / SR,
+            'sample_rate': SR, 'subtype': 'PCM_16', 'output_frames': count, 'output_duration_s': count / SR,
             'tape_duration_s': duration, 'added_s': float(D[-1]),
             'rate_ppm_min': m['rate_ppm_min'], 'rate_ppm_max': m['rate_ppm_max'],
             'timecode_coverage_share': m['timecode_coverage_share'],
@@ -276,7 +295,7 @@ def _render(tape, short, items, align, m, npz_path, folder, meta_path, want, iri
             'render': dict(seconds=round(time.monotonic() - started, 1),
                            resampler='sg_respeed.sinc_at: 64-tap Kaiser windowed sinc, 2,048-phase table; '
                                      f'{HALO}-sample halo; {BLOCK_S:g} s blocks; one inverse map for every file')}
-    meta_path.write_text(json.dumps(meta, indent=1) + '\n', encoding='utf-8')
+    meta_path.write_text(json.dumps(meta, indent=1) + '\n', encoding='utf-8', newline='\n')
     clipped = sum(o['clipped_samples'] for o in outputs.values())
     return f'{tape}: done, +{D[-1]:.1f} s, {count / SR / 3600:.2f} h, {clipped} clipped samples, {meta["render"]["seconds"]:.0f} s'
 
@@ -285,9 +304,10 @@ def write(stream, st, y: np.ndarray) -> None:
     st['peak'] = max(st['peak'], float(np.abs(y).max()) if len(y) else 0.)
     q = np.round(y * FULL)
     st['clipped'] += int(np.count_nonzero((q > FULL - 1) | (q < -FULL)))
-    q = np.clip(q, -FULL, FULL - 1).astype(np.int32)
-    st['digest'].update(q.tobytes())
-    stream.write(q << 8)  # soundfile takes the top 24 bits of int32 for PCM_24
+    q = np.clip(q, -FULL, FULL - 1).astype(np.int16)
+    # sg_refit.decoded_hash hashes decoded samples in 24-bit units for every WAV.
+    st['digest'].update((q.astype(np.int32) << 8).tobytes())
+    stream.write(q)
 
 
 def _threads(n: int) -> None:

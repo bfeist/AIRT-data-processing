@@ -4,6 +4,7 @@ uv run python scripts/sg-audio/02_sg-transcript/export_sg.py D:/Apollo_15_30-Tra
 """
 import argparse
 import csv
+import hashlib
 import json
 import math
 import re
@@ -96,6 +97,27 @@ def time_id(seconds):
     return f'{prefix}{remainder // 60:02d}{remainder % 60:02d}'
 
 
+def overlapping_witnesses(audit, decisions, *, pao):
+    """Omit only the reviewed, unchanged passages covered by a fuller witness."""
+    texts = {r['event_id']: r['text'] for r in audit if (r['who'] == 'PAO') == pao}
+    omit = set()
+    keep = set()
+    for decision in decisions:
+        key = decision['omit']
+        retained = decision['retain'].split(',')
+        ids = [key, *retained]
+        if not all(k in texts for k in ids):
+            raise ValueError(f'Missing transcript witness for {key}')
+        wording = '\n'.join(texts[k] for k in ids)
+        if hashlib.sha256(wording.encode()).hexdigest() != decision['text_sha256']:
+            raise ValueError(f'Recheck {key} against PDF pages {decision["pdf_pages"]}')
+        omit.add(key)
+        keep.update(retained)
+    if omit & keep:
+        raise ValueError(f'Conflicting transcript decisions for {omit & keep}')
+    return omit
+
+
 def export(final, output, timing_audit=None):
     check_replays(json.loads((CATALOG / 'sg_refit/map.json').read_bytes()), CATALOG)
     heard, irig = observations(final)
@@ -123,6 +145,12 @@ def export(final, output, timing_audit=None):
     for event in events:
         if event['type'] in ('T', 'P'):
             groups[event['group_id'] or event['event_id']].append(event)
+
+    # Both editions carry the entire 51:08 bulletin. Keep the journal reading.
+    duplicate = groups['AS15_PAO-p0171-s158r01']
+    if len(duplicate) != 1 or not duplicate[0]['printed_text'].startswith('This is Apollo Control at 51 hours'):
+        raise ValueError('Recheck the IA 549 bulletin against NARA 616')
+    groups['J-afj:07day3_flashing_lights:0501205+9'].extend(groups.pop('AS15_PAO-p0171-s158r01'))
 
     capcoms = {r['label'] for r in read_tsv(REVIEW / 'speakers.tsv')
                if r['who'] == 'CC' and r['name'] != 'Capsule Communicator'}
@@ -172,6 +200,47 @@ def export(final, output, timing_audit=None):
         words = ' '.join(words.replace('|', ' ').split())
         if not words or not -43667 <= seconds <= 1069165:
             continue
+        # The printed page 55 paragraph resumes after 15 minutes on NARA 609.
+        if event_id == 'AS15_PAO-p0055-s54r09':
+            words, boundary, report = words.partition(' This is Apollo Control. The change of shift')
+            if not boundary or not words.endswith('feet per second.'):
+                raise ValueError('Recheck the page 55 news conference announcement')
+            report_id = event_id + '-news'
+            report = boundary.lstrip() + report
+            audit.append(dict(event_id=report_id, key=None, stamp=27000, baseline=27000,
+                              who='PAO', text=report, irig_get_s=None))
+            rows.append((27000, len(order), 'PAO', report, 'P', report_id))
+            counts[source] += 1
+        # Pages 580 and 581 have the previous hour's header. Use the spoken
+        # minute until the corresponding audio can be placed (SG-IA).
+        if event_id in ('AS15_PAO-p0580-s541r01', 'AS15_PAO-p0581-s542r01'):
+            hour = 135 if event_id == 'AS15_PAO-p0580-s541r01' else 136
+            if not words.startswith(f'This is Apollo Control at {hour} hours 58 minutes.'):
+                raise ValueError('Recheck the sleep report against IA 568')
+            seconds = hour * 3600 + 58 * 60
+        # Page 944 continues the sentence already partly present on page 943.
+        if event_id == 'AS15_PAO-p0943-s898r07':
+            words, boundary, tail = words.partition(' LM guidance and control officers both report')
+            if not boundary or not tail.endswith('present time for') or not words.endswith('LM ascent stage.'):
+                raise ValueError('Recheck the deorbit commentary against NARA 638')
+        # NARA 616 confirms the separate page 152 bulletin (SG-616-PAO).
+        if event_id == 'AS15_PAO-p0151-s139r01':
+            words, heading, report = words.partition(
+                ' MISSION COMMENTARY APOLLO 15 7/28/71 GET 46:00 CST 6:34 MC 119/1 PAO ')
+            if not heading or not report.startswith('This is Apollo Control at 46 hours.'):
+                raise ValueError('Recheck the page 152 bulletin split against NARA 616')
+            report_id = 'AS15_PAO-p0152-u088'
+            audit.append(dict(event_id=report_id, key=None, stamp=165600, baseline=165600,
+                              who='PAO', text=report, irig_get_s=None))
+            rows.append((165600, len(order), 'PAO', report, 'P', report_id))
+            counts['printed'] += 1
+        # The AFJ closing ends where the printed witness continues (SG-627-PAO).
+        if event_id == 'AS15_PAO-p0412-s387r17':
+            prefix = ("That was the extent of the conversation with A1 Worden. "
+                      "We don't expect to contact them again during this pass. ")
+            if not words.startswith(prefix + 'We have not talked with FALCON'):
+                raise ValueError('Recheck the replay closing against NARA 627')
+            words = words.removeprefix(prefix)
         who = ev['who'] or 'Unknown'
         role = 'P' if who == 'PAO' else 'C' if who == 'CC' else 'F' if who == 'MCC' else ''
         if who == 'CC' and key and blocks[key]['speaker_label'] in capcoms:
@@ -182,11 +251,25 @@ def export(final, output, timing_audit=None):
         rows.append((seconds, order.get(key, len(order)), who, words, role, event_id))
         counts[source] += 1
         counts['adjusted'] += seconds != stamp
+    omit = set()
+    for group in ('pao', 'crew'):
+        reviewed = read_tsv(CATALOG / f'sg_web/{group}_witnesses.tsv')
+        overlaps = overlapping_witnesses(audit, reviewed, pao=group == 'pao')
+        counts['overlapping_' + group] = len(overlaps)
+        omit.update(overlaps)
+    audit = [r for r in audit if r['event_id'] not in omit]
+    rows = [r for r in rows if r[-1] not in omit]
+    reviewed = json.loads((CATALOG / 'sg_web/nara_programme.json').read_bytes())
+    encodes = {r['file']: r['sha256'] for r in json.loads((CATALOG / 'sg_web/encodes.json').read_bytes())}
+    for reel, source in json.loads((CATALOG / 'sg_web/ia_openings.json').read_bytes()).items():
+        if reel in reviewed or source['sha256'] != encodes[f'A15_SG_{reel}.mp3']:
+            raise ValueError(f'Recheck reviewed PAO openings on {reel}')
+        reviewed[reel] = dict(source, clock='schedule')
     selected = sg_onsets.align(
         audit, CATALOG / 'sg_web/manifest.json', observations=programme_observations(),
         runs=refit_runs(), final=final,
         heads=('HR1',), audit=timing_audit, refit=CATALOG / 'sg_refit/map.json',
-        reviewed=json.loads((CATALOG / 'sg_web/nara_programme.json').read_bytes()),
+        reviewed=reviewed,
     )
     counts['programme_changes'] = sum(selected.get(k, t) != t for t, *_, k in rows)
     rows = [(selected.get(k, t), order, who, text, role) for t, order, who, text, role, k in rows]

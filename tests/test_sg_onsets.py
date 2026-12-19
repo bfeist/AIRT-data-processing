@@ -24,6 +24,24 @@ from sg_onsets import (
 )
 
 
+def test_witnesses_require_complete_unchanged_text():
+    import hashlib
+    from export_sg import overlapping_witnesses
+
+    events = [dict(event_id=k, who="PAO", text=t)
+              for k, t in zip("abc", ["first second", "first", "second"])]
+    digest = hashlib.sha256(b"first second\nfirst\nsecond").hexdigest()
+    review = [dict(omit="a", retain="b,c", pdf_pages="1-2", text_sha256=digest)]
+    assert overlapping_witnesses(events, review, pao=True) == {"a"}
+    with pytest.raises(ValueError, match="Missing"):
+        overlapping_witnesses(events[:2], review, pao=True)
+    with pytest.raises(ValueError, match="Missing"):
+        overlapping_witnesses(events, review, pao=False)
+    events[1]["text"] = "changed"
+    with pytest.raises(ValueError, match="Recheck"):
+        overlapping_witnesses(events, review, pao=True)
+
+
 def test_reviewed_openings_require_current_audio():
     events = [dict(event_id=k, who="PAO") for k in ("a", "b")]
     sources = {"619": {"get_zero_s": 100, "pao_openings_s": {"a": 10, "b": 3610}}}
@@ -33,6 +51,32 @@ def test_reviewed_openings_require_current_audio():
     }
     clips["619"][0]["end"] = 3710
     with pytest.raises(ValueError, match="opening b"):
+        reviewed_openings(events, clips, sources)
+
+
+def test_concurrent_announcement_requires_same_tape_and_clock():
+    events = [dict(event_id="a", who="PAO"), dict(event_id="b", who="CDR")]
+    sources = {
+        "main": dict(metadata_sha256="one", get_zero_s=100, concurrent_openings_s={"a": 9}),
+        "voice": dict(source_tape="main", metadata_sha256="one", get_zero_s=100,
+                      crew_openings_s={"b": 11}),
+    }
+    clips = {"voice": [dict(start=105, end=120, offset=5)]}
+    assert reviewed_openings(events, clips, sources) == {
+        "a": (109, "main"), "b": (111, "voice")
+    }
+    sources["voice"]["metadata_sha256"] = "other"
+    with pytest.raises(ValueError, match="opening a"):
+        reviewed_openings(events, clips, sources)
+
+
+def test_reviewed_ia_opening_follows_scheduled_offset():
+    events = [dict(event_id="a", who="PAO")]
+    sources = {"549": dict(clock="schedule", pao_openings_s={"a": 10})}
+    clips = {"549": [dict(start=105, end=120, offset=5)]}
+    assert reviewed_openings(events, clips, sources) == {"a": (110, "549")}
+    clips["549"].append(dict(start=205, end=220, offset=5))
+    with pytest.raises(ValueError, match="opening a"):
         reviewed_openings(events, clips, sources)
 
 

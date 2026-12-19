@@ -53,6 +53,13 @@ in `scripts/airt15/` still target the Apollo 15 edition.
   Wait for the owner to confirm the final batch before a single combined
   30-track retiming pass. A new delivery alone does not release this hold.
 
+- Check suspected duplicate PAO bulletins against the original
+  `Transcripts/original_docs/AS15_PAO.PDF` before editing. If the PDF
+  repeats a bulletin in error, keep the first occurrence in document order
+  and remove the second from the export. Preserve the original and record
+  both page references. Distinguish overlapping journal text, page breaks
+  and intentional audio replays. See [PAO review](docs/apollo15_sg_export.md#duplicate-pao-bulletins).
+
 ## Tape-level flutter correction
 
 These recordings are simultaneous 30-track tapes. The project owner's required

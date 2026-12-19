@@ -1,0 +1,21 @@
+nara	track	strict_frames	sg_playback	examples_in_rendered_file_seconds
+609	1	0	selected	PAO at 1009, 4811 and 5789. Shift conference after 12886 until 14487. SPS replay from 14625.
+609	2	0	no	PAO at 4811. G&C and Flight exchange around 5698, conference audio after 12941.
+609	3	8595	no	Air-ground SPS procedure at 5402. Houston at 13150 during the conference. Strong timecode.
+609	4	0	no	SPS discussion around 5412. Building 1 audio control at 10828.
+622	1	0	selected	PAO at 669 and 17262. Tests at 17425, singing at 17996, change of shift briefing from 18944 and partial repeat around 20250.
+622	2	6947	no	PAO at 669, 3757 and 17262. Strong timecode.
+622	3	0	no	Crew discussion of craters near 5, Goldstone and Honeysuckle at 13057, Comtech at 19862.
+622	4	0	no	Air-ground, DOI and TEI pads at 294, Houston at 10467.
+626	1	3449	selected	PAO at 407 and 1534, press conference 6452–8254. Seven and a half minutes of replay announced at 8343.
+626	2	610	selected	PAO and briefing. Hammock call replay also on track 1 at 15373. Sleep report at 20498.
+626	3	17	selected	Live Hadley communications check at 7519 during the briefing. Hammock call from 15197.
+626	4	0	no	Goldstone Comtech air to ground two at 979. Release cues and countdowns before 16897 and 20498.
+630	1	17	selected	Gold Team briefing 1072–3467. Hadley replay announced at 3557. Sleep reports through 19818.
+630	2	48	no	PAO at 677, parts of the briefing including steering at 1197. Sleep reports through 19818.
+630	3	0	no	Hadley live at 2063 during the briefing. Good night at 5455. Endeavour call at 15608.
+630	4	0	selected	Goldstone Comtech near 789. Live Endeavour updates at 1444 during the briefing. Honeysuckle check at 14471 and later calls from 15623.
+638	1	3209	selected	Tunnel leak, jettison countdown near 7432, LM impact at 14608 and seismic results at 14774. End overlaps 639.
+638	2	1087	no	PAO at 988 and 1536, including pressure diagnosis. Shares track 1 timing step.
+638	3	0	no	Air-ground seal discussion at 153. Goldstone Comtech at 5087.
+638	4	5185	no	Timecode and speech including flight plan near 9020. Independent check on timing step.

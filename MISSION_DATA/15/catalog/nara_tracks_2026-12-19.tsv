@@ -1,0 +1,20 @@
+nara	track	strict_frames	sg_playback	examples_in_rendered_file_seconds
+612	1	0	selected	PAO 1247, 4451, 9805 and 13920. Crew calls and PAO later. Independent weak clock check against track 4.
+612	2	0	no	Same early PAO, Madrid check bleeds through near 7583. Crew later.
+612	3	0	no	Madrid and Houston Comtech Net 1 at 7583. Air to ground from the wake-up around 14442.
+612	4	0	no	Weak IRIG recovered by block. Crew speech also present, including the service propulsion discussion after 21880.
+616	1	14	selected	PAO 2043, 5643, 9025. Shift briefing 9249 to 10002. PAO 13064 then air to ground. Weak clock ends at GET 049:04:47.
+616	2	0	no	PAO, briefing and crew. Independent block check around 9500 to 9900.
+616	3	0	no	Madrid voice check at 7473. Allen reads the morning news to the crew from 13606. Local news around 13708 is part of that call.
+623	1	13036	no	PAO at 3153 and 12099. Later crew traffic. Surgeon calling BME around 22291.
+623	2	6291	selected	PAO at 3153, 12099 and 21765. Later air to ground.
+623	3	1624	no	Honeysuckle, Guam and Houston Comtech Net 1 tests near 5005, 11841 and 18723. Crew calls near 21900.
+623	4	16258	no	Strong IRIG source. No reliable independent speech identified by full-track recognition.
+627	1	0	selected	Air to ground at 2012. PAO introduces a replay at 3201, returns at 3480. Later bulletins and wake-up.
+627	2	9271	no	IRIG and programme leakage. PAO around 3201, weak copy of replay at 3267.
+627	3	0	no	Ground production talk around 7214, 9348 and 11932. Standby and countdown at 10369 to 10404 and 13882 to 13950. Live routing at 14015. Later crew speech.
+627	4	0	no	Comtech tests near 1342, 8458 and 15555. Endeavour exchange at 2013 to 2250. TV checks near 20127.
+634	1	3047	selected	Endeavour status near 250. PAO from 886. PAO at 22425 overlaps Scott on track 3. Return at 22440.
+634	2	167	no	Endeavour status near 250, PAO at 4414 and 11464. Second weak clock check.
+634	3	0	selected	Texas, Honeysuckle and Houston Comtech near 22228. Hadley Base calls at 22379.6 and 22416.8, German exchange from 22419.7.
+634	4	0	no	Endeavour status early. Ground playback routing near 4950, countdown near 7858 and wake-up coordination at 22316.

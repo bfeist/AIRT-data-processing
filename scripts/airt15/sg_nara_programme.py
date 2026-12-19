@@ -19,21 +19,28 @@ def identity(item):
     return hashlib.sha256((item["wav_sha256"] + FILTER).encode()).hexdigest()
 
 
+def check_clock(tape, item, record):
+    """Validate programme GET against its IRIG segment and measured voice row."""
+    late = item.get("voice_late_s", 0)
+    for a, b in item["spans"]:
+        if not any(
+            s["output_start_s"] <= a < b <= s["output_end_s"]
+            and abs(s["get_equals_output_plus_s"] - late - item["get_zero_s"]) < 1e-7
+            for s in record["segments"]
+        ):
+            raise ValueError(f"Check IRIG boundaries for {tape} at {a} to {b}")
+
+
 def render(root, media):
     for tape, item in sources().items():
-        folder = root / ("255-PAOa-" + tape)
-        metadata = folder / (tape + ".json")
+        source = item.get("source_tape", tape)
+        folder = root / ("255-PAOa-" + source)
+        metadata = folder / (source + ".json")
         wav = folder / item["wav"]
         if sha(metadata) != item["metadata_sha256"] or sha(wav) != item["wav_sha256"]:
             raise ValueError(f"Changed NARA render for {tape}")
         record = json.loads(metadata.read_bytes())
-        for a, b in item["spans"]:
-            if not any(
-                s["output_start_s"] <= a < b <= s["output_end_s"]
-                and s["get_equals_output_plus_s"] == item["get_zero_s"]
-                for s in record["segments"]
-            ):
-                raise ValueError(f"Check IRIG boundaries for {tape} at {a} to {b}")
+        check_clock(tape, item, record)
         cache = CACHE / "nara" / identity(item)
         cache.mkdir(parents=True, exist_ok=True)
         pcm = cache / (tape + ".s16")
@@ -63,6 +70,9 @@ def clips():
 
     for tape, item in sources().items():
         zero = item["get_zero_s"]
+        # Direct Falcon calls on 626 track 3 supersede the IA replay
+        # previously moved to transmission time. Preserve the refit inputs.
+        priority = -1 if item.get("replaces_replay") else 2
         for a, b in item["spans"]:
             yield Clip(zero + a, zero + b, a, "SG_audio/" + filename(tape),
-                       priority=2, timing="irig")
+                       priority=priority, timing="irig")
