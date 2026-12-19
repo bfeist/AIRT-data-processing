@@ -14,7 +14,7 @@ from airt import video
 from airt.video import active as active, fit as fit, number, timing_breaks
 from airt15._mission import APOLLO, GET_ZERO_UTC
 
-VIDEO_ROOT = APOLLO.video.parent
+VIDEO_ROOT = APOLLO.video
 
 
 def build(rows, edits, anchors, web=False):
@@ -202,9 +202,6 @@ def main():
         if not args.web:
             parser.error("--relative requires --web")
         index["baseUrl"] = "./"
-        if args.out.parent.name == "A15":
-            for clip in index["clips"]:
-                clip["file"] = clip["file"].removeprefix("A15/")
     directory = ROOT / ".local/video" if args.catalog == CATALOG else args.catalog
     target = args.out or directory / "preview.json"
     data = render(index)

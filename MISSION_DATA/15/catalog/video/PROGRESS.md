@@ -2,7 +2,7 @@
 
 Updated 2026-12-14. Maintain this page after each processing batch or review. Record the source range, evidence, decisions, unresolved issues and next action. Keep diagnostic measurements under `.local/video/`. Local evidence and playlist links require that workspace.
 
-**Network staging** — [294 approved renditions](web.tsv) verified by SHA-256 under `N:\Projects\Apollo\video.apolloinrealtime.org\A15`. Both `videoClips.json` and `videoClips-no-simulations.json` sit beside the MP4s and reference them by filename. Local copies are in `F:\tempf\Apollo15-web\A15`. No public upload.
+**Network staging** — [294 approved renditions](web.tsv) verified by SHA-256 before the move to `N:/Projects/Apollo/media.apolloinrealtime.org/A15/video`. Both `videoClips.json` and `videoClips-no-simulations.json` sit beside the MP4s and reference them by filename. Local copies are in `F:\tempf\Apollo15-web\A15`.
 
 **Review pass** — [153 current clips](../../../../.local/video/review/dvd/Apollo%2015%20DVD.m3u8) · [source and GET ranges](dvd_review.tsv) · [three picture timing trials](../../../../.local/video/review/dvd/Apollo%2015%20picture%20trials.m3u8) · [original 156](../../../../.local/video/review/dvd/Apollo%2015%20DVD%20first%20pass.m3u8)
 
@@ -22,7 +22,7 @@ Updated 2026-12-14. Maintain this page after each processing batch or review. Re
 | BBC broadcasts | `O:\BBC Apollo Coverage\Apollo 15` holds seven ProRes MOV and seven MPEG-2 MXF masters. See [survey and SD review](BBC.md). |
 | Additional footage | `O:\Master 5\Apollo 15` contains 13 silent ProRes MOVs and 15 MP4s. Keep unidentified and pre/post-flight material off the mission timeline until supported by evidence. |
 | Pilot | Reuse the existing [MP4 inventory](sources.tsv), measurements and `.local/video/input` picture cache. D: reported bad blocks on 14 December. No further bulk reads there are needed for DVD work. |
-| Final web MP4s | Stage under **`N:\Projects\Apollo\video.apolloinrealtime.org`**. The current staging tool puts mission files under `A15\`, with matching case in URLs. Keep review overlays and mosaics local. |
+| Final web MP4s | Stage under **`N:/Projects/Apollo/media.apolloinrealtime.org/A15/video`**, with matching case in URLs. Keep review overlays and mosaics local. |
 
 ## Collection status
 

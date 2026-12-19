@@ -41,7 +41,7 @@ class Mission:
 
     @property
     def video(self):
-        return Path("N:/Projects/Apollo/video.apolloinrealtime.org") / self.prefix
+        return self.media / "video"
 
     def range_zero(self):
         """Read the documented 30-track calibration without changing it."""

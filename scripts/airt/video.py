@@ -134,7 +134,7 @@ def build(rows, edits, anchors, *, mission, get_zero_utc, web=False):
             file = edit["web_file"]
             if not re.fullmatch(rf"{mission.prefix}/[a-zA-Z0-9_/-]+\.mp4", file) or "//" in file:
                 raise ValueError(f"{key} needs a relative {mission.prefix}/*.mp4 path")
-            clip.update(file=file, offset=number(edit["web_offset_s"]))
+            clip.update(file=file.removeprefix(f"{mission.prefix}/"), offset=number(edit["web_offset_s"]))
             if edit.get("simulation") == "1":
                 clip["simulation"] = True
             if clip["offset"] < 0:
@@ -147,7 +147,7 @@ def build(rows, edits, anchors, *, mission, get_zero_utc, web=False):
     return {
         "version": 1,
         "getZeroUtc": get_zero_utc,
-        **({"baseUrl": "https://video.apolloinrealtime.org/"} if web else {}),
+        **({"baseUrl": f"https://media.apolloinrealtime.org/{mission.prefix}/video/"} if web else {}),
         "muted": True,
         "clips": sorted(clips, key=lambda c: (c["start"], c["id"])),
     }

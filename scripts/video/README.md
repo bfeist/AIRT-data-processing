@@ -118,22 +118,22 @@ When picture and bitrate are suitable, remux with fast start and omit the redund
 
 The same build includes the [131 broadcast selections](../../MISSION_DATA/15/catalog/video/BBC.md) from the original BBC masters. It validates their SG markers and DVD exclusions, preserves the full MOV raster and removes the 32 extra MXF lines. PAL output is 720 × 576 at 50 fps with a 4:3 display.
 
-Use the temporary root `F:\tempf\Apollo15-web` for the 14 December batch. The eventual video root is `N:\Projects\Apollo\video.apolloinrealtime.org`. Keep that transfer separate. The commands below use the local pilot and chapter stream copies described above. The encoder uses H.264 NVENC and requires the reviewed trims to stay fixed when reusing finished files. For a revised edit, keep the previous encode and use a fresh output directory or filename.
+Use the temporary root `F:\tempf\Apollo15-web` for the 14 December batch. The network destination is `N:/Projects/Apollo/media.apolloinrealtime.org/A15/video`. Keep that transfer separate. The commands below use the local pilot and chapter stream copies described above. The encoder uses H.264 NVENC and requires the reviewed trims to stay fixed when reusing finished files. For a revised edit, keep the previous encode and use a fresh output directory or filename.
 
 ```powershell
 $stage = 'F:\tempf\Apollo15-web'
 uv run python scripts/video/video_encode.py
 uv run python scripts/video/video_web_check.py
 # Inspect .local/video/web-check and record each approved rendition in web.tsv.
-uv run python scripts/video/video_stage.py --from .local/video/finished --root $stage
-uv run python scripts/video/video_stage.py --from .local/video/finished --root $stage --check
-uv run python scripts/video/video_timeline.py --web --relative --out "$stage/A15/videoClips.json"
-uv run python scripts/video/video_timeline.py --web --relative --exclude-simulations --out "$stage/A15/videoClips-no-simulations.json"
+uv run python scripts/video/video_stage.py --from .local/video/finished --root "$stage/A15/video"
+uv run python scripts/video/video_stage.py --from .local/video/finished --root "$stage/A15/video" --check
+uv run python scripts/video/video_timeline.py --web --relative --out "$stage/A15/video/videoClips.json"
+uv run python scripts/video/video_timeline.py --web --relative --exclude-simulations --out "$stage/A15/video/videoClips-no-simulations.json"
 ```
 
-The checker decodes all output frames with PyAV. It checks frame count, timestamps, progressive scan, keyframe spacing and display aspect. It saves three pictures and their closest mean absolute differences from nearby source fields. Compare the contact sheets before recording approval. The encoder rounds duration up to the next field to cover each exclusive out point. The player stops at the catalog end. The web compiler checks the selected source and GET ranges against the current pilot fits and DVD edit. The staging command checks the header, video format, origin, duration and approved SHA-256 before copying. It verifies the destination digest and refuses conflicting files. Keep both indexes in the mission directory. With --relative and an output under A15/, the exporter writes bare MP4 filenames relative to the index URL. Reserve the shared host root for mission directories. Omit `--relative` for a future index targeting the public video host.
+The checker decodes all output frames with PyAV. It checks frame count, timestamps, progressive scan, keyframe spacing and display aspect. It saves three pictures and their closest mean absolute differences from nearby source fields. Compare the contact sheets before recording approval. The encoder rounds duration up to the next field to cover each exclusive out point. The player stops at the catalog end. The web compiler checks the selected source and GET ranges against the current pilot fits and DVD edit. The staging command checks the header, video format, origin, duration and approved SHA-256 before copying. It verifies the destination digest and refuses conflicting files. The `--root` argument names the directory that directly contains the MP4s. Omit it to stage on the network. Keep both indexes beside the MP4s and use `--relative` for AiRT2. Without that flag the index uses `https://media.apolloinrealtime.org/A15/video/` as its base URL.
 
-The web index is a handoff for AiRT2. No command here deploys the site, starts a server or uploads media. The dedicated video host has a separate root from the SG and image host. Verify public byte-range requests, seek behavior, MIME type and caching when that host is deployed.
+The web index is a handoff for AiRT2. No command here deploys the site, starts a server or uploads media. Video shares the media host with SG audio and images. Verify public byte-range requests, seek behavior, MIME type and caching after deployment.
 
 
 ### DVD cut review

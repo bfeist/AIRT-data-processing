@@ -1,4 +1,4 @@
-"""Stage finished Apollo 15 renditions on the video share. Never encode, sync or replace files."""
+"""Stage finished Apollo 15 renditions in the media share. Never encode, sync or replace files."""
 
 import argparse
 import hashlib
@@ -9,7 +9,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from video_sources import CATALOG, movie_header_first, read_table
-from video_timeline import VIDEO_ROOT, compile_index, number, without_simulations
+from video_timeline import APOLLO, VIDEO_ROOT, compile_index, number, without_simulations
 
 
 def checksum(path):
@@ -51,10 +51,11 @@ def stage(index, folder, root=VIDEO_ROOT, check=False, expected=None):
         end = clip["offset"] + clip["duration"] * clip["rate"]
         required[name] = max(end, required.get(name, 0))
     for name, end in required.items():
-        path, target = folder / name, root / name
+        source = f"{APOLLO.prefix}/{name}"
+        path, target = folder / source, root / name
         verify(path, end)
         digest = checksum(path)
-        if expected is not None and expected[name] != digest:
+        if expected is not None and expected[source] != digest:
             raise ValueError(f"Changed rendition at {path}")
         if check or target.exists():
             if checksum(target) != digest:
@@ -85,7 +86,9 @@ def main():
         required=True,
         help="Directory containing finished A15/*.mp4 files",
     )
-    parser.add_argument("--root", type=Path, default=VIDEO_ROOT)
+    parser.add_argument(
+        "--root", type=Path, default=VIDEO_ROOT, help="Destination video directory"
+    )
     parser.add_argument("--catalog", type=Path, default=CATALOG)
     parser.add_argument("--check", action="store_true")
     parser.add_argument(
