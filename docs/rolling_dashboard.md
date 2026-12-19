@@ -1,6 +1,8 @@
 # 30-track operations monitor
 
-Open [30-track-dashboard.cmd](../30-track-dashboard.cmd) in its own Windows Terminal. Maximize the window and decrease font size until at least 200 columns and 60 rows fit. The overview adapts at each resize. Multiple monitors can read the same records. Detach with Q or Ctrl+C in the monitor window. No key sends a command to processing.
+Open [30-track-dashboard.cmd](../30-track-dashboard.cmd) in its own Windows Terminal. Maximize the window and decrease font size until at least 200 columns and 60 rows fit. The overview adapts at each resize. Multiple monitors can read the same records. Use `.\30-track-dashboard.cmd --mission 8` to reconnect to Apollo 8. Press Q or Ctrl+C in this separate monitor to detach while processing continues.
+
+For a live stage batch, the monitor also accepts processing commands. Press `[` or `]` to decrease or increase local workers and `-` or `+` to adjust Genus workers. Press **S** to drain the batch. These commands target the displayed mission's current session. Check the mission number and worker limits before changing them.
 
 ![Simulated 200-column mission overview](dashboard_previews/overview.png)
 

@@ -133,15 +133,18 @@ def active_transfers(processing, *, queued=False):
 
 
 @contextmanager
-def renew(stream):
+def renew(stream, *, interval=15):
     """Bound remote compute lifetime even if a lost network never delivers EOF."""
     stop = threading.Event()
 
     def heartbeat():
-        while not stop.wait(15):
+        while not stop.wait(interval):
             try:
-                stream.write("." if isinstance(stream, io.TextIOBase) else b".")
-                stream.flush()
+                # SSH may already have exited while a completed result waits
+                # for a download slot. A buffered write can leave a failed
+                # heartbeat pending and raise EINVAL again on Popen.__exit__.
+                # The upload is flushed before renew starts.
+                os.write(stream.fileno(), b".")
             except (OSError, ValueError):
                 break
 

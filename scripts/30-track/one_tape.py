@@ -1847,7 +1847,7 @@ def main():
     except Drained:
         p.exit(DRAINED, "Drained at channel boundary.\n")
     except (ValueError, OSError, KeyError, RuntimeError, zipfile.BadZipFile, subprocess.CalledProcessError) as error:
-        if args.stage == "irig-rows" and isinstance(error, OSError):
+        if args.stage in ("irig-scan", "irig-rows") and isinstance(error, OSError):
             traceback.print_exc()
         p.exit(2, f"HOLD {error}\n")
 

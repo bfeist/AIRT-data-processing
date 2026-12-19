@@ -2,7 +2,9 @@
 
 import os
 from pathlib import Path
+import subprocess
 import sys
+import threading
 
 import numpy as np
 import pytest
@@ -11,6 +13,28 @@ import soundfile as sf
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/30-track"))
 import one_tape as runner
 import genus_jobs as genus
+
+
+@pytest.mark.parametrize("text", [False, True])
+def test_heartbeat_after_ssh_exit_does_not_break_close(text, monkeypatch):
+    # A small result can fit in the pipe before we get a download slot.
+    failed = threading.Event()
+    write = os.write
+
+    def observe(fd, data):
+        try:
+            return write(fd, data)
+        except OSError:
+            failed.set()
+            raise
+
+    command = [sys.executable, "-c", "import sys; assert sys.stdin.buffer.read(1) == b'.'; print('ok')"]
+    with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=text) as proc:
+        monkeypatch.setattr(genus.os, "write", observe)
+        with genus.renew(proc.stdin, interval=0.02):
+            assert proc.wait(timeout=10) == 0
+            assert failed.wait(5)
+            assert proc.stdout.read().strip() == ("ok" if text else b"ok")
 
 
 def test_bounded_dispatch(monkeypatch):

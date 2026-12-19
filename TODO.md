@@ -31,7 +31,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | ZIP | blocked | No audio located for T203, T207, T212 and T213 | Check new Hansen transfers for these four reel identities. Preserve the original ZIPs on O: and repeat the batch preview. |
 | MAP | open | Apollo 8 channel identification needs qualified recorder sheets | Read the photographed sheets listed in catalog/digitization.tsv for the ten available reels. Check layout, annotation, measured rows and verified timecode before qualifying each sheet. |
 | REELS | open | Resolve T202 start and T205 reel number before relying on labels | Compare the ingested source manifests, recorded annotations and decoded IRIG with the original photos and adjacent recorder overlaps. |
-| BATCH | open | Verify the first stage-batch run on mission audio | During the owner-started run compare F: receipts and D: transfers with pass counts. Check GPU residency during real Whisper alignment and the first uncached Strata assessment. |
+| BATCH | open | Verify the first stage-batch run on mission audio | Compare F: receipts and D: transfers with pass counts. Check GPU residency during real Whisper alignment and the first uncached Strata assessment. |
 
 ## Apollo 9
 

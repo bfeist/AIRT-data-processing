@@ -96,6 +96,12 @@ A missing original clock promotes outstanding companion surveys, prioritizing as
 
 **Leave `--select-companion` off.** Validation of an experimental fit does not qualify it for release. The [pilot report](39_companion_queue.md) describes the failed independent test and the `--sg-reference` and `--prior` options. Review unresolved timing after restoration. Conflicting IRIG chains still stop at survey.
 
+### When an IRIG survey stops
+
+A completed search with no usable track reports `missing` and proceeds to alignment. A zero count in a 30-minute preview or on CH30 alone cannot establish that result. A survey that still needs full recordings reports `unknown`. Check the latest `_processing/<mission>/jobs/<tape>/logs/*-irig-scan.log` for the last completed channel and any traceback. Keep the saved scans and repeat the mission command after resolving the error. The scheduler replays the full records and requests outstanding checks.
+
+On Windows, a small Genus result can finish while waiting for a download slot. If SSH exits, a buffered heartbeat can fail again at `stdin.close()` with `[Errno 22] Invalid argument`. The worker flushes the upload before sending heartbeat bytes directly to the pipe. It still checks the SSH exit status, result hashes and scan evidence. For a recurrence, check the traceback before attributing the error to the pipe. Run `uv run python -m pytest tests/test_genus_jobs.py tests/test_irig_preview.py` to check heartbeat shutdown and survey recovery.
+
 ## Admission and priorities
 
 `mission_queue.py` supervises stage subprocesses and polls for exits at roughly 150 ms intervals. It rechecks evidence on completion, redistributes released capacity and publishes the queue approximately every 1.5 seconds. The first eligible tape gets as many local and Genus workers as its stages can use. It keeps first claim across stage changes, even when another denoise has waited for hours. A blocked tape loses that precedence. A restart rebuilds the order from the current evidence and queue priorities. Running denoise pools can gain Proprius and Genus workers and return unused slots at the end of their queue. Other pools retain their assignments until stage exit. Slots can therefore be idle during serial setup, channel tails, transfer and verification. Tape-level CPU assignments count DSP workers. File copying, checksums, GPU preparation and light coordination have separate limits and still consume host CPU.
