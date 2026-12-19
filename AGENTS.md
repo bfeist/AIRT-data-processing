@@ -2,6 +2,12 @@
 
 Put each mission’s source data, editorial records, and catalogs in `MISSION_DATA/<mission>/`. Keep historical processing code and its templates in `legacy/<mission>/`.
 
+Treat everything under `.local/` as disposable. Keep unique evidence and
+rollback records with the mission. For large records use
+`N:/Projects/Apollo/Mission Data/Apollo <number>/Processing records/` and
+verify the archived copy before clearing scratch. See the
+[mission export guide](docs/mission_exports.md#processing-records).
+
 ## Processing another mission
 
 Use NASA SP-4029, [Apollo by the Numbers](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4029.pdf),

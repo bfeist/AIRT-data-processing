@@ -27,6 +27,20 @@ For a new mission, verify [range-zero.json](../MISSION_DATA/7/catalog/range-zero
 
 Keep reusable logic in [scripts/airt](../scripts/airt/). Write a small mission reader when a holding has a different layout. Pass explicit paths, times and selections to the shared functions. Keep reviewed cuts, aliases, source hashes and overrides in the mission catalog. The [Apollo 15 commands](../scripts/airt15/README.md) still implement their own source selection, tape handovers and T510105 correction. Several older modules, including `00_common/md_common.py`, still set Apollo 15 paths at import time. Avoid changing those globals to switch missions.
 
+### Processing records
+
+Use `.local/` for disposable work. Keep decisions and source references in
+`MISSION_DATA/<mission>/`. File larger evidence under
+`N:/Projects/Apollo/Mission Data/Apollo <number>/Processing records/`, using
+the unpadded number and a descriptive filename within each mission.
+
+For the December 18, 2026 cleanup, each mission's `Contents.tsv` lists the archive,
+original path relative to `.local/`, size and SHA-256 of each retained file.
+`SHA256SUMS` covers the archives and index. Extract the needed files into an
+empty workspace before using a historical command. Most archives are rooted at
+`.local/`. Extract Apollo 15's `SG pause scans.zip` under `.local/airt15/`.
+Rebuild generated media and caches from the source material when needed.
+
 ## Audio and transcripts
 
 1. Inspect the [30-track workflow](../scripts/30-track/README.md) and the mission holds before scheduling. Standard processing can archive and remove local work. For a delivered edition, inspect the key without opening any WAVs.

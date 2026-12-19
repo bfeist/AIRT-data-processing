@@ -2,6 +2,30 @@
 
 The entry point is [scripts/airt15/sg_media.py](../scripts/airt15/sg_media.py). Run it from the data-processing repository root. It stages whole recordings and a separate GET playback schedule. The browser follows the schedule to restore pauses, place delayed calls and select CAPCOM fallback. The MP3s themselves still contain the original broadcast sequence.
 
+## Restoring the timing evidence
+
+The [mission archive](mission_exports.md#processing-records) holds the original
+scan and transcript inputs needed for a refit or transcript export. From the
+repository root, restore them into an empty working area with PowerShell.
+
+```powershell
+@'
+from io import BytesIO
+from pathlib import Path
+from zipfile import ZipFile
+
+records = Path("N:/Projects/Apollo/Mission Data/Apollo 15/Processing records")
+for name, folder in [("Transcript and source records", ".local"),
+                     ("SG pause scans", ".local/airt15")]:
+    with ZipFile(BytesIO((records / (name + ".zip")).read_bytes())) as archive:
+        archive.extractall(folder)
+'@ | uv run python -
+```
+
+The transcript exporter selects the original T510105 scan by its recorded
+hash. The stage 03 render below can use the cataloged fit directly. Run it
+before a full MP3 rebuild when the intermediate WAVs have been cleared.
+
 ## Refitting the source WAVs
 
 Stage 03 uses the original transcript fit as its first pass. The 30-track joint fit consumed those SG times and recorded its proposed segment offsets separately. A clock derived from the same reel cannot independently establish a new placement. Use the final 30-track timing maps and the CAPCOM waveform scan of the **first-pass** recordings. Never scan the corrected WAVs back into the same fit.
