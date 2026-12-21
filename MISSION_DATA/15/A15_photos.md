@@ -1,6 +1,57 @@
-# Apollo 15 flight photo timing
+# Apollo 15 photo timing
 
-AiRT includes individual flight exposures only. Exclude stitched panoramas,
+## Supporting images
+
+The [supporting catalog](catalog/supporting_photos.tsv) contains one opening
+portrait and 70 photographs from launch morning through recovery. Each appears alongside
+the flight scans in Photography. Use `display_GET` for its place in playback
+and `basis` for the evidence behind that choice. Some times are estimates.
+
+- Open with the crew portrait S71-37963 at −12:07:47, the start of
+  [countdown coverage](catalog/historical_delivery.tsv). Keep it on screen
+  until 71-H-1180 at −04:59:00, showing Worden and Scott at breakfast
+  with Slayton and Schmitt. The PAO recap
+  at −02:00:00 anchors breakfast, suit-up, walkout and the ride to the pad.
+  The height of the rocket relative to the tower helps order launch views.
+- Use photographs of actual operations during the flight. For example, the
+  television image behind Joe Allen in [NASA S71-41836](https://images.nasa.gov/details/S71-41836)
+  shows the crew sampling near Hadley Rille at 165:57:25. The
+  [ALSJ image library](https://apollojournals.org/alsj/a15/images15.html#Support)
+  labels that photograph S74-41836. The catalog links both scans.
+- The [Apollo 15 timeline in NASA SP-4029](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4029.pdf)
+  sets range zero at 13:34:00 UTC on 26 July 1971 (p. 204) and splashdown at
+  295:11:53 (p. 209). The crew and spacecraft came aboard USS Okinawa at
+  295:51 and 296:46. BBC-DA7436 provides intermediate views. Finish with
+  Endeavour below decks at 296:48:00, an estimated placement after the hoist.
+
+Keep training, assembly, rehearsals, diagrams, maps, cartoons, laboratory
+images and later events out of Photography, even when they illustrate a
+specific call. The [341 reference records](catalog/commentary_image_candidates.tsv)
+preserve sources, credits, hashes and previous editorial placements for
+possible commentary use. For example, `MR-14-52` illustrates Scott’s broken
+tether at 122:21:18. The `prior_display_GET` values record the first review
+only. The photo exporter ignores these records. The originals remain on
+Britannia. Review third-party permissions before reuse, including the two
+Draper cartoons.
+
+Stage originals directly in
+`N:/Projects/Apollo/media.apolloinrealtime.org/A15/images/supporting/`.
+Column four of `photoData.csv` holds the case-sensitive filename and
+column three stays empty. All three viewer sizes use the same original.
+The reference collection also retains four source TIFFs and their
+pixel-identical PNGs. `sha256` covers the display file and `original_sha256`
+covers the download.
+
+Run `uv run python scripts/airt15/photos.py --keep-flight` to update the
+supporting rows in AiRT2 without changing the existing flight edition.
+Add `--check --verify-media` to check the index and the 71 selected files
+without writing. A full rebuild with `--include-estimates`
+also picks up any subsequent edits to the flight master, including the
+14 pending magazine 87 revisions described under MAP-FRAMES.
+
+## Flight exposures
+
+The flight master includes individual exposures only. Exclude stitched panoramas,
 mosaics, anaglyphs, crops, video stills and other derived images. Individual
 frames taken during a panoramic sweep are eligible. Verify suffixed scans
 before publication and skip duplicate scans of the same exposure.

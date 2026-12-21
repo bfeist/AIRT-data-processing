@@ -4,6 +4,43 @@ import json
 import pytest
 
 from photos import DATA, FIELDS, render
+from _mission import START, END
+from airt.photos import merge_supporting
+
+
+def test_supporting_gallery():
+    flight = render(DATA / "A15_photos.csv", DATA / "catalog/flight_photos.tsv", True)
+    path = DATA / "catalog/supporting_photos.tsv"
+    index = merge_supporting(flight, path, start=START, end=END)
+    assert merge_supporting(index, path, start=START, end=END) == index
+    assert "".join(line for line in index.splitlines(True) if line.split("|")[2]) == flight
+    rows = [line.split("|") for line in index.splitlines()]
+    times = [int(row[0]) for row in rows]
+    assert times == sorted(times)
+    assert rows[0][:2] == ["-120747", "S71-37963"]
+    assert rows[1][:2] == ["-045900", "71-H-1180"]
+    assert rows[-1][:2] == ["2964800", "S71-42037"]
+    assert all(times.count(int(t)) == 1 for t, _, _, name, _, _ in rows if name)
+    by_id = {row[1]: row for row in rows}
+    with (DATA / "catalog/commentary_image_candidates.tsv").open(encoding="utf8") as f:
+        references = {r["photo_id"] for r in csv.DictReader(f, delimiter="\t")}
+    assert {"MR-14-52", "71-HC-932", "KSC-71P-384", "S71-42955"} <= references
+    assert references.isdisjoint(by_id)
+    assert by_id["S71-41357"][:4] == ["0004542", "S71-41357", "", "S71-41357.jpg"]
+    assert by_id["S71-41836"][0] == "1655725"
+    assert by_id["S71-43543"][0] == "2951153"
+    assert by_id["S71-42032"][0] == "2964600"
+
+
+@pytest.mark.parametrize("bad", [
+    "-12:07:48", "296:59:26", "-00:00:00", "000:60:00", "000:00:60",
+])
+def test_supporting_bounds(tmp_path, bad):
+    path = tmp_path / "images.tsv"
+    path.write_bytes(("display_GET\tphoto_id\tfilename\tdescription\tcredit\n"
+                      f"{bad}\tA\ta.jpg\tTest\tNASA\n").encode())
+    with pytest.raises(ValueError):
+        merge_supporting("", path, start=START, end=END)
 
 
 def test_master_matches_catalog():

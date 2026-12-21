@@ -119,6 +119,10 @@ def main(argv=None):
         text = photos.render(mission.data / f"{mission.prefix}_photos.csv",
                              mission.catalog / "flight_photos.tsv", args.include_estimates,
                              flight_end=args.flight_end)
+        if mission.number == 15:
+            from airt15._mission import START, END
+            text = photos.merge_supporting(text, mission.catalog / "supporting_photos.tsv",
+                                            start=START, end=END)
         print(f"{len(text.splitlines())} selected photos")
         if not args.check:
             photos.publish(text, mission.local / "indexes")

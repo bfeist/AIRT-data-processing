@@ -58,12 +58,64 @@ def render(master, inventory, include_estimates=False, *, flight_end):
     return "".join("|".join(entry) + "\n" for entry in sorted(entries))
 
 
+def merge_supporting(index, catalog, *, start, end):
+    """Refresh supporting rows while retaining flight rows and their order at ties."""
+    flight = []
+    ids = set()
+    for line in index.splitlines():
+        time_id, key, filename, supporting, _, _ = line.split("|")
+        if not filename and supporting:
+            continue
+        if not filename or supporting or not key or key in ids or not re.fullmatch(
+                r"[0-9]{3}[0-5][0-9][0-5][0-9]", time_id):
+            raise ValueError(f"Invalid flight row for {key}")
+        ids.add(key)
+        flight.append(line)
+
+    names = set()
+    rows = []
+    with catalog.open(encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f, delimiter="\t", strict=True)
+        required = {"display_GET", "photo_id", "filename", "description", "credit"}
+        if not required.issubset(reader.fieldnames or ()):
+            raise ValueError(f"{catalog}: missing supporting photo columns")
+        for row in reader:
+            where = f"{catalog}:{reader.line_num}"
+            if None in row or not all(row.values()):
+                raise ValueError(f"{where}: incomplete supporting record")
+            get, key, name = row["display_GET"], row["photo_id"], row["filename"]
+            if not re.fullmatch(r"(?:-\d\d|\d{3}):[0-5]\d:[0-5]\d", get, re.ASCII):
+                raise ValueError(f"{where}: invalid display time {get}")
+            h, m, s = map(int, get.lstrip("-").split(":"))
+            seconds = (h * 3600 + m * 60 + s) * (-1 if get.startswith("-") else 1)
+            if not start <= seconds <= end or get == "-00:00:00":
+                raise ValueError(f"{where}: outside playback or invalid zero")
+            if key in ids or name.lower() in names or not re.fullmatch(
+                    r"[A-Za-z0-9_][A-Za-z0-9_.-]*\.(?:jpe?g|png|gif)", name, re.I):
+                raise ValueError(f"{where}: duplicate ID or invalid or duplicate filename {name}")
+            ids.add(key)
+            names.add(name.lower())
+            fields = (get.replace(":", ""), key, "", name, row["description"], row["credit"])
+            if any(c in value for value in fields for c in "|\r\n"):
+                raise ValueError(f"{where}: unsafe public field")
+            rows.append("|".join(fields))
+    if not rows:
+        raise ValueError("Empty supporting catalog")
+    # AiRT selects the last image at a GET. Preserve flight precedence.
+    return "".join(line + "\n" for line in sorted(rows + flight, key=lambda line: int(line[:7])))
+
+
 def publish(output, indexes):
     if not output:
         raise ValueError("No selected photos. Leaving index untouched.")
     dest = indexes / "photoData.csv"
     dest.parent.mkdir(parents=True, exist_ok=True)
-    temp = dest.with_suffix(".csv.tmp")
-    temp.write_bytes(output.encode("utf-8"))
-    temp.replace(dest)
+    data = output.encode("utf-8")
+    if not dest.exists() or dest.read_bytes() != data:
+        temp = dest.with_suffix(".csv.tmp")
+        temp.write_bytes(data)
+        try:
+            temp.replace(dest)
+        finally:
+            temp.unlink(missing_ok=True)
     print(dest)
