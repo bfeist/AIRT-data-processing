@@ -160,8 +160,10 @@ def genus_stage_limit(value):
 def add_options(parser):
     group = parser.add_argument_group("mission-wide limits")
     group.add_argument("--batch", nargs="?", const="all", choices=PASSES,
-                       help="one tape at a time across stage passes, optionally stop after this pass")
+                       help="stage passes with overlapping denoise tapes, optionally stop after this pass")
     group.add_argument("--plain", action="store_true", help="use line logs instead of the batch dashboard")
+    group.add_argument("--retry-reviews", action="store_true",
+                       help="repeat batch timing searches even when the same inputs already need review")
     group.add_argument("--genus-stage-limit", type=genus_stage_limit, action="append", default=[],
                        metavar="STAGE=N", help="mission-wide Genus stage cap, repeat for multiple stages")
     group.add_argument("--no-parking", action="store_true", help="leave held working WAVs on F")
@@ -174,7 +176,7 @@ def add_options(parser):
         ("min-free-gib", 64, "protected working-drive headroom"),
         ("disk-operations", 3, "concurrent bulk file operations (ingest, archive, finalize, park)"),
         ("transcriptions", 1, "concurrent ASR sessions on the GPU"),
-        ("hgx-requests", 2, "concurrent Strata model requests"),
+        ("hgx-requests", 2, "concurrent HGX or Strata requests"),
         ("genus-transfers", 2, "concurrent Genus transfers"),
     ):
         alias = ["--jobs"] if option == "max-active-tapes" else []
@@ -259,6 +261,9 @@ def launch(args, evidence, job):
                PYTHONUTF8="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
     if getattr(args, "batch", None) and stage in ("denoise", "crosstalk", "flutter", "retime", "deliver"):
         env["AIRT_BATCH_LIMITS"] = str(log.with_suffix(".limits"))
+        if stage == "denoise":
+            job["target"] = {h: job["resources"].get(h, 0) for h in ("local", "genus")}
+            put(log.with_suffix(".limits"), local_json(job["target"]))
         return Stage(cmd, env, log)
     if stage == "denoise":
         env.update(AIRT_LOCAL_GRANT=str(log.with_suffix(".local-grant")),
@@ -319,6 +324,48 @@ def last_error(job, code):
     return f"Unexpected worker exit {code}"
 
 
+RETRY_DELAYS = (30, 120, 300)
+
+
+def temporary_failure(stage, message):
+    """Allow only explicit unavailability. Evidence and identity failures stay held."""
+    message = message.removeprefix("HOLD ")
+    if re.match(r"^(?:(?:OSError|PermissionError): )?\[WinError (32|33|53|64|121|1231)\]", message):
+        return True
+    if stage not in ("mapping", "transcribe", "deliver"):
+        return False
+    return bool(re.fullmatch(
+        r"Strata (?:un)?load (?:timed out\. Check the local runtime|failed for [\w-]+\. "
+        r"(?:Start the Strata Desktop profile [\w-]+|Strata is busy\. Its pending requests were left intact))"
+        r"|Strata endpoint \S+ unreachable: .+", message))
+
+
+TIMING_REVIEWS = ("timing held · HOLD Tape-relative processing retained.",
+                   "timing held · HOLD Interval timing retained for review.",
+                   "companion held · Interval timing retained for review.")
+
+
+def mission_problems(problems):
+    """Summarize missing inputs separately from failures that need investigation."""
+    missing, review, other = [], [], []
+    for k, reason in problems.items():
+        if reason.startswith("Source ZIP unavailable "):
+            missing.append(k)
+        elif reason.startswith(("Timing review unchanged", "Recipient head rows unresolved",
+                                "Tape-relative processing retained.", *TIMING_REVIEWS)):
+            review.append(k)
+        else:
+            other.append(f"{k} {reason}")
+    lines = ["Mission holds", *other]
+    if missing:
+        lines.append("Missing ZIPs · " + ", ".join(missing))
+    if review:
+        lines.append("Timing evidence needed · " + ", ".join(review))
+    if not other:
+        lines.append("No restart needed until new evidence or sources arrive.")
+    return "\n".join(lines)
+
+
 def transport_failure(job):
     # Only explicit connection or remote capacity failures allow a local retry. Do not silently
     # bypass qualification errors, provenance conflicts or failed hash checks.
@@ -374,6 +421,8 @@ class Dispatcher:
         self.session = uuid4().hex
         self.panel = None
         self.retried = set()
+        self.retry_counts = Counter()
+        self.retry_at = {}
         self.errors = Counter()
         self.active = {}
         self.failures = {}
@@ -412,6 +461,45 @@ class Dispatcher:
         if not self.panel:
             print(time.strftime("%H:%M:%S", time.localtime(now)), tape, message, flush=True)
 
+    def share_denoise(self):
+        """Older tapes get first claim. Undispatched rows can only decrease."""
+        free = dict(local=self.args.workers, genus=self.resources.genus_limits["denoise"])
+        jobs = [job for job, _ in self.active.values() if job["stage"] == "denoise"]
+        # During a resize, younger pools may still hold their previous grants.
+        spare = {h: free[h] - sum(j["resources"].get(h, 0) for j in jobs) for h in free}
+        for job in jobs:
+            progress = job.get("progress") or {}
+            slots = job["resources"]
+            limits = {}
+            for host in free:
+                bound = progress.get(host + "_bound", 16)
+                if host == "genus" and (self.remote_retry or (job["tape"], "denoise") in self.retried):
+                    bound = 0
+                held = slots.get(host, 0)
+                limits[host] = min(free[host], bound, held + max(0, spare[host]))
+            if limits != job.get("target"):
+                try:
+                    put(Path(job["log"]).with_suffix(".limits"), local_json(limits), replace=True)
+                except OSError as error:
+                    self.event(job["tape"], f"Retrying worker limit change: {error}")
+                else:
+                    job["target"] = limits
+                    job["remote_used"] = bool(job.get("remote_used") or slots.get("genus") or limits["genus"])
+                    job["resize_time"] = time.time()
+            # A reduced target does not cancel running channels. Keep their
+            # reservations until the pool reports its new limits and usage.
+            for host in free:
+                target = job["target"][host]
+                previous = slots.get(host, 0)
+                if progress.get("updated", 0) > job.get("resize_time", 0):
+                    for name, pool in (progress.get("hosts") or {}).items():
+                        if (name == "Genus") == (host == "genus") and pool["limit"] == target:
+                            previous = pool["active"]
+                spare[host] += slots.get(host, 0)
+                slots[host] = min(progress.get(host + "_bound", 16), max(previous, target))
+                spare[host] -= slots[host]
+                free[host] = max(0, free[host] - slots[host])
+
     def controls(self):
         if not self.batch or self.interrupts:
             return
@@ -429,13 +517,12 @@ class Dispatcher:
                 self.resources.limits["local" if local else "genus"] = target
                 self.resources.genus_limits = genus_limits(self.args)
                 self.event("", f"{'Local' if local else 'Genus'} worker limit now {target}")
+        self.share_denoise()
         for job, _ in self.active.values():
             stage = job["stage"]
-            if stage not in ("denoise", "crosstalk", "flutter", "retime", "deliver"):
+            if stage not in ("crosstalk", "flutter", "retime", "deliver"):
                 continue
             limits = dict(local=self.args.workers, genus=self.resources.genus_limits[stage])
-            if stage == "retime" and not self.evidence.info[job["tape"]].get("native"):
-                limits["local"] = 1
             if self.remote_retry or (job["tape"], stage) in self.retried:
                 limits["genus"] = 0
             if job.get("target") != limits:
@@ -479,7 +566,10 @@ class Dispatcher:
                 if archive_waits:
                     free = shutil.disk_usage(e.archive).free
                     ready = {k for k, size in archive_waits.items() if size <= free}
-                return found | {k for k, path in missing.items() if path.is_file()}, ready
+                for k, path in missing.items():
+                    if path.is_file() or (e.dest / "originals" / path.name).is_file():
+                        found.add(k)
+                return found, ready
             except OSError:
                 return set(), set()
 
@@ -550,16 +640,31 @@ class Dispatcher:
     def plan(self, now):
         evidence = self.evidence
         disk = storage(evidence.work)
+        for k, (stage, when) in list(self.retry_at.items()):
+            if now >= when and not self.interrupts:
+                del self.retry_at[k]
+                evidence.refresh(k)
+                self.event(k, f"{stage} retry · rechecked receipts")
         for k, wait in list(self.shortages.items()):
             if not wait["archive"] and disk.free >= wait["bytes"]:
                 del self.shortages[k]
                 self.event(k, "Working capacity recovered")
+        if self.batch:
+            for k, reason in list(self.holds.items()):
+                if reason.startswith(TIMING_REVIEWS) and evidence.new_reference(k):
+                    del self.holds[k]
+                    self.event(k, "New verified companion available · reopening timing")
         blocked = self.failures | self.holds
         decisions = [j for j in evidence.decisions(blocked) if j["tape"] not in blocked]
         for k, reason in blocked.items():
             decisions.append(dict(tape=k, stage=reason.partition(" ")[0], priority=9,
                                   reason=reason, state="failed" if k in self.failures else "held"))
         for row in decisions:
+            if row["tape"] in self.retry_at:
+                stage, when = self.retry_at[row["tape"]]
+                row.update(state="waiting", resource_wait=True,
+                           reason=f"Automatic {stage} retry in {max(0, int(when-now))}s")
+                continue
             wait = self.shortages.get(row["tape"])
             if wait and row["state"] == "ready":
                 row.update(state="waiting", reason=wait["reason"], resource_wait=True)
@@ -678,6 +783,13 @@ class Dispatcher:
             self.remote_retry = time.time() + 600
             self.event(k, f"{stage} lost Genus · retrying from receipts locally, remote paused for 10 min")
             status = "interrupted"
+        elif (code and problem and not self.interrupts and self.batch and not after.get("hold")
+              and temporary_failure(stage, problem) and self.retry_counts[k, stage] < len(RETRY_DELAYS)):
+            delay = RETRY_DELAYS[self.retry_counts[k, stage]]
+            self.retry_counts[k, stage] += 1
+            self.retry_at[k] = (stage, time.time() + delay)
+            self.event(k, f"{stage} unavailable · retry in {delay}s · {problem}")
+            status = "waiting"
         elif problem:
             status = "held" if hold else "failed"
             reason = f"{stage} {status} · {problem}"
@@ -781,7 +893,7 @@ class Dispatcher:
             else:
                 status = "completed"
         return dict(mission=self.processing.name, started=self.started, updated=now, pid=os.getpid(),
-                    batch=self.batch, phase=self.phase, control_session=self.session if self.batch and active else None,
+                    batch=self.batch, phase=self.phase, control_session=self.session if self.batch and (active or self.retry_at) and not self.interrupts else None,
                     state=status, active=active, tapes=records, order=list(e.records), queue=queue,
                     disk_stages=sorted(BULK_IO),
                     storage=disk, limits=self.resources.limits, used=dict.fromkeys(self.resources.limits, 0) | dict(used),
@@ -841,7 +953,7 @@ class Dispatcher:
         problems = {k: d["reason"] for k, d in frame["tapes"].items() if d["state"] != "complete"}
         problems.update(self.warnings)
         if problems:
-            raise ValueError(f"Mission holds {problems}")
+            raise ValueError(mission_problems(problems))
 
     def loop(self, writer):
         last_interrupt = 0
@@ -886,9 +998,10 @@ class Dispatcher:
             frame = self.publish(queue, disk, time.time())
             self.draw(True)
             if not self.active:
-                if self.interrupts or not selected:
+                if self.interrupts or (not selected and not self.retry_at):
                     return frame
-                continue
+                if selected:
+                    continue
             # Wait for any child or a heartbeat. No join on a batch of stages.
             for _ in range(10):
                 self.draw(False)

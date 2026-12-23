@@ -284,7 +284,7 @@ def assess(prompt, path: Path, final, model, retries=3):
     for attempt in range(retries):
         try:
             content, reasoning, meta = cl.stream(prompt, system=SYSTEM, response_format=FINAL_SCHEMA if final else WINDOW_SCHEMA,
-                                                 max_tokens=16000)
+                                                 max_tokens=16000, model=model)
             if meta['finish_reason'] != 'stop':
                 raise cl.BackendError(f'finish_reason {meta["finish_reason"]}')
             rec = dict(key=key, prompt_version=PROMPT_VERSION, model=model, meta=meta, attempt=attempt, prompt=prompt,
@@ -324,7 +324,7 @@ def run(args):
     root, transcripts = Path(args.root), Path(args.transcripts)
     tapes = sorted(p.name for p in (transcripts / 'sources' / 'tape').glob('A15_T*') if p.is_dir()) \
         if args.all_tapes else args.tape
-    model = cl.probe()
+    model = cl.preferred_model()
     win_pool = cf.ThreadPoolExecutor(args.workers, thread_name_prefix='win')
     ch_pool = cf.ThreadPoolExecutor(max(2, args.workers), thread_name_prefix='ch')
     lock = threading.Lock()

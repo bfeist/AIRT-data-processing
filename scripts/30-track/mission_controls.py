@@ -40,14 +40,14 @@ def commands(processing, session):
             yield key
 
 
-def targets(local, remote):
+def targets(local, remote, *, allow_idle=False):
     """Apply a complete atomic pair or retain the last valid limits."""
     path = os.environ.get("AIRT_BATCH_LIMITS")
     if path:
         try:
             pair = read(Path(path))
             a, b = pair["local"], pair["genus"]
-            if type(a) is type(b) is int and 1 <= a <= 16 and 0 <= b <= 16:
+            if type(a) is type(b) is int and int(not allow_idle) <= a <= 16 and 0 <= b <= 16:
                 return a, b
         except (OSError, ValueError, TypeError, KeyError):
             pass

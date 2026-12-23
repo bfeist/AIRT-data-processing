@@ -36,6 +36,22 @@ def build(tmp_path, monkeypatch):
     return create
 
 
+def test_quarantine_overrides_stale_catalog_and_rediscovered_files(build, monkeypatch, tmp_path):
+    import mission_catalog
+
+    monkeypatch.setattr(mission_catalog, "MISSIONS", tmp_path / "missions")
+    path = mission_catalog.MISSIONS / "9/catalog/quarantine.tsv"
+    put(path, table("tape reason", [[B, "Wrong mission"]]))
+    register(B)
+    put(one_tape.INCOMING / f"Hansen-Audio-{B}.zip", b"wrong")
+    entries = {A: {"Head": "HR1U", "Possible companion": B}, B: {"Head": "HR2U"}}
+    evidence = build(entries)
+    assert list(evidence.info) == [A]
+    assert evidence.graph == {A: {}}
+    put(path, table("tape reason", []), replace=True)
+    assert B in build(entries).graph[A]
+
+
 def test_bulk_original_is_read_only_archive_source(build, monkeypatch):
     import processing_files
 
@@ -192,6 +208,104 @@ def advance(e, k, status, *done):
 def verify(e, k):
     advance(e, k, "detected", *RESTORED, "timing", "transcribe", "irig-rows")
     e.clocks[k] = dict(tape=k, start=0, stop=42, authority="native")
+
+
+def test_batch_skips_only_missing_fallback_and_unchanged_review(build):
+    e = fixture_graph(build)
+    e.args.batch = "all"
+    advance(e, E, "missing", *RESTORED, "transcribe")
+    assert step(E, e.decisions({}))["state"] == "held"
+    e.args.sg_reference = "new"
+    assert step(E, e.decisions({}))["state"] == "ready"
+    e.args.sg_reference = None
+    e.args.retry_reviews = True
+    assert step(E, e.decisions({}))["state"] == "ready"
+    e.args.retry_reviews = False
+    advance(e, A, "mixed", *RESTORED, "transcribe", "irig-rows")
+    verify(e, B)
+    for k in (C, D):
+        e.info[k]["hold"] = "Missing source"
+    e.reviews[A] = ([B], "Timing review unchanged")
+    assert step(A, e.decisions({}))["state"] == "held"
+    e.info[C]["hold"] = ""
+    verify(e, C)
+    assert step(A, e.decisions({}))["stage"] == "companion"
+    e.refresh(B)
+    assert A not in e.reviews
+
+
+def test_unresolved_recipient_reopens_on_changed_checkpoints(tmp_path, monkeypatch):
+    import irig_rows
+    import irig_dominance
+    import mission_reviews
+
+    tape = Tape(tmp_path, A)
+    data = dict(clock=None)
+    root = tape.processing / "irig_rows" / A / irig_rows.key(data)[:20]
+    put(root / "identity.json", encoded(data))
+    decisions = dict(inputs=irig_rows.key(data), algorithm=digest(Path(irig_rows.__file__)),
+                     dominance=digest(Path(irig_dominance.__file__)), holds={},
+                     channels={"2": dict(rows="EE?"), "3": dict(rows="LLL")},
+                     checkpoints={"identity.json": digest(root / "identity.json")})
+    path = root / irig_rows.key(decisions)[:20] / "decisions.json"
+    put(path, encoded(decisions))
+    monkeypatch.setattr(mission_reviews, "current_inputs", lambda *args: True)
+    assert "CH02" in mission_reviews.unresolved_rows(tape, tmp_path, [2, 3])
+    put(root / "new.json", b"changed")
+    assert mission_reviews.unresolved_rows(tape, tmp_path, [2, 3]) is None
+
+
+def test_pending_interval_review_is_never_a_selection(tmp_path, monkeypatch):
+    import irig_rows
+    import interval_timing
+    import mission_reviews
+
+    tape = Tape(tmp_path, A)
+    data = dict(duration=3000)
+    clock = dict(tape=A, inputs=irig_rows.key(data), authority="native", intervals=[[0, 900, 2]], checks=[])
+    binding = dict(native=clock, inputs=data, sg={}, companions=[], solver=digest(Path(interval_timing.__file__)))
+    folder = tape.processing / "interval_candidates" / A / irig_rows.key(binding)[:20]
+    gaps = [[900, 3000]]
+    put(folder / "review.json", encoded(dict(binding=binding, unsupported=gaps)))
+    artifacts = {}
+    for name in ("curve.json", "timing_map.npz"):
+        put(folder / name, b"saved")
+        artifacts[name] = digest(folder / name)
+    put(folder / "plan.json", encoded(dict(tape=A, status="complete", artifacts=artifacts,
+                                            review_flags=dict(unsupported=gaps))))
+    info = {A: dict(channels=[2], interval_clock=clock)}
+    def check(peers=()):
+        return mission_reviews.pending({A:tape}, info, tmp_path, A, list(peers), "solver")
+    assert not check()  # missing audio and receipts
+    monkeypatch.setattr(mission_reviews, "current_inputs", lambda *args: True)
+    assert "2100.0s" in check()
+    assert not (tape.path / "timing/plan.json").exists()
+    assert not check([B])
+    info[A]["interval_clock"] = dict(clock, rows="new")
+    assert not check()
+    info[A]["interval_clock"] = clock
+    put(folder / "timing_map.npz", b"changed", replace=True)
+    assert not check()
+
+    # Archiving a peer must not force a redundant timing-only rerun.
+    peer = dict(tape=B, inputs="prior")
+    clock["rows"] = "rows"
+    match = dict(clock=peer, solver="solver", interval_solver=binding["solver"],
+                 inputs=data, rows="rows", reference_files=dict(inventory="prior"))
+    binding["companions"] = [dict(binding=match, validation=dict(validated=False))]
+    target = folder.parent / irig_rows.key(binding)[:20]
+    put(target / "review.json", encoded(dict(binding=binding, unsupported=gaps)))
+    put(target / "plan.json", (folder / "plan.json").read_bytes())
+    for name in artifacts:
+        put(target / name, b"saved")
+    info[B] = dict(done=["deliver"], hold="")
+    monkeypatch.setattr(interval_timing, "reference", lambda _: peer)
+    def retired():
+        return mission_reviews.pending({A:tape, B:Tape(tmp_path, B)}, info, tmp_path, A, [], "solver")
+    assert "2100.0s" in retired()
+    monkeypatch.setattr(interval_timing, "reference", lambda _: dict(peer, inputs="new"))
+    assert not retired()
+
 
 
 def test_partial_peers_restore_and_measure_before_borrowing(build):

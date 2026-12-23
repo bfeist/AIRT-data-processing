@@ -256,7 +256,9 @@ def test_dsp_replay_delivery_and_portability(tmp_path, monkeypatch, early_cleanu
     from processing_files import stage_receipts
     for attempt in range(2):
         with stage_receipts(tape, work, "retime"):
-            retime(tape, work)
+            # The local process pool and a serial resume must share the
+            # same selected map, channel receipts and transcript placement.
+            retime(tape, work, workers=2 if attempt == 0 else 1)
             assert float(rows(work / "retimed" / prefix / "timed_transcript.tsv")[0]["get_start_s"]) == 101.0
         assert {p.suffix for p in (work / "retimed").rglob("*") if p.is_file()} == {".wav"}
         from mission_evidence import channel_receipts
@@ -285,6 +287,11 @@ def test_dsp_replay_delivery_and_portability(tmp_path, monkeypatch, early_cleanu
         assert "000:01:40 to 000:02:04" in (final / tape.name / "summary.md").read_text()
     work.rename(tmp_path / "offline")
     from tape_metadata import archive
+    import final_storage
+
+    working = tmp_path / "working" / "final"
+    if early_cleanup:
+        monkeypatch.setattr(final_storage, "working_root", lambda destination: working)
 
     for _ in range(2):
         with stage_receipts(tape, work, "archive", tmp_path / "final"):
@@ -294,9 +301,19 @@ def test_dsp_replay_delivery_and_portability(tmp_path, monkeypatch, early_cleanu
     assert not (archived / "originals").exists()
     receipt = read(archived / "metadata/Gemini_08/tapes/G8_T42/archive.json")
     assert receipt["original_sha256"] == digest(tmp_path / "Hansen-Audio-G8_T42.zip")
-    assert not (archived / "final/G8_T42.zip").exists()
-    assert (archived / "final/G8_T42/CH02/timed_transcript.tsv").is_file()
-    assert (archived / "final/G8_T42/summary.md").is_file()
+    package = archived / "final/G8_T42.zip"
+    folder = (working if early_cleanup else archived / "final") / tape.name
+    if early_cleanup:
+        assert not (archived / "final/G8_T42").exists()
+        with zipfile.ZipFile(package) as z:
+            assert set(z.namelist()) == {"G8_T42/" + k for k in final_storage.files(receipt)}
+            assert all(i.compress_type == zipfile.ZIP_STORED for i in z.infolist())
+            assert z.testzip() is None
+        assert (folder / "CH02/normalization.json").is_file()
+    else:
+        assert not package.exists()
+    assert (folder / "CH02/timed_transcript.tsv").is_file()
+    assert (folder / "summary.md").is_file()
     assert (archived / "metadata/Gemini_08/tapes/G8_T42/delivery/CH02/normalization.json").is_file()
     (tmp_path / "offline").rename(work)
     import one_tape
@@ -331,7 +348,14 @@ def test_dsp_replay_delivery_and_portability(tmp_path, monkeypatch, early_cleanu
         command("finalize")
     assert all(p.exists() for p in local)
     post.write_bytes(audio)
-    delivery = next((archived / "final/G8_T42/CH02").glob("*.wav"))
+    if early_cleanup:
+        package_bytes = package.read_bytes()
+        package.write_bytes(b"broken ZIP")
+        with pytest.raises(SystemExit):
+            command("finalize")
+        assert all(p.exists() for p in local)
+        package.write_bytes(package_bytes)
+    delivery = next((folder / "CH02").glob("*.wav"))
     payload = delivery.read_bytes()
     delivery.write_bytes(b"corrupt")
     with pytest.raises(SystemExit):

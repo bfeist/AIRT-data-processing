@@ -27,7 +27,7 @@ BULK_IO = {*IO, "park", *TRANSFERS}
 LABELS = {
     "local": "Proprius workers", "genus": "Genus workers", "disk": "disk operations",
     "gpu": "GPU transcription", "ingest": "ingest", "archive": "archive",
-    "hgx": "Strata requests", "network": "source/archive network", "parking": "D transfer",
+    "hgx": "model requests", "network": "source/archive network", "parking": "D transfer",
 }
 
 
@@ -113,8 +113,6 @@ def fill_tape(jobs, free, info, stage_free):
             continue
         local = free["local"] if stage in PARALLEL else 0
         remote = free["genus"] if stage in REMOTE else 0
-        if stage == "retime" and not info.get("native"):
-            local = 0
         if stage == "irig-rows":
             local = min(local, 8 - resources["local"])
         if stage == "mapping":
@@ -128,7 +126,7 @@ def fill_tape(jobs, free, info, stage_free):
             remote = min(remote, stage_free[stage])
         if stage in GENERATIONS and info.get("channels"):
             completed = info.get("channel_done", {}).get(stage, ())
-            slots = max(0, len(info["channels"]) - len(completed) - resources["local"])
+            slots = max(0, len(info["channels"]) - len(completed) - resources["local"] - resources["genus"])
             local = min(local, slots)
             remote = min(remote, slots - local)
         if remote:
@@ -282,6 +280,10 @@ class Allocator:
             for job in jobs:
                 stage = job["stage"]
                 need = minimum(stage)
+                if (stage == "denoise" and getattr(args, "batch", None)
+                        and not free["local"] and free["genus"] and stage_free[stage]):
+                    # A live batch pool can start on Genus while local slots drain.
+                    need = Counter(genus=1)
                 extra = max(0, budget(job) - committed[k])
                 deficit = reserved + extra + floor - disk.free
                 conflict = next((j for j in [*active, *selected] if not compatible(j, job)), None)

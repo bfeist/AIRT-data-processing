@@ -140,9 +140,10 @@ def test_transcript_only_tape_and_legacy_versions(tmp_path):
     assert row[1:6] == ["A13_T700", None, None, None, "Source inventory only"]
 
 
-def test_master_reel_identities_and_companions(tmp_path):
+def test_master_reel_identities_and_companions(tmp_path, monkeypatch):
     import master_catalog as master
 
+    monkeypatch.setattr(catalog, "quarantine", lambda n: {"A8_T208": "Wrong mission"} if n == 8 else {})
     historical = ot.rows(catalog.MISSIONS / "15/catalog/historical_delivery.tsv")
     channels = [dict(tape=r["tape"], delivered_channel=1) for r in historical]
     ot.put(tmp_path / "Apollo_15/shared" / catalog.KEY,
@@ -150,6 +151,13 @@ def test_master_reel_identities_and_companions(tmp_path):
     tables = master.collect(tmp_path)
     path = tmp_path / catalog.BOOK
     path.write_bytes(master.workbook(tables))
+    a8 = master.companions.catalog_rows(path, 8)
+    rejected = a8["A8_T208"]
+    assert rejected["Audio evidence"] == rejected["Timing source"] == "Quarantined"
+    assert rejected["Companion review"] == "Wrong mission"
+    assert not rejected["Candidate companions"]
+    assert not master.companions.discover(a8)["A8_T208"]
+    assert not any("A8_T208" in (r["Candidate companions"] or "") for r in a8.values())
     a11 = master.companions.catalog_rows(path, 11)
     assert len(a11) == 30 and "A11_T519" not in a11
     with zipfile.ZipFile(path) as book:

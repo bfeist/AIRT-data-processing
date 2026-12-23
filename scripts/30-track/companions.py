@@ -107,7 +107,8 @@ def intervals(row):
 
 def discover(records):
     graph = {key: {} for key in records}
-    for (a, x), (b, y) in combinations(records.items(), 2):
+    active = ((k, r) for k, r in records.items() if r.get("Audio evidence") != "Quarantined")
+    for (a, x), (b, y) in combinations(active, 2):
         if a.split("_")[0] != b.split("_")[0]:
             continue
         heads = {(r.get("Head") or "").upper()[:3] for r in (x, y)}

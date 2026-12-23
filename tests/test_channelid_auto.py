@@ -60,6 +60,25 @@ def test_inferred_is_not_a_direct_vote():
         auto.solve(ev, answers, tracks, heads, 29, "fixture")
 
 
+def test_layout_review_counts_direct_majorities_but_retains_all_warnings():
+    result = auto.solve(*fixture(), 30, "fixture")
+    flagged = [result["channels"][str(d)] for d in range(4, 10)]
+    for channel in flagged:
+        opposite, expected = ("E", "L") if channel["true_channel"] % 2 == 0 else ("L", "E")
+        channel.update(warnings=["row conflict"], rows=opposite + expected * 3,
+                       basis=["measured"] * 4, confidence="low")
+    auto.validate(result, 30)
+    for channel in flagged:
+        channel["rows"] = channel["rows"][0] * 4
+        channel["basis"] = ["inferred"] * 4
+    auto.validate(result, 30)
+    for channel in flagged:
+        assert channel["confidence"] == "low" and "row conflict" in channel["warnings"]
+        channel["basis"] = ["measured"] * 4
+    with pytest.raises(ValueError, match="independent support"):
+        auto.validate(result, 30)
+
+
 def test_non_irig_needs_annotation():
     data = fixture()
     result = auto.solve(*data, None, "fixture", {30: -10})
@@ -72,7 +91,7 @@ def test_non_irig_needs_annotation():
 def test_strata_default_ignores_hgx_and_generic_environment(monkeypatch):
     env = dict(HGX_URL="http://test", HGX_API_KEY="test", STRATA_MODEL="old", STRATA_URL="http://old")
     monkeypatch.setattr(auto.llm, "load_env", lambda: env)
-    assert auto.llm.settings() == ("http://192.168.0.2:47832/v1", "", "qwen4-35b-a3b-balanced")
+    assert auto.llm.settings() == ("http://192.168.0.2:47832/v1", "", "glimmer-ud-q4_k_xl")
     env["AIRT_STRATA_MODEL"] = "fixture"
     assert auto.llm.model_id() == auto.llm.settings()[2] == "fixture"
 
@@ -129,7 +148,9 @@ def test_mapping_dispatch_and_resume(tmp_path, monkeypatch):
     tape = ot.Tape(tmp_path, "A7_T9")
     sheet = tmp_path / "7/catalog/A7_T9-track-sheet.json"
     ev, answers, tracks, heads = fixture()
-    ot.put(sheet, ot.encoded(dict(tracks=tracks)))
+    # Catalog sheets can name a local photo. The saved manifest keeps its basename.
+    ot.put(sheet, json.dumps(dict(tracks=tracks, source="D:/Tape images/A7/sheet.jpg",
+                                  sha256="original")).encode())
     ot.put(tape.path / "timing/head_rows.json", ot.encoded(heads))
     ot.put(tape.path / "originals.tsv", table("archived_wav", [[x["source_filename"]]
                                                                for x in ev["provenance"].values()]))
@@ -151,11 +172,16 @@ def test_mapping_dispatch_and_resume(tmp_path, monkeypatch):
         return tmp_path, manifest, ev, answers, files
 
     monkeypatch.setattr(auto, "prepare", prepare)
-    monkeypatch.setattr(auto, "inputs", lambda *args: manifest)
+    monkeypatch.setattr(auto, "inputs", lambda t, s: dict(manifest, sheet=s))
     args = SimpleNamespace(stage="mapping", workers=2, maps=None, assessments=None)
     for _ in range(2):
         ot.finish(args, ot.Job(tape.processing, tape.name), tape, tmp_path)
     assert calls == ["assess"]
+    assert ot.read(tape.path / "identification/inputs.json")["sheet"]["source"] == "sheet.jpg"
+    ot.put(sheet, json.dumps(dict(manifest["sheet"], sha256="changed")).encode(), replace=True)
+    with pytest.raises(ValueError, match="Changed"):
+        ot.finish(args, ot.Job(tape.processing, tape.name), tape, tmp_path)
+    ot.put(sheet, json.dumps(manifest["sheet"]).encode(), replace=True)
     manifest["rows"] = "after"
     with pytest.raises(ValueError, match="Changed"):
         ot.finish(args, ot.Job(tape.processing, tape.name), tape, tmp_path)
@@ -179,11 +205,64 @@ def test_run_orders_identification_after_retime(tmp_path, monkeypatch):
     assert calls == ["timing", "transcribe", "retime", "identify", "deliver"]
 
 
+def test_pi_hgx_selection(tmp_path, monkeypatch):
+    import io
+    llm = auto.llm
+    config = tmp_path / "models.json"
+    monkeypatch.setattr(llm, "PI_MODELS", config)
+    monkeypatch.setattr(llm, "load_env", lambda: {})
+    assert llm.preferred_model() == llm.DEFAULT_MODEL
+    provider = dict(baseUrl="https://test.invalid/api/", apiKey="fixture-pi-key",
+                    models=[dict(id=llm.HGX_MODEL)])
+    config.write_bytes(json.dumps({"providers": {"hgx-emss-proxy": provider}}).encode())
+    offered = []
+
+    def response(request, timeout):
+        assert request.full_url == "https://test.invalid/api/models"
+        assert request.get_header("Authorization") == "Bearer fixture-pi-key"
+        return io.BytesIO(json.dumps({"data": offered}).encode())
+
+    monkeypatch.setattr(llm, "_open_hgx", response)
+    assert llm.preferred_model() == llm.DEFAULT_MODEL
+    offered.append(dict(id=llm.HGX_MODEL))
+    assert llm.preferred_model() == llm.HGX_MODEL
+    assert llm.settings()[1] == ""
+
+
+def test_hgx_first_and_mid_pass_outage(tmp_path, monkeypatch):
+    from contextlib import nullcontext
+    llm = auto.llm
+    tape = ot.Tape(tmp_path, "A7_T9")
+    status = ot.Job(tape.processing, tape.name)
+    sheet = dict(sheet="recorder", tracks={"1": dict(label="time", position="")})
+    channels = {"2": dict(excerpt=["a"]), "3": dict(excerpt=["b"])}
+    monkeypatch.setattr(auto, "inputs", lambda t, s: dict(sheet=s, sources=channels))
+    monkeypatch.setattr(auto, "evidence", lambda *args: dict(tape=tape.name, channels=channels))
+    monkeypatch.setattr(llm, "build_prompt", lambda *args: args[-1][0])
+    monkeypatch.setattr(llm, "preferred_model", lambda: llm.HGX_MODEL)
+    monkeypatch.setattr(llm, "load_env", lambda: {})
+    calls, switches = [], []
+    monkeypatch.setattr(auto, "gpu", lambda *a, **kw: switches.append(True) or nullcontext())
+    def stream(prompt, *, model, **kwargs):
+        calls.append((prompt, model))
+        if model == llm.HGX_MODEL and prompt == "b" and len(calls) == 2:
+            raise llm.HGXUnavailable("offline")
+        return '{"candidates":[{"channel":0,"p":1}]}', "", dict(model=model, finish_reason="stop")
+    monkeypatch.setattr(llm, "stream", stream)
+    for expected in (llm.DEFAULT_MODEL, llm.HGX_MODEL, llm.HGX_MODEL):
+        *_, paths = auto.prepare(tape, sheet, 1, status)
+        assert {ot.read(p)["model"] for p in paths.values()} == {expected}
+    assert switches == [True]
+    assert calls == [("a", llm.HGX_MODEL), ("b", llm.HGX_MODEL), ("a", llm.DEFAULT_MODEL),
+                     ("b", llm.DEFAULT_MODEL), ("b", llm.HGX_MODEL)]
+
+
 def test_identical_quiet_prompts_and_changed_sheet(tmp_path, monkeypatch):
     import strata_gpu
     import tape_metadata
 
     switches = []
+    monkeypatch.setattr(auto.llm, "PI_MODELS", tmp_path / "missing.json")
     monkeypatch.setattr(tape_metadata, "ROOT", tmp_path)
     monkeypatch.setattr(strata_gpu, "switch", lambda load: switches.append(load))
     tape = ot.Tape(tmp_path, "A7_T9")

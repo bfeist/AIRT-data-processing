@@ -154,10 +154,15 @@ def collect(root=ROOT):
         fields = {2:"Head", 8:"Possible companion", 9:"Label date", 10:"Label start", 11:"Label stop",
                   12:"UTC start", 13:"UTC stop", 14:"First IRIG (UTC)", 15:"Last IRIG (UTC)",
                   18:"GET start (s)", 19:"GET stop (s)"}
-        graph = companions.discover({row[1]: {field:row[i] for i,field in fields.items()} for row in mission_rows})
+        excluded = catalog.quarantine(number)
+        graph = companions.discover({row[1]: {field:row[i] for i,field in fields.items()}
+                                     for row in mission_rows if row[1] not in excluded})
         for row in mission_rows:
-            state = companions.summary(base,row[1])
-            edges = graph[row[1]]
+            reason = excluded.get(row[1])
+            if reason or row[8] in excluded:
+                row[8] = None
+            state = dict(review=reason) if reason else companions.summary(base, row[1])
+            edges = graph.get(row[1], {})
             state.update(candidates=", ".join(edges),
                          estimated=", ".join(f"{peer} {edge['seconds']}" for peer, edge in edges.items()
                                              if edge["seconds"] is not None))
@@ -168,6 +173,8 @@ def collect(root=ROOT):
             ids = [link.get("nasa_reel"), link.get("archive_id"),
                    row[1] if delivered or src else link.get("digitized_id")]
             audio = ", ".join(filter(None, (src.get("audio"), "Delivery" if delivered else "")))
+            if reason:
+                audio = "Quarantined"
             availability = [src.get("transcript", "No") or "No", audio or "No audio located"]
             tapes.append(row[:2] + ids + availability + row[2:] + [state.get(k) for k in companions.FIELDS])
         for d in evidence:

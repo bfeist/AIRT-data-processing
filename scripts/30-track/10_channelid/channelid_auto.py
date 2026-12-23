@@ -13,7 +13,7 @@ import channelid_report as report
 import channelid_shared as shared
 from mission_process import Drained, draining
 from strata_gpu import gpu
-from tape_metadata import digest, encoded, put, read, rows
+from tape_metadata import digest, encoded, portable, put, read, rows
 
 LAYOUT = "reverse-30-irig01-annotation30-odd-early"
 VERSION = "timed-speech-v1"
@@ -120,7 +120,21 @@ def prepare(tape, sheet, workers, status):
         raise ValueError("Wrong evidence inventory")
     tracks = {int(k): dict(sheet=x["label"], position=x["position"], role=x.get("role", ""))
               for k, x in sheet["tracks"].items()}
-    model = llm.model_id()
+    status.stage("10 checking HGX")
+    model = llm.preferred_model()
+    try:
+        answers, files = assess_channels(tape, sheet, tracks, base, ev, workers, status, model)
+    except llm.HGXUnavailable:
+        if draining():
+            raise Drained()
+        # Restart from this backend's own keys. Never mix model votes in a map.
+        status.stage("10 HGX unavailable, switching to Strata")
+        answers, files = assess_channels(tape, sheet, tracks, base, ev, workers, status, llm.model_id())
+    return root, manifest, ev, answers, files
+
+
+def assess_channels(tape, sheet, tracks, base, ev, workers, status, model):
+    host = "HGX" if model == llm.HGX_MODEL else "Strata"
     answers, files, requests = {}, {}, {}
     for k, stats in ev["channels"].items():
         prompt = llm.build_prompt(sheet["sheet"], tracks, stats, stats["excerpt"])
@@ -144,7 +158,7 @@ def prepare(tape, sheet, workers, status):
         return dict(request_count=len(latency),
                     latency_seconds=sum(latency) / len(latency) if latency else None)
 
-    access = gpu(tape, status, load=True) if todo else nullcontext()
+    access = gpu(tape, status, load=True) if todo and host == "Strata" else nullcontext()
     with access, ThreadPoolExecutor(limit) as pool:
         status.stage("10 assess " + model)
         while todo or pending:
@@ -155,8 +169,8 @@ def prepare(tape, sheet, workers, status):
                 starts[job] = started
                 pending[job] = keys
             status.publish(done=len(answers), total=len(files), baseline=reused,
-                           hosts={"Strata": dict(active=len(pending), limit=limit)},
-                           channel_hosts={f"CH{int(k):02}": "Strata" for keys in pending.values() for k in keys},
+                           hosts={host: dict(active=len(pending), limit=limit)},
+                           channel_hosts={f"CH{int(k):02}": host for keys in pending.values() for k in keys},
                            completed_channels=[f"CH{int(k):02}" for k in answers],
                            detail=" ".join(f"CH{int(keys[0]):02}" for keys in pending.values()), **live_metrics())
             if not pending:
@@ -167,7 +181,7 @@ def prepare(tape, sheet, workers, status):
                 answers.update(dict.fromkeys(pending.pop(job), job.result()))
     status.publish(done=len(files), total=len(files), hosts={}, detail="verified", channel_hosts={},
                    completed_channels=[f"CH{int(k):02}" for k in answers], **live_metrics())
-    return root, manifest, ev, {int(k): answers[k] for k in files}, files
+    return {int(k): answers[k] for k in files}, files
 
 
 def solve(ev, answers, tracks, heads, clock, model, carriers=None):
@@ -248,13 +262,27 @@ def solve(ev, answers, tracks, heads, clock, model, carriers=None):
     return result
 
 
+def measured_conflict(channel):
+    """Count a channel against the layout only on a direct majority.
+
+    An inferred row is not an independent observation. Keep any disagreement
+    visible on the channel even if only a minority of windows disagree.
+    """
+    if "row conflict" not in channel["warnings"]:
+        return False
+    opposite = "E" if channel["true_channel"] % 2 == 0 else "L"
+    votes = Counter(row for row, basis in zip(channel["rows"], channel["basis"], strict=True)
+                    if basis == "measured" and row in ("E", "L"))
+    return votes[opposite] > votes.total() / 2
+
+
 def validate(result, clock):
     channels = result["channels"]
     if ((clock is not None and channels[str(clock)]["true_channel"] != 1)
             or (clock is None and result["anchor"]["consistent"] is not True)
             or result["confidence"] == "low"
             or result["anchor"]["consistent"] is False or result["confirmed"] < 3
-            or sum("row conflict" in c["warnings"] for c in channels.values()) > len(channels) / 5):
+            or sum(measured_conflict(c) for c in channels.values()) > len(channels) / 5):
         raise ValueError("Insufficient independent support for automatic mapping. Review stage 10 evidence")
 
 
@@ -314,7 +342,8 @@ def identify(tape, sheet_path, workers, status, work=None):
         status.stage("10 verify selection")
         manifest = read(directory / "inputs.json")
         sheet = read(sheet_path) if sheet_path.is_file() else manifest["sheet"]
-        if (inputs(tape, sheet) != manifest
+        # encoded() made absolute paths portable when saving inputs.json.
+        if (portable(inputs(tape, sheet)) != manifest
                 or digest(directory / "inputs.json") != existing["automatic"]["inputs"]
                 or digest(directory / "assessments.json") != existing["automatic"]["assessments"]
                 or digest(directory / "evidence.json") != existing["automatic"]["evidence"]

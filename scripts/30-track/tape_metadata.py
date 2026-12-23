@@ -719,6 +719,8 @@ def copy_verified(src, dest):
 
 def archive(tape, source, final, root, status=None):
     """Publish delivery and metadata. The incoming ZIP is read only for provenance."""
+    import final_storage
+
     # Normalize mapped drive letters to the same UNC root used by the path checks.
     mission_root = root.resolve() / (tape.base.name + "_30-Track")
     protect_history(mission_root)
@@ -744,7 +746,10 @@ def archive(tape, source, final, root, status=None):
     if status:
         status.stage("Archive source SHA-256")
     source_hash = digest(source)
-    dest = mission_root / "final" / tape.name
+    working = final_storage.working_root(mission_root)
+    dest = (working or mission_root / "final") / tape.name
+    if working and (mission_root / "final" / tape.name).exists():
+        raise ValueError(f"Verify and migrate the existing loose delivery for {tape.name}")
     files = {}
     receipts = {}
     for row in rows(tape.path / "channels.tsv"):
@@ -785,6 +790,13 @@ def archive(tape, source, final, root, status=None):
                 if new:
                     written += size
                 status.publish(done=done, written=written)
+    receipt = dict(original=source.name, original_sha256=source_hash, final=dest.name, **manifests)
+    if working:
+        for key, path in receipts.items():
+            out = dest / key
+            if out.resolve() != out.absolute() or copy_verified(path, out) != manifests["delivery_receipts"][key]:
+                raise ValueError(f"Working receipt conflict at {out}")
+        final_storage.publish(mission_root, target, dest, receipt, status)
     if status:
         status.stage("Publish archive metadata")
     # Enumerate immutable mission records between local index publications.
@@ -798,14 +810,4 @@ def archive(tape, source, final, root, status=None):
         for path in sorted(tape.path.rglob("*"), key=lambda p: p.name == "channels.tsv"):
             if path.is_file():
                 copy_verified(path, target.path / path.relative_to(tape.path))
-        put(
-            target.path / "archive.json",
-            encoded(
-                {
-                    "original": source.name,
-                    "original_sha256": source_hash,
-                    "final": dest.name,
-                    **manifests,
-                }
-            ),
-        )
+        put(target.path / "archive.json", encoded(receipt))

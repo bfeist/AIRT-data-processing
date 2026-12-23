@@ -331,6 +331,8 @@ def archived(reference, archive, clock):
         or digest(saved.path / "timing/plan.json") != clock["timing"]
     ):
         raise ValueError("Wrong archive timing edition")
+    from final_storage import delivered
+    folder = delivered(root, saved, receipt)
     plan, _ = reference.timing()
     if "head_rows.json" not in plan["artifacts"]:
         raise ValueError("Missing reference head rows")
@@ -339,7 +341,7 @@ def archived(reference, archive, clock):
         ch = target["channel"]
         name = f"CH{ch:02}"
         key = name + "/timed_transcript.tsv"
-        path = root / "final" / reference.name / key
+        path = folder / key
         if digest(path) != receipt["files"][key]:
             raise ValueError("Changed archived transcript")
         hashes[key] = receipt["files"][key]
@@ -369,7 +371,7 @@ def archived(reference, archive, clock):
         ]
         if Path(wav).parts != (name, Path(wav).name):
             raise ValueError("Unsafe archive member")
-        paths[ch] = (root / "final" / reference.name / wav, offset)
+        paths[ch] = (folder / wav, offset)
     return tokens, paths, hashes, receipt["files"]
 
 

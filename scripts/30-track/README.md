@@ -16,16 +16,40 @@ channel pools adjust dispatch during processing. Running assignments finish.
 Other jobs pick up the limits on their next launch. The command line sets the
 initial limits on each restart.
 
+Stage 07b uses the local worker pool for reviewed interval plans as well as
+continuous clocks. Workers read the selected tape map and render separate
+channels. The parent writes the receipts and timed transcripts. To limit large
+transfers to Genus during this stage alone, add `--genus-stage-limit retime=2`
+to a mission command with Genus enabled.
+
 Press `S` to drain, then repeat the command to resume from checked receipts.
 `P` freezes the display only. `Q` switches to line logs and leaves the processor
 running in that console. Keep the console open. Use `--plain` for line logs from
 startup. A separate `dashboard.py --mission 8` can also control a live batch.
 
-Each pass processes eligible tapes one at a time. A tape on hold stays visible
+During denoise, free local or Genus workers can start another tape as channels
+finish. All active tapes share the host and stage limits. Checkpoint recovery
+runs locally. Other passes process one tape at a time. A tape on hold stays visible
 while other tapes continue. The native clock path verifies GET before transcription.
 Mixed tapes can need review after transcription. Replace `all` with a pass name
 such as `align` or `denoise` to stop after that pass. Missing sources and unresolved
 holds give a nonzero exit. The archive count requires verified O: deliveries.
+
+A batch retries temporary Strata availability errors and specific Windows file
+sharing and network errors after 30 seconds, 2 minutes and 5 minutes. Other
+eligible tapes can proceed during the wait. Each retry rechecks receipts.
+While running, the scheduler checks both incoming and archived originals for
+missing ZIPs. An untried verified companion can reopen a timing review.
+A changed input, failed verification or disagreement in the evidence still
+requires investigation.
+
+The batch skips an unchanged unsuccessful interval search or unresolved head
+row measurement when the saved evidence still matches. A tape with no usable
+IRIG, remaining companion or configured SG search stays tape-relative.
+The scheduler cannot select timing from a saved review. Supply new evidence
+or use `--retry-reviews` to repeat the searches and full audio checks. An
+explicit SG search or companion selection also reruns the relevant work.
+See the mission snapshot and per-tape logs for detailed review paths.
 
 Active processing and receipts use F:. Only replaceable intermediate WAVs
 go to `D:/30-track-scratch/<tape>/`. This RAID-0 cache shares a single
@@ -34,9 +58,12 @@ processing another tape. The worker releases 03 on F: after saving 04 and restor
 03 for 05. It keeps 05b on F: for timing comparisons and restores 07b from D:
 for delivery. Resume with the same batch command after interruption. A missing
 or changed scratch copy holds the affected tape for recovery from retained inputs.
-Keep ZIPs in `O:/30-track-audio/Apollo_08_30-Track/originals/`. Stage 08 builds
-on F: and the archive step publishes to `O:/30-track-audio/Apollo_08_30-Track/final/`
-before verified local cleanup. D: copies remain disposable.
+Keep original ZIPs in `O:/30-track-audio/Apollo_08_30-Track/originals/`. Stage 08
+builds on F:. Preserve the working finals in `D:/Apollo_08_30-Track/final/<tape>/`.
+Only intermediate copies in `D:/30-track-scratch/` are disposable.
+Production publishes one ZIP per tape to `O:/30-track-audio/Apollo_08_30-Track/final/`
+with ZIP_STORED (level 0) and the tape directory at the root. Verify the working
+files and all ZIP members against their receipts before releasing F: files.
 
 ## Rolling missions
 
@@ -70,22 +97,40 @@ All routes use measured head rows for final placement and export segment and wor
 
 ## Automatic channel identification and delivery
 
+Every row disagreement stays visible and lowers the channel confidence.
+Only a majority of directly measured intervals against a proposed row counts
+against the overall layout. The clock, annotation, geometry and independent
+speech checks still apply. Reviewed maps can leave uncertain channels unmapped.
+
 After 07b, run and resume use a selected map or a reviewed catalog map first. Otherwise the runner uses `MISSION_DATA/<mission>/catalog/<tape>-track-sheet.json` with an explicit recorder head and qualified layout. Stage 10 compares synchronized speech, scores the reverse track order with possible gaps, and checks the clock, voice annotation and measured rows. The model never sees filename labels or delivered numbers.
 
-Stage 10 uses local Strata at `http://192.168.0.2:47832/v1` with `qwen4-35b-a3b-balanced`. Override these with `AIRT_STRATA_URL`, `AIRT_STRATA_MODEL` and optional `AIRT_STRATA_API_KEY` in the environment or repository .env. New assessments use a separate cache key. There is no fallback to HGX. Use `--strata-requests 1` for a single request at a time. The default is two.
+Stage 10 first checks HGX for `thinkingmachines/Inkling-2-Small`. The URL and
+key come from the `hgx-emss-proxy` provider in `~/.pi/agent/models.json`.
+Keep credentials there. If the provider or model is unavailable, the mission
+runner uses local Strata at `http://192.168.0.2:47832/v1` with
+`glimmer-ud-q4_k_xl`. Configure the fallback with `AIRT_STRATA_URL`,
+`AIRT_STRATA_MODEL` and optional `AIRT_STRATA_API_KEY`. Use `--hgx-requests 1`
+for a single request at a time. The default is two.
+
+On loss of HGX access during assessment the runner restarts that tape's votes
+from the Strata cache. Models use separate cache keys. Invalid answers and
+uncertain mappings remain evidence problems. They do not switch providers.
+Selected maps are verified and reused independently of model availability.
 
 ### Sharing the GPU with Whisper
 
 The production processor uses Strata Terminal on the Windows PATH to identify
 the current local Desktop runtime (profile `app-1`, overridable with the
-`AIRT_STRATA_PROFILE` environment variable). Leave Desktop running. The
+`AIRT_STRATA_PROFILE` environment variable). Load Muse-Glimmer 1.5 UD-Q4_K_XL
+in Desktop with 128K context. Stage 10 sends text only, so either image encoder
+works. Leave Desktop running. The
 inference gateway and the runtime control address are separate. The bundled
 Strata client authenticates only to the verified loopback runtime.
 
 Stage 06 waits for Strata requests to finish, unloads the configured model
 and verifies that it has released the engine before starting Whisper and
-alignment. Subsequent tapes check residency again. Stage 10 loads the model
-only for uncached requests. A shared workstation lock covers both operations
+alignment. Subsequent tapes check residency again. Stage 10 loads the local model
+only for uncached fallback requests. A shared workstation lock covers both operations
 across production 30-track missions. The rolling scheduler also excludes
 simultaneous transcription and mapping.
 
@@ -125,7 +170,7 @@ The time range covers all delivered audio, including quiet ends. It starts at th
 
 ## Review and archive
 
-Standard `run`, `resume` and `deliver` publish ordinary WAVs and timed transcripts in `final/<tape>/CHnn/` and portable records under `metadata/`. Open the WAVs directly on O:. The runner looks first on M: and falls back to the exact Hansen ZIP in the mission’s O: originals folder after a bulk transfer. Archive publication checks the ZIP against ingest records, tests its CRCs and records its SHA-256. The owner transfers originals separately in bulk. The pipeline never writes to the archive's originals folder. The archive catalog lists tapes with archive receipts. The runner verifies the archive, checks the local files against the selected records, then removes the matching files for that tape. It keeps mission indexes, processing metadata, the incoming ZIP and unrelated files. Alternate work, metadata or final locations require an explicit `--archive-root` to enable automatic publication.
+Standard `run`, `resume` and `deliver` publish ordinary WAVs and timed transcripts in `final/<tape>/CHnn/` and portable records under `metadata/`. Open the production WAVs on D:. O: keeps a ZIP_STORED file per tape and the portable records. The runner looks first on M: and falls back to the exact Hansen ZIP in the mission’s O: originals folder after a bulk transfer. Archive publication checks the ZIP against ingest records, tests its CRCs and records its SHA-256. The owner transfers originals separately in bulk. The pipeline never writes to the archive's originals folder. The archive catalog lists tapes with archive receipts. The runner verifies the archive, checks the local files against the selected records, then removes the matching F: intermediates and staging files for that tape. It keeps mission indexes, processing metadata, the incoming ZIP and unrelated files. Alternate work, metadata or final locations require an explicit `--archive-root` to enable automatic publication.
 
 For an existing local delivery, use `uv run python scripts/30-track/one_tape.py finalize A7_T121` to archive and reclaim space. Use `archive` instead of `finalize` to keep the local files. After a hold, correct the reported problem and repeat the command with the same roots. If deletion was interrupted, the runner rechecks the archive and continues with the remaining files. For a review run, include `--local-only` each time you resume.
 

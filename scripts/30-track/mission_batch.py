@@ -1,4 +1,4 @@
-"""Stage barriers over the normal evidence graph, with one tape and one scratch transfer."""
+"""Stage barriers over the normal evidence graph, with shared denoise pools and one scratch transfer."""
 from batch_scratch import GENERATIONS
 
 
@@ -72,6 +72,8 @@ def constrain(limit, decisions, active, records):
     for row in ready:
         if row["state"] != "ready":
             continue
+        if row["stage"] == "denoise":
+            continue  # The allocator shares this pass across tapes.
         transfer = row["stage"] in TRANSFERS
         if taken[transfer] or (row["stage"].startswith("fetch-") and warm):
             row.update(state="waiting", reason="Waiting for " + ("scratch transfer slot" if transfer else "current tape"))

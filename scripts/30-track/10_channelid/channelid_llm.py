@@ -1,8 +1,8 @@
-"""Strata model assessment of one delivered channel's distinctive speech.
+"""Assess one channel's distinctive speech on HGX, with a local Strata fallback.
 
-Transport follows ``scripts/00_common/md_ai.py``: OpenAI-compatible streamed
-``chat/completions`` with ``AIRT_STRATA_URL``/``AIRT_STRATA_API_KEY`` and ``AIRT_STRATA_MODEL`` from the repository
-``.env``. A response is accepted only when it finishes with ``finish_reason: stop`` and
+The HGX connection comes from Pi's hgx-emss-proxy provider. Strata uses
+``AIRT_STRATA_URL``, ``AIRT_STRATA_API_KEY`` and ``AIRT_STRATA_MODEL``.
+A response is accepted only when it finishes with ``finish_reason: stop`` and
 parses against the schema. Each streamed token is passed to ``on_delta`` so the dashboard
 can show the reasoning and answer live.
 
@@ -12,16 +12,20 @@ recorder's track sheet (true positions and roles) and excerpts of the channel's 
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import os
 import time
 import urllib.error
 import urllib.request
+from contextlib import contextmanager
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 PROMPT_VERSION = 'channelid-strata-v1'
-DEFAULT_MODEL = 'qwen4-35b-a3b-balanced'
+DEFAULT_MODEL = 'glimmer-ud-q4_k_xl'
+HGX_MODEL = 'thinkingmachines/Inkling-2-Small'
+PI_MODELS = Path.home() / '.pi' / 'agent' / 'models.json'
 DEFAULT_URL = 'http://192.168.0.2:47832/v1'
 
 SYSTEM = (
@@ -53,6 +57,55 @@ Return JSON:
 
 class BackendError(RuntimeError):
     pass
+
+
+class HGXUnavailable(BackendError):
+    """Access failed. A malformed assessment is a separate error."""
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None  # Never forward Pi credentials to another endpoint.
+
+
+def hgx_settings():
+    try:
+        provider = json.loads(PI_MODELS.read_bytes())['providers']['hgx-emss-proxy']
+        url = provider['baseUrl'].strip().rstrip('/')
+        value = provider['apiKey'].strip()
+        key = os.environ.get(value, value)
+        listed = any(m.get('id') == HGX_MODEL for m in provider['models'])
+    except (OSError, ValueError, KeyError, AttributeError, TypeError):
+        raise HGXUnavailable('Pi HGX provider unavailable') from None
+    if not listed or not url.startswith('https://') or not key or key.startswith('!'):
+        raise HGXUnavailable('Pi HGX model or credentials unavailable')
+    return url, key, HGX_MODEL
+
+
+@contextmanager
+def _open_hgx(request, timeout):
+    try:
+        with urllib.request.build_opener(_NoRedirect()).open(request, timeout=timeout) as response:
+            yield response
+    except urllib.error.HTTPError as exc:
+        if 300 <= exc.code < 400 or exc.code in (401, 403, 404, 408, 429) or exc.code >= 500:
+            raise HGXUnavailable(f'HGX access failed (HTTP {exc.code})') from None
+        raise BackendError(f'HGX request rejected (HTTP {exc.code})') from None
+    except (OSError, http.client.HTTPException):
+        raise HGXUnavailable('HGX connection unavailable') from None
+
+
+def preferred_model():
+    """Resolve the model before building prompt keys or acquiring the local GPU."""
+    try:
+        url, key, model = hgx_settings()
+        request = urllib.request.Request(url + '/models', headers={'Authorization': f'Bearer {key}'})
+        with _open_hgx(request, 8) as response:
+            if any(item.get('id') == model for item in json.load(response)['data']):
+                return model
+    except (HGXUnavailable, ValueError, KeyError, TypeError, AttributeError):
+        pass
+    return model_id()
 
 
 def load_env(path: Path = REPO / '.env') -> dict:
@@ -133,14 +186,19 @@ def build_prompt(recorder: str, sheet: dict, stats: dict, lines: list) -> str:
     return GUIDE + '\n\n' + head + '\n'.join(body)
 
 
+def prompt_version(model):
+    return 'channelid-hgx-v1' if model == HGX_MODEL else PROMPT_VERSION
+
+
 def prompt_key(prompt: str, model: str) -> str:
-    return hashlib.sha256(f'{PROMPT_VERSION}|{model}|{SYSTEM}|{prompt}'.encode()).hexdigest()[:20]
+    return hashlib.sha256(f'{prompt_version(model)}|{model}|{SYSTEM}|{prompt}'.encode()).hexdigest()[:20]
 
 
 def stream(prompt: str, *, on_delta=None, timeout=900, max_tokens=12000, system=SYSTEM, response_format=None,
-           reasoning_effort='low'):
+           reasoning_effort='low', model=None):
     """Return (content, reasoning, meta). ``on_delta(kind, text)`` gets 'reasoning'/'content' tokens."""
-    url, key, model = settings()
+    hgx = model == HGX_MODEL
+    url, key, model = hgx_settings() if hgx else settings()
     payload = {'model': model, 'messages': [{'role': 'system', 'content': system}, {'role': 'user', 'content': prompt}],
                'max_tokens': max_tokens, 'temperature': 0.1, 'stream': True, 'reasoning_effort': reasoning_effort,
                'response_format': response_format or schema(), 'stream_options': {'include_usage': True}}
@@ -151,7 +209,8 @@ def stream(prompt: str, *, on_delta=None, timeout=900, max_tokens=12000, system=
                                      headers=headers)
     content, reasoning, finish, usage = [], [], None, {}
     t0 = time.monotonic()
-    with urllib.request.urlopen(request, timeout=timeout) as response:
+    open_stream = _open_hgx if hgx else urllib.request.urlopen
+    with open_stream(request, timeout=timeout) as response:
         for line in response:
             line = line.decode('utf-8', 'replace').strip()
             if not line.startswith('data:'):
@@ -177,7 +236,10 @@ def stream(prompt: str, *, on_delta=None, timeout=900, max_tokens=12000, system=
                 if c:
                     content.append(c)
                     on_delta and on_delta('content', c)
-    meta = dict(backend='strata', finish_reason=finish, elapsed_s=round(time.monotonic() - t0, 2), model=model, usage=usage)
+    if hgx and not finish and not content:
+        raise HGXUnavailable('HGX stream closed without an answer')
+    meta = dict(backend='hgx' if hgx else 'strata', finish_reason=finish,
+                elapsed_s=round(time.monotonic() - t0, 2), model=model, usage=usage)
     return ''.join(content), ''.join(reasoning), meta
 
 
@@ -214,19 +276,21 @@ def assess(prompt: str, cache_path: Path, *, on_delta=None, retries=3, model=Non
     last = None
     for attempt in range(retries):
         try:
-            content, reasoning, meta = stream(prompt, on_delta=on_delta)
+            content, reasoning, meta = stream(prompt, on_delta=on_delta, model=model)
             if meta['model'] != model:
-                raise BackendError('Strata model changed during assessment')
+                raise BackendError('Model changed during assessment')
             if meta['finish_reason'] != 'stop':
                 raise BackendError(f'finish_reason {meta["finish_reason"]}')
             parsed = parse(content)
-            record = dict(key=key, prompt_version=PROMPT_VERSION, model=model, meta=meta, attempt=attempt,
+            record = dict(key=key, prompt_version=prompt_version(model), model=model, meta=meta, attempt=attempt,
                           prompt=prompt, reasoning=reasoning, content=content, parsed=parsed)
             cache_path.parent.mkdir(parents=True, exist_ok=True)
             tmp = cache_path.with_suffix('.tmp')
             tmp.write_text(json.dumps(record, ensure_ascii=False, indent=1), encoding='utf-8', newline='\n')
             tmp.replace(cache_path)
             return record, False
+        except HGXUnavailable:
+            raise
         except (BackendError, ValueError, KeyError, json.JSONDecodeError, urllib.error.URLError, OSError) as exc:
             last = exc
             on_delta and on_delta('error', f'\n[attempt {attempt + 1} failed: {exc}]\n')

@@ -90,6 +90,8 @@ def reclaim_restoration(tape, work, status):
 
 
 def verify_archive(tape, target, destination, receipt, status=None):
+    import final_storage
+
     if read(target.path / "archive.json") != receipt:
         raise ValueError("Changed archive receipt")
     if (receipt["original"] != read(tape.path / "source.json")["zip"]
@@ -97,7 +99,8 @@ def verify_archive(tape, target, destination, receipt, status=None):
         raise ValueError("Wrong tape in archive receipt")
     count = 0
     total = len(receipt["files"]) + len(receipt["delivery_receipts"])
-    for key, folder in (("files", destination / "final" / tape.name),
+    working = final_storage.delivered(destination, target, receipt, verify=True, status=status)
+    for key, folder in (("files", working),
                         ("delivery_receipts", target.path / "delivery")):
         for name, expected in receipt[key].items():
             if status:
@@ -107,6 +110,9 @@ def verify_archive(tape, target, destination, receipt, status=None):
             if (not path.resolve().is_relative_to(folder) or path.resolve() != path.absolute()
                     or digest(path) != expected):
                 raise ValueError(f"Archive verification failed at {path}")
+            if key == "delivery_receipts" and working != destination / "final" / tape.name:
+                if digest(working / name) != expected:
+                    raise ValueError(f"Working receipt verification failed at {working / name}")
     if status:
         status.stage("Verify archived metadata")
     for folder in (tape.path, tape.base / "shared"):

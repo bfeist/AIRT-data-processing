@@ -50,6 +50,8 @@ def local_catalog(base, number):
 
 
 def records(number, base, work, archive, dest):
+    import mission_catalog
+
     try:
         catalog = companions.catalog_rows(archive / "tape_channel_key.xlsx", number)
     except OSError:
@@ -72,7 +74,9 @@ def records(number, base, work, archive, dest):
         found.update(re.findall(rf"\bA{number}_T\d+\b", item.get("Possible companion") or ""))
     for key in sorted(found - catalog.keys(), key=lambda k: int(k.split("_T")[1])):
         catalog[key] = {"Tape": key}
-    return catalog
+    # Filter last so neither a stale workbook nor rediscovered files can restore a rejected tape.
+    excluded = mission_catalog.quarantine(number)
+    return {key: item for key, item in catalog.items() if key not in excluded}
 
 
 def survey(tape, inventory, state=None):
@@ -301,10 +305,34 @@ class Evidence:
             for k, peers in candidates.items()
         }
         self.states, self.tapes, self.info, self.clocks = {}, {}, {}, {}
+        self.reviews = {}
         for key in self.records:
             self.refresh(key)
+        if (getattr(args, "batch", None) and not getattr(args, "retry_reviews", False)
+                and not getattr(args, "sg_reference", None) and not getattr(args, "select_companion", False)):
+            for key in self.records:
+                self._review(key)
+
+    def _review(self, key):
+        from mission_reviews import pending, unresolved_rows
+
+        info = self.info[key]
+        if info["hold"] or "timing" in info["done"] or "transcribe" not in info["done"]:
+            return
+        peers = [p for p in self.graph[key] if self._reference(p)]
+        if info.get("interval_clock"):
+            review = pending(self.tapes, self.info, self.work, key, peers, self.solver)
+        elif peers and self.status(key) == "missing":
+            review = unresolved_rows(self.tapes[key], self.work, info["channels"])
+        else:
+            return
+        if review:
+            self.reviews[key] = (peers, review)
 
     def refresh(self, k):
+        affected = [key for key, (peers, _) in self.reviews.items() if k in peers]
+        for key in (k, *affected):
+            self.reviews.pop(key, None)
         tape = Tape(self.root, k)
         self.tapes[k] = tape
         self.clocks.pop(k, None)
@@ -344,6 +372,9 @@ class Evidence:
         except (OSError, ValueError, KeyError, IndexError, TypeError, RuntimeError, zipfile.BadZipFile) as exc:
             info["hold"] = f"Check {k} evidence ({type(exc).__name__}) {exc}"
             summary["review"] = info["hold"]
+        if "deliver" in info["done"] and not info["hold"]:
+            for key in affected:
+                self._review(key)
         return info
 
     def _history(self, tape, info, summary):
@@ -423,8 +454,10 @@ class Evidence:
             receipt = read(archived.path / "archive.json")
             if marker.is_file() and read(marker)["receipt"] != receipt:
                 raise ValueError("Archive receipt differs from verified cleanup journal")
-            if not delivery(tape, self.dest / "final" / k, originals, receipt):
-                raise ValueError(f"Incomplete archived delivery {self.dest / 'final' / k}")
+            from final_storage import delivered
+            folder = delivered(self.dest, archived, receipt)
+            if not delivery(tape, folder, originals, receipt):
+                raise ValueError(f"Incomplete archived delivery {folder}")
             if digest(archived.path / "channels.tsv") != digest(tape.path / "channels.tsv"):
                 raise ValueError("Local and archive delivery editions differ")
             finished.extend(FINISHED)
@@ -584,6 +617,11 @@ class Evidence:
         return key in self.clocks and not info["hold"] and (
             info["delivered"] or {"flutter", "transcribe", "irig-rows"} <= set(info["done"])
         )
+
+    def new_reference(self, key):
+        """A completed search need not wait for a restart when another clock becomes usable."""
+        attempted = self.states[key].get("companion_attempted", ())
+        return any(p not in attempted and self._reference(p) for p in self.graph[key])
 
     def _describe(self, key, blocked):
         """Rebuild portable companion facts from this generation, never the previous latest stage."""
@@ -754,8 +792,19 @@ class Evidence:
                     offer("timing", "waiting", f"Waiting for {', '.join(pending[k])} original IRIG survey")
                 elif native[k]:
                     offer("timing", "waiting", f"Waiting for {', '.join(native[k])} verified clock, ASR and rows")
+                elif k in self.reviews and self.reviews[k][0] == peers:
+                    self.states[k]["summary"]["review"] = self.reviews[k][1]
+                    offer("timing", "held", self.reviews[k][1])
                 elif peers and self.states[k].get("companion_attempted") != peers:
                     offer("companion", why=f"Fit shared speech against {', '.join(peers)}", references=peers)
+                elif (getattr(self.args, "batch", None) and self.status(k) == "missing"
+                      and not getattr(self.args, "sg_reference", None)
+                      and not getattr(self.args, "retry_reviews", False)):
+                    # The batch timing worker has no calibration or external solution.
+                    # Without an SG reference it can only rehash audio and return this hold.
+                    why = "Tape-relative processing retained. Need qualified IRIG or SG evidence for GET."
+                    offer("timing", "held", why)
+                    self.states[k]["summary"].setdefault("review", why)
                 else:
                     offer("timing", why="Attempt configured timing fallback or retain tape-relative work")
             elif "irig-rows" not in done:

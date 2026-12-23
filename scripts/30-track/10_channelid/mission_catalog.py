@@ -21,6 +21,18 @@ MISSIONS = Path(__file__).resolve().parents[3] / "MISSION_DATA"
 EPOCH = datetime(1899, 12, 30, tzinfo=timezone.utc)
 
 
+def quarantine(number):
+    """Retain reel history while excluding misdelivered recordings from processing."""
+    path = MISSIONS / str(number) / "catalog/quarantine.tsv"
+    excluded = {}
+    for row in rows(path):
+        key = row["tape"]
+        if mission(key) != f"Apollo_{number:02}" or key in excluded or not row["reason"].strip():
+            raise ValueError(f"Invalid quarantine entry in {path}: {key}")
+        excluded[key] = row["reason"]
+    return excluded
+
+
 def labels_for(base):
     if not base.name.startswith("Apollo_"):
         return {}
@@ -91,6 +103,7 @@ def unplaced_clock(folder, year):
 
 def inventory(base, deliveries, zero, *, archived=False):
     labels = labels_for(base)
+    excluded = quarantine(int(base.name.split("_")[1])) if labels else {}
     years = {int(r["label_date"][:4]) for r in labels.values() if r["label_date"]}
     year = zero.year if zero else next(iter(years)) if len(years) == 1 else None
     items = {t["tape"]: dict(t) for t in deliveries}
@@ -103,6 +116,11 @@ def inventory(base, deliveries, zero, *, archived=False):
                      ("label_date", "label_start", "label_stop", "photo", "candidate", "review")})
         if label and item["head"] != label["head"]:
             item["review"] = f"Label head {label['head']} differs from delivery. " + item["review"]
+        if item["candidate"] in excluded:
+            item["candidate"] = ""
+        if name in excluded:
+            item.update(timing="Quarantined", candidate="", review=excluded[name])
+            continue
         folder = base / "tapes" / name
         path = folder / "timing/plan.json"
         if path.is_file():
@@ -318,7 +336,13 @@ def publish(tape, final, *, archived=False, workbook_only=False):
                 put(folder / "summary.md", data, replace=True)
                 if (final / folder.name / "channels.tsv").is_file():
                     put(final / folder.name / "summary.md", data, replace=True)
-        for root in (shared, final):
+        roots = [shared, final]
+        if archived:
+            from final_storage import working_root
+            working = working_root(final.parent)
+            if working and working.is_dir():
+                roots.append(working)
+        for root in roots:
             for name, data in files.items():
                 put(root / name, data, replace=True)
                 if archived and (root / name).read_bytes() != data:

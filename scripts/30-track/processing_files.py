@@ -311,7 +311,10 @@ def estimate_space(tape, args, work, final):
         reserve(label + " " + command, folder, sum(missing))
         metadata += sum(missing) // 32
     if stage == "archive" and args.archive_root and args.zip:
+        from final_storage import working_root
+
         dest = args.archive_root / (tape.base.name + "_30-Track")
+        working = working_root(dest)
         delivery = sum(p.stat().st_size for directory in (final / tape.name, tape.receipts("final"))
                        for p in directory.rglob("*") if p.is_file()
                        and not (dest / "final" / tape.name / p.relative_to(directory)).exists())
@@ -319,6 +322,8 @@ def estimate_space(tape, args, work, final):
         records = sum(p.stat().st_size for root in (tape.path, tape.base / "shared")
                       for p in root.rglob("*") if p.is_file() and not (archived / p.relative_to(tape.base)).exists())
         reserve("archive", dest, delivery + records + mib)
+        if working:
+            reserve("working delivery", working, delivery + mib)
     if args.irig_diagnostics:
         dest = tape.diagnostics(args.development_root)
         reserve("05 diagnostics", dest, 0 if (dest / "diagnostics.json").exists() else largest * 2)

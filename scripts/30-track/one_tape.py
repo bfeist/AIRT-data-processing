@@ -108,6 +108,8 @@ def channels(function, context, rows, status, workers):
     if live:
         from mission_controls import targets
         local_max = maximum = 16
+        if function is _denoise:
+            workers, extra = targets(workers, extra, allow_idle=True)
     eligible = set()
     if function is _denoise:
         tape, work = context[:2]
@@ -150,7 +152,7 @@ def channels(function, context, rows, status, workers):
         owners = {}
         while done < len(rows):
             if live and not draining():
-                workers, extra = targets(workers, extra)
+                workers, extra = targets(workers, extra, allow_idle=function is _denoise)
                 while permits_local > workers and cpu.acquire(False):
                     permits_local -= 1
                 while permits_local < workers:
@@ -175,17 +177,18 @@ def channels(function, context, rows, status, workers):
                     pending[task] = row
                     active += 1
                 hosts[host] = dict(active=active if live else min(active, limit), limit=limit)
-            if not pending:
+            if not pending and (not live or function is not _denoise or draining()):
                 if status:
                     status.publish(done=done, completed_channels=completed)
                 check_drain()
                 raise RuntimeError("No worker available for pending channels")
-            available = sum(row["channel"] in eligible for row in queue) if grant and not draining() else 0
+            available = sum(row["channel"] in eligible for row in queue) if not draining() else 0
             if status:
                 status.publish(done=done, total=len(rows),
                                hosts=hosts,
                                # Include every undispatched row, even local-only
                                # recoveries that are invisible to remote_queue.
+                               genus_bound=available + sum(h == "Genus" for h in owners.values()),
                                local_bound=len(queue) + sum(h != "Genus" for h in owners.values()),
                                **(dict(remote_queue=available, remote_limit=extra) if grant else {}),
                                baseline=baseline,
@@ -193,6 +196,10 @@ def channels(function, context, rows, status, workers):
                                completed_channels=list(completed),
                                assigned={f"CH{r['channel']:02}": r["frames"] for r in pending.values() if function is _denoise},
                                detail=" ".join(f"{r['channel']:02}" for r in pending.values()))
+            if not pending:
+                # Only local recovery rows remain, or live limits are draining.
+                time.sleep(1)
+                continue
             while True:
                 growing = grant and available and extra < maximum
                 local_growth = local_grant and queue and workers < local_max
@@ -1285,8 +1292,10 @@ def retime(tape, work, job_status=None, *, workers=1):
         if transcript.exists() or not primary:
             write_timed_transcript(output / folder, Path(c["wav"]), selected=transcript, compare=not primary)
 
-    if (primary and workers > 1) or genus_jobs.slots or os.getenv("AIRT_BATCH_LIMITS"):
-        slots = min(workers if primary else 1, len(channels))
+    # Workers only read the frozen shared plan. Publish receipts and timed
+    # transcripts in the parent for both full and interval placements.
+    if workers > 1 or genus_jobs.slots or os.getenv("AIRT_BATCH_LIMITS"):
+        slots = min(workers, len(channels))
         def submit(pool,c,remote):
             options = arguments(c)
             if remote:
@@ -1616,7 +1625,7 @@ def finish(args, status, tape, work):
     if args.stage in ("run", "retime"):
         status.stage("07b retime")
         with stage_receipts(tape, work, "retime"):
-            if primary and args.workers > 1:
+            if args.workers > 1:
                 retime(tape, work, status, workers=args.workers)
             else:
                 retime(tape, work, status)

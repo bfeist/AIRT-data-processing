@@ -1,11 +1,12 @@
 """Stage order, live limits and scratch recovery on synthetic audio only."""
+from collections import Counter
 from concurrent.futures import Future
 import threading
 import time
 
 import pytest
 
-from test_rolling_queue import FixtureMission, options, offer, worker
+from test_rolling_queue import FixtureMission, disk, info, options, offer, worker
 from test_tape_metadata import pilot, synthetic_map
 import batch_scratch as cache
 import genus_jobs
@@ -15,6 +16,19 @@ import mission_queue as scheduler
 import one_tape
 from mission_evidence import channel_receipts
 from tape_metadata import digest, read, rows, put
+
+
+def test_interval_retime_keeps_local_slots_and_remote_cap(tmp_path):
+    args = options(batch="all", workers=8, genus_workers=12, genus_stage_limit=[("retime", 2)])
+    runner = scheduler.Dispatcher(args, None, tmp_path)
+    records = {"a": dict(info(), native=False, channels=list(range(2, 31)))}
+    starts, _, _ = runner.resources.plan([offer("a", "retime")], [], records, disk(), 0)
+    job, = starts
+    assert job["resources"] == Counter(local=8, genus=2)
+    job.update(log=str(tmp_path / "a.log"))
+    runner.active["a"] = job, None
+    runner.controls()
+    assert read(tmp_path / "a.limits") == dict(local=8, genus=2)
 
 
 def test_dashboard_batch_commands_and_matrix():
@@ -42,6 +56,99 @@ def test_batches_use_barriers_and_leave_holds_visible(tmp_path, worker):
     assert frame["tapes"]["A7_T1"]["state"] == "complete"
     assert not frame["tapes"]["A7_T1"]["delivered"]
     assert not frame["control_session"]
+
+
+def test_batch_retries_strata_when_no_other_work_remains(tmp_path, worker, monkeypatch):
+    evidence = FixtureMission(tmp_path, {"A7_T1": ["mapping"]})
+    runner = scheduler.Dispatcher(options(batch="all", plain=True), evidence, tmp_path / "processing")
+    monkeypatch.setattr(scheduler, "RETRY_DELAYS", (.1,))
+    attempts = []
+
+    def launch(args, e, job):
+        attempts.append(job["stage"])
+        if len(attempts) == 1:
+            from pathlib import Path
+            from types import SimpleNamespace
+
+            path = Path(job["log"])
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"HOLD Strata load failed for app-1. Start the Strata Desktop profile app-1\n")
+            return SimpleNamespace(poll=lambda: 2)
+        return worker(args, e, job)
+
+    monkeypatch.setattr(scheduler, "launch", launch)
+    runner.run()
+    assert attempts == ["mapping", "mapping"]
+    assert [h["status"] for h in runner.history] == ["waiting", "complete"]
+    assert not runner.holds and not runner.retry_at
+
+
+def test_temporary_failure_is_bounded_and_does_not_override_validation(tmp_path, worker, monkeypatch):
+    evidence = FixtureMission(tmp_path, {"A7_T1": ["deliver"], "A7_T2": ["deliver"]})
+    runner = scheduler.Dispatcher(options(batch="all", plain=True), evidence, tmp_path / "processing")
+    monkeypatch.setattr(scheduler, "RETRY_DELAYS", (60,))
+    log = tmp_path / "job.log"
+    log.write_bytes(b"HOLD [WinError 32] The process cannot access the file")
+    job = dict(offer("A7_T1", "deliver"), started=time.time(), resources={}, log=str(log))
+    runner.finish(job, 2)
+    assert runner.plan(time.time())[0][0]["tape"] == "A7_T2"
+    runner.plan(time.time() + 61)
+    runner.finish(job, 2)
+    assert "A7_T1" in runner.holds and not runner.retry_at
+    for error in ("Changed automatic identification inputs or selection", "Changed WAV hash",
+                  "Strata load failed for app-1. Strata instance or model changed"):
+        assert not scheduler.temporary_failure("mapping", "HOLD " + error)
+
+
+def test_batch_reopens_only_untried_verified_peers(tmp_path, worker):
+    from mission_evidence import Evidence
+
+    key, peer = "A7_T1", "A7_T2"
+    e = FixtureMission(tmp_path, {key: ["companion"], peer: []})
+    e.graph = {key: {peer: {}}}
+    e.new_reference = lambda k: Evidence.new_reference(e, k)
+    e._reference = lambda k: False
+    runner = scheduler.Dispatcher(options(batch="all"), e, tmp_path / "processing")
+    reason = scheduler.TIMING_REVIEWS[2] + " See prior fit"
+    runner.holds[key] = reason
+    assert not runner.plan(1)[0]
+    e._reference = lambda k: k == peer
+    assert runner.plan(2)[0][0]["stage"] == "companion"
+    assert not runner.holds
+    e.states[key]["companion_attempted"] = [peer]
+    runner.holds[key] = reason
+    assert not runner.plan(3)[0]
+    e.states[key].pop("companion_attempted")
+    runner.holds[key] = "timing held - changed evidence"
+    assert not runner.plan(4)[0]
+
+
+def test_live_batch_sees_zip_added_directly_to_archive(tmp_path, worker, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+
+    key = "A7_T1"
+    e = FixtureMission(tmp_path, {key: ["ingest"]})
+    filename = f"Hansen-Audio-{key}.zip"
+    e.info[key].update(source=False, source_path=str(tmp_path / "incoming" / filename))
+    put(e.dest / "originals" / filename, b"new")
+    refreshed = []
+    monkeypatch.setattr(e, "refresh", refreshed.append)
+    runner = scheduler.Dispatcher(options(batch="all"), e, tmp_path / "processing")
+    now = runner.next_probe
+    with ThreadPoolExecutor(1) as pool:
+        runner.check_storage(pool, now)
+        runner.probe.result()
+        runner.check_storage(pool, now + 1)
+    assert refreshed == [key]
+
+
+def test_batch_summary_keeps_operational_failures_actionable():
+    problems = {"A7_T1": "Source ZIP unavailable F:/a", "A7_T2": "Timing review unchanged"}
+    assert "No restart needed" in scheduler.mission_problems(problems)
+    problems["A7_T3"] = "archive held - invalid checksum"
+    message = scheduler.mission_problems(problems)
+    assert "No restart needed" not in message
+    assert "invalid checksum" in message and all(k in message for k in problems)
 
 
 def test_next_pass_waits_for_scratch_and_only_one_can_prefetch():
@@ -179,3 +286,61 @@ def test_running_render_can_expand_then_drain(tmp_path, monkeypatch):
     assert submitted[:3] == [(0, False), (1, False), (5, True)]
     assert all(not remote for _, remote in submitted[3:])
     assert len(result) == 6 and all(r[1] for r in result)
+
+@pytest.mark.parametrize("local,remote", [(6, 2), (12, 2), (6, 6), (12, 6)])
+def test_batch_denoise_shares_tail_and_grows_next_pool(tmp_path, local, remote):
+    runner = scheduler.Dispatcher(options(batch="all", workers=12, genus_workers=12), None, tmp_path)
+    records = {k: info() for k in "abc"}
+    rows = [offer("a", "denoise"), offer("b", "denoise"), offer("c", "crosstalk")]
+    tail = dict(rows[0], resources=Counter(local=12, genus=6), target=dict(local=12, genus=6),
+                log=str(tmp_path / "a.log"),
+                progress=dict(local_bound=local, genus_bound=remote))
+    runner.active["a"] = tail, None
+    runner.controls()
+    assert batch.constrain("all", rows, [tail], records) == "denoise"
+    assert rows[2]["state"] == "waiting"
+    starts, _, _ = runner.resources.plan(rows, [tail], records, disk(), 1)
+    if (local, remote) == (12, 6):
+        assert not starts
+        return
+    second, = starts
+    assert second["tape"] == "b"
+    assert second["resources"] == Counter(local=12-local, genus=6-remote)
+    second.update(log=str(tmp_path / "b.log"), target=dict(second["resources"]))
+    runner.active["b"] = second, None
+    runner.controls()
+    assert second["resources"] + tail["resources"] == Counter(local=12, genus=6)
+    del runner.active["a"]
+    runner.controls()
+    assert read(tmp_path / "b.limits") == dict(local=12, genus=6)
+
+
+def test_batch_remote_start_waits_for_local_recovery(tmp_path, monkeypatch):
+    path = tmp_path / "limits"
+    monkeypatch.setenv("AIRT_BATCH_LIMITS", str(path))
+    put(path, b'{"local":0, "genus":1}')
+    monkeypatch.setattr(genus_jobs, "slots", 1)
+    class Tape:
+        def audio(self, work, folder):
+            return work / folder
+    (tmp_path / ".denoise-staging/CH01").mkdir(parents=True)
+    seen = []
+    class Pool:
+        def __init__(self, **kwargs):
+            pass
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            pass
+        def submit(self, fn, function, row, context, remote):
+            seen.append((row["channel"], remote))
+            task = Future()
+            task.set_result(None)
+            return task
+    def grow(_):
+        assert seen == [(2, True)]
+        put(path, b'{"local":1, "genus":1}', replace=True)
+    monkeypatch.setattr(one_tape, "ProcessPoolExecutor", Pool)
+    monkeypatch.setattr(one_tape.time, "sleep", grow)
+    one_tape.channels(one_tape._denoise, (Tape(), tmp_path), [dict(channel=i) for i in (1, 2)], None, 1)
+    assert seen == [(2, True), (1, False)]
