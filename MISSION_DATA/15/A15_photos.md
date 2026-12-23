@@ -27,20 +27,19 @@ and `basis` for the evidence behind that choice. Some times are estimates.
 Keep training, assembly, rehearsals, diagrams, maps, cartoons, laboratory
 images and later events out of Photography, even when they illustrate a
 specific call. The [341 reference records](catalog/commentary_image_candidates.tsv)
-preserve sources, credits, hashes and previous editorial placements for
-possible commentary use. For example, `MR-14-52` illustrates Scott’s broken
-tether at 122:21:18. The `prior_display_GET` values record the first review
-only. The photo exporter ignores these records. The originals remain on
-Britannia. Review third-party permissions before reuse, including the two
-Draper cartoons.
+preserve sources, credits, hashes and previous editorial placements.
+Commentary links directly to the original Apollo Flight Journal and
+Apollo Lunar Surface Journal websites. For example, `MR-14-52` illustrates
+Scott’s broken tether at 122:21:18. The `prior_display_GET` values record
+the first review only. The photo exporter ignores these records.
 
-Stage originals directly in
+Stage only the 71 originals listed in the supporting catalog in
 `N:/Projects/Apollo/media.apolloinrealtime.org/A15/images/supporting/`.
 Column four of `photoData.csv` holds the case-sensitive filename and
 column three stays empty. All three viewer sizes use the same original.
-The reference collection also retains four source TIFFs and their
-pixel-identical PNGs. `sha256` covers the display file and `original_sha256`
-covers the download.
+Keep commentary files, including source TIFFs and display conversions,
+out of this folder. In the catalogs, `sha256` covers the display file and
+`original_sha256` covers the download.
 
 Run `uv run python scripts/airt15/photos.py --keep-flight` to update the
 supporting rows in AiRT2 without changing the existing flight edition.
