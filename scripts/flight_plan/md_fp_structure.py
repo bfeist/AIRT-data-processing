@@ -256,12 +256,7 @@ def ai_label(backend: str, model: str, page: dict, footer: dict, items: list[dic
         raise md_ai.BackendError('request budget exhausted; checkpoints retained')
     budget[0] -= 1
     schema = response_format([i['block_id'] for i in items])
-    old_system = md_ai.SYSTEM
-    md_ai.SYSTEM = SYSTEM
-    try:
-        content, stats = md_ai.stream(backend, prompt, schema)
-    finally:
-        md_ai.SYSTEM = old_system
+    content, stats = md_ai.stream(backend, prompt, schema, system=SYSTEM)
     FP_DIAG.mkdir(parents=True, exist_ok=True)
     (FP_DIAG / f'{backend}_{key}.json').write_text(json.dumps(
         {'system': SYSTEM, 'prompt': prompt, 'response': content, 'stats': stats}, ensure_ascii=False, indent=1),

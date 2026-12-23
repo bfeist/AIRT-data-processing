@@ -415,14 +415,14 @@ source.
      spans sent, and any cross-field rules are checked locally. Send a window of utterances per
      request, as Artemis sends about 50 rows, with neighbouring utterances as context-only rows.
      Rejected or invalid rows are retried alone and stay explicit if still unresolved.
-   - **Alternative backend: local Strata running Qwen.** Choose the backend on the command line
+   - **Local Glimmer Q4 in Strata.** Choose the backend on the command line
      with `--backend hgx` (the default) or `--backend strata`. There is no automatic
      switching. If the selected backend is unreachable or its settings are missing, the run stops
      and keeps its checkpoints, and you rerun with the other switch. Strata is an
      OpenAI-compatible server on this machine, configured as in
-     `../artemisinrealtime/.env.example`:
+     the repository’s `.env.example`:
      - `STRATA_URL=http://127.0.0.1:47831/v1`
-     - `STRATA_MODEL=iq3_s` (Qwen3.8-Flash-Next IQ3_S, as listed by `/v1/models`)
+     - `STRATA_MODEL=glimmer-ud-q4_k_xl` (Muse-Glimmer 1.5 UD-Q4_K_XL)
      - `STRATA_API_KEY`, which may be empty
 
      The request goes to the same `chat/completions` call with the same prompt and schema.

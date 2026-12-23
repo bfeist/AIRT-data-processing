@@ -165,6 +165,10 @@ Follow the OCR section of the ingestion guide, with these differences:
 
 ### 3.4 Structuring with HGX
 
+HGX remains the default. For local processing, `--backend strata` uses
+Muse-Glimmer 1.5 UD-Q4_K_XL through the [shared transcript settings](16_2026-11-23_mission_data_ingestion.md).
+Use `STRATA_MODEL=glimmer-ud-q4_k_xl` in `.env`.
+
 The HGX endpoint, model `thinkingmachines/Inkling-2-Small`, with streaming, low reasoning
 effort, temperature 0.1, strict flat `json_schema`, request budgets, atomic checkpoints, a
 cache keyed by input, model and prompt hash, and `--backend hgx|strata`. All of it follows

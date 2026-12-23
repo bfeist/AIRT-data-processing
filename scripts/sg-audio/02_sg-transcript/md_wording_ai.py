@@ -19,7 +19,7 @@ import hashlib
 import json
 import os
 
-from md_ai import DIAGNOSTICS, BackendError, probe, stream
+from md_ai import DIAGNOSTICS, BackendError, probe, strata_model, stream
 from md_common import AI_CACHE
 
 PROMPT_VERSION = 'wording-v2'
@@ -196,7 +196,9 @@ def judge(rows: list[dict], backend: str, budget: int, window: int = 15) -> int:
 def cached(backend: str = 'hgx') -> dict[str, dict]:
     """Wording key -> the latest cached judgement for ``backend`` with the current prompt."""
     phash = prompt_hash()
-    return {r['wording_key']: r for r in Cache(backend).rows.values() if r['prompt_hash'] == phash}
+    model = strata_model() if backend == 'strata' else None
+    return {r['wording_key']: r for r in Cache(backend).rows.values()
+            if r['prompt_hash'] == phash and (model is None or r.get('model') == model)}
 
 
 def dropped(row: dict, choice: str) -> list[str]:

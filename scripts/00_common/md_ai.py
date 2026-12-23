@@ -48,6 +48,12 @@ class BackendError(RuntimeError):
     pass
 
 
+def strata_model(env=None) -> str:
+    if env is None:
+        env = load_env()
+    return env.get('STRATA_MODEL', 'glimmer-ud-q4_k_xl').strip()
+
+
 def settings(backend: str) -> tuple[str, str, str]:
     env = load_env()
     if backend == 'hgx':
@@ -56,7 +62,7 @@ def settings(backend: str) -> tuple[str, str, str]:
         if not url or not key:
             raise BackendError('HGX_URL and HGX_API_KEY must be set in .env (see .env.example)')
     elif backend == 'strata':
-        url, key, model = env.get('STRATA_URL', ''), env.get('STRATA_API_KEY', ''), env.get('STRATA_MODEL', '')
+        url, key, model = env.get('STRATA_URL', ''), env.get('STRATA_API_KEY', ''), strata_model(env)
         if not url or not model:
             raise BackendError('STRATA_URL and STRATA_MODEL must be set in .env (see .env.example)')
     else:
@@ -74,7 +80,7 @@ def probe(backend: str) -> str:
     except (urllib.error.URLError, OSError, ValueError) as exc:
         raise BackendError(f'{backend} backend at {url} is unreachable ({exc}). Checkpoints are kept; rerun with '
                            f'the other --backend if needed.') from exc
-    if ids and model not in ids:
+    if (backend == 'strata' or ids) and model not in ids:
         raise BackendError(f'{backend} does not list model {model!r}; it offers {ids}')
     return model
 
@@ -276,8 +282,11 @@ def label_spans(items: list[dict], backend: str, budget: int, window: int = 40) 
 
 
 def cached_labels(backend: str) -> dict[str, dict]:
-    """Every cached label of ``backend`` by span key (latest model/prompt wins by sort order)."""
+    """Keep previous local runs on disk without mixing their votes into a new review."""
     out = {}
+    model = strata_model() if backend == 'strata' else None
     for row in LabelCache(backend).rows.values():
+        if model is not None and row.get('model') != model:
+            continue
         out[row['span_key']] = row
     return out
