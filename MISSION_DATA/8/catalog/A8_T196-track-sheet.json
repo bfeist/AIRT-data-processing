@@ -1,0 +1,161 @@
+{
+  "tape": "A8_T196",
+  "head": "HR2U",
+  "layout": "reverse-30-irig01-annotation30-odd-early",
+  "source": "D:/Tape images/A8/A8_196_HR2U_heatmap.JPG",
+  "sha256": "51139d3da5ac81fb8133fa5b5246da0929c1c61af7780e9e0051a348b73ca5a8",
+  "sheet": "Mission C Prime Historical Recorder #2, 11-22-68",
+  "note": "Recorded tracks only. CH30 carries verified IRIG. CH03 reads track 15 Radiation and track 29 PAO Release. CH02 also carries readouts.",
+  "tracks": {
+    "1": {
+      "label": "TIME GMT IRIG B FORMAT",
+      "position": "",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "2": {
+      "label": "NASA RECOVERY COORD",
+      "position": "POS 082",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "3": {
+      "label": "ASST NASA RECOVERY COORD",
+      "position": "POS 083",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "4": {
+      "label": "RECOVERY STATUS",
+      "position": "POS 084",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "5": {
+      "label": "RECOVERY EVALUATOR",
+      "position": "POS 641",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "6": {
+      "label": "DOD COORD",
+      "position": "POS 076",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "7": {
+      "label": "DOD PRIMARY OP",
+      "position": "POS 077",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "8": {
+      "label": "DOD MANAGER [RCVY]",
+      "position": "POS 074",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "9": {
+      "label": "DOD EXEC",
+      "position": "POS 075",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "10": {
+      "label": "DOD ASST FOR COMM-1",
+      "position": "POS 078",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "11": {
+      "label": "DOD ASST FOR COMM-2",
+      "position": "POS 089",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "12": {
+      "label": "DOD PIO",
+      "position": "POS 079",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "13": {
+      "label": "COMM TECH",
+      "position": "POS 206",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "14": {
+      "label": "COMM CONTROL [3RD FLR]",
+      "position": "POS 205",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "15": {
+      "label": "RADIATION",
+      "position": "POS 090",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "16": {
+      "label": "COMPUTER SUPV",
+      "position": "POS 176",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "17": {
+      "label": "SPAN",
+      "position": "POS 056",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "18": {
+      "label": "BOOSTER [L]",
+      "position": "POS 013",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "19": {
+      "label": "BOOSTER [C]",
+      "position": "POS 640",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "20": {
+      "label": "BOOSTER [R]",
+      "position": "POS 012",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "21": {
+      "label": "FLIGHT DIRECTOR LOOP",
+      "position": "I-301",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "22": {
+      "label": "AFD CONF LOOP",
+      "position": "L-091",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "23": {
+      "label": "MOCR SYS -1 LOOP",
+      "position": "I-058",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "24": {
+      "label": "MOCR SYS -2 LOOP",
+      "position": "L-005",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "25": {
+      "label": "MOCR DYN LOOP",
+      "position": "I-062",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "26": {
+      "label": "GOSS CONF LOOP",
+      "position": "I-129",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "27": {
+      "label": "GOSS-4 LOOP",
+      "position": "I-009",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "28": {
+      "label": "RTC LOOP",
+      "position": "L-003",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "29": {
+      "label": "PAO RELEASE",
+      "position": "I-299",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    },
+    "30": {
+      "label": "VOICE ANNOTATION",
+      "position": "",
+      "sheet": "Mission C Prime Historical Recorder #2, 11-22-68"
+    }
+  }
+}

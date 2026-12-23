@@ -1,0 +1,161 @@
+{
+  "tape": "A8_T199",
+  "head": "HR1U",
+  "layout": "reverse-30-irig01-annotation30-odd-early",
+  "source": "D:/Tape images/A8/A8_199_HR1U_heatmap.jpg",
+  "sha256": "d1af3d213bf51b34957072094e73d73047e443970f6d9a61a63b3ae682b7d891",
+  "sheet": "Mission C Prime Historical Recorder #1, 11-22-68",
+  "note": "Checked against the photographed 11-22-68 recorder #1 sheet for T199. Use recorded track numbers only. Delivered positions require independent identification.",
+  "tracks": {
+    "1": {
+      "label": "TIME GMT IRIG B FORMAT",
+      "position": "",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "2": {
+      "label": "FLIGHT OPS DIR",
+      "position": "POS 608",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "3": {
+      "label": "MISSION DIRECTOR",
+      "position": "POS 001",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "4": {
+      "label": "DOD MANAGER",
+      "position": "POS 007",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "5": {
+      "label": "OPS AND PRO",
+      "position": "POS 004",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "6": {
+      "label": "ASST FLIGHT DIR",
+      "position": "POS 003",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "7": {
+      "label": "FLIGHT DIRECTOR [L]",
+      "position": "POS 609",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "8": {
+      "label": "FLIGHT DIRECTOR [R]",
+      "position": "POS 002",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "9": {
+      "label": "FLIGHT ACTIVITIES",
+      "position": "POS 603",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "10": {
+      "label": "NETWORK CONTROLLER [L]",
+      "position": "POS 602",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "11": {
+      "label": "NETWORK CONTROLLER [R]",
+      "position": "POS 008",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "12": {
+      "label": "SURGEON [L]",
+      "position": "POS 016",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "13": {
+      "label": "SURGEON [R]",
+      "position": "POS 015",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "14": {
+      "label": "CAPCOM [L]",
+      "position": "POS 639",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "15": {
+      "label": "CAPCOM [R]",
+      "position": "POS 014",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "16": {
+      "label": "INCO",
+      "position": "POS 009",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "17": {
+      "label": "EECOM",
+      "position": "POS 638",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "18": {
+      "label": "GNC",
+      "position": "POS 010",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "19": {
+      "label": "RETRO",
+      "position": "POS 020",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "20": {
+      "label": "FIDO",
+      "position": "POS 017",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "21": {
+      "label": "GUIDO [L]",
+      "position": "POS 018",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "22": {
+      "label": "GUIDO [R]",
+      "position": "POS 019",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "23": {
+      "label": "LOAD CONTROL",
+      "position": "POS 825",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "24": {
+      "label": "RTC",
+      "position": "POS 824",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "25": {
+      "label": "CCATS CMD",
+      "position": "POS 823",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "26": {
+      "label": "TIC",
+      "position": "POS 827",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "27": {
+      "label": "CCATS TM",
+      "position": "POS 826",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "28": {
+      "label": "TRACK [L]",
+      "position": "POS 836",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "29": {
+      "label": "TRACK [R]",
+      "position": "POS 837",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    },
+    "30": {
+      "label": "VOICE ANNOTATION",
+      "position": "",
+      "sheet": "Mission C Prime Historical Recorder #1, 11-22-68"
+    }
+  }
+}

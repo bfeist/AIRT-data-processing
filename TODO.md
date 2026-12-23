@@ -1,8 +1,8 @@
 # Project to-do list
 
-**100 open · 10 blocked**
+**100 open · 11 blocked**
 
-[Apollo 7 (9)](#apollo-7) · [Apollo 8 (4)](#apollo-8) · [Apollo 9 (1)](#apollo-9) · [Apollo 11 (3)](#apollo-11) · [Apollo 12 (1)](#apollo-12) · [Apollo 14 (1)](#apollo-14) · [Apollo 15 (18)](#apollo-15) · [Apollo 16 (68)](#apollo-16) · [Apollo 17 (5)](#apollo-17)
+[Apollo 7 (9)](#apollo-7) · [Apollo 8 (5)](#apollo-8) · [Apollo 9 (1)](#apollo-9) · [Apollo 11 (3)](#apollo-11) · [Apollo 12 (1)](#apollo-12) · [Apollo 14 (1)](#apollo-14) · [Apollo 15 (18)](#apollo-15) · [Apollo 16 (68)](#apollo-16) · [Apollo 17 (5)](#apollo-17)
 
 Each mission register holds the evidence, closure checks and completed work. Edit the register and run `uv run python scripts/issues.py` to refresh this page.
 
@@ -28,10 +28,11 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 
 | ID | Status | Task | Next step |
 | --- | --- | --- | --- |
-| ZIP | blocked | No audio located for T203, T207, T212 and T213 | Check new Hansen transfers for these four reel identities. Preserve the original ZIPs on O: and repeat the batch preview. |
-| MAP | open | Apollo 8 channel identification needs qualified recorder sheets | Read the photographed sheets listed in catalog/digitization.tsv for the ten available reels. Check layout, annotation, measured rows and verified timecode before qualifying each sheet. |
-| REELS | open | Resolve T202 start and T205 reel number before relying on labels | Compare the ingested source manifests, recorded annotations and decoded IRIG with the original photos and adjacent recorder overlaps. |
-| BATCH | open | Verify the first stage-batch run on mission audio | Compare F: receipts and D: transfers with pass counts. Check GPU residency during real Whisper alignment and the first uncached Strata assessment. |
+| ZIP | blocked | No audio located for T203, T207, T212 and T213 | Obtain original transfers using catalog/transfer_request.md. Verify the audio identities and parts, preserve originals on O: and repeat the mission preview. |
+| MAP | open | Verify delivery keys and investigate low-confidence labels across Apollo 8 | Verify all delivery keys, unresolved rows and archived WAVs. Keep row and speech conflicts visible. |
+| T208 | blocked | Hansen A8_T208 contains Apollo 12 T593 launch audio. Locate the actual Apollo 8 HR2U transfer. | Obtain an independent A8_T208 capture from Hansen. Keep this delivery out of Apollo 8 GET, companion timing and publication. Check any replacement as a separate edition. |
+| GAPS | open | Seek additional timing evidence for unplaced audio on six tapes, nonblocking | Compare new verified peer audio with the selected unsupported ranges, especially a genuine T208 with T209. Try independently timed SG audio and verify held-out calls. Leave approved editions unchanged. |
+| STORAGE | open | Keep working final files on D and level-0 ZIPs on O | Resume the mission 8 batch with --batch all --execute --backend numba --workers 8 --genus-workers 12 --genus-stage-limit retime=2 to republish T199 from its delivery and finish T201/202/204/209. Verify all nine ZIPs, D directories, keys and final cleanup. |
 
 ## Apollo 9
 
@@ -85,7 +86,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | SG-616-CLOCK | open | 616 has no confirmed IRIG after GET 049:04:47 | Check the next overlapping timecoded delivery against 616 and IA 549. Use shared calls to bound the late drift without treating T510080 as independent evidence for its own fit. |
 | SG-651 | open | NARA 651 tracks 1, 2 and 4 have assumed start offsets | Compare each track with overlapping timed speech and transcript anchors before using it in the final fit. |
 | SG-653 | open | Qualify recovered NARA 653 clock and track 3 speech for the press conference | Build an isolated track 3 review across the two switches at file 10566–10570 and 13566–13578 s. Check for lost words, the 578 s ambiguity and TEC p1429-r03 against other feeds. Compare with SG-597. |
-| SG-597 | open | IA 597 playback drifts and carries delayed press conference audio | Fit IA drift in isolation against 653, keeping the two programme switches separate. Compare held-out calls with track 3 and T510109 and check both CAPCOM joins. |
+| SG-597 | open | IA 597 playback drifts and carries delayed press conference audio | Build an isolated audition with track 3 across the two programme changes and check for lost words. Check the first six seconds at the incoming join. Align the outgoing join to the measured programme and check for one copy of each call. |
 | SAMPLE-TIME | open | Two loose rocks and 18 unclassified entries lack a confirmed sampling event | Seek independent LRL intake logs or original field photographs for 15498 and 15558, check curation updates for 15959 and other unassigned numbers. Compare with SCB 6 and 2 transfer records before linking. |
 | SAMPLE-ADS | blocked | Refresh Apollo 15 publication links from NASA ADS | With ADS_API_TOKEN available run uv run python scripts/samples/refresh.py 15 --run 20261216 to resume, review ADS matches and apply with --offline --publish. |
 | VID-JSC | open | Resolve the post-ascent TV and trans-Earth differences | Check 718270/1 and 718320/1 against D6 T2, request the 718384/1 and 718295/1 breakdown and verify 718317/2 vehicle. |
