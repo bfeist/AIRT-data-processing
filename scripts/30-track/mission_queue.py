@@ -1026,7 +1026,8 @@ def preview(dispatcher):
     selected, queue, disk = dispatcher.plan(time.time())
     print(f"{dispatcher.processing.name} · read-only plan after exclusive takeover")
     if dispatcher.batch:
-        print(f"Stage batches through {dispatcher.batch} · current pass {dispatcher.phase} · D scratch only · O finals")
+        storage = "" if dispatcher.processing.name == "Apollo_15" else " · D scratch and final WAVs · O final ZIPs"
+        print(f"Stage batches through {dispatcher.batch} · current pass {dispatcher.phase}{storage}")
     now = time.time()
     files = [*dispatcher.processing.glob("jobs/*/status.json"),
              *dispatcher.processing.glob("jobs/*/stages/*.json")]

@@ -190,9 +190,10 @@ class Frame:
         mission = line((name, WHITE), ("   30-TRACK   ", HEAD), tab, "    ", (state.upper(), style))
         result = [line(fit(mission, w - len(right)), right) if w >= 95 else mission]
         if data.get("batch"):
+            storage = "" if data["mission"] == "Apollo_15" else "   D WAVs   O ZIPs"
             result.append(line(("PASS  ", HEAD), title(data["phase"]), "   through ", data["batch"],
                                ("   LIMITS  ", HEAD), data["limits"]["local"], " local   ",
-                               data["limits"]["genus"], " Genus   D scratch   O finals"))
+                               data["limits"]["genus"], " Genus", storage))
         summary = f"{delivered}/{count} verified    {available} sources"
         result.append(line(("MISSION  ", WHITE), bar(fraction, max(5, w - len(summary) - 18), GOOD),
                            (f" {fraction:5.1%}   ", GOOD), summary))

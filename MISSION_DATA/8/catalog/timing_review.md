@@ -16,6 +16,21 @@ coverage.
 | T199 | 72f5c1ed9504581995d9 | Speech and speed | 15 | 26,306.2 | 35,683.9 |
 | T209 | 8f5d44567b15b1e7cf0b | Speech and speed | 14 | 27,958.3 | 34,337.2 |
 
+## Final delivery check
+
+The six tapes above account for 3,648,476 blank GET endpoints in the delivered
+transcripts. Two earlier deliveries also have audio outside their native clock
+spans. The selected `timing/plan.json` files give these tape-relative bounds.
+
+| Tape | Supported tape seconds | Unplaced at start (s) | Unplaced at end (s) | Blank GET endpoints |
+| --- | ---: | ---: | ---: | ---: |
+| T196 | 275.68158–60,900.68163 | 275.7 | 244.6 | 358 |
+| T205 | 108.32778–59,704.32778 | 108.3 | 1,004.0 | 3,946 |
+
+T211 has no blank GET endpoints. Across all 261 delivered transcript TSVs,
+3,652,780 start or end fields have no GET. The count includes both segments
+and words across all channels. It does not measure elapsed time.
+
 ## Native clocks
 
 [Per-span evidence](timing_review.tsv) includes the first and last supported

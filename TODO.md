@@ -1,8 +1,8 @@
 # Project to-do list
 
-**100 open · 11 blocked**
+**98 open · 11 blocked**
 
-[Apollo 7 (9)](#apollo-7) · [Apollo 8 (5)](#apollo-8) · [Apollo 9 (1)](#apollo-9) · [Apollo 11 (3)](#apollo-11) · [Apollo 12 (1)](#apollo-12) · [Apollo 14 (1)](#apollo-14) · [Apollo 15 (18)](#apollo-15) · [Apollo 16 (68)](#apollo-16) · [Apollo 17 (5)](#apollo-17)
+[Apollo 7 (9)](#apollo-7) · [Apollo 8 (3)](#apollo-8) · [Apollo 9 (1)](#apollo-9) · [Apollo 11 (3)](#apollo-11) · [Apollo 12 (1)](#apollo-12) · [Apollo 14 (1)](#apollo-14) · [Apollo 15 (18)](#apollo-15) · [Apollo 16 (68)](#apollo-16) · [Apollo 17 (5)](#apollo-17)
 
 Each mission register holds the evidence, closure checks and completed work. Edit the register and run `uv run python scripts/issues.py` to refresh this page.
 
@@ -29,10 +29,8 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | ID | Status | Task | Next step |
 | --- | --- | --- | --- |
 | ZIP | blocked | No audio located for T203, T207, T212 and T213 | Obtain original transfers using catalog/transfer_request.md. Verify the audio identities and parts, preserve originals on O: and repeat the mission preview. |
-| MAP | open | Verify delivery keys and investigate low-confidence labels across Apollo 8 | Verify all delivery keys, unresolved rows and archived WAVs. Keep row and speech conflicts visible. |
 | T208 | blocked | Hansen A8_T208 contains Apollo 12 T593 launch audio. Locate the actual Apollo 8 HR2U transfer. | Obtain an independent A8_T208 capture from Hansen. Keep this delivery out of Apollo 8 GET, companion timing and publication. Check any replacement as a separate edition. |
-| GAPS | open | Seek additional timing evidence for unplaced audio on six tapes, nonblocking | Compare new verified peer audio with the selected unsupported ranges, especially a genuine T208 with T209. Try independently timed SG audio and verify held-out calls. Leave approved editions unchanged. |
-| STORAGE | open | Keep working final files on D and level-0 ZIPs on O | Resume the mission 8 batch with --batch all --execute --backend numba --workers 8 --genus-workers 12 --genus-stage-limit retime=2 to republish T199 from its delivery and finish T201/202/204/209. Verify all nine ZIPs, D directories, keys and final cleanup. |
+| GAPS | open | Seek additional timing evidence for unplaced audio on eight tapes, nonblocking | Compare new verified peer audio with the selected unsupported ranges, especially a genuine T208 with T209. Try independently timed SG audio and verify held-out calls. Leave approved editions unchanged. |
 
 ## Apollo 9
 
