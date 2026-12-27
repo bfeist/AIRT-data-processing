@@ -1,21 +1,21 @@
 # Restoring the Apollo 15 Mission Control 30-track recordings: hum subtraction, crosstalk removal and shared-tape flutter correction
 
-[Raw source manifest](raw_manifest.tsv) · [Space-to-ground reels](sg_reels.tsv) · [Flight plan](flight_plan/) · [Editorial decisions](review/) · [Indexes](indexes/) · [Timing and channel catalogs](catalog/)
+## Abstract
 
-**[Current work](../../TODO.md#apollo-15)** includes the deferred NARA retiming pass (`SG-NARA-RETIME`). The [overlap catalog](catalog/nara_overlap.tsv) collects the evidence from successive deliveries.
+Apollo 15 Mission Control recorded its voice loops on two 30-track tape
+recorders. Of 40 reels, 38 yielded usable audio. We restored 1,139 channels
+by subtracting mains hum, removing delayed copies of speech and correcting
+speed fluctuations shared by all tracks on each reel.
 
-**Delivered edition, 1 December 2026.** Retiming is complete for all 1,139 available channels on
-38 reels with program audio. Stage 07b placed the audio and timing transcripts on ground
-elapsed time (GET) using one map per reel and the measured head-row stagger (§10.5, §10.7).
-Five reels use their own IRIG-B time code, with an end-to-end check of 0.68 ms RMS on
-T510075 (§10.3). The other 33 use retimed space-to-ground audio where available, with the
-1971 transcripts anchoring gaps (§10.4, §10.6). The retimed masters are under
-`D:/Apollo_15_30-Track/retimed`. The combined
-07c/08 stage has written all 1,139 final 8 kHz, 16-bit PCM WAVs under
-`F:/Apollo_15_30-Track/final`. Stage 10 has mapped every delivered file to its true
-track-sheet channel and inventoried the tracks that were never digitized (§9).
-The archive figures can be regenerated with `research/readme_figures/` (Appendix A).
-The [pipeline overview](../../docs/00_pipeline_overview.md) lists every stage, its data and its format.
+The hum recorded in 1971 provided a way to measure tape speed. We used it
+to build one timing map per reel and corrected 85% of the 623 tape-hours.
+We tested the correction on about 34,800 Quindar tones held out of the
+analysis. Median frequency error fell from 51.9 Hz to 12.6 Hz.
+
+Five reels carried readable IRIG-B time code. We placed the other 33 on
+the mission clock using space-to-ground recordings and timed transcripts.
+
+[Restoration by reel](#appendix-d-restoration-by-reel) · [Archive locations](#appendix-b-data-layout) · [Mission data](#appendix-c-further-documentation) · [Current work](../../TODO.md#apollo-15)
 
 ---
 
@@ -175,38 +175,12 @@ and every later stage uses them (§3, Figure 3).
   space-to-ground and transcript matches put T510087 72–76 s and T510111 22–34 s from that
   inferred placement (§10.6).
 
-**Where things stand.** Stages 01–05 are complete. All 1,169 delivered tracks have
-been hum-subtracted and crosstalk-processed, and the 1,139 tracks of the 38 reels with
-signal have been de-fluttered with their tape's shared map. Stage 06 has transcribed that
-audio, and the transcripts have resolved the channel numbering (E.1): stage 10 maps every
-delivered file to its true track (§9). They also put each reel on mission time. Five reels
-are timed from their own IRIG-B (§10.3). The other 33 use respeeded space-to-ground audio
-and 1971 transcript anchors (§10.4–10.6). Stage 07b
-applied one map per tape to all 1,139 available channels, correcting the slow playback
-(E.4) and moving the later head row earlier by its measured stagger (§10.7).
-
----
-
-## Abstract
-
-The Apollo 15 Mission Control recordings consist of 40 analogue reels from two
-30-track recorders, each reel carrying 30 simultaneous tracks of voice loops and
-air-to-ground audio. 39 reels were digitized as 8 kHz mono WAVs, 1,169 numbered tracks
-in all. Three defects limit their usefulness:
-(i) mains hum, introduced both in 1971 and during digitization, (ii) a delayed
-copy of speech leaking into neighbouring tracks, and (iii) tape flutter, a 2–30 Hz
-speed modulation of about 2 % RMS that audibly warbles every tone and voice. We describe
-a provenance-bound pipeline that subtracts hum with validated line models and removes
-evidenced repeats with a two-path adaptive model. It then measures the flutter
-*blindly*, with no check tones as input, as the motion that independent tracks of one
-tape agree on, using the 1971 mains hum recorded on the tape as the main witness.
-One timing map per tape is qualified, compiled and applied identically to all of its
-tracks. Over 623 tape-hours on 38 tapes, the map corrects 85.0 % of tape time and
-bypasses the rest. On about 34,800 held-out Quindar-tone events never seen by the
-detector, median tone frequency deviation falls from 51.9 Hz to 12.6 Hz: a median ratio
-of 0.25, with 2.5 % of events worse. The sign-reversed map makes the same events worse
-(ratio 1.93), as does the map shifted by 1.5 s (1.12). Results on the 16 tapes withheld
-from development match those on the 22 development tapes.
+**Delivered edition, 1 December 2026.** Stage 07b aligned the audio and
+transcripts to ground elapsed time (GET), accounting for the measured delay
+between head rows (§10.5). The final delivery contains 1,139 mono WAVs at
+8 kHz, 16-bit PCM. The channel key records each assignment and flags
+unmapped files (§9). [Appendix D](#december-changes-and-pending-checks)
+tracks later corrections and new NARA evidence.
 
 ---
 
@@ -590,6 +564,11 @@ zero support outside applied intervals (record:
 | ---------------------------------------- | ----: | ---------------: | --------------: | -----------------------: | -----------: | ----: | -----------: | ------------: | ------ |
 | Development                              |    22 |           86.8 % |          20,340 |          52.7 → 12.9 Hz |        0.249 | 2.4 % |         1.92 |          1.14 | pass   |
 | Validation (never used for development)  |    16 |           81.9 % |          14,454 |          50.7 → 12.2 Hz |        0.245 | 2.6 % |         1.94 |          1.10 | pass   |
+
+Across both partitions, the median frequency deviation fell from 51.9 Hz to
+12.6 Hz. The median ratio of corrected to original deviation was 0.25, with
+2.5% of events worse. Reversing the correction gave a ratio of 1.93 and
+shifting it by 1.5 s gave 1.12.
 
 Two further measurements address the shared-motion hypothesis directly. *Cross-track
 transfer* uses events on tracks outside a window's agreeing set, where the correction
@@ -1203,8 +1182,8 @@ audio anchors stay at zero.
 
 ### 10.7 Completed archive render (stage 07b)
 
-The archive run finished on 28 November 2026. The 38 completed reels contain 1,139 retimed WAVs
-and their timing records under `D:/Apollo_15_30-Track/retimed/<tape>/CHnn/`. The run used
+The archive run finished on 28 November 2026. The 38 completed reels yielded 1,139 retimed WAVs
+and their timing records, originally staged under `D:/Apollo_15_30-Track/retimed/<tape>/CHnn/`. The run used
 Proprius and Genus. [Archive run guide](../../docs/23_2026-11-26_head_rows_and_real_time.md#archive-run)
 
 - *Queue.* It starts a Genus worker over SSH, and both hosts take whole tapes from a queue on
@@ -1226,6 +1205,9 @@ Proprius and 30 min on Genus. The 18,675 track-hours take about 30 hours.
 ---
 
 ## Appendix A. Setup and commands
+
+The [pipeline overview](../../docs/00_pipeline_overview.md) lists the stages and file formats.
+The archive figures can be regenerated with `research/readme_figures/`.
 
 Python ≥ 3.10 and [`uv`](https://docs.astral.sh/uv/). From the repository root:
 
@@ -1295,9 +1277,20 @@ uv run python -m pytest tests/test_denoise_v2_kernels.py tests/test_denoise_v2_n
 
 ## Appendix B. Data layout
 
-Stage defaults live under `D:/Apollo_15_30-Track`. The census and stage-02 reports are
-under `F:/Apollo_15_30-Track`, and `STAGE_RESULTS.txt` at the D: root indexes the
-current editions.
+The archive on `O:/30-track-audio/Apollo_15_30-Track/` separates source
+fragments in `originals/`, listening copies and timed transcripts in `final/`,
+and the superseded T510105 delivery in `revisions/T510105-20261215/`.
+Open `final/tape_channel_key.xlsx` or `final/tape_channel_key.tsv` to locate a loop.
+D: is scratch. The [15 December correction](../../docs/apollo15_T510105_investigation.md)
+is in the final T510105 ZIP. The WAVs in `D:/Apollo_15_30-Track/final/A15_T510105/`
+predate that correction.
+
+The processing records are under `F:/30-track-processing-metadata/Apollo_15/`.
+The CH11 rollback files, repair manifest, verification table, T510105 correction
+receipts and five original normalization records are also preserved under
+`N:/Projects/Apollo/Mission Data/Apollo 15/Processing records/30-track delivery records 2026-12-26/`.
+The table below describes the **historical processing layout**. The working
+directories on D: and F: may have been cleared since the original run.
 
 | Folder                                        | Contents                                                       |
 | --------------------------------------------- | -------------------------------------------------------------- |
@@ -1325,6 +1318,8 @@ evidence kept in the checkout.
 
 ## Appendix C. Further documentation
 
+[Raw source manifest](raw_manifest.tsv) · [Space-to-ground reels](sg_reels.tsv) · [Flight plan](flight_plan/) · [Editorial decisions](review/) · [Indexes](indexes/) · [Timing and channel catalogs](catalog/)
+
 The `docs/` guides record design decisions and operating procedures, numbered by
 date. Several began as plans. Where a guide and the code disagree, the code and the
 archive records are authoritative.
@@ -1341,3 +1336,120 @@ archive records are authoritative.
 | Retired guides              | Local copies in `archive/docs_retired_20261115/` and `archive/docs_retired_20261126/` (denoise v2 plan and rollout, crosstalk research, script layout, Nov 15 status, deflutter next steps, mission timing plan) |
 | Channel identification      | No guide yet; module docstrings in `scripts/30-track/10_channelid/` and §9 |
 | IRIG (standalone)           | `uv run --extra irig python scripts/run.py irig_search.py --help` searches CH01–CH04 for IRIG time code; superseded for CH30 by `channelid_irig_nara.py` (§10.3) |
+
+---
+
+## Appendix D. Restoration by reel
+
+**Edition history through 26 December 2026.** The tables describe the
+[38 delivered reels](catalog/historical_delivery.tsv) and the two HR2 reels
+without usable audio. The original render finished on 28 November. The
+[December changes and pending checks](#december-changes-and-pending-checks)
+below distinguish corrections to the listening copies from repairs to the
+source files and new timing evidence.
+
+CH numbers here identify the **delivered channel** unless marked as a recorded
+track. A capture offset tells us where a WAV starts on the reel (§3). A head-row
+shift corrects when the recorder picked up the sound (§10.5). Both can affect
+the same reel. The [waveform review](catalog/head_rows/timing_flag_decisions.tsv)
+lists the channels checked, including cases where the original timing stood.
+
+**Reading the clock notes.** IRIG-B is time code recorded on the reel. Elsewhere
+we matched speech to space-to-ground recordings from the Internet Archive (IA)
+and National Archives (NARA), and to timed transcript entries. An anchor is a
+match that constrains the clock. Where anchors were far apart, the fit could
+set the clock on each side independently and spread the adjustment smoothly
+across the intervening audio (§10.6).
+
+### T510073–T510082
+
+| Reel · head | What made this reel unusual | How it was handled |
+| --- | --- | --- |
+| **T510073** · HR1U | The launch reel lacked time code. CH21–24 began 0.979 s before the other 26 channels. | Used the four early files as tape zero and offset the rest. NARA 608, IA and transcript matches place the launch. The long prelaunch stretch before the first match relies on extrapolation. |
+| **T510074** · HR2U | A photograph survives for the other launch recorder. Neither source collection contains its audio. | Kept the [photograph and label](catalog/reel_label_candidates.tsv) in the inventory. HR1 supplies the surviving launch audio. HR2 remains missing until T510076. |
+| **T510075** · HR1L | CH19 and CH20 changed head rows as the tape moved across the head. | Changed the row correction by interval. Decoding CH30 again after rendering gave a 0.68 ms RMS frame error (§10.3). |
+| **T510076** · HR2L | The first surviving HR2 reel had little usable time code near one end. | Correcting flutter raised the strict frame count from 38,278 to 52,492. IRIG-B set 94.1% of the clock, with the timing model carrying the ends. |
+| **T510077** · HR2U | Speed variations made most frames unreadable in the original transfer. | The shared correction recovered 54,668 strict frames from an initial 17,085. Time code then covered 99.7% of the reel. |
+| **T510078** · HR1U | Playback speed rose after the main 11.3-hour time-code run. One average speed would misplace later calls. | Followed the changing rate with CH30 and space-to-ground matches. Kept the unnumbered source group in the inventory. |
+| **T510079** · HR2L | Across nearly nine hours in the middle, no accepted match fell within ten minutes of the tape position. | Fit the IA 548–550 and transcript matches on either side separately and joined their timing levels with one smooth transition. |
+| **T510080** · HR1L | The companion recorder had two long breaks between groups of matches. Flutter evidence also failed over 3.61 hours in total. | Joined three groups of clock measurements with two transitions. Kept the original local motion wherever a flutter correction could not be justified. |
+| **T510081** · HR2U | The recording survives on D even though the December Hansen delivery lacked this ZIP. The middle has sparse timing evidence. | Used the existing transfer. IA 550–553 and journal matches constrained the two sides of the long gap. |
+| **T510082** · HR1U | Nine CH11 fragments ended in zeros. The original file label says network, but the recorded loop is GUIDO right. | The first delivery maps CH11 to track 22. The [December source repair](#december-changes-and-pending-checks) recovered 1 h 15 min 37 s for a new render. |
+
+### T510083–T510092
+
+| Reel · head | What made this reel unusual | How it was handled |
+| --- | --- | --- |
+| **T510083** · HR2L | CH03 transcript matches suggested a one-second shift. The channel carried more than one copy of some calls. | Kept the row assignment. Of 94 waveform matches, 79 already aligned within 0.30 s. A blanket shift would have displaced them. |
+| **T510084** · HR1L | CH11 had two damaged fragments and a third with even its WAV header erased. CH04 and CH30 also drew timing flags. | Delivered 29 channels. Waveform checks supported keeping the CH04 and CH30 timing. The [repaired CH11 source](#december-changes-and-pending-checks) awaits its first render. |
+| **T510085** · HR1U | The lunar-orbit burns occurred out of radio contact. There were no live callouts to anchor the events. | De-fluttering increased strict frames from 7,525 to 43,324. The reel's own clock supplied 99.3% of the timing. |
+| **T510086** · HR2U | A weak tone on CH30 resembled time code but yielded no frames. The first accepted timing match was 6.65 hours into the reel. | Used IA 557–559 and transcript calls. The opening is extrapolated from the later evidence. |
+| **T510087** · HR1L | The box says 7 July. The last timing match leaves over 11 hours to the reel end. CH03 also appeared to switch rows. | The T510085 handover and calls place it on 30 July. Restoring CH03 to the early row from hour 4 reduced the median absolute lag in the checked windows from 1.077 s to 0.007 s. |
+| **T510088** · HR1U | CH17–19 and CH25–30 began about 11.87 s late, the largest capture error in the collection. | Applied the nine offsets before matching and shared motion correction. Used journal events to check the disputed IA 562–563 join (§10.6). |
+| **T510089** · HR2L | Only CH30 began late, by 3.706 s. Its weak carrier could not supply a clock. | Corrected that channel's start separately. IA 560–563 and journal calls set the reel clock across the same disputed join as T510088. |
+| **T510090** · HR1L | The original IA-based fit drifted even between its first and last matches. | Journal anchors moved parts of the interior by 5–10 s. The disagreement with T510092 during the sleep period remains open. |
+| **T510091** · HR2U | This short reel spans about 8 h 45 min. It lacks IRIG-B but has unusually dense speech matches. | IA 563–566 and transcript calls put the entire input within ten minutes of an anchor. The fit needed no separate timing levels. |
+| **T510092** · HR2L | CH03 slipped one head row late near the end. A separate clock discrepancy affects the overlap with T510090. | Applied the late-row correction from hour 12.5. Median absolute lag fell from 1.341 s to 0.136 s in ten checked windows. The larger clock disagreement needs independent evidence. |
+
+### T510093–T510102
+
+| Reel · head | What made this reel unusual | How it was handled |
+| --- | --- | --- |
+| **T510093** · HR1U | CH23 contained aligned and earlier copies of the same speech. The first clock anchor came 2.81 hours into the tape. | Kept the measured row because the 585 shared transcript rows showed no consistent switch. IA 569–574 and journal matches constrained the later clock. |
+| **T510094** · HR2U | CH23 alternately led and lagged its peers by a head stagger. | Changed the row only in three measured runs. Across 59 verification windows, median absolute lag fell from 1.323 s to 0.037 s. |
+| **T510095** · HR1L | A stretch of nearly six hours lay more than ten minutes from any anchor. | Set the clock on both sides with IA 574–579 and journal matches. The later NARA 634 comparison shows that the residual offset still changes along the reel. |
+| **T510096** · HR2U | All 30 delivered files repeat a single signal with no program audio. The later Hansen copy repeats the same fragment checksums across all 29 supplied channels. | Excluded the duplicates from flutter correction and delivery. A distinct recording is needed to recover these HR2 loops. |
+| **T510097** · HR1U | HR2 was missing and the final 3.29 hours of HR1 extended beyond its last timing match. | Used IA 579–581 and journal calls, then extrapolated the tail. NARA 638 now offers a separate check. |
+| **T510098** · HR2U | After hour 4, CH05 consistently led other copies of the same speech by about 1.22 s. | Stopped the old advance from that point. Median absolute lag fell to 0.006 s across 40 checked windows. Two timing transitions joined the widely spaced anchor groups. |
+| **T510099** · HR1L | CH25–30 began 8.731 s late. The reel also crossed a long gap in the reference audio. | Applied the six capture offsets, then joined the clock estimates from IA 582–583, NARA audio and journal calls. Later comparisons with 639 show a changing residual. |
+| **T510100** · HR2L | The same six channel numbers as T510099 started late by a different amount, 7.061 s. | Used this reel's own six offsets. IA 582–583, NARA and journal matches then placed the channels on the shared clock. |
+| **T510101** · HR1U | IA coverage dwindled to parts of 583. Some unwanted speech copies occurred before the main voice and others after it. | Combined NARA and transcript anchors with the remaining IA matches. Applied repeat subtraction on 15 channels, choosing direction separately for each. |
+| **T510102** · HR2U | No IA matches entered the fit. The repeat search found no channel that needed subtraction. | Used NARA and journal matches for timing. Passed the cleaned channels to the shared flutter map with their main speech intact. |
+
+### T510103–T510112
+
+| Reel · head | What made this reel unusual | How it was handled |
+| --- | --- | --- |
+| **T510103** · HR1L | CH19 led its peers by about 1.3 s in two parts of the recording. Other passages carried both copies. | Removed the extra advance during tape hours 4–6 and 15.5–17. Kept the timing elsewhere. |
+| **T510104** · HR2L | An initial speed estimate would have misplaced calls by nearly 13 minutes. The reel also spans a long gap in speech evidence. | Fit the changing rate to NARA and transcript matches. Only 48.7% of the tape lies within ten minutes of a match. |
+| **T510105** · HR1U | Head movement affected CH07, CH19 and CH25 at different times. Later checks found a second error affecting the whole reel near the handoff. | Made the row corrections independently. A [15 December revision](../../docs/apollo15_T510105_investigation.md) then corrected up to 154.6 s of drift on all 30 channels using the same time map. |
+| **T510106** · HR2U | The original clock fit extrapolated the last 8.32 hours. A transcript discrepancy also suggested a row error on CH06. | Kept the row because all 27 waveform checks agreed within 0.30 s. The other recorder's copy of shared calls helped locate the CH07 change on T510105. |
+| **T510107** · HR1L | The CAPCOM feed on delivered CH18, recorded track 15, contains a quieter second copy about 1.34 s late. | The earlier voice established the handoff with T510105. Kept the T510107 clock. Stage 04 missed the repeat, which remains audible and [under review](review/issues.tsv). |
+| **T510108** · HR2L | CH03 showed a transcript offset larger than one head stagger. The waveforms aligned near zero. | Retained the row. NARA and journal matches together placed 80.5% of the tape within ten minutes of an anchor. |
+| **T510109** · HR1U | CH25–30 began 6.555 s late. CH05 and CH06 had separate stretches of speech arriving one row early. | Applied the six capture offsets first. Changed the two row assignments only where repeated phrases confirmed the lead, keeping the measured late-reel switch. |
+| **T510110** · HR2U | The initial fit extrapolated across long gaps. CH23 also lagged by one stagger throughout. | Journal matches changed the clock by up to 208 s relative to the audio-only fit. Applied the late-row correction throughout CH23, reducing its transcript offset from +1.310 s to −0.018 s. |
+| **T510111** · HR1L | The box says 7 May. CH07 began 6.799 s late. No matched reference audio was available for the original fit, and the first journal anchor came 5.8 hours in. | Placed the reel on 7 August from the T510109 handover, corrected CH07's capture start and fit journal calls. Adjusted the overlap with T510112. |
+| **T510112** · HR2L | The short entry and splashdown reel had journal matches only. CH06 led the other channels by a full stagger. | Aligned the overlap with T510111 and removed the unnecessary advance on CH06. Its median absolute waveform lag fell from 1.356 s to 0.004 s. |
+
+### December changes and pending checks
+
+- **14 December · repaired originals.** The [Hansen comparison](catalog/hansen_audit_2026-12-14.md)
+  found twelve damaged fragments. The [replacement manifest](catalog/hansen_replacements_2026-12-14.tsv)
+  identifies the nine on T510082 and three on T510084. All 66 CH11 fragment
+  checksums across the two archived source ZIPs now match the verified set.
+  The T510082 listening copy predates the repair. T510084 has 29 delivered
+  WAVs. See `CH11-RECOVERY` in the [register](review/issues.tsv).
+- **15 December · revised delivery.** The [T510105 correction](catalog/T510105_tail.tsv)
+  applies to the WAVs and transcript clocks in the replacement final ZIP.
+  It leaves the T510107 clock and the NARA 649 schedule unchanged.
+- **16 and 19 December · additional NARA evidence.** The
+  [overlap catalog](catalog/nara_overlap.tsv) distinguishes candidate timing
+  changes, checks on existing IRIG-B clocks and comparisons without time code.
+  See the match tables for [16 December](catalog/nara_matches_2026-12-16.tsv),
+  [19 December, first batch](catalog/nara_matches_2026-12-19.tsv) and
+  [19 December, second batch](catalog/nara_matches_2026-12-19_172559Z.tsv).
+  A coverage overlap alone does not
+  establish a correction. For example, NARA 616 loses verified time code at
+  GET 049:04:47. The 7.95 s disagreement between T510090 and T510092 still
+  needs a clock across the sleep period.
+- **26 December · archive check.** The 38 final ZIPs on O: contain 1,139 WAVs
+  and six companion files per channel. All 7,973 names and sizes agree with
+  the working delivery except for whitespace in five normalization records.
+  The recorded PCM hashes agree for every channel. This was an inventory
+  and receipt check. The WAV payloads were not rehashed.
+
+**Future NARA deliveries.** Add each batch to the [overlap catalog](catalog/nara_overlap.tsv). Under
+[`SG-NARA-RETIME`](review/issues.tsv), the combined 30-track retiming pass
+awaits confirmation that the final batch has arrived. Date each subsequent
+revision and identify the affected reels after verifying the rendered audio,
+transcripts and handoffs.
