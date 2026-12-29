@@ -14,7 +14,8 @@ from tape_metadata import digest, encoded, portable, put, read
 
 FRACTIONS = (.025, .155, .29, .375, .48, .565, .675, .755, .865, .975)
 LONG = (.095, .545, .89)
-METHOD = "boundary-audio-v1"
+LEGACY = "boundary-audio-v1"
+METHOD = "boundary-audio-v2"
 
 
 def proposed(inv, parent):
@@ -67,11 +68,15 @@ def broadband(rows, parent, windows):
             offsets = [d if ch == j else -d for i, j, d, _ in w["edges"]
                        if (ch == j and i in anchors) or (ch == i and j in anchors)]
             votes.append(audit.mode(offsets))
-        good = [v is not None and abs(v) <= audit.TOL for v in votes]
-        if (sum(good) >= 6 and all(any(good[i:j]) for i, j in ((0, 3), (3, 7), (7, 10)))
-                and sum(v is not None and abs(v) > .012 for v in votes) <= 1):
+        if consistent(votes):
             accept(decisions[str(ch)], row, "independent broadband epochs", votes)
     return decisions
+
+
+def consistent(votes):
+    good = [v is not None and abs(v) <= audit.TOL for v in votes]
+    return (sum(good) >= 6 and all(any(good[i:j]) for i, j in ((0, 3), (3, 7), (7, 10)))
+            and sum(v is not None and abs(v) > .012 for v in votes) <= 1)
 
 
 def accept(item, row, method, residuals):
@@ -90,14 +95,14 @@ def spectrum(row, start, weights):
     return v*mask/np.maximum(abs(v), ndimage.uniform_filter1d(abs(v), 511)+1e-9)
 
 
-def coherent(target, donors, start):
-    """Stack ten independent cross spectra per donor, then pool peak energy."""
+def coherent(target, donors, start, seconds=640):
+    """Stack independent cross spectra per donor, then pool peak energy."""
     size = 64*8000
     hz = fft.rfftfreq(size, 1/8000)
     mask = (hz > 220) & (hz < 3500) & (abs(hz-60*np.round(hz/60)) > 4)
     weights = signal.windows.tukey(size, .15).astype("f"), mask
     cross = np.zeros((len(donors), len(mask)), np.complex64)
-    for t in range(start, start+640, 64):
+    for t in range(start, start+seconds, 64):
         x = spectrum(target, t, weights)
         for i, row in enumerate(donors):
             cross[i] += x*spectrum(row, t, weights).conj()
@@ -123,26 +128,140 @@ def independent_donors(rows, decisions, windows):
     return list(donors.values())
 
 
-def resolve(rows, parent, windows, stacks):
+def confirmed_donors(rows, decisions, windows):
+    """Use every independent first-pass confirmation on its measured clock."""
+    donors = []
+    for row in independent_donors(rows, decisions, windows):
+        delay = decisions[str(row["channel"])]["delayed_frames"]
+        adjustment = (row["proposed_frames"]-delay)/8000
+        donors.append(dict(row, start_seconds=row["start_seconds"]+adjustment,
+                           end_seconds=row["end_seconds"]+adjustment, proposed_frames=delay))
+    return donors
+
+
+def boundary_votes(row, delay, donors, windows):
+    """Convert residual edges from the original endpoint test to a new hypothesis."""
+    ch = row["channel"]
+    votes = []
+    for w in windows:
+        offsets = {}
+        for i, j, d, _ in w["edges"]:
+            if ch not in (i, j):
+                continue
+            other, lag = (i, d) if j == ch else (j, -d)
+            if other in donors:
+                offsets[other] = lag + (row["proposed_frames"]-delay+donors[other])/8000
+        votes.append(audit.mode(list(offsets.values())))
+    return votes
+
+
+def alternate_boundaries(rows, decisions, windows, stacks):
+    """Replay signed edges on actual alternative endpoints, using only verified donors.
+
+    A group of files can end slightly before the majority, yet start in sync.
+    A different group may share that earlier end and have a real start offset.
+    Test each candidate against both the original blind search and ten new epochs.
+    """
+    anchors = independent_donors(rows, decisions, windows)
+    refs = {r["channel"]: r for r in anchors if decisions[str(r["channel"])]["delayed_frames"] == 0}
+    if len(refs) <= len(rows)/2:
+        return
+    signatures = {r["channel"]: tuple(w["fingerprints"][i] for w in windows) for i, r in enumerate(rows)}
+    groups = {}
+    for r in rows:
+        if decisions[str(r["channel"])]["delayed_frames"] != 0:
+            end = round(r["end_seconds"]*8000)+r["proposed_frames"]
+            groups.setdefault(end, []).append(r)
+    for end, group in groups.items():
+        if not any(decisions[str(r["channel"])]["state"] == "unresolved" for r in group):
+            continue
+        # A nonzero alternative needs a repeated, independently aligned file boundary.
+        ends = [round(r["end_seconds"]*8000) for r in refs.values()]
+        candidates = {0} | {end-e for e in set(ends) if ends.count(e) >= 3}
+        measured = {}
+        for delay in candidates:
+            donors = {ch: 0 for ch in refs}
+            seen = {signatures[ch] for ch in refs}
+            accepted = {}
+            for _ in range(2):
+                # First establish direct links to the zero group. Then allow one
+                # hop through distinct, directly confirmed members of this bank.
+                for row in group:
+                    ch = row["channel"]
+                    if ch in accepted:
+                        continue
+                    prior = decisions[str(ch)].get("epoch_lags_seconds", [])
+                    residuals = [v-delay/8000 for v in prior if v is not None]
+                    if (sum(abs(v) <= audit.TOL for v in residuals) < 2
+                            or sum(abs(v) > audit.TOL for v in residuals) > 1):
+                        continue
+                    # A majority of strong independent stacks at a different
+                    # delay contradicts this hypothesis even if speech matches.
+                    contrary = [h for h in stacks.get(str(ch), []) if strong(h)
+                                and abs(h["lag_samples"]+row["proposed_frames"]-delay) > 8000*audit.TOL]
+                    if len(contrary) >= 2:
+                        continue
+                    votes = boundary_votes(row, delay, donors, windows)
+                    if consistent(votes):
+                        accepted[ch] = votes
+                if len(accepted) == len(group) or not accepted:
+                    break
+                for r in group:
+                    ch = r["channel"]
+                    if ch in accepted and signatures[ch] not in seen:
+                        donors[ch] = delay-r["proposed_frames"]
+                        seen.add(signatures[ch])
+            if len(accepted) == len(group):
+                measured[delay] = accepted
+        if len(measured) == 1:
+            delay, votes = measured.popitem()
+            for row in group:
+                ch = row["channel"]
+                accept(decisions[str(ch)], dict(row, proposed_frames=delay),
+                       "blind and broadband matches at a common alternative boundary", votes[ch])
+
+
+def extended_epochs(rows):
+    first = max(r["start_seconds"] for r in rows)
+    last = min(r["end_seconds"] for r in rows)-1920
+    if last-first < 8000:
+        return []
+    return [round(first+(last-first)*f) for f in (.15, .42, .80)]
+
+
+def strong(hit):
+    return hit["score"] >= 15 and hit["ratio"] >= 1.5 and hit["contributors"] >= 3
+
+
+def can_extend(hits, times):
+    return ([h["start"] for h in hits] == times and all(abs(h["lag_samples"]) <= 8 for h in hits)
+            and np.ptp([h["lag_samples"] for h in hits]) <= 2)
+
+
+def resolve(rows, parent, windows, stacks, *, extended=None):
     decisions = broadband(rows, parent, windows)
     _, times = epochs(rows)
     donors = independent_donors(rows, decisions, windows)
+    if extended is not None:
+        alternate_boundaries(rows, decisions, windows, stacks)
     for row in rows:
         key = str(row["channel"])
         item = decisions[key]
         if item["state"] != "unresolved" or key not in stacks:
             continue
-        hits = stacks[key]
+        hits, expected = stacks[key], times
+        if extended is not None and key in extended:
+            if not can_extend(hits, times):
+                raise ValueError("Extended measurement lacks consistent initial peaks")
+            hits, expected = extended[key], extended_epochs(rows)
         # Weak-signal confirmation cannot override repeated contrary audio.
         contrary = 0
         for w in windows:
             lag = audit.mode([d if j == row["channel"] else -d for i, j, d, _ in w["edges"]
                               if row["channel"] in (i, j)])
             contrary += lag is not None and abs(lag) > audit.TOL
-        if (not contrary and len(donors) > len(rows)/2 and [h["start"] for h in hits] == times
-                and all(abs(h["lag_samples"]) <= 8 and h["score"] >= 15 and h["ratio"] >= 1.5
-                        and h["contributors"] >= 3 for h in hits)
-                and np.ptp([h["lag_samples"] for h in hits]) <= 2):
+        if (not contrary and len(donors) > len(rows)/2 and expected and can_extend(hits, expected)
+                and all(strong(h) for h in hits)):
             accept(item, row, "coherent broadband energy at independent epochs",
                    [h["lag_samples"]/8000 for h in hits])
     held = [int(k) for k, v in decisions.items() if v["state"] == "unresolved"]
@@ -151,16 +270,17 @@ def resolve(rows, parent, windows, stacks):
 
 
 def verify(inv, report):
-    if (report["recovery_method"] != METHOD or report["source_key"] != audit.source_key(inv)
+    if (report["recovery_method"] not in (LEGACY, METHOD) or report["source_key"] != audit.source_key(inv)
             or report["tape"] != inv["tape"]):
         raise ValueError("Wrong capture recovery edition")
     rows = proposed(inv, report["prior"])
-    result = resolve(rows, report["prior"], report["recovery_windows"], report["stacks"])
+    extended = report.get("extended_stacks", {}) if report["recovery_method"] == METHOD else None
+    result = resolve(rows, report["prior"], report["recovery_windows"], report["stacks"], extended=extended)
     if any(report[k] != v for k, v in result.items()):
         raise ValueError("Capture recovery decisions disagree with measurements")
 
 
-def recover(inv, parent, root):
+def recover(inv, parent, root, *, previous=None):
     parent = portable(parent)
     rows = proposed(inv, parent)
     starts, times = epochs(rows)
@@ -173,18 +293,33 @@ def recover(inv, parent, root):
             raise ValueError("Changed capture recovery evidence")
         verify(inv, report)
         return report
-    windows = [audit.measurements(rows, start) for start in starts]
+    reuse = (previous and previous.get("recovery_method") == LEGACY and previous.get("prior") == parent)
+    if reuse:
+        verify(inv, previous)
+    windows = previous["recovery_windows"] if reuse else [audit.measurements(rows, start) for start in starts]
     decisions = broadband(rows, parent, windows)
     donors = independent_donors(rows, decisions, windows)
-    stacks = {}
-    if len(donors) > len(rows)/2:
+    stacks = previous["stacks"] if reuse else {}
+    if not reuse and len(donors) > len(rows)/2:
         for row in rows:
             if decisions[str(row["channel"])]["state"] == "unresolved":
                 stacks[str(row["channel"])] = [coherent(row, donors, t) for t in times]
+    result = resolve(rows, parent, windows, stacks, extended={})
+    # No extended result may feed another. Freeze the reference set after
+    # the ordinary weak-signal and alternative-boundary checks have finished.
+    donors = confirmed_donors(rows, result["channels"], windows)
+    extended = {}
+    for row in rows:
+        ch = str(row["channel"])
+        # More integration time only when the original three blind peaks
+        # already agree, including weak signals on otherwise quiet tracks.
+        if (row["channel"] in result["unresolved"] and len(donors) > len(rows)/2
+                and can_extend(stacks.get(ch, []), times) and extended_epochs(rows)):
+            extended[ch] = [coherent(row, donors, t, 1920) for t in extended_epochs(rows)]
     if audit.source_key(audit.inventory(inv["input"])) != parent["source_key"]:
         raise ValueError("Originals changed during capture recovery")
     report = dict(tape=inv["tape"], source_key=parent["source_key"], prior=parent,
                   recovery_method=METHOD, implementation=key, recovery_windows=windows, stacks=stacks,
-                  **resolve(rows, parent, windows, stacks))
+                  extended_stacks=extended, **resolve(rows, parent, windows, stacks, extended=extended))
     put(path, encoded(report))
     return report

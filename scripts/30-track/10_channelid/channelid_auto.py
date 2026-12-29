@@ -1,6 +1,7 @@
 """Automatic identification for verified, photographed reverse Hansen layouts."""
 import hashlib
 import json
+import math
 import re
 import time
 from collections import Counter
@@ -11,6 +12,7 @@ import channelid_evidence as ce
 import channelid_llm as llm
 import channelid_report as report
 import channelid_shared as shared
+import channelid_solve as cv
 from mission_process import Drained, draining
 from strata_gpu import gpu
 from tape_metadata import digest, encoded, portable, put, read, rows
@@ -184,6 +186,61 @@ def assess_channels(tape, sheet, tracks, base, ev, workers, status, model):
     return {int(k): answers[k] for k in files}, files
 
 
+def sheet_run(examples, tracks):
+    """Longest ordered sequence of spoken channel numbers and exact sheet positions."""
+    best, run = [], []
+    for seconds, text in examples:
+        # Never pair a channel number with the position of the next readout.
+        for clause in re.split(r"\bchannel\s+", text, flags=re.I)[1:]:
+            pair = re.match(r"(\d{1,2})\b.*?\bposition\s+(\d+)\b(?![.,]\d)", clause, re.I)
+            if not pair:
+                continue
+            track, position = map(int, pair.groups())
+            expected = re.fullmatch(r"POS\s+(\d+)", tracks.get(track, {}).get("position") or "", re.I)
+            if not expected or int(expected[1]) != position:
+                run = []
+                continue
+            if run and (track != run[-1]["track"] + 1 or not 0 <= seconds - run[-1]["seconds"] <= 15):
+                run = []
+            run.append(dict(seconds=seconds, track=track, position=position))
+            if len(run) > len(best):
+                best = run.copy()
+    return best
+
+
+def readout_tiebreak(item, sets, group, tracks):
+    """Recheck a clock-anchored near tie where the winner discards the readout."""
+    anchors = item["ev"]["anchors"]
+    d, _ = cv.anchor_of(anchors)
+    # The readout and model already contribute to the fit. Cap the extra
+    # evidence from exact sheet matches at 2:1, however long the sequence.
+    bonus = math.log(2)
+    if d is None or anchors["share"] < 2 / 3 or group["margin"] >= bonus:
+        return None
+    scores = item["S"]
+    first, second = group["best"], group["runner"]
+    start = shared.D0_RANGE[scores[first].argmax()]
+    if start != d + 1 or shared.D0_RANGE[scores[second].argmax()] != d:
+        return None
+    row = item["rows"].get(d)
+    if not row or row["intervals"] < shared.crow.MIN_INTERVALS or set(row["sequence"]) != {"L"}:
+        return None
+    top = item["answers"][d]["candidates"][0]
+    if top["channel"] != 30 or top["p"] < .5:
+        return None
+    examples = anchors.get("examples", {})
+    matches = sheet_run(examples.get(str(d), []), tracks)
+    if len(matches) < 4 or any(len(sheet_run(lines, tracks)) >= 4
+                               for key, lines in examples.items() if int(key) != d):
+        return None
+    # With CH01 fixed to the verified clock, each gap set has exactly one
+    # permitted start. Only layouts putting recorded CH30 on d get a vote.
+    scores[:, shared.D0_RANGE.index(d)] += bonus
+    return dict(previous_d0=start, previous_missing=list(sets[first]),
+                previous_margin_nats=round(group["margin"], 4), bonus_nats=round(bonus, 4),
+                matches=matches)
+
+
 def solve(ev, answers, tracks, heads, clock, model, carriers=None):
     """Reuse the v2 per-reel likelihood, conditioning on the verified clock."""
     measured = {}
@@ -224,11 +281,16 @@ def solve(ev, answers, tracks, heads, clock, model, carriers=None):
             raise ValueError("No anchored reverse mapping")
     item["S"] = scores
     group = shared.group_fit([item], sets)
+    recovery = readout_tiebreak(item, sets, group, tracks) if clock is not None else None
+    if recovery:
+        group = shared.group_fit([item], sets)
     fit = shared.solve_tape(item, sets, group, tracks, conditional=True)
     solution = shared.as_solution(item, fit, "tape", ev["tape"], group, sets)
     safe = {d: dict(x, sheet=x["label"], label=re.sub("[^A-Za-z0-9]+", "_", x["label"]).strip("_"))
             for d, x in tracks.items()}
     result = report.tape_map(ev["tape"], ev, answers, solution, model, tracks=safe)
+    if recovery:
+        result["anchor"]["sheet_tiebreak"] = recovery
     result.update(version=shared.SHARED_VERSION, shared=solution["shared"],
                   row_measurements=measured, interval_s=heads["interval_s"])
     for k, channel in result["channels"].items():
@@ -278,17 +340,28 @@ def measured_conflict(channel):
 
 def validate(result, clock):
     channels = result["channels"]
+    # A recovered readout cannot itself supply the third independent confirmation.
+    required = 4 if "sheet_tiebreak" in result["anchor"] else 3
     if ((clock is not None and channels[str(clock)]["true_channel"] != 1)
             or (clock is None and result["anchor"]["consistent"] is not True)
             or result["confidence"] == "low"
-            or result["anchor"]["consistent"] is False or result["confirmed"] < 3
+            or result["anchor"]["consistent"] is False or result["confirmed"] < required
             or sum(measured_conflict(c) for c in channels.values()) > len(channels) / 5):
         raise ValueError("Insufficient independent support for automatic mapping. Review stage 10 evidence")
 
 
 def markdown(result):
     fit = result["shared"]
-    lines = [f"# {result['tape']} {result['head']} channel identification", "", result["rule"], "",
+    lines = [f"# {result['tape']} {result['head']} channel identification", "", result["rule"], ""]
+    recovery = result["anchor"].get("sheet_tiebreak")
+    if recovery:
+        pairs = ", ".join(f"{m['track']}/{m['position']} at {m['seconds']} s" for m in recovery["matches"])
+        lines.extend([
+            f"Before checking the sheet, CH{recovery['previous_d0']:02} as annotation with gaps "
+            f"{recovery['previous_missing']} led by {recovery['previous_margin_nats']} nats. "
+            f"CH{fit['d0']:02} gained {recovery['bonus_nats']} nats for consecutive track/position matches "
+            f"({pairs}).", ""])
+    lines.extend([
              f"Model {result['model']}. Probabilities condition on reverse geometry and available anchors.",
              f"The selected gap pattern has probability {fit['group_missing_posterior']:.3f}. "
              f"The next pattern skips {fit['group_runner_up']} and trails by {fit['group_margin_nats']} nats.",
@@ -296,7 +369,7 @@ def markdown(result):
              f"Each row letter covers {result['interval_s']:.3f} seconds. E is early and L is late.",
              "Model summaries are hypotheses. See channel-map.json for candidates and interval evidence.", "",
              "| Delivered | Recorded | Position | Confidence | p | Rows | Warnings | Model summary |",
-             "|---|---|---|---|---:|---|---|---|"]
+             "|---|---|---|---|---:|---|---|---|"])
     for k, c in result["channels"].items():
         name = f"{c['true_channel']} {c['true_sheet']}" if c["true_channel"] else "Unmapped"
         summary = c["glm_summary"].replace("|", "/").replace("\n", " ")

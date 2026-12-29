@@ -88,6 +88,59 @@ def test_non_irig_needs_annotation():
         auto.validate(result, None)
 
 
+def readout_tie():
+    ev, answers, tracks, heads = fixture()
+    examples = [[4 * t, f"Channel {t}, loop, position {t}."] for t in range(11, 17)]
+    ev["anchors"].update(channel=2, ranking=[[2, 20], [3, 4]], share=.83, examples={"2": examples})
+    answers[2]["candidates"] = [dict(channel=30, p=.95)]
+    # Weak adjacent speech, with rows favoring a second gap at track 26.
+    for d in range(3, 7):
+        answers[d]["candidates"] = [dict(channel=0, p=1.)]
+        heads["channels"][str(d)]["basis"] = ["measured"] * 2 + ["inferred"] * 2
+    answers[6]["candidates"] = [dict(channel=26, p=.3)]
+    return ev, answers, tracks, heads
+
+
+def test_consecutive_sheet_matches_resolve_only_close_clock_anchored_fit():
+    result = auto.solve(*readout_tie(), 30, "fixture")
+    auto.validate(result, 30)
+    review = result["anchor"]["sheet_tiebreak"]
+    assert review["previous_missing"] == [7, 26] and review["previous_d0"] == 3
+    assert 0 < review["previous_margin_nats"] < review["bonus_nats"]
+    assert result["shared"]["group_missing"] == [7]
+    assert result["channels"]["2"]["true_channel"] == 30
+    assert result["channels"]["2"]["alternatives"][0][0] == 0
+    assert result["channels"]["30"]["true_channel"] == 1
+    assert "11/11 at 44 s" in auto.markdown(result)
+    assert auto.measured_conflict(result["channels"]["3"])
+    result["confirmed"] = 3
+    with pytest.raises(ValueError, match="independent support"):
+        auto.validate(result, 30)
+
+
+@pytest.mark.parametrize("case", ["rival", "wrong position", "time gap", "weak", "inferred", "wide margin"])
+def test_readout_conflict_stays_held_without_corroboration(case):
+    ev, answers, tracks, heads = readout_tie()
+    examples = ev["anchors"]["examples"]
+    if case == "rival":
+        examples["3"] = examples["2"]
+    elif case == "wrong position":
+        examples["2"][2][1] = "Channel 13, loop, Channel 14, position 13."
+    elif case == "time gap":
+        examples["2"][2][0] += 100
+    elif case == "weak":
+        ev["anchors"].update(share=.6, ranking=[[2, 20], [3, 9], [4, 4]])
+    elif case == "inferred":
+        heads["channels"]["2"]["basis"] = ["inferred"] * 4
+    else:
+        answers[6]["candidates"] = [dict(channel=26, p=.1)]
+    result = auto.solve(ev, answers, tracks, heads, 30, "fixture")
+    assert "sheet_tiebreak" not in result["anchor"]
+    assert result["anchor"]["consistent"] is False
+    with pytest.raises(ValueError, match="independent support"):
+        auto.validate(result, 30)
+
+
 def test_strata_default_ignores_hgx_and_generic_environment(monkeypatch):
     env = dict(HGX_URL="http://test", HGX_API_KEY="test", STRATA_MODEL="old", STRATA_URL="http://old")
     monkeypatch.setattr(auto.llm, "load_env", lambda: env)
