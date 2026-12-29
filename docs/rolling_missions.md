@@ -109,7 +109,6 @@ Other parked tapes stay on D. Omit the option on subsequent normal runs.
 | 05 census | After alignment on tapes with missing IRIG or mixed coverage. The independent Genus lock allows overlap with 03 and 04. Validate transferred blocks before planning. Local 05 can perform the survey when Genus is unavailable. |
 | 05 and 05b | After stage 04 and any active census. The existing scientific code selects one qualified tape map and renders channels locally and on Genus. |
 | Native timing and 06 | Verify corrected IRIG and GET first for a native waveform edition. Otherwise transcribe corrected audio before reference fitting. ASR uses its own GPU slot and bounded preparation. |
-| [06b Correct](../scripts/30-track/README.md#06b-terminology-correction) | Check one utterance at a time with high-reasoning HGX and Hansen. The batch pass is `correct`. The dashboard shows Fix before the optional companion Match. |
 | Reference fitting | A verified native clock also needs usable transcripts and measured rows or a verified archive. Read local 05b or matched archived windows. Hold the reference against archival transition or cleanup during fitting. |
 | Row measurement and 07b | Native rows consume aligned transcripts. Apply the measured shifts in the selected timing edition. Non-native retime uses one local renderer. Genus can assist both routes. |
 | 10 and 08 | Reuse a selected or reviewed map. Automatic identification uses at most two HGX requests per tape. Normalization uses local and Genus slots and stops at local delivery. |
@@ -149,7 +148,7 @@ Within existing work, space-releasing work takes priority under storage pressure
 | `--min-free-gib` | 64 | Working-drive safety floor |
 | `--disk-operations` | 3 | Concurrent bulk file operations (ingest, archive, finalize and parking) |
 | `--transcriptions` | 1 | GPU sessions. Check VRAM headroom before increasing. |
-| `--hgx-requests` | 16 | Shared model request budget, capped at 16 |
+| `--hgx-requests` | 2 | Simultaneous model requests |
 | `--genus-transfers` | 2 | Concurrent SSH upload and download leases |
 
 The dashboard’s **Bulk I/O** counter shows stage reservations. Processing, surveys and matching use worker limits and can read or write in bursts without holding a bulk slot. Genus transfers have their own limit. Disk space reservations still apply. **Legacy I/O** identifies a running older dispatcher that also counts processing stages. The new policy takes effect on dispatcher restart.

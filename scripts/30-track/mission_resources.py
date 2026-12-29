@@ -33,7 +33,7 @@ LABELS = {
 
 def capacity(args):
     return dict(local=args.workers, genus=args.genus_workers or 0,
-                gpu=args.transcriptions, hgx=min(16, args.hgx_requests), ingest=args.max_ingests,
+                gpu=args.transcriptions, hgx=args.hgx_requests, ingest=args.max_ingests,
                 disk=args.disk_operations, archive=1, network=args.max_ingests + 1,
                 transfers=args.genus_transfers, parking=1)
 
@@ -81,7 +81,7 @@ def minimum(stage):
         demand["gpu"] = 1
     else:
         demand["local"] = 1
-        if stage in ("mapping", "correct"):
+        if stage == "mapping":
             demand["hgx"] = 1
         if stage == "cross-check":
             demand["archive"] = demand["network"] = 1
@@ -115,10 +115,6 @@ def fill_tape(jobs, free, info, stage_free):
         remote = free["genus"] if stage in REMOTE else 0
         if stage == "irig-rows":
             local = min(local, 8 - resources["local"])
-        if stage == "correct":
-            extra = min(free["hgx"], 16 - resources["hgx"])
-            resources["hgx"] += extra
-            free["hgx"] -= extra
         if stage == "mapping":
             local = min(local, free["hgx"], 2 - resources["hgx"])
             resources["hgx"] += local

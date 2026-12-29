@@ -1304,11 +1304,7 @@ def retime(tape, work, job_status=None, *, workers=1):
         tape.channel(ch, "retime", record)
         transcript = tape.path / "channels" / folder / "transcript.json"
         if transcript.exists() or not primary:
-            from transcript_correction import selected
-
-            patch = selected(tape, ch)
-            write_timed_transcript(output / folder, Path(c["wav"]), selected=transcript, compare=not primary,
-                                   correction=patch if patch.is_file() else None)
+            write_timed_transcript(output / folder, Path(c["wav"]), selected=transcript, compare=not primary)
 
     # Workers only read the frozen shared plan. Publish receipts and timed
     # transcripts in the parent for both full and interval placements.
@@ -1424,7 +1420,9 @@ def run(args, status):
     if args.maps and args.assessments:
         raise ValueError("Choose --maps or --assessments")
     command = "restore" if args.stage == "run" else args.stage
-    if command in ("retime", "deliver", "transcribe", "correct", "irig", "timing", "mapping", "irig-rows"):
+    if command == "correct":
+        return correct_transcripts(tape, args.workers, status, args.watch_hgx)
+    if command in ("retime", "deliver", "transcribe", "irig", "timing", "mapping", "irig-rows"):
         return finish(args, status, tape, work)
     with stage_receipts(tape, work, command, args.final):
         process(args, status, tape, work, original)
@@ -1632,7 +1630,6 @@ def finish(args, status, tape, work):
             if args.stage == "run":
                 status.stage("06 ASR")
                 transcribe(tape, work, status)
-                correct_transcripts(tape, args.workers, status, getattr(args, "watch_hgx", False))
             return interval_timing.prepare(tape, work, args, status)
     if args.stage == "irig-rows" and not primary:
         raise ValueError("Need selected IRIG waveform edition")
@@ -1647,10 +1644,6 @@ def finish(args, status, tape, work):
     if args.stage in ("run", "transcribe"):
         status.stage("06 ASR")
         transcribe(tape, work, status)
-    if args.stage in ("run", "correct"):
-        correct_transcripts(tape, args.workers, status, getattr(args, "watch_hgx", False))
-        if args.stage == "correct":
-            return
     if primary and args.stage in ("run", "retime", "irig-rows"):
         if "head_rows.json" not in tape.timing()[0]["artifacts"]:
             import irig_rows
@@ -1839,13 +1832,13 @@ def main():
     p.add_argument("--genus-workers", type=int, choices=range(1, 17), metavar="1-16",
                    help="additional Genus CPU slots for mission restoration and delivery")
     p.add_argument("--watch-hgx", action="store_true",
-                   help="Stream stage 06b HGX thinking and answers. Mission mode uses line logs.")
+                   help="Stream HGX output for the standalone correct experiment.")
     p.add_argument("--execute", action="store_true", help="run the mission queue (default prints a read-only plan)")
     mission_queue.add_options(p)
     p.add_argument("--select-companion",action="store_true",help="allow validated companion selections after qualification")
     args = p.parse_args()
-    if args.watch_hgx and args.stage == "mission":
-        args.plain = True
+    if args.watch_hgx and args.stage != "correct":
+        p.error("--watch-hgx is only for the standalone correct experiment")
     if (args.batch or args.plain) and args.stage != "mission":
         p.error("--batch and --plain are mission options")
     if args.retry_parked and (args.stage != "mission" or not args.execute):

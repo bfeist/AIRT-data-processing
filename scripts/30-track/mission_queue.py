@@ -176,7 +176,7 @@ def add_options(parser):
         ("min-free-gib", 64, "protected working-drive headroom"),
         ("disk-operations", 3, "concurrent bulk file operations (ingest, archive, finalize, park)"),
         ("transcriptions", 1, "concurrent ASR sessions on the GPU"),
-        ("hgx-requests", 16, "concurrent HGX or Strata requests"),
+        ("hgx-requests", 2, "concurrent HGX or Strata requests"),
         ("genus-transfers", 2, "concurrent Genus transfers"),
     ):
         alias = ["--jobs"] if option == "max-active-tapes" else []
@@ -221,14 +221,10 @@ def command(args, job):
     stage = job["stage"]
     resources = job["resources"]
     workers = resources.get("genus" if stage == "genus-census" else "local") or 1
-    if stage == "correct":
-        workers = resources["hgx"]
     cmd = [str(Path(one_tape.__file__)), stage, job["tape"], "--workers", str(workers),
            "--backend", args.backend]
     if stage != "genus-census" and resources.get("genus"):
         cmd.extend(["--genus-workers", str(resources["genus"])])
-    if stage == "correct" and getattr(args, "watch_hgx", False):
-        cmd.append("--watch-hgx")
     if stage == "deliver":
         cmd.append("--local-only")
     if stage == "timing" and args.sg_reference:
@@ -318,21 +314,6 @@ def current_progress(processing, job):
                                        total=0, status="running", unit="", detail="Preflight")
 
 
-def show_hgx(job, finished):
-    """Follow the worker log without replaying prior lines or splitting UTF-8."""
-    try:
-        with Path(job["log"]).open("rb") as stream:
-            stream.seek(job.get("watch_offset", 0))
-            for line in stream:
-                if not finished and not line.endswith(b"\n"):
-                    break
-                if line.startswith(b"[HGX "):
-                    print(line.decode("utf8", "replace").rstrip(), flush=True)
-                job["watch_offset"] = stream.tell()
-    except OSError:
-        pass  # Watching must not interrupt processing.
-
-
 def last_error(job, code):
     try:
         with Path(job["log"]).open("rb") as f:
@@ -353,8 +334,6 @@ def temporary_failure(stage, message):
     message = message.removeprefix("HOLD ")
     if re.match(r"^(?:(?:OSError|PermissionError): )?\[WinError (32|33|53|64|121|1231)\]", message):
         return True
-    if stage == "correct":
-        return message.startswith("HGX unavailable.")
     if stage not in ("mapping", "transcribe", "deliver"):
         return False
     return bool(re.fullmatch(
@@ -1042,8 +1021,6 @@ class Dispatcher:
                         print(f"Retrying drain request for {job['tape']}: {error}", file=sys.stderr)
             for key, (job, process) in list(self.active.items()):
                 code = process.poll()
-                if job["stage"] == "correct" and getattr(self.args, "watch_hgx", False):
-                    show_hgx(job, code is not None)
                 if code is not None:
                     del self.active[key]
                     self.finish(job, code)

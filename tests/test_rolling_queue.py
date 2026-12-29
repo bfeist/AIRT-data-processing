@@ -711,30 +711,3 @@ def test_genus_limit_override_across_tapes():
     for invalid in ("denoise=17", "denoise=0", "typo=6"):
         with pytest.raises(SystemExit):
             parser.parse_args(["--genus-stage-limit", invalid])
-
-@pytest.mark.parametrize("limit", [3, 16, 64])
-def test_terminology_uses_shared_hgx_budget(limit):
-    args = options(hgx_requests=limit)
-    active, _, _ = Allocator(args).plan([offer("a", "correct"), offer("b", "correct")],
-                                         [], {"a": info(), "b": info()}, disk(), 0)
-    assert len(active) == 1
-    assert active[0]["resources"] == Counter(local=1, hgx=min(16, limit))
-    cmd = q.command(args, active[0])
-    assert cmd[cmd.index("--workers") + 1] == str(min(16, limit))
-    assert q.temporary_failure("correct", "HOLD HGX unavailable. Resume correction from checkpoint.")
-
-
-def test_hgx_watch_forwards_only_correction_replies(tmp_path, capsys):
-    path = tmp_path / "worker.log"
-    job = offer("A8_T205", "correct", resources=Counter(local=1, hgx=16), log=str(path))
-    assert "--watch-hgx" not in q.command(options(), job)
-    args = options(watch_hgx=True)
-    assert "--watch-hgx" in q.command(args, job)
-    assert "--watch-hgx" not in q.command(args, dict(job, stage="transcribe"))
-    path.write_bytes(b"progress\n[HGX A8_T205 CH02] first\n[HGX A8_T205 CH02] sec")
-    q.show_hgx(job, False)
-    assert capsys.readouterr().out == "[HGX A8_T205 CH02] first\n"
-    with path.open("ab") as f:
-        f.write(b"ond\nsummary\n")
-    q.show_hgx(job, True)
-    assert capsys.readouterr().out == "[HGX A8_T205 CH02] second\n"

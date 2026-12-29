@@ -22,7 +22,6 @@ STAGES = {
     "genus-census": ("05 Tone census", "Census", "Cen"),
     "flutter": ("05 Flutter", "Flutter", "Fltr"),
     "transcribe": ("06 Transcribe", "ASR", "ASR"),
-    "correct": ("06b Correct", "Fix", "Fix"),
     "companion": ("07 Companion", "Match", "Fit"),
     "timing": ("07 Timing", "Timing", "Time"),
     "irig-rows": ("07 Head rows", "Rows", "Row"),

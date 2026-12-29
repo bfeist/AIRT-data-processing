@@ -226,14 +226,14 @@ def advance(e, k, status, *done):
 
 
 def verify(e, k):
-    advance(e, k, "detected", *RESTORED, "timing", "transcribe", "correct", "irig-rows")
+    advance(e, k, "detected", *RESTORED, "timing", "transcribe", "irig-rows")
     e.clocks[k] = dict(tape=k, start=0, stop=42, authority="native")
 
 
 def test_batch_skips_only_missing_fallback_and_unchanged_review(build):
     e = fixture_graph(build)
     e.args.batch = "all"
-    advance(e, E, "missing", *RESTORED, "transcribe", "correct")
+    advance(e, E, "missing", *RESTORED, "transcribe")
     assert step(E, e.decisions({}))["state"] == "held"
     e.args.sg_reference = "new"
     assert step(E, e.decisions({}))["state"] == "ready"
@@ -241,7 +241,7 @@ def test_batch_skips_only_missing_fallback_and_unchanged_review(build):
     e.args.retry_reviews = True
     assert step(E, e.decisions({}))["state"] == "ready"
     e.args.retry_reviews = False
-    advance(e, A, "mixed", *RESTORED, "transcribe", "correct", "irig-rows")
+    advance(e, A, "mixed", *RESTORED, "transcribe", "irig-rows")
     verify(e, B)
     for k in (C, D):
         e.info[k]["hold"] = "Missing source"
@@ -341,10 +341,6 @@ def test_partial_peers_restore_and_measure_before_borrowing(build):
     for k in (A, B):
         advance(e, k, "mixed", *RESTORED, "transcribe")
     jobs = e.decisions({})
-    assert all(step(k, jobs)["stage"] == "correct" for k in (A, B))
-    for k in (A, B):
-        advance(e, k, "mixed", *RESTORED, "transcribe", "correct")
-    jobs = e.decisions({})
     assert all(step(k, jobs)["stage"] == "irig-rows" for k in (A, B))
     for k in (A, B):
         e.info[k]["interval_clock"] = dict(intervals=[[0, 800, 900]])
@@ -359,7 +355,7 @@ def test_partial_peers_restore_and_measure_before_borrowing(build):
 
 def test_verified_native_span_needs_no_peer_survey_or_rows(build):
     e = fixture_graph(build)
-    advance(e, A, "mixed", *RESTORED, "transcribe", "correct", "irig-rows")
+    advance(e, A, "mixed", *RESTORED, "transcribe", "irig-rows")
     advance(e, B, "mixed", *RESTORED)
     assert step(A, e.decisions({}))["state"] == "waiting"
     e.info[A]["native_span_ready"] = True
@@ -384,7 +380,7 @@ def test_multiple_candidates_promote_only_surveys_then_resume(build):
     jobs = e.decisions({})
     assert step(A, jobs)["stage"] == "align" and step(A, jobs)["state"] == "ready"
     assert step(B, jobs)["priority"] == 3
-    advance(e, A, "missing", *RESTORED, "transcribe", "correct")
+    advance(e, A, "missing", *RESTORED, "transcribe")
     verify(e, B)
     advance(e, C, "missing", "ingest", "irig-scan")
     assert D in step(A, e.decisions({}))["reason"]
@@ -400,10 +396,10 @@ def test_multiple_candidates_promote_only_surveys_then_resume(build):
 
 def test_missing_companions_and_derived_clocks_cannot_form_a_cycle(build):
     e = fixture_graph(build)
-    advance(e, A, "missing", *RESTORED, "transcribe", "correct")
-    advance(e, B, "missing", *RESTORED, "transcribe", "correct", "timing", "irig-rows")
+    advance(e, A, "missing", *RESTORED, "transcribe")
+    advance(e, B, "missing", *RESTORED, "transcribe", "timing", "irig-rows")
     e.states[B]["summary"].update(authority="companion", reference=C)
-    advance(e, C, "missing", *RESTORED, "transcribe", "correct")
+    advance(e, C, "missing", *RESTORED, "transcribe")
     e.info[D].update(hold="Unavailable source ZIP", source=False)
     jobs = e.decisions({})
     assert step(A, jobs)["stage"] == step(C, jobs)["stage"] == "timing"
@@ -416,7 +412,7 @@ def test_missing_companions_and_derived_clocks_cannot_form_a_cycle(build):
 
 def test_failed_survey_does_not_prevent_another_reference(build):
     e = fixture_graph(build)
-    advance(e, A, "missing", *RESTORED, "transcribe", "correct")
+    advance(e, A, "missing", *RESTORED, "transcribe")
     verify(e, B)
     jobs = e.decisions({C: "failed", D: "held"})
     assert step(A, jobs)["references"] == [B]
@@ -530,7 +526,7 @@ def test_incomplete_generation_requires_stage_resume(build):
 
 def test_unavailable_companion_review_clears_and_native_remains_independent(build):
     e = fixture_graph(build)
-    advance(e, A, "missing", *RESTORED, "transcribe", "correct")
+    advance(e, A, "missing", *RESTORED, "transcribe")
     verify(e, C)
     e.decisions({B: "temporarily offline"})
     assert B in e.states[A]["summary"]["review"]

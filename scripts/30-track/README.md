@@ -107,9 +107,9 @@ All routes use measured head rows for final placement and export segment and wor
 
 ## 06b terminology correction
 
-The Apollo runner schedules `correct` between ASR and any companion Match. A tape with independent timing can skip Match. Timing fits retain the measured ASR evidence. Stage 07b applies verified edits to both the segment text and the corresponding word before channel identification and delivery. It keeps the raw ASR JSON and binds both inputs in the timed transcript receipt.
+**Standalone experiment only.** The [Apollo 15 listening check](../../MISSION_DATA/15/catalog/hansen_asr/README.md) found more regressions than improvements on the sampled channel. The owner stopped the trial on 29 December 2026. Normal run, resume, batch and mission processing proceed from ASR to the applicable timing steps. They never schedule 06b. Stage 07b uses the original ASR even when experimental patches are present.
 
-Run just this step after ASR with `uv run python scripts/30-track/one_tape.py correct A8_T205 --workers 16` on an active tape. For a completed delivery use the separate command below. The rolling queue shares up to 16 HGX requests across its workers. Lower this with `--hgx-requests`. The standalone command uses `--workers`.
+An explicit `uv run python scripts/30-track/one_tape.py correct <tape> --workers 8` on an active Apollo tape after ASR saves experimental patches only. For a separate edition of delivered transcripts use the backfill command below. Its `--run` option selects completed tapes for future transcript exports. Neither command is required for delivery.
 
 Each request examines one utterance with nearby speech and mission vocabulary. The second high-reasoning request adds time-matched Hansen text only if the first proposed a safe edit. Both must independently return the same change. One unique word can change to a glossary spelling. Missing context, disagreement, ambiguous word alignment or exhausted structured-output retries leave ASR intact. There is no manual approval queue. The model receives text only.
 
@@ -117,11 +117,11 @@ If HGX repeats a short phrase or block six times in succession, 06b closes that 
 
 The reader uses `O:/30-track-audio/hansen_transcripts/Hansen-Transcripts-A<number>.zip`, the delivered fragment stems, recorded ingest gaps and the shared 05b inverse map. It never matches on assigned console names or GET. Apollo 8 uses its Flight Journal digest. Other missions use [the shared vocabulary](06b_correct/apollo_terms.txt) plus `MISSION_DATA/<number>/catalog/mcc_terms.txt` when available. Keep the vocabulary fixed during a run.
 
-Add `--watch-hgx` to a 06b backfill, a single-tape run or a rolling mission to watch the HGX server's thinking and JSON answer as they arrive. Each request identifies the tape, channel, segment and pass (ASR or ASR+Hansen). A proposed change still has to pass both checks. Cached answers and completed channels produce no new model output. Use `--watch-hgx --workers 1` for immediate text updates on a standalone run. Concurrent workers group streamed text into short labelled chunks. The rolling scheduler uses line mode and retains watched output in the stage log. Thinking text stays out of the response cache and correction records. After five seconds without server data a waiting message appears. Ctrl+C stops a standalone backfill even during a stalled request. Repeat the same command to resume.
+Add `--watch-hgx` to a 06b backfill or the standalone `correct` command to watch the HGX server's thinking and JSON answer as they arrive. Each request identifies the tape, channel, segment and pass (ASR or ASR+Hansen). A proposed change still has to pass both checks. Cached answers and completed channels produce no new model output. Use `--watch-hgx --workers 1` for immediate text updates on a standalone run. Concurrent workers group streamed text into short labelled chunks. Thinking text stays out of the response cache and correction records. After five seconds without server data a waiting message appears. Ctrl+C stops a standalone backfill even during a stalled request. Repeat the same command to resume.
 
 ### Previously delivered transcripts
 
-Start with Apollo 15. The first command inventories the final key and receipts without calling HGX. The other two commands process one tape or the full mission, respectively. The full mission command also resumes a partial run.
+Apollo 15 examples follow. The first command inventories the final key and receipts without calling HGX. The other two commands process one tape or the full mission, respectively. The full mission command also resumes a partial run.
 
 ```powershell
 uv run python scripts/30-track/06b_correct/correct_final.py 15

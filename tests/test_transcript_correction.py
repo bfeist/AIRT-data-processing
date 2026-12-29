@@ -62,6 +62,14 @@ def render(directory, dest, patch=None):
                                   compare=False, correction=patch)
 
 
+def test_correction_is_standalone_only():
+    from dashboard_view import STAGES
+    from mission_batch import PASSES
+
+    assert "correct" not in STAGES
+    assert "correct" not in PASSES
+
+
 def test_live_pair_keeps_source_and_word_clocks(sample, tmp_path):
     tape, directory, hansen, calls = sample
     original = digest(directory / "transcript.json")

@@ -3,7 +3,7 @@ from batch_scratch import GENERATIONS
 
 
 PASSES = ("ingest", "irig-scan", "align", "denoise", "crosstalk", "flutter",
-          "transcribe", "correct", "timing", "retime", "mapping", "deliver", "all")
+          "transcribe", "timing", "retime", "mapping", "deliver", "all")
 TRANSFERS = {"save-" + stage for stage in GENERATIONS} | {"fetch-denoise", "fetch-retime"}
 
 
