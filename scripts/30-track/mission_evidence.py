@@ -16,7 +16,7 @@ import companions
 import one_tape
 from processing_files import AUDIO
 from tape_finalize import cleanup_files, journal, restoration_journal, restoration_record
-from tape_parking import marker as parking_marker
+from tape_parking import marker as parking_marker, restore_bytes
 from tape_metadata import Tape, digest, read, rows
 
 
@@ -50,10 +50,11 @@ def local_catalog(base, number):
 
 
 def records(number, base, work, archive, dest):
+    import master_catalog
     import mission_catalog
 
     try:
-        catalog = companions.catalog_rows(archive / "tape_channel_key.xlsx", number)
+        catalog = companions.catalog_rows(archive / master_catalog.BOOK, number)
     except OSError:
         catalog = local_catalog(base, number)
     # Retain catalog ordering and explicitly named missing dependents. Adopt
@@ -245,7 +246,7 @@ def channel_receipts(tape, work, channels, originals, flutter, *, cold=()):
     return dict(completed)
 
 
-def delivery(tape, folder, originals, receipt=None):
+def delivery(tape, folder, originals, receipt=None, *, index=None):
     """Check complete delivery membership against selected normalizations and receipt.
 
     Do not stream many terabytes of archived audio on startup. Archive publication
@@ -254,9 +255,10 @@ def delivery(tape, folder, originals, receipt=None):
     """
     key = tape.path / "channels.tsv"
     items = rows(key)
-    if not items or not (folder / "channels.tsv").is_file():
+    if not items or (index is None and not (folder / "channels.tsv").is_file()):
         return False
-    if (digest(key) != digest(folder / "channels.tsv") or len(items) != len(originals)
+    # The ZIP reader verified channels.tsv against the receipt during inventory.
+    if ((index is None and digest(key) != digest(folder / "channels.tsv")) or len(items) != len(originals)
             or {r["concatenated_source_wav"] for r in items} != originals.keys()):
         raise ValueError(f"Delivery inventory disagrees with registered sources at {key}")
     if receipt and (receipt["final"] != tape.name or receipt["files"]["channels.tsv"] != digest(key)
@@ -273,7 +275,10 @@ def delivery(tape, folder, originals, receipt=None):
         path = folder / ch / wav.name
         if record["status"] != "complete" or record["stage"] != "07c/08":
             raise ValueError(f"Normalization incomplete for {path}")
-        if not path.is_file() or path.stat().st_size < record["output"]["frames"] * 2 + 44:
+        if index is None and not path.is_file():
+            return False
+        size = path.stat().st_size if index is None else index["members"][f"{ch}/{wav.name}"][0]
+        if size < record["output"]["frames"] * 2 + 44:
             return False
         if receipt and (receipt["files"][f"{ch}/{wav.name}"] != record["wav_sha256"]
                         or not receipt["delivery_receipts"][f"{ch}/normalization.json"]):
@@ -336,7 +341,7 @@ class Evidence:
         tape = Tape(self.root, k)
         self.tapes[k] = tape
         self.clocks.pop(k, None)
-        source = one_tape.INCOMING / f"Hansen-Audio-{k}.zip"
+        source = self.dest / "originals" / f"Hansen-Audio-{k}.zip"
         info = self.info[k] = dict(
             done=[], source=False, source_path=str(source), size=0, started=False,
             delivered=False, recorder=self.records[k].get("Head") or "", channels=[],
@@ -356,6 +361,8 @@ class Evidence:
                 phase = record["state"]
                 info.update(started=True, parking=phase, parked_bytes=sum(
                     item[0] for item in record["files"].values()))
+                if phase == "restore":
+                    info["restore_bytes"] = restore_bytes(tape, self.work, record)
                 message = "Parked on D" if phase == "parked" else f"Interrupted {phase}"
                 info["hold"] = f"{message} · {record['reason']}"
                 return info
@@ -429,7 +436,8 @@ class Evidence:
                     info["size"] = item[1]
                     return
             summary["survey"] = "unavailable"
-            info["hold"] = f"Source ZIP unavailable {info['source_path']}"
+            info["hold"] = (f"Source ZIP unavailable {Path(info['source_path']).name}"
+                            " (checked originals and incoming)")
             return
         for generation in (ORIGINAL, *AUDIO, "final", ".denoise-staging"):
             folder = local.audio(self.work, generation)
@@ -454,9 +462,10 @@ class Evidence:
             receipt = read(archived.path / "archive.json")
             if marker.is_file() and read(marker)["receipt"] != receipt:
                 raise ValueError("Archive receipt differs from verified cleanup journal")
-            from final_storage import delivered
-            folder = delivered(self.dest, archived, receipt)
-            if not delivery(tape, folder, originals, receipt):
+            from final_storage import inventory as archive_inventory
+            index = archive_inventory(self.dest, archived, local, receipt)
+            folder = self.dest / "final" / (k + ".zip" if index else k)
+            if not delivery(tape, folder, originals, receipt, index=index):
                 raise ValueError(f"Incomplete archived delivery {folder}")
             if digest(archived.path / "channels.tsv") != digest(tape.path / "channels.tsv"):
                 raise ValueError("Local and archive delivery editions differ")
@@ -499,7 +508,7 @@ class Evidence:
                 capture = read(alignment)
                 shifts = [capture["channels"][str(ch)]["delayed_frames"] for ch in info["channels"]]
                 if (capture["tape"] == k and capture["action"] == "review" and not flutter
-                        and capture.get("unresolved") and not capture.get("recovery_method")):
+                        and capture.get("unresolved") and capture.get("recovery_method") in (None, "boundary-audio-v1")):
                     # Only the alignment worker may measure and publish the new evidence.
                     return
                 if (capture["tape"] != k or capture["action"] not in ("reuse", "retrace")
@@ -544,6 +553,15 @@ class Evidence:
                 if clock:
                     info["interval_clock"] = clock
                     finished.append("irig-rows")
+                    # Use the measured 05b extent, not the original tape duration.
+                    # The timing worker verifies all receipts again before selection.
+                    if clock["authority"] == "native":
+                        import reviewed_intervals
+
+                        heads = read(interval_timing.folder(tape) / "head_rows.json")
+                        duration = max(c["knots"][-1][0] for c in heads["channels"].values())
+                        info["native_span_ready"] = interval_timing.short_edges(clock, duration) or (
+                            not getattr(self.args, "sg_reference", None) and reviewed_intervals.record(tape).is_file())
                     if clock["intervals"]:
                         summary.update(verification="verified intervals", authority="intervals",
                                        verified_span_s=sum(b-a for a, b, _ in clock["intervals"]))
@@ -635,6 +653,8 @@ class Evidence:
             dependencies=", ".join(p for p in edges if not self._reference(p) and self.status(p) != "missing"),
         )
         state["unavailable"] = {p: blocked[p] for p in edges if p in blocked and not self._reference(p)}
+        if self.info[key].get("native_span_ready"):
+            summary["dependencies"] = ""
         summary.pop("review", None)
         if key in blocked:
             summary["review"] = blocked[key]
@@ -700,6 +720,8 @@ class Evidence:
         requested, pending, native, references = (defaultdict(list) for _ in range(4))
         for k, edges in self.graph.items():
             self._describe(k, blocked)
+            if self.info[k].get("native_span_ready"):
+                continue
             if (k in blocked or self.status(k) not in ("missing", "mixed") or "timing" in self.info[k]["done"]):
                 continue
             for rank, p in enumerate(edges):
@@ -786,6 +808,8 @@ class Evidence:
                 offer("irig-rows", why="Verify independent IRIG intervals and measure head rows")
             elif info.get("needs_rows"):
                 offer("timing", why="Finish selected timing with measured head rows")
+            elif "timing" not in done and info.get("native_span_ready"):
+                offer("timing", why="Verify and select the independent native interval")
             elif "timing" not in done:
                 peers = references[k]
                 if pending[k]:

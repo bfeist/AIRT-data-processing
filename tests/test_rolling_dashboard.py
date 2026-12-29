@@ -228,7 +228,7 @@ def test_windows_overview_writes_every_advertised_row():
     rows = frame.plain.splitlines()
     assert "1-15 of 16" in rows[24]
     assert [row.split()[0] for row in rows[26:41]] == list(data["tapes"])[:15]
-    assert "READY & WAITING" in rows[41]
+    assert "QUEUE  /  " in rows[41]
     assert "RECENT EVENTS" in rows[48]
     assert "ARCHIVED FINALS" in rows[-1]
 
@@ -335,6 +335,50 @@ def test_health_and_last_valid_sample():
     assert record["cpu"] == 45 and record["stale"]
 
 
+def test_parked_progress_and_source_counts():
+    data = sample()
+    tape = "A7_T101"
+    reason = "Parked on D · align held · HOLD Check offsets"
+    data["tapes"][tape].update(state="held", parking="parked", reason=reason, done=[], parked_bytes=23*GIB)
+    data["queue"][0].update(state="held", stage="ingest", reason=reason)
+    data["tapes"]["A7_T102"].update(state="held", source=False, reason="Source ZIP unavailable test.zip")
+    data["tapes"]["A7_T100"]["started"] = False  # Ingest running before first receipt.
+    data["detail"] = {tape: dict(tracks=29)}
+    for stage, status in [("denoise", "complete"), ("ingest", "complete"), ("irig-scan", "complete"),
+                          ("align", "held"), ("park", "complete")]:
+        data["history"].append(dict(tape=tape, stage=stage, status=status, started=NOW-10, ended=NOW))
+    frame = Frame(data, Navigation(), 194, 57, NOW)
+    header = " ".join(line.plain for line in frame.header())
+    assert "12/15 sources started" in header and "3 unstarted" in header
+    assert "2 held (1 parked)" in header and "1 missing ZIP" in header
+    row = next(line.plain for line in frame.matrix(30) if line.plain.startswith(tape))
+    assert row.split()[2:6] == ["✓", "✓", "!", "·"]
+    assert "Parked on D · 02 Alignment · Check offsets" in row
+    assert "02 Alignment" in frame.queue(194)[2].plain
+    detail = render(data, 194, 57, Navigation(detail=tape))
+    assert "29 tracks" in detail and "23.00 GiB" in detail
+    assert "completed before parking  ingest  irig-scan" in detail
+    assert data["tapes"][tape]["done"] == [] and data["queue"][0]["stage"] == "ingest"
+
+
+def test_parked_stage_without_history_and_after_restore():
+    data = sample()
+    tape = "A7_T101"
+    item = data["tapes"][tape]
+    item.update(state="held", parking="parked", reason="Parked on D · flutter held · HOLD Review", done=[])
+    frame = Frame(data, Navigation(), 160, 45, NOW)
+    assert frame.cell(tape, "flutter")[0] == "!"
+    assert frame.cell(tape, "ingest")[0] == "·"
+    item.update(state="waiting", reason="Waiting for transfer")
+    data["queue"][0].update(stage="restore", state="waiting", reason=item["reason"])
+    frame = Frame(data, Navigation(), 194, 57, NOW)
+    assert frame.queue_rows[0]["stage"] == "restore"
+    assert "Waiting for transfer" in next(line.plain for line in frame.matrix(30) if line.plain.startswith(tape))
+    item.pop("parking")
+    item.update(state="waiting", reason="Waiting")
+    assert Frame(data, Navigation(), 160, 45, NOW).cell(tape, "flutter")[0] == "·"
+
+
 def test_initial_and_complete():
     data = sample()
     data.update(active=[], queue=[], alerts=[], state="idle")
@@ -393,7 +437,7 @@ def test_dispatcher_publishes_same_tape_parallel_frame(tmp_path, monkeypatch):
     args = SimpleNamespace(execute=False, workers=6, genus_workers=6, transcriptions=1, hgx_requests=2,
                            max_ingests=1, disk_operations=3, genus_transfers=2)
     tape = "A7_T89"
-    evidence = SimpleNamespace(work=tmp_path, archive=tmp_path, records=[tape],
+    evidence = SimpleNamespace(work=tmp_path, archive=tmp_path, dest=tmp_path / "Apollo_07_30-Track", records=[tape],
                                states={tape: dict(summary=dict(survey="missing"))},
                                info={tape: sample()["tapes"][tape]})
     monkeypatch.setattr(queue, "ROOT", tmp_path)

@@ -613,7 +613,7 @@ def _render(row, tape, work, aligned, loaded, remote=False):
         bind_peak_date(tape, ch, output / "deflutter.wav")
 
 
-def qualify(tape, work, original, job_status=None, workers=1):
+def qualify(tape, work, original, job_status=None, workers=1, *, aligned=None):
     import flutter_analysis as analysis
     import flutter_detection as detection
     import flutter_followup as followup
@@ -661,10 +661,24 @@ def qualify(tape, work, original, job_status=None, workers=1):
         put(tape.path / "flutter-validation.json", encoded(report))
     if not report["qualification_complete"]:
         raise ValueError("Incomplete flutter qualification")
+    failed = []
     for partition in report["partitions"].values():
         checks = partition["checks"]
         if not checks["no_leaks"] or checks["enough_events"] and not partition["passed"]:
-            raise ValueError("Flutter validation requires review")
+            failed.append({key for key, passed in checks.items() if not passed})
+    if failed:
+        if aligned is None or failed != [{"degradation"}]:
+            raise ValueError(f"Flutter validation requires review: {failed}")
+        import flutter_burst_validation
+
+        if job_status:
+            job_status.stage("05 verify original check-tone durations")
+        confirmation = flutter_burst_validation.validate(
+            analysis_dir, report, aligned, tape.path / "originals.tsv")
+        with tape.update():
+            put(tape.path / "flutter-burst-validation.json", encoded(confirmation))
+        if not confirmation["passed"]:
+            raise ValueError("Flutter validation requires review after check-tone confirmation")
     return analysis_dir
 
 
@@ -1453,7 +1467,12 @@ def process(args, status, tape, work, original):
                 raise ValueError("Different ZIP from the existing ingest")
 
             with zipfile.ZipFile(args.zip) as archive:
-                grouped, _ = hansen.inventory(archive, tape.name)
+                unassigned = []
+                grouped, _ = hansen.inventory(archive, tape.name, unassigned=unassigned)
+                if [(i.filename, f"{i.CRC:08x}") for i in unassigned] != [
+                    (r["member"], r["crc32"]) for r in manifest.get("unassigned", [])
+                ]:
+                    raise ValueError("Unassigned ZIP member order or checksums changed")
                 expected = {
                     k: [(r["member"], r["crc32"]) for r in v["sources"]]
                     for k, v in manifest["outputs"].items()
@@ -1492,7 +1511,8 @@ def process(args, status, tape, work, original):
                 from capture_recovery import recover as recover_capture
 
                 status.stage("02 confirm capture offsets across the tape")
-                report = recover_capture(inv, report, store)
+                previous = tape.path / "capture-offsets.json"
+                report = recover_capture(inv, report, store, previous=read(previous) if previous.exists() else None)
             tape.capture(inv, report)
             if report["action"] == "review":
                 raise ValueError(f"Capture timing still unresolved on channels {report['unresolved']}")
@@ -1519,7 +1539,7 @@ def process(args, status, tape, work, original):
             if not selected.exists():
                 if not (plan / "plan.json").exists():
                     status.stage("05 gap tone census")
-                    qualification = args.qualification or qualify(tape, work, original, status, args.workers)
+                    qualification = args.qualification or qualify(tape, work, original, status, args.workers, aligned=aligned)
                     status.stage("05 mixed IRIG and tone plan")
                     hybrid_motion.build(aligned, survey, qualification, plan, args.workers)
                 saved = read(plan / "plan.json")
@@ -1569,7 +1589,7 @@ def process(args, status, tape, work, original):
             qualification = args.qualification
             if not qualification and not (tape.path / "flutter").exists():
                 status.stage("05 census")
-                qualification = qualify(tape, work, original, status, args.workers)
+                qualification = qualify(tape, work, original, status, args.workers, aligned=aligned)
             status.stage("05a plan")
             flutter(tape, work, aligned, qualification, status, args.workers)
 
@@ -1583,6 +1603,12 @@ def finish(args, status, tape, work):
         import interval_timing
 
         if interval_timing.selected(tape) and not (tape.path / "timing/plan.json").is_file():
+            import reviewed_intervals
+
+            if (args.stage == "timing" and not args.sg_reference and not args.head_rows
+                    and reviewed_intervals.record(tape).is_file()
+                    and (interval_timing.folder(tape) / "clock.json").is_file()):
+                return reviewed_intervals.replay(tape, work, args.workers, status)
             if args.stage == "run":
                 status.stage("06 ASR")
                 transcribe(tape, work, status)
@@ -1652,15 +1678,14 @@ MISSIONS = Path(__file__).resolve().parents[2] / "MISSION_DATA"
 
 
 def source_zip(tape, archive_root=None):
-    """Prefer incoming media. Bulk-transferred originals are read-only."""
+    """Prefer a new delivery when present. Otherwise expect the archived original."""
     incoming = INCOMING / f"Hansen-Audio-{tape.name}.zip"
     if incoming.is_file() or tape.base.name == "Apollo_15":
         return incoming
     if archive_root is None:
         import master_catalog
         archive_root = master_catalog.ARCHIVE
-    stored = archive_root / (tape.base.name + "_30-Track") / "originals" / incoming.name
-    return stored if stored.is_file() else incoming
+    return archive_root / (tape.base.name + "_30-Track") / "originals" / incoming.name
 
 
 def resolve_tape(args):
@@ -1848,6 +1873,10 @@ def main():
                 status = Job(tape.processing, key)
             status.audio_root = args.work.resolve()
             with status.monitor(args.stage):
+                if scheduled in ("transcribe", "timing"):
+                    from tape_finalize import resume_restoration_cleanup
+
+                    resume_restoration_cleanup(tape, args.work.resolve(), status)
                 run(args, status)
                 if scheduled == "flutter" and os.environ.get("AIRT_RECLAIM_AFTER_FLUTTER") == "1":
                     from tape_finalize import reclaim_restoration

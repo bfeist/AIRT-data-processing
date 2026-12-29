@@ -66,10 +66,35 @@ copies until the conflict is resolved.
 To restore several tapes and continue scheduling in one command, append
 `--retry-parked A7_T89 A7_T98` to the usual `mission 7 --execute` command.
 Wait for the existing scheduler to exit first. Ctrl+C once requests a drain.
-The new scheduler holds the mission lock while it restores each named tape,
-verifies the copies and refreshes its evidence before starting workers.
-Repeat the command after an interruption. Already restored tapes are skipped.
+The rolling scheduler reserves F space and restores one named tape at a time
+under the mission and tape locks. Other tapes can use the remaining slots.
+Each restore checks SHA-256 on copy and readback, then rechecks stage
+receipts before resuming work. The batch scheduler restores its named tapes
+before starting the batch.
+A rolling restart resumes a restore already in progress and reserves only
+the missing copies. Repeat the command to include names still waiting on D.
+Already restored tapes are skipped.
 Other parked tapes stay on D. Omit the option on subsequent normal runs.
+
+## Automatic recovery
+
+- Cleanup retries a locked file only after checking its identity. After a
+  restart it verifies the journal, originals, stage 05b renders and remaining
+  intermediates before reclaiming space. Changed files still stop cleanup.
+- Rolling and batch workers retry recognized temporary Windows and model
+  service failures after 30, 120 and 300 seconds. A new verified companion
+  can reopen a timing hold. Checksum mismatches still require inspection.
+- Stage 02 reuses prior measurements to check alternative starts against
+  independent donors. Consistent weak peaks can trigger three longer checks.
+  A shorter ending alone never establishes a delayed start.
+- For degradation-only failures stage 05 retains the failed report and
+  checks original Quindar burst durations. It requires both tone families
+  in the decision set and repeats the same held-out criteria. Inspect
+  confirmed and unconfirmed events in `flutter-burst-validation.json`.
+- Stage 07 can recover [partial timecode](../scripts/30-track/README.md#partial-irig-and-mixed-processing)
+  from strict readings. Stage 10 can resolve a near tie using the dominant
+  annotation channel, consecutive sheet readouts, measured rows and
+  independent timecode. Conflicts stay in the mapping evidence.
 
 ## How work advances
 
@@ -91,6 +116,8 @@ Other parked tapes stay on D. Omit the option on subsequent normal runs.
 | Native cross-check | Once both independent archives exist, compare shared speech and clock placement. Reuse evidence bound to both clocks and the solver. The check can use archive audio after cleanup. |
 
 A [mixed tape](../scripts/30-track/README.md#partial-irig-and-mixed-processing) advances through full ASR independently. Its row job verifies native intervals before any companion fit. Two mixed companions can each use the other’s independently verified spans. The resulting timing candidate remains separate from selected delivery metadata.
+
+Once a mixed tape has a single verified native span with no review flags and at most 1,200 seconds of unsupported ends, timing can run without waiting for other recorders. The queue uses the measured duration after stage 05b. A catalogued review of an exact native interval map also goes directly to the timing worker for replay and verification.
 
 A missing original clock promotes outstanding companion surveys, prioritizing assigned recorders and then estimated overlap. Pause the recipient until there is a promising native reference or all relevant surveys have resolved. A positive survey lets both restorations advance. Before fitting, wait for relevant pending surveys and independent native verification, transcripts and measured rows. Multiple validated references can contribute to a fit. Missing or held sources remain explicit. Two missing clocks never wait on one another. A derived clock cannot lend authority. If no fit is usable, the existing timing path can use configured external evidence or retain tape-relative work.
 

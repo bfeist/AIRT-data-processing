@@ -214,6 +214,7 @@ def details(paths, mission, tape):
     if source.is_file():
         info["registered"] = source.stat().st_mtime
         info["zip"] = read(source)["zip"]
+        info["tracks"] = len(rows(root / "originals.tsv"))
     info["replacements"] = len(rows(root / "hansen-replacements.tsv"))
     plan = root / "flutter/plan.json"
     if plan.is_file():

@@ -28,7 +28,10 @@ def test_roundtrip(sample):
     assert not original.exists() and not restored.exists()
     assert p.read(p.marker(tape))["state"] == "parked"
     assert sidecar.read_bytes() == b"keep"
-    p.transfer(tape, work, store, "restore", reserve=0)
+    from unittest.mock import Mock
+    status = Mock()
+    p.transfer(tape, work, store, "restore", reserve=0, status=status)
+    assert [c.args[:2] for c in status.progress.call_args_list] == [(0, 16), (8, 16), (16, 16)]
     assert original.read_bytes() == b"original" and restored.read_bytes() == b"restored"
     assert not p.marker(tape).exists() and not (store / tape.name).exists()
 
@@ -88,6 +91,22 @@ def test_interrupted_source_removal(sample, monkeypatch):
     p.transfer(tape, work, store, "park", reserve=0)
     p.transfer(tape, work, store, "restore", reserve=0)
     assert original.read_bytes() == b"original" and restored.read_bytes() == b"restored"
+
+
+def test_resume_reserves_only_missing_copies_but_checks_existing_hashes(sample, monkeypatch):
+    tape, work, store, original, restored = sample
+    monkeypatch.setattr(p, "STORE", store)
+    p.transfer(tape, work, store, "park", reserve=0)
+    original.write_bytes(b"mismatch")
+    with pytest.raises(ValueError, match="Destination mismatch"):
+        p.transfer(tape, work, store, "restore", reserve=0)
+    record = p.read(p.marker(tape))
+    assert record["state"] == "restore"
+    assert p.restore_bytes(tape, work, record) == 8
+    original.write_bytes(b"original")
+    p.transfer(tape, work, store, "restore", reserve=0)
+    assert p.restore_bytes(tape, work, record) == 0
+    assert restored.read_bytes() == b"restored"
 
 
 def test_low_space_and_conflict(sample):

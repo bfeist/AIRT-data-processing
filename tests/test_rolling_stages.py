@@ -251,9 +251,9 @@ def test_concurrent_workbook_and_cleanup(tmp_path):
     assert not (first.path / "summary.md").exists()
     assert (second.path / "summary.md").is_file()
     assert len(rows(final / mission_catalog.KEY)) == 4
-    with zipfile.ZipFile(final / mission_catalog.BOOK) as wb:
+    with zipfile.ZipFile(final / first.catalog_book) as wb:
         assert wb.testzip() is None
-    for name in (mission_catalog.KEY, mission_catalog.SUMMARY, mission_catalog.BOOK):
+    for name in (mission_catalog.KEY, mission_catalog.SUMMARY, first.catalog_book):
         assert (final / name).read_bytes() == (first.base / "shared" / name).read_bytes()
 
 def test_denoise_can_gain_genus_before_first_local_completion(tmp_path, monkeypatch):

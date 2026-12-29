@@ -13,7 +13,7 @@ from _bootstrap import install
 install()
 from flutter_plan_store import planning_lock
 from processing_files import AUDIO
-from tape_finalize import identity, journal
+from tape_finalize import identity, journal, unlink_checked
 from tape_metadata import ROOT, Tape, digest, encoded, put, read, rows
 
 
@@ -59,7 +59,19 @@ def checked(root, key):
     return path
 
 
-def transfer(tape, work, store, action, reason="", reserve=64 * GIB):
+def restore_bytes(tape, work, record):
+    """Reserve only missing destinations on resume. transfer still checks every hash."""
+    needed = 0
+    for key, (size, _) in record["files"].items():
+        stage, name = key.split("/", 1)
+        checked(STORE / tape.name, key)
+        path = tape.audio(work, stage) / name
+        if not path.is_file():
+            needed += size
+    return needed
+
+
+def transfer(tape, work, store, action, reason="", reserve=64 * GIB, *, status=None):
     if action not in ("park", "restore"):
         raise ValueError("Unknown transfer direction")
     if tape.base.name == "Apollo_15":
@@ -104,7 +116,11 @@ def transfer(tape, work, store, action, reason="", reserve=64 * GIB):
     record["state"] = action
     put(path, encoded(record), replace=True)
     remove = []
+    total = sum(size for _, _, size, _ in pairs)
+    verified = 0
     for src, dst, size, sha in pairs:
+        if status:
+            status.progress(verified, total, f"Verifying {dst.parent.name}/{dst.name}", unit="bytes")
         if src.exists():
             stamp = identity(src)
             if stamp[2] != size or (dst.exists() and digest(src) != sha):
@@ -133,11 +149,14 @@ def transfer(tape, work, store, action, reason="", reserve=64 * GIB):
             tmp.rename(dst)
         elif identity(dst)[2] != size or digest(dst) != sha:
             raise ValueError(f"Destination mismatch {dst}")
+        verified += size
+    if status:
+        status.progress(verified, total, "Removing verified source copies", unit="bytes")
     # No source removal until every destination file has passed readback.
     for src, stamp in remove:
         if identity(src) != stamp:
             raise ValueError(f"Changed during transfer {src}")
-        src.unlink()
+        unlink_checked(src, stamp)
     if parking:
         put(path, encoded(dict(record, state="parked")), replace=True)
     else:
@@ -161,11 +180,17 @@ def main():
     from contextlib import ExitStack
 
     with ExitStack() as stack:
-        if args.action != "park" or os.environ.get("AIRT_MISSION_STAGE") != "park":
+        if os.environ.get("AIRT_MISSION_STAGE") != args.action:
             stack.enter_context(planning_lock(jobs / "mission-queue"))
         for target in (jobs / tape.name, jobs / (tape.name + "-census"), ROOT / "_processing/parking-drive"):
             stack.enter_context(planning_lock(target))
-        transfer(tape, tape.default_work(one_tape.WORK_ROOT), STORE, args.action, args.reason)
+        reserve = int(os.environ.get("AIRT_PARKING_RESERVE", 64 * GIB))
+        from pipeline_status import Job
+
+        status = Job(tape.processing, tape.name, args.action)
+        with status.monitor(args.action):
+            transfer(tape, tape.default_work(one_tape.WORK_ROOT), STORE, args.action, args.reason,
+                     reserve=reserve, status=status)
 
 
 if __name__ == "__main__":

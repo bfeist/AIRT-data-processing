@@ -83,9 +83,10 @@ def test_batch_retries_strata_when_no_other_work_remains(tmp_path, worker, monke
     assert not runner.holds and not runner.retry_at
 
 
-def test_temporary_failure_is_bounded_and_does_not_override_validation(tmp_path, worker, monkeypatch):
+@pytest.mark.parametrize("batch", ["all", None])
+def test_temporary_failure_is_bounded_and_does_not_override_validation(tmp_path, worker, monkeypatch, batch):
     evidence = FixtureMission(tmp_path, {"A7_T1": ["deliver"], "A7_T2": ["deliver"]})
-    runner = scheduler.Dispatcher(options(batch="all", plain=True), evidence, tmp_path / "processing")
+    runner = scheduler.Dispatcher(options(batch=batch, plain=True), evidence, tmp_path / "processing")
     monkeypatch.setattr(scheduler, "RETRY_DELAYS", (60,))
     log = tmp_path / "job.log"
     log.write_bytes(b"HOLD [WinError 32] The process cannot access the file")
@@ -100,7 +101,8 @@ def test_temporary_failure_is_bounded_and_does_not_override_validation(tmp_path,
         assert not scheduler.temporary_failure("mapping", "HOLD " + error)
 
 
-def test_batch_reopens_only_untried_verified_peers(tmp_path, worker):
+@pytest.mark.parametrize("batch", ["all", None])
+def test_reopens_only_untried_verified_peers(tmp_path, worker, batch):
     from mission_evidence import Evidence
 
     key, peer = "A7_T1", "A7_T2"
@@ -108,7 +110,7 @@ def test_batch_reopens_only_untried_verified_peers(tmp_path, worker):
     e.graph = {key: {peer: {}}}
     e.new_reference = lambda k: Evidence.new_reference(e, k)
     e._reference = lambda k: False
-    runner = scheduler.Dispatcher(options(batch="all"), e, tmp_path / "processing")
+    runner = scheduler.Dispatcher(options(batch=batch), e, tmp_path / "processing")
     reason = scheduler.TIMING_REVIEWS[2] + " See prior fit"
     runner.holds[key] = reason
     assert not runner.plan(1)[0]
@@ -123,14 +125,17 @@ def test_batch_reopens_only_untried_verified_peers(tmp_path, worker):
     assert not runner.plan(4)[0]
 
 
-def test_live_batch_sees_zip_added_directly_to_archive(tmp_path, worker, monkeypatch):
+@pytest.mark.parametrize("incoming", [False, True])
+def test_live_batch_sees_zip_added_to_either_folder(tmp_path, worker, monkeypatch, incoming):
     from concurrent.futures import ThreadPoolExecutor
 
     key = "A7_T1"
     e = FixtureMission(tmp_path, {key: ["ingest"]})
     filename = f"Hansen-Audio-{key}.zip"
-    e.info[key].update(source=False, source_path=str(tmp_path / "incoming" / filename))
-    put(e.dest / "originals" / filename, b"new")
+    monkeypatch.setattr(one_tape, "INCOMING", tmp_path / "incoming")
+    stored = e.dest / "originals" / filename
+    e.info[key].update(source=False, source_path=str(stored))
+    put(one_tape.INCOMING / filename if incoming else stored, b"new")
     refreshed = []
     monkeypatch.setattr(e, "refresh", refreshed.append)
     runner = scheduler.Dispatcher(options(batch="all"), e, tmp_path / "processing")

@@ -168,7 +168,7 @@ def add_options(parser):
                        metavar="STAGE=N", help="mission-wide Genus stage cap, repeat for multiple stages")
     group.add_argument("--no-parking", action="store_true", help="leave held working WAVs on F")
     group.add_argument("--retry-parked", nargs="+", default=[], metavar="TAPE",
-                       help="restore named parked tapes before dispatch (mission --execute only)")
+                       help="restore named parked tapes and retry from verified receipts (mission --execute only)")
     for option, default, help_text in (
         ("max-active-tapes", 4, "unfinished tapes including worker waits (--jobs is an alias)"),
         ("max-ingests", 1, "concurrent ZIP extractions"),
@@ -238,8 +238,8 @@ def launch(args, evidence, job):
     log = Path(job["log"])
     if stage in TRANSFERS:
         cmd = [str(Path(__file__).with_name("batch_scratch.py")), stage, k, str(args.min_free_gib * GIB)]
-    elif stage == "park":
-        cmd = [str(Path(__file__).with_name("tape_parking.py")), "park", k, "--reason", job["reason"]]
+    elif stage in ("park", "restore"):
+        cmd = [str(Path(__file__).with_name("tape_parking.py")), stage, k, "--reason", job["reason"]]
     elif stage in ("cross-check", "companion"):
         request = log.with_suffix(".request")
         refs = [job["peer"]] if stage == "cross-check" else job["references"]
@@ -259,6 +259,8 @@ def launch(args, evidence, job):
     env = dict(os.environ, AIRT_MISSION_STAGE=stage, AIRT_GENUS_TRANSFERS=str(args.genus_transfers),
                AIRT_RECLAIM_AFTER_FLUTTER="1" if stage == "flutter" else "0",
                PYTHONUTF8="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
+    if stage == "restore":
+        env["AIRT_PARKING_RESERVE"] = str(int(args.min_free_gib * GIB))
     if getattr(args, "batch", None) and stage in ("denoise", "crosstalk", "flutter", "retime", "deliver"):
         env["AIRT_BATCH_LIMITS"] = str(log.with_suffix(".limits"))
         if stage == "denoise":
@@ -345,6 +347,16 @@ TIMING_REVIEWS = ("timing held · HOLD Tape-relative processing retained.",
                    "companion held · Interval timing retained for review.")
 
 
+def source_folders(evidence):
+    """Count selected ZIPs, independent of later processing holds."""
+    import one_tape
+
+    counts = Counter(Path(d["source_path"]).parent for d in evidence.info.values()
+                     if d["source"] and d.get("source_path"))
+    originals = evidence.dest / "originals"
+    return {path: counts[path] for path in (originals, one_tape.INCOMING)}
+
+
 def mission_problems(problems):
     """Summarize missing inputs separately from failures that need investigation."""
     missing, review, other = [], [], []
@@ -383,7 +395,8 @@ def transport_failure(job):
     return any(marker in tail for marker in (
         b"ssh: connect to host", b"ssh: could not resolve hostname",
         b"connection reset by peer", b"connection timed out", b"broken pipe",
-        b"closed by remote host",
+        b"closed by remote host", b"kex_exchange_identification: read:",
+        b"banner exchange: connection to ",
     ))
 
 
@@ -428,6 +441,12 @@ class Dispatcher:
         self.failures = {}
         self.holds = {}
         self.parking_attempts = set()
+        self.restores = {}
+        if not self.batch and args.execute and evidence is not None:
+            # Resume an explicitly started transfer after a drain or restart.
+            # A completed park still needs an operator-selected retry.
+            self.restores.update(dict.fromkeys(k for k, v in evidence.info.items() if v.get("parking") == "restore"))
+            self.restores.update(dict.fromkeys(getattr(args, "retry_parked", ()) or ()))
         self.interrupts = 0
         self.events, self.history = [], []
         self.accounted = self.started
@@ -536,6 +555,8 @@ class Dispatcher:
                     self.event(job["tape"], f"Retrying worker limit change: {error}")
 
     def check_storage(self, pool, now):
+        import one_tape
+
         # The stage preflights remain authoritative. Revisit disconnected
         # shares while other work runs, without polling the NAS on each tick.
         e = self.evidence
@@ -567,7 +588,7 @@ class Dispatcher:
                     free = shutil.disk_usage(e.archive).free
                     ready = {k for k, size in archive_waits.items() if size <= free}
                 for k, path in missing.items():
-                    if path.is_file() or (e.dest / "originals" / path.name).is_file():
+                    if (e.dest / "originals" / path.name).is_file() or (one_tape.INCOMING / path.name).is_file():
                         found.add(k)
                 return found, ready
             except OSError:
@@ -649,17 +670,25 @@ class Dispatcher:
             if not wait["archive"] and disk.free >= wait["bytes"]:
                 del self.shortages[k]
                 self.event(k, "Working capacity recovered")
-        if self.batch:
-            for k, reason in list(self.holds.items()):
-                if reason.startswith(TIMING_REVIEWS) and evidence.new_reference(k):
-                    del self.holds[k]
-                    self.event(k, "New verified companion available · reopening timing")
+        for k, reason in list(self.holds.items()):
+            if reason.startswith(TIMING_REVIEWS) and evidence.new_reference(k):
+                del self.holds[k]
+                self.event(k, "New verified companion available · reopening timing")
         blocked = self.failures | self.holds
         decisions = [j for j in evidence.decisions(blocked) if j["tape"] not in blocked]
         for k, reason in blocked.items():
             decisions.append(dict(tape=k, stage=reason.partition(" ")[0], priority=9,
                                   reason=reason, state="failed" if k in self.failures else "held"))
+        # A single restore at a time, with normal disk reservations and
+        # tape locks. Other slots can keep working during a long D: read.
+        restore = next((k for k in self.restores if k not in blocked
+                        and evidence.info[k].get("parking") in ("parked", "restore")), None)
         for row in decisions:
+            k = row["tape"]
+            if k == restore:
+                row.update(stage="restore", state="ready", priority=1, reason="Restore and verify parked WAVs")
+            elif k in self.restores and k not in blocked and evidence.info[k].get("parking") in ("parked", "restore"):
+                row.update(stage="restore", state="waiting", priority=1, reason=f"Waiting to restore after {restore}")
             if row["tape"] in self.retry_at:
                 stage, when = self.retry_at[row["tape"]]
                 row.update(state="waiting", resource_wait=True,
@@ -717,7 +746,8 @@ class Dispatcher:
         self.active[identity(job)] = job, process
         self.resources.since.pop(identity(job), None)
         slots = ", ".join(f"{v} {r}" for r, v in job["resources"].items() if v)
-        self.event(k, f"{stage} started · {slots}")
+        source = self.evidence.info[k].get("source_path") if stage == "ingest" else None
+        self.event(k, f"{stage} started · {slots}" + (f" · {source}" if source else ""))
 
     def finish(self, job, code):
         k, stage = job["tape"], job["stage"]
@@ -738,6 +768,10 @@ class Dispatcher:
                 if (after.get("hold") or name not in after.get("cached", {})
                         or action == "fetch" and name in after["cold"]):
                     raise ValueError(after.get("hold") or "Incomplete scratch transfer")
+            elif stage == "restore" and not code:
+                self.restores.pop(k, None)
+                if after.get("parking") or "ingest" not in after["done"]:
+                    raise ValueError(after.get("hold") or "Incomplete restoration from parking")
             elif stage == "park" and not code:
                 if after.get("parking") != "parked":
                     raise ValueError("Missing parked inventory")
@@ -783,7 +817,8 @@ class Dispatcher:
             self.remote_retry = time.time() + 600
             self.event(k, f"{stage} lost Genus · retrying from receipts locally, remote paused for 10 min")
             status = "interrupted"
-        elif (code and problem and not self.interrupts and self.batch and not after.get("hold")
+        elif (code and problem and not self.interrupts
+              and (not after.get("hold") or stage == "restore" and after.get("parking") in ("parked", "restore"))
               and temporary_failure(stage, problem) and self.retry_counts[k, stage] < len(RETRY_DELAYS)):
             delay = RETRY_DELAYS[self.retry_counts[k, stage]]
             self.retry_counts[k, stage] += 1
@@ -846,9 +881,9 @@ class Dispatcher:
 
     def frame(self, queue, disk, now):
         import genus_jobs
-        import one_tape
 
         e = self.evidence
+        folders = source_folders(e)
         used = Counter()
         active = []
         for job, _ in self.active.values():
@@ -903,7 +938,7 @@ class Dispatcher:
                     warnings=self.warnings | ({"genus": "Genus transport unavailable. Retrying locally"}
                                               if self.remote_retry else {}),
                     paths=dict(work=str(e.work), archive=str(e.archive),
-                                                     source=str(one_tape.INCOMING), metadata=str(ROOT)))
+                               source=str(max(folders, key=folders.get)), metadata=str(ROOT)))
 
     def publish(self, queue, disk, now):
         frame = self.frame(queue, disk, now)
@@ -929,6 +964,8 @@ class Dispatcher:
             from mission_controls import Panel
             self.panel = Panel(int(self.args.tape_id))
         self.event("", "Mission scheduler started")
+        for folder, count in source_folders(self.evidence).items():
+            self.event("", f"{count} source ZIPs selected from {folder}")
         handler = signal.signal(signal.SIGINT, self.interrupt)
         try:
             with ThreadPoolExecutor(1) as writer:
@@ -1041,6 +1078,8 @@ def preview(dispatcher):
             continue
     print(f"{len(evidence.info)} known, {sum(i['source'] for i in evidence.info.values())} available ZIPs, "
           f"{sum(i['delivered'] for i in evidence.info.values())} verified archives")
+    for folder, count in source_folders(evidence).items():
+        print(f"{count} source ZIPs selected from {folder}")
     print("Limits", dispatcher.resources.limits)
     if dispatcher.resources.limits["genus"]:
         print("Genus stage limits", dispatcher.resources.genus_limits)
@@ -1101,5 +1140,12 @@ def run(args):
         evidence = Evidence(args)
         check_owners(processing, evidence.records)
         if getattr(args, "retry_parked", None):
-            restore_parked(evidence, args.retry_parked, args.min_free_gib * GIB)
+            for key in args.retry_parked:
+                if key not in evidence.records:
+                    raise ValueError(f"Unknown tape for this mission: {key}")
+            if args.batch:
+                restore_parked(evidence, args.retry_parked, args.min_free_gib * GIB)
+            else:
+                args.retry_parked = [k for k in args.retry_parked
+                                     if evidence.info[k].get("parking") in ("parked", "restore")]
         return Dispatcher(args, evidence, processing).run()

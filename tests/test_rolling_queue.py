@@ -281,6 +281,68 @@ def test_archive_hold_preserves_local_delivery(tmp_path, monkeypatch):
     assert queue[0]["stage"] == "archive"
 
 
+def test_named_restore_overlaps_other_work_and_reserves_space(tmp_path, monkeypatch):
+    first, second, other = "A7_T1", "A7_T2", "A7_T3"
+    evidence = FixtureMission(tmp_path, {first: ["ingest"], second: ["ingest"], other: ["denoise"]})
+    for k in (first, second):
+        evidence.info[k].update(parking="parked", parked_bytes=20*GIB, hold="Parked on D")
+    def decisions(failures):
+        return [dict(offer(k, "ingest"), state="held") for k in (first, second)] + [offer(other, "denoise")]
+    evidence.decisions = decisions
+    monkeypatch.setattr(q, "storage", lambda _: disk())
+    runner = q.Dispatcher(options(retry_parked=[second, first]), evidence, tmp_path / "processing")
+    selected, queue, storage = runner.plan(1)
+    assert [(j["tape"], j["stage"]) for j in selected] == [(second, "restore"), (other, "denoise")]
+    job = selected[0]
+    assert job["resources"] == Counter(disk=1, parking=1)
+    assert storage["reservations"][second] == 20*GIB
+    assert any(row["tape"] == first and row["state"] == "waiting" and row["stage"] == "restore"
+               for row in queue)
+    runner.active[identity(job)] = job, None
+    assert not any(j["stage"] == "restore" for j in runner.plan(2)[0])
+    runner.active.clear()
+    monkeypatch.setattr(q, "storage", lambda _: disk(70))
+    assert not any(j["stage"] == "restore" for j in runner.plan(3)[0])
+
+
+def test_rolling_restart_resumes_interrupted_restore_only(tmp_path, worker):
+    first, second = "A7_T1", "A7_T2"
+    evidence = FixtureMission(tmp_path, {first: ["align"], second: ["align"]})
+    evidence.info[first].update(parking="restore", parked_bytes=90*GIB, restore_bytes=10*GIB)
+    evidence.info[second].update(parking="parked", parked_bytes=90*GIB)
+    evidence.decisions = lambda blocked: [dict(offer(k, "ingest"), state="held") for k in evidence.records]
+    runner = q.Dispatcher(options(), evidence, tmp_path / "processing")
+    selected, queue, storage = runner.plan(1)
+    assert [(j["tape"], j["stage"]) for j in selected] == [(first, "restore")]
+    assert storage["reservations"][first] == 10*GIB
+    assert second not in runner.restores
+
+
+def test_named_restore_rechecks_interruption_then_releases_next_tape(tmp_path, worker, monkeypatch):
+    first, second = "A7_T1", "A7_T2"
+    evidence = FixtureMission(tmp_path, {first: ["align"], second: ["align"]})
+    for k in (first, second):
+        evidence.info[k].update(parking="restore", parked_bytes=20*GIB, hold="Interrupted restore")
+    runner = q.Dispatcher(options(retry_parked=[first, second]), evidence, tmp_path / "processing")
+    monkeypatch.setattr(q, "RETRY_DELAYS", (30,))
+    log = tmp_path / "restore.log"
+    log.write_bytes(b"HOLD [WinError 32] Another process is using the file")
+    job = dict(offer(first, "restore"), started=time.time(), log=str(log), resources={"parking": 1})
+    runner.finish(job, 2)
+    assert first in runner.retry_at and not runner.holds
+    assert not runner.plan(time.time())[0]
+    retry, = runner.plan(time.time() + 32)[0]
+    assert (retry["stage"], retry["tape"]) == ("restore", first)
+    evidence.info[first].update(hold="", parking=None, done=["ingest"])
+    runner.finish(job, 0)
+    assert first not in runner.restores and not runner.failures
+    next_jobs = runner.plan(time.time() + 33)[0]
+    assert {(v["tape"], v["stage"]) for v in next_jobs} == {(second, "restore"), (first, "align")}
+    log.write_bytes(b"HOLD Destination mismatch")
+    runner.finish(dict(job, tape=second), 2)
+    assert second in runner.holds and not runner.retry_at
+
+
 def test_held_parking_serialized_even_under_pressure(tmp_path, monkeypatch):
     evidence = FixtureMission(tmp_path, {"A7_T1": ["align"], "A7_T2": ["align"]})
     monkeypatch.setattr(q, "storage", lambda _: disk(40))
@@ -511,6 +573,12 @@ def test_transport_retry_uses_local_census_only_after_crosstalk(tmp_path):
     assert not q.transport_failure(dict(log=log))
     log.write_text("HOLD Genus denoise returned no output")
     assert not q.transport_failure(dict(log=log))
+    log.write_text("HOLD Genus rows failed before upload")
+    assert not q.transport_failure(dict(log=log))
+    log.write_text("kex_exchange_identification: read: Unknown error\n"
+                   "banner exchange: Connection to 192.168.0.3 port 22: Unknown error\n"
+                   "HOLD Genus rows failed before upload")
+    assert q.transport_failure(dict(log=log))
     log.write_text("Genus scratch space low\n" + "local progress\n" * 2000)
     assert q.transport_failure(dict(log=log))
     log.write_text("ssh: connect to host genus port 22: Connection timed out")

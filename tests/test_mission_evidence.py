@@ -11,6 +11,7 @@ import soundfile as sf
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/30-track"))
 import one_tape
 import companions
+import final_storage
 import master_catalog
 import mission_queue
 from mission_evidence import Evidence, RESTORED, channel_receipts, survey
@@ -50,6 +51,21 @@ def test_quarantine_overrides_stale_catalog_and_rediscovered_files(build, monkey
     assert evidence.graph == {A: {}}
     put(path, table("tape reason", []), replace=True)
     assert B in build(entries).graph[A]
+
+
+def test_missing_zip_reports_both_locations_and_counts_actual_sources(build):
+    e = build({A: {}, B: {}})
+    original = e.dest / "originals"
+    assert e.info[A]["source_path"] == str(original / f"Hansen-Audio-{A}.zip")
+    assert e.info[A]["hold"] == f"Source ZIP unavailable Hansen-Audio-{A}.zip (checked originals and incoming)"
+    assert mission_queue.source_folders(e) == {original: 0, one_tape.INCOMING: 0}
+    put(original / f"Hansen-Audio-{A}.zip", b"source")
+    e.refresh(A)
+    assert mission_queue.source_folders(e) == {original: 1, one_tape.INCOMING: 0}
+    put(one_tape.INCOMING / f"Hansen-Audio-{B}.zip", b"new")
+    e.refresh(B)
+    assert e.info[B]["source_path"] == str(one_tape.INCOMING / f"Hansen-Audio-{B}.zip")
+    assert mission_queue.source_folders(e) == {original: 1, one_tape.INCOMING: 1}
 
 
 def test_bulk_original_is_read_only_archive_source(build, monkeypatch):
@@ -166,6 +182,10 @@ def test_inconclusive_capture_retries_once_on_restart(build):
     assert step(A, e.decisions({}))["stage"] == "align"
     assert not e.info[A]["hold"]
     put(dest, encoded(dict(record, recovery_method="boundary-audio-v1")), replace=True)
+    e.refresh(A)
+    assert step(A, e.decisions({}))["stage"] == "align"
+    assert not e.info[A]["hold"]
+    put(dest, encoded(dict(record, recovery_method="boundary-audio-v2")), replace=True)
     e.refresh(A)
     assert e.info[A]["hold"]
 
@@ -333,6 +353,18 @@ def test_partial_peers_restore_and_measure_before_borrowing(build):
     assert step(A, e.decisions({}))["stage"] == "timing"
 
 
+def test_verified_native_span_needs_no_peer_survey_or_rows(build):
+    e = fixture_graph(build)
+    advance(e, A, "mixed", *RESTORED, "transcribe", "irig-rows")
+    advance(e, B, "mixed", *RESTORED)
+    assert step(A, e.decisions({}))["state"] == "waiting"
+    e.info[A]["native_span_ready"] = True
+    jobs = e.decisions({})
+    assert (step(A, jobs)["stage"], step(A, jobs)["state"]) == ("timing", "ready")
+    assert not e.states[A]["summary"]["dependencies"]
+    assert step(B, jobs)["stage"] == "transcribe"
+
+
 def test_multiple_candidates_promote_only_surveys_then_resume(build):
     e = fixture_graph(build)
     advance(e, A, "missing", "ingest", "irig-scan")
@@ -409,7 +441,8 @@ def test_crosscheck_requires_two_deliveries_and_reuses_bound_evidence(build):
     assert any(j["stage"] == "cross-check" for j in e.decisions({}))
 
 
-def test_cleanup_waits_for_verified_archive_journal(build):
+@pytest.fixture
+def loose_delivery(build):
     tape, (source,) = register(A)
     saved = master_catalog.ARCHIVE / (tape.base.name + "_30-Track")
     archive = Tape(saved / "metadata", A)
@@ -421,10 +454,16 @@ def test_cleanup_waits_for_verified_archive_journal(build):
     put(final / "CH02/test.wav", source.read_bytes())
     put(tape.path / "channels/CH02/normalization.json",
         encoded(dict(status="complete", stage="07c/08", output={"frames": 8000}, wav_sha256=digest(source))))
+    put(archive.path / "delivery/CH02/normalization.json", b"receipt")
     receipt = dict(final=A, original=f"Hansen-Audio-{A}.zip", original_sha256="a"*64,
-                   delivery_receipts={"CH02/normalization.json": "b"*64},
+                   delivery_receipts={"CH02/normalization.json": digest(archive.path / "delivery/CH02/normalization.json")},
                    files={"channels.tsv": digest(final / "channels.tsv"), "CH02/test.wav": digest(source)})
     put(archive.path / "archive.json", encoded(receipt))
+    return tape, saved, archive, final, receipt
+
+
+def test_cleanup_waits_for_verified_archive_journal(build, loose_delivery):
+    tape, _, archive, _, receipt = loose_delivery
     e = build({A: {}})
     assert not e.info[A]["delivered"]
     assert step(A, e.decisions({}))["stage"] == "archive"
@@ -436,6 +475,36 @@ def test_cleanup_waits_for_verified_archive_journal(build):
     e.refresh(A)
     assert not e.info[A]["delivered"]
     assert step(A, e.decisions({}))["state"] == "held"
+
+
+def test_zip_inventory_without_working_drive(build, loose_delivery, monkeypatch):
+    # A supplemental ZIP retains the loose delivery. A published ZIP must
+    # also be discoverable with the entire working drive offline.
+    tape, saved, archive, final, receipt = loose_delivery
+    put(final / "CH02/normalization.json", b"receipt")
+    put(journal(tape), encoded(dict(receipt=receipt)))
+    e = build({A: {}})
+    monkeypatch.setattr(final_storage, "working_root", lambda _: final.parent)
+    final_storage.publish(saved, archive, final, receipt)
+    marker = archive.path / "final_zip.json"
+    index = read(marker)
+    put(final_storage.local_index(tape), encoded(index))
+    marker.unlink()
+    assert e.refresh(A)["delivered"]
+    final.rename(final.with_name("offline"))
+    assert not e.refresh(A)["delivered"]
+    put(marker, encoded(index))
+    monkeypatch.setattr(final_storage, "working_root", lambda _: pytest.fail("accessed D"))
+    assert e.refresh(A)["delivered"]
+    put(final_storage.local_index(tape), encoded(dict(index, size=0)), replace=True)
+    assert "Changed delivery ZIP" in e.refresh(A)["hold"]
+    put(final_storage.local_index(tape), encoded(index), replace=True)
+    package = saved / "final" / (A + ".zip")
+    payload = package.read_bytes()
+    package.write_bytes(b"corrupt")
+    assert not e.refresh(A)["delivered"]
+    package.write_bytes(payload)
+    assert e.refresh(A)["delivered"]
 
 
 def test_incomplete_generation_requires_stage_resume(build):

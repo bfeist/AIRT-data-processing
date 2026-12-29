@@ -29,6 +29,10 @@ The pipeline uses ✓ for verified or reused stages, a percentage or ◆ for act
 
 **Mission progress counts verified deliveries.** The footer separately inventories archive directories with a key and all listed WAVs, plus historical ZIPs with audio. This inexpensive presence check never authorizes cleanup. A delivery can be verified and still need cleanup or scientific review. Original IRIG coverage describes the survey. Verified span shows the independently confirmed clock bounds. Candidate overlaps and positive original surveys confer no timing authority.
 
+The header counts started and unstarted tapes among available source ZIPs. Ingest counts as started as soon as it runs. Missing ZIPs appear separately from processing holds. The parked count is part of the held count.
+
+For tapes parked on D, ✓ shows a completion recorded in the retained scheduler history and ! marks the stage that stopped. Older completions may have aged out of that history. Press Enter to see the parked size and stage records. The scheduler checks the restored files and receipts before reusing work.
+
 ## Measurement and diagnosis
 
 Press **2** or start `.\30-track-dashboard.cmd --view 2` to follow individual channels. The worker table groups assignments by host and tape. PID identifies a process when the monitor can match it to the channel. Source labels come from the original filenames. Use the arrow keys or PgUp and PgDn to scroll to later workers and logs.

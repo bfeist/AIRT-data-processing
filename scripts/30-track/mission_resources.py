@@ -23,7 +23,7 @@ PARALLEL = {*GENERATIONS, "irig-rows", "mapping", "companion"}
 IO = {"ingest", "archive", "finalize"}
 # Only reserve a whole-stage slot for bulk file movement or verification.
 # DSP and surveys use worker pools and separately bounded Genus transfers.
-BULK_IO = {*IO, "park", *TRANSFERS}
+BULK_IO = {*IO, "park", "restore", *TRANSFERS}
 LABELS = {
     "local": "Proprius workers", "genus": "Genus workers", "disk": "disk operations",
     "gpu": "GPU transcription", "ingest": "ingest", "archive": "archive",
@@ -70,7 +70,7 @@ def minimum(stage):
     demand = Counter()
     if stage in BULK_IO:
         demand["disk"] = 1
-    if stage == "park" or stage in TRANSFERS:
+    if stage in ("park", "restore") or stage in TRANSFERS:
         demand["parking"] = 1
     elif stage in IO:
         demand["archive" if stage != "ingest" else "ingest"] = 1
@@ -210,6 +210,9 @@ class Allocator:
         for job in [*active, *queue]:
             if job["stage"] == "park":
                 needs[job["tape"]] = 0
+            elif job["stage"] == "restore":
+                item = info[job["tape"]]
+                needs[job["tape"]] = item.get("restore_bytes", item["parked_bytes"])
         # Surveys write evidence only. A concurrent audio writer on the
         # same tape still needs the full downstream reservation.
         eligible = {k for k, _, _ in pending}

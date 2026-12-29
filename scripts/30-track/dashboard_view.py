@@ -159,6 +159,36 @@ class Navigation:
                 self.selected = max(0, min(len(keys) - 1, self.selected + delta))
 
 
+def parked_progress(data):
+    """Show past work without adding it to the scheduler's reusable stages."""
+    completed = {k: set() for k, t in data["tapes"].items() if t.get("parking") == "parked"}
+    held = {}
+    if not completed:
+        return completed, held
+    for event in data["history"]:
+        tape, stage = event["tape"], event["stage"]
+        if tape not in completed or stage not in STAGES:
+            continue
+        if stage == "ingest":
+            completed[tape].clear()
+        if event["status"] in ("complete", "completed"):
+            completed[tape].add(stage)
+        else:
+            completed[tape].discard(stage)
+        if event["status"] == "held":
+            held[tape] = stage
+        elif stage == "ingest" or held.get(tape) == stage:
+            held.pop(tape, None)
+    for tape in completed:
+        # The parking record outlives the bounded history and queue restarts.
+        reason = data["tapes"][tape]["reason"]
+        stage = reason.removeprefix("Parked on D · ").partition(" held")[0]
+        if stage in STAGES:
+            held[tape] = stage
+            completed[tape].discard(stage)
+    return completed, held
+
+
 class Frame:
     def __init__(self, data, nav, width, height, now):
         self.data, self.nav, self.w, self.h, self.now = data, nav, width, height, now
@@ -166,7 +196,10 @@ class Frame:
         self.keys = nav.keys(data)
         self.running = sorted(data["active"], key=lambda j: (j["started"], j["tape"], j["stage"]))
         self.jobs = {(j["tape"], j["stage"]): j for j in self.running}
-        self.queued = {(q["tape"], q["stage"]): q for q in data["queue"]}
+        self.parked, self.parked_stage = parked_progress(data)
+        self.queue_rows = [dict(q, stage=self.parked_stage.get(q["tape"], "Parked"))
+                           if q["tape"] in self.parked and q["stage"] != "restore" else q for q in data["queue"]]
+        self.queued = {(q["tape"], q["stage"]): q for q in self.queue_rows}
         self.labels = max(9, max((len(k) for k in self.tapes), default=0) + 1)
         self.large = width >= 199 and height >= 60
         self.small = width < 140 or height < 32
@@ -184,7 +217,10 @@ class Frame:
         count = len(self.tapes)
         delivered = sum(bool(t["delivered"]) for t in self.tapes.values())
         available = sum(bool(t["source"]) for t in self.tapes.values())
-        pending = sum(not t["started"] and not t["delivered"] for t in self.tapes.values())
+        pending = sum(t["source"] and not t["started"] and not t["delivered"] and t["state"] != "active"
+                      for t in self.tapes.values())
+        missing = sum(t["state"] == "held" and t["reason"].startswith("Source ZIP unavailable")
+                      for t in self.tapes.values())
         fraction = delivered / count if count else 0
         right = f"{local(self.now)}    Uptime {clock(data['updated'] - data['started'])}"
         mission = line((name, WHITE), ("   30-TRACK   ", HEAD), tab, "    ", (state.upper(), style))
@@ -194,14 +230,16 @@ class Frame:
             result.append(line(("PASS  ", HEAD), title(data["phase"]), "   through ", data["batch"],
                                ("   LIMITS  ", HEAD), data["limits"]["local"], " local   ",
                                data["limits"]["genus"], " Genus", storage))
-        summary = f"{delivered}/{count} verified    {available} sources"
+        summary = (f"{delivered}/{count} verified    {available - pending}/{available} sources started"
+                   f"    {pending} unstarted")
         result.append(line(("MISSION  ", WHITE), bar(fraction, max(5, w - len(summary) - 18), GOOD),
                            (f" {fraction:5.1%}   ", GOOD), summary))
         result.append(line(*[(f"{n} {label}   ", color if n else MUTED) for n, label, color in (
             (stats["active"], "active", LIVE), (len(self.running), "stages", LIVE),
             (stats["ready"], "ready", "#64d1ee"), (stats["waiting"], "waiting", "#f6d879"),
-            (stats["held"], "held", HOLD), (stats["failed"], "failed", ALARM),
-            (pending, "unstarted", "#cdd8eb"))], (" ACTIVE FILTER" if self.nav.active_only else "", HEAD)))
+            (stats["held"] - missing, f"held ({sum(self.tapes[k]['state']=='held' for k in self.parked)} parked)", HOLD),
+            (missing, "missing ZIPs", HOLD), (stats["failed"], "failed", ALARM))],
+            (" ACTIVE FILTER" if self.nav.active_only else "", HEAD)))
         alerts = data.get("alerts", [])
         if alerts:
             result.append(line((f"ATTENTION  {len(alerts)}   ", ALARM), ("   /   ".join(alerts), HOLD)))
@@ -452,8 +490,12 @@ class Frame:
             if rec.get("total"):
                 return percent(rec["done"], rec["total"]), LIVE
             return MARKS["active"], LIVE
-        if stage in item["done"]:
+        if self.parked_stage.get(tape) == stage:
+            state = "held"
+        elif stage in item["done"] or stage in self.parked.get(tape, ()):
             state = "complete"
+        elif tape in self.parked:
+            state = "pending"
         elif (stage in item.get("bypass", []) or
               stage == "companion" and item.get("summary", {}).get("verification") == "verified" or
               stage == "cross-check" and not item.get("summary", {}).get("candidates")):
@@ -488,7 +530,12 @@ class Frame:
             state = item["reason"] or item["state"]
             if item["state"] == "active":
                 state = " + ".join(title(j["stage"]) for j in self.running if j["tape"] == tape) or state
-            if item["state"] in ("waiting", "ready", "held", "failed"):
+            if tape in self.parked and item["state"] == "held":
+                stage = self.parked_stage.get(tape)
+                if stage:
+                    detail = state.partition(f"{stage} held · ")[2].removeprefix("HOLD ")
+                    state = f"Parked on D · {title(stage)} · {detail or state}"
+            elif item["state"] in ("waiting", "ready", "held", "failed"):
                 pending = next((q for (key, _), q in self.queued.items() if key == tape), None)
                 if pending:
                     state = title(pending["stage"]) + "   " + state
@@ -500,9 +547,9 @@ class Frame:
     def queue(self, width):
         widths = [4, self.labels, 18, 8]
         widths.append(max(1, width - sum(widths) - len(widths)))
-        out = [section(f"READY & WAITING  /  {len(self.data['queue'])}", width),
-               row(widths, ["Rank", "Tape", "Next stage", "State", "Requirement"], "bold")]
-        for q in self.data["queue"]:
+        out = [section(f"QUEUE  /  {len(self.queue_rows)}", width),
+               row(widths, ["Rank", "Tape", "Stage", "State", "Requirement"], "bold")]
+        for q in self.queue_rows:
             out.append(row(widths, [q.get("priority") or "-", (q["tape"], WHITE), title(q["stage"]),
                                     (q["state"], COLORS.get(q["state"], "#cdd8eb")), q["reason"]]))
         return out
@@ -573,6 +620,7 @@ class Frame:
             return [line("Tape no longer present")]
         info = self.data.get("detail", {}).get(tape, {})
         channels = item.get("channels", [])
+        tracks = (info.get("tracks") or "?") if tape in self.parked else len(channels)
         summary = item.get("summary", {})
         fraction = item.get("flutter_coverage")
         flutter = f"{fraction:.1%}" if fraction is not None else info.get("flutter", "-")
@@ -581,7 +629,7 @@ class Frame:
                      "   ", "available" if item.get("source") else "unavailable"),
                line("Registered  ", local(item.get("ingested") or info.get("registered"), "%Y-%m-%d %H:%M"),
                     "   Duration  ", clock(item.get("duration") or info.get("duration")),
-                    f"   {len(channels)} tracks   Replacement requests  ", info.get("replacements", "-")),
+                    f"   {tracks} tracks   Replacement requests  ", info.get("replacements", "-")),
                line("Verified archive  ", "yes" if item["delivered"] else "no", "   Flutter  ",
                     flutter)]
         for j in self.running:
@@ -613,15 +661,21 @@ class Frame:
         for field, value in summary.items():
             if value not in ("", None):
                 out.append(line((f"{field:<20}", "#64d1ee"), value))
-        for q in self.data["queue"]:
+        for q in self.queue_rows:
             if q["tape"] == tape:
                 out.append(line((title(q["stage"]) + "   ", HEAD), q["state"], "   ", q["reason"]))
         out.append(section("WORKING GENERATIONS", self.w))
+        if tape in self.parked:
+            out.append(line(f"Parked on D             {item.get('parked_bytes', 0)/GIB:8.2f} GiB"))
         for stage, size in item.get("cached", {}).items():
             out.append(line(f"D scratch  {stage:<14} {size/GIB:8.2f} GiB  last verified copy"))
         disk = info.get("disk", item.get("disk", {}))
         out.extend(line(f"{name:<24}  {size/GIB:8.2f} GiB") for name, size in disk.items())
-        out.append(section("HISTORY   /   selected or reused  " + "  ".join(item["done"]), self.w))
+        if tape in self.parked:
+            completed = "  ".join(s for s in STAGES if s in self.parked[tape])
+            out.append(section("HISTORY   /   completed before parking  " + completed, self.w))
+        else:
+            out.append(section("HISTORY   /   selected or reused  " + "  ".join(item["done"]), self.w))
         for h in self.data["history"]:
             if h["tape"] == tape:
                 out.append(line(local(h["started"], "%m-%d %H:%M"), "   ", fit(title(h["stage"]), 22),
@@ -681,6 +735,7 @@ class Frame:
                 line("ETA covers the reporting substep. Elapsed covers the full scheduled operation."),
                 line("Disk headroom excludes reservations and the safety floor. Worker slots are allocations."),
                 line("Mission progress counts verified deliveries. Footer counts independently inventoried finals."),
+                line("Parked rows show recorded completions before parking. Missing ZIPs are counted separately."),
                 line("   ".join(f"{mark} {s}" for s, mark in MARKS.items()))]
 
     def body(self, room):

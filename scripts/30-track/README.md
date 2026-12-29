@@ -59,11 +59,21 @@ processing another tape. The worker releases 03 on F: after saving 04 and restor
 for delivery. Resume with the same batch command after interruption. A missing
 or changed scratch copy holds the affected tape for recovery from retained inputs.
 Keep original ZIPs in `O:/30-track-audio/Apollo_08_30-Track/originals/`. Stage 08
-builds on F:. Preserve the working finals in `D:/Apollo_08_30-Track/final/<tape>/`.
-Only intermediate copies in `D:/30-track-scratch/` are disposable.
+builds on F:. D: holds scratch and unzipped copies of the final delivery under
+`D:/Apollo_08_30-Track/final/<tape>/`. Keep all processing records under
+`F:/30-track-processing-metadata/`. Leave active scratch and parked audio in
+place until the corresponding work finishes.
 Production publishes one ZIP per tape to `O:/30-track-audio/Apollo_08_30-Track/final/`
 with ZIP_STORED (level 0) and the tape directory at the root. Verify the working
 files and all ZIP members against their receipts before releasing F: files.
+
+Under `_processing/Apollo_08/` on F:, `receipts/final/<tape>/` retains the
+channel records. Each `jobs/<tape>/` holds the ZIP index (`final_zip.json`)
+and cleanup journal. The scheduler checks the archived ZIP directory and
+channel key against the saved records even if D: is offline. Publication,
+cleanup and audio comparisons still use the unzipped working files. To
+restore a missing working copy, extract the verified ZIP into the mission's
+`final/` directory on D: with its top-level tape folder intact.
 
 ## Rolling missions
 
@@ -146,7 +156,7 @@ Read `final/<tape>/channels.tsv` beside the audio and `tapes/<tape>/channels.md`
 
 ## Mission catalog
 
-Open [the combined workbook](O:/30-track-audio/tape_channel_key.xlsx) for all nine Apollo missions. Standard stage 07 clock updates, catalog, delivery and archive jobs refresh this file. Local-only jobs and alternate workspaces do not publish it. If Excel locks the file or O: is unavailable, the pipeline reports a pending refresh. Rebuild from the standard metadata root without processing audio using `uv run python scripts/30-track/one_tape.py master-catalog`. The mission workbooks and delivery-only TSVs remain available.
+Open [the combined workbook](O:/30-track-audio/Apollo_all_tape_channel_key.xlsx) for all nine Apollo missions. Standard stage 07 clock updates, catalog, delivery and archive jobs refresh this file. Local-only jobs and alternate workspaces do not publish it. If Excel locks the file or O: is unavailable, the pipeline reports a pending refresh. Rebuild from the standard metadata root without processing audio using `uv run python scripts/30-track/one_tape.py master-catalog`. The mission workbooks and delivery-only TSVs remain available.
 
 After a new source transfer, run `uv run python scripts/30-track/catalog_sources.py` with M: and O: mounted, then rebuild the master catalog. The first command snapshots the Hansen transcript ZIP directories, Hansen audio ZIP filenames and O: archive filenames in each mission's `source_inventory.tsv`. Routine workbook refreshes reuse those snapshots. Filter **Tapes** by **Transcript ZIP** = Yes and **Audio evidence** = No audio located to find transcript references without matching audio.
 
@@ -158,13 +168,13 @@ Each missionâ€™s `tape_identities.tsv` links the master **Tape** key to the
 
 Apollo 11 has 30 processing keys. See [the photo matches](../../MISSION_DATA/11/catalog/a11_photo_matches.tsv) for the 28 photo links. Six rely on track sheets alone. The 0520 to T651 association is provisional. Apollo 13 has 22 processing keys, including five reels bearing separate archive identifiers in the 928â€“932 AAB series. The master keeps the original CSV identifiers under **Digitization**.
 
-After local delivery, `run`, `resume` and `deliver` refresh the mission catalog automatically. Open `final/tape_channel_key.xlsx` for the GET-sorted **Tapes** sheet and the complete **tape_channel_key** sheet. The companion files are `final/tape_summary.tsv` (one row per tape) and `final/tape_channel_key.tsv` (one row per WAV). The mission metadata folder keeps matching copies under `shared/`. Each delivered tape also has a readable `summary.md` beside its `channels.tsv`.
+After local delivery, `run`, `resume` and `deliver` refresh the mission catalog automatically. Name each mission workbook with its unpadded mission ID, for example `A8_tape_channel_key.xlsx` or `A12_tape_channel_key.xlsx`. Open the workbook in `final/` for the GET-sorted **Tapes** sheet and the complete **tape_channel_key** sheet. The companion files are `final/tape_summary.tsv` (one row per tape) and `final/tape_channel_key.tsv` (one row per WAV). The mission metadata folder keeps matching copies under `shared/`. Each delivered tape also has a readable `summary.md` beside its `channels.tsv`.
 
 Run `uv run python scripts/30-track/one_tape.py catalog A7_T121` to seed or rebuild the mission workbook, even before ingest. The tape ID selects the mission. Use the same metadata and final roots as the original run. Close the workbook first if Excel locks it.
 
 The local **Tapes** sheet combines the photo inventory in `MISSION_DATA/<mission>/catalog/reel_label_candidates.tsv` with selected clocks and completed deliveries by tape ID. Edit label readings in the TSV and rebuild. Workbook edits are overwritten on refresh. Source photos are relative to `D:/Tape images/A<mission>/` and identified by SHA-256 in the TSV. Label times are provisional readings. A stop earlier than the start suggests midnight rollover. Possible companions are mutual best overlaps between opposite recorders covering at least 60% of the longer span. Check the photos and confirm shared audio before transferring timing. These fields do not set a clock, select a donor or assign delivered channels.
 
-First and last IRIG (UTC) refer to the accepted frames at the limits of a selected timecode fit. They can fall inside the delivered span and do not imply continuous coverage. After corrected clock verification, the workbook can show them before GET placement using the label year. With calibration the mission year comes from range zero. Stage 07 refreshes the workbook. Delivery fills the GET and UTC span and adds the channel rows. The TSV indexes, channel sheet and archived catalogs remain delivery-only. The historical Apollo 15 release is read-only. Its separate [inventory](../../MISSION_DATA/15/catalog/tape_channel_key.xlsx) retains the historical GET ranges and channel key.
+First and last IRIG (UTC) refer to the accepted frames at the limits of a selected timecode fit. They can fall inside the delivered span and do not imply continuous coverage. After corrected clock verification, the workbook can show them before GET placement using the label year. With calibration the mission year comes from range zero. Stage 07 refreshes the workbook. Delivery fills the GET and UTC span and adds the channel rows. The TSV indexes, channel sheet and archived catalogs remain delivery-only. The historical Apollo 15 release is read-only. Its separate [inventory](../../MISSION_DATA/15/catalog/A15_tape_channel_key.xlsx) retains the historical GET ranges and channel key.
 
 The time range covers all delivered audio, including quiet ends. It starts at the earliest 07b output origin and ends at the latest origin plus that channel's duration. The outer GET offsets place those endpoints. The head-row shift is already included. Audio span excludes changes in the GET offset across recorder breaks. Unknown GET and UTC values remain blank. Delivered UTC bounds require a dated range-zero reference. The workbook uses the checked-in `10_channelid/catalog.xlsx` layout and the project's existing XML library, so production machines do not require Excel.
 
@@ -224,7 +234,11 @@ The rolling mission command automatically runs shared-speech matching against av
 
 Supply `--sg-reference` and `--prior` to include a prepared mission SG reference. The mission prior is a directory with one JSON per tape. A standalone timing command takes a single prior file. The solver keeps verified native placement and accepted speech knots, fits remaining supported SG regions, and leaves holes tape-relative. A standalone run only uses the tape's own evidence and configured SG inputs.
 
-Mixed timing stops for review before publication even with `--select-companion`. Find the candidate in the job log under `_processing/Apollo_NN/interval_candidates/<tape>/<edition>/`. Inspect `review.json` for unsupported ranges, overlap checks, held-out errors and provenance. A usable candidate includes the stage 07 plan, map, curve and measured rows. After review, select it with the existing `timing <tape> --solution <folder> --head-rows <folder>/head_rows.json` command while the mission is stopped. Repeating the mission reuses that selection.
+A continuous verified native interval may advance with at most 1,200 seconds of unsupported ends **in total**. For multiple native spans, stage 07 can recover a continuous clock from strict corrected labels. It tests the actual interpolation against withheld labels (p99 ≤25 ms and maximum ≤50 ms). For internal holes longer than 60 seconds and at most 600 seconds, a 1 kHz carrier measurement must agree with the bounding labels within 1 ms before a second strict decode. Phase correction is for decoding only. The selected map keeps native rates and leaves unsupported ends unplaced at unity rate. Recovered extensions never become reference clocks for other tapes.
+
+Other mixed timing candidates stop for review even with `--select-companion`. Find the candidate in the job log under `_processing/Apollo_NN/interval_candidates/<tape>/<edition>/`. Inspect `review.json` for unsupported ranges, overlap checks, held-out errors and provenance. A usable candidate includes the stage 07 plan, map, curve and measured rows. After review, select it with the existing `timing <tape> --solution <folder> --head-rows <folder>/head_rows.json` command while the mission is stopped. Repeating the mission reuses that selection.
+
+When a native map has been reviewed against a stage 05b test render before ASR completes, the mission catalog can retain the exact decision in `catalog/timing/<tape>/intervals.json`. Record the review evidence in `source` and the reviewed [candidate fingerprint](reviewed_intervals.py) in `candidate`. The rolling timing worker requires the normal transcription, verified interval clock and measured rows. It rechecks every WAV, rebuilds the native-only candidate and compares its source, calibration, decode, verification, solver, map, placement and unsupported intervals with the record. A mismatch stops selection. This path cannot select a speech fit or extend the clock that another tape can borrow.
 
 ### Non-IRIG processing
 
