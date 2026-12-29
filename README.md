@@ -10,11 +10,12 @@ This repository turns Apollo recordings, transcripts, photographs, film and flig
 | --- | ---: | ---: | --- |
 | [Apollo 7](MISSION_DATA/7/README.md) | 12 | 348 | [Mission time intervals](MISSION_DATA/7/catalog/get_intervals.tsv) · [Reading the archive](MISSION_DATA/7/README.md#8-reading-the-archive) |
 | [Apollo 8](MISSION_DATA/8/README.md) | 9 | 261 | [Restoration by reel](MISSION_DATA/8/README.md#11-restoration-by-reel) · [Mission time intervals](MISSION_DATA/8/catalog/get_intervals.tsv) · [Missing transfers](MISSION_DATA/8/catalog/transfer_request.md) |
+| [Apollo 12](MISSION_DATA/12/README.md) | 22 | 638 | [Restoration by reel](MISSION_DATA/12/README.md#11-restoration-by-reel) · [Mission time intervals](MISSION_DATA/12/catalog/get_intervals.tsv) · [Missing transfers](MISSION_DATA/12/README.md#12-reels-still-sought) |
 | [Apollo 15](MISSION_DATA/15/README.md) | 38 | 1,139 | [Restoration by reel](MISSION_DATA/15/README.md#appendix-d-restoration-by-reel) · [Corrections](MISSION_DATA/15/README.md#december-changes-and-pending-checks) · [NARA overlaps](MISSION_DATA/15/catalog/nara_overlap.tsv) |
 
 The counts describe the archived editions. A recording can contain audio outside the intervals placed on ground elapsed time (GET). In a timed transcript, use `start_s` to seek within the WAV and `get_start_s` to locate the same words on the mission clock. A blank GET means the mission time is unresolved.
 
-The audio lives outside Git. On the archive drive, open `O:/30-track-audio/Apollo_08_30-Track/final/tape_channel_key.xlsx` to find an Apollo 8 loop. Substitute `Apollo_07` or `Apollo_15` for the other missions. D: holds scratch copies.
+The audio lives outside Git. On the archive drive, open `O:/30-track-audio/Apollo_08_30-Track/final/A8_tape_channel_key.xlsx` to find an Apollo 8 loop. For other missions, change both the folder and the workbook prefix, for example `Apollo_07_30-Track/final/A7_tape_channel_key.xlsx`. D: holds scratch copies.
 
 ## Mission data
 
@@ -27,7 +28,7 @@ Each [mission folder](MISSION_DATA/) holds its source records, catalogs and edit
 | [Apollo 9](MISSION_DATA/9/) | [Source inventory](MISSION_DATA/9/catalog/source_inventory.tsv) · [Reel identities](MISSION_DATA/9/catalog/tape_identities.tsv) · [Archive check](MISSION_DATA/9/catalog/archive_check_2026-12-15.tsv) |
 | [Apollo 10](MISSION_DATA/10/) | [Source inventory](MISSION_DATA/10/catalog/source_inventory.tsv) · [Reel identities](MISSION_DATA/10/catalog/tape_identities.tsv) · [Digitization records](MISSION_DATA/10/catalog/digitization.tsv) |
 | [Apollo 11](MISSION_DATA/11/) | [Merged transcript](MISSION_DATA/11/A11_merged_utterances.csv) · [Legacy scripts](legacy/11/) · [Source manifest](MISSION_DATA/11/SOURCE-MANIFEST.tsv) |
-| [Apollo 12](MISSION_DATA/12/) | [Source inventory](MISSION_DATA/12/catalog/source_inventory.tsv) · [Reel identities](MISSION_DATA/12/catalog/tape_identities.tsv) · [Lunar EVAs](MISSION_DATA/12/catalog/surface/README.md) |
+| [Apollo 12](MISSION_DATA/12/) | [Mission overview](MISSION_DATA/12/README.md) · [Source inventory](MISSION_DATA/12/catalog/source_inventory.tsv) · [Reel identities](MISSION_DATA/12/catalog/tape_identities.tsv) · [Restoration data](MISSION_DATA/12/catalog/restoration.tsv) · [Lunar EVAs](MISSION_DATA/12/catalog/surface/README.md) |
 | [Apollo 13](MISSION_DATA/13/) | [Mission transcript](MISSION_DATA/13/A13_utterances.csv) · [Legacy scripts](legacy/13/) · [Source manifest](MISSION_DATA/13/SOURCE-MANIFEST.tsv) |
 | [Apollo 14](MISSION_DATA/14/) | [Source inventory](MISSION_DATA/14/catalog/source_inventory.tsv) · [Reel identities](MISSION_DATA/14/catalog/tape_identities.tsv) · [Lunar EVAs](MISSION_DATA/14/catalog/surface/README.md) |
 | [Apollo 15](MISSION_DATA/15/) | [Source inventory](MISSION_DATA/15/raw_manifest.tsv) · [Timing and channel catalogs](MISSION_DATA/15/catalog/) · [Flight plan](MISSION_DATA/15/flight_plan/) · [Indexes](MISSION_DATA/15/indexes/) |

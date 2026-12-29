@@ -1,0 +1,161 @@
+{
+  "tape": "A12_T599",
+  "head": "HR1L",
+  "layout": "reverse-30-irig01-annotation30-odd-early",
+  "source": "D:/Tape images/A12/A12_599_HR1L_heatmap.jpg",
+  "sha256": "aabce542a000249259ede345cbc6689570bd7924d7cf354d98c9962497b75f10",
+  "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69",
+  "note": "Recorded positions only. Verify assignments with clock, speech and measured rows. See A12_T599-ingest.json for the delivered HR2L label conflict.",
+  "tracks": {
+    "1": {
+      "label": "TIME GMT IRIG B FORMAT",
+      "position": "",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "2": {
+      "label": "FLIGHT OPS DIR",
+      "position": "POS 608",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "3": {
+      "label": "MISSION DIRECTOR",
+      "position": "POS 001",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "4": {
+      "label": "DOD MANAGER",
+      "position": "POS 007",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "5": {
+      "label": "OPS AND PRO",
+      "position": "POS 004",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "6": {
+      "label": "ASST FLIGHT DIR",
+      "position": "POS 003",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "7": {
+      "label": "FLIGHT DIRECTOR [L]",
+      "position": "POS 609",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "8": {
+      "label": "FLIGHT DIRECTOR [R]",
+      "position": "POS 002",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "9": {
+      "label": "FLT PLANS OFFICER",
+      "position": "POS 005",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "10": {
+      "label": "NETWORK CONTROLLER [L]",
+      "position": "POS 602",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "11": {
+      "label": "NETWORK CONTROLLER [R]",
+      "position": "POS 008",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "12": {
+      "label": "SURGEON [L]",
+      "position": "POS 016",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "13": {
+      "label": "SURGEON [R]",
+      "position": "POS 015",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "14": {
+      "label": "CAPCOM [L]",
+      "position": "POS 639",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "15": {
+      "label": "CAPCOM [R]",
+      "position": "POS 014",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "16": {
+      "label": "INCO",
+      "position": "POS 009",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "17": {
+      "label": "EECOM",
+      "position": "POS 638",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "18": {
+      "label": "GNC",
+      "position": "POS 010",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "19": {
+      "label": "RETRO",
+      "position": "POS 020",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "20": {
+      "label": "FIDO",
+      "position": "POS 017",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "21": {
+      "label": "GUIDO [L]",
+      "position": "POS 018",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "22": {
+      "label": "GUIDO [R]",
+      "position": "POS 019",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "23": {
+      "label": "LOAD CONTROL",
+      "position": "POS 825",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "24": {
+      "label": "RTC",
+      "position": "POS 824",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "25": {
+      "label": "CCATS CMD",
+      "position": "POS 823",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "26": {
+      "label": "TIC",
+      "position": "POS 827",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "27": {
+      "label": "CCATS TM",
+      "position": "POS 826",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "28": {
+      "label": "TRACK [L]",
+      "position": "POS 836",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "29": {
+      "label": "TRACK [R]",
+      "position": "POS 837",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    },
+    "30": {
+      "label": "VOICE ANNOTATION",
+      "position": "",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #1, 08-08-69"
+    }
+  }
+}

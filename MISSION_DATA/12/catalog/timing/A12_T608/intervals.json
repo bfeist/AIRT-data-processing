@@ -1,0 +1,54 @@
+{
+  "source": "28 Dec 2026. T608 native CH30 only. Rebuilt and checked all 29 shared-map outputs and rendered both boundaries. No placement for the two unsupported ends. See T608 in review/issues.tsv.",
+  "archive": "2026-12-28 Apollo 12 queue recovery.zip",
+  "archive_sha256": "267d03064bf29a77414e8138e6f3c348c90ef6ac4a54dccc2a0f760b894327ce",
+  "accepted_frames": 55895,
+  "boundary_render_matches": 171,
+  "wrong_days_retained": 2,
+  "boundary_max_ms": 0.182,
+  "candidate": {
+    "tape": "A12_T608",
+    "waveform": "cf3958e46e77aa7615ed4eafd590e1bd230b9c86ab499a9d1388fb625a7c822f",
+    "calibration": "dd2fbf664a0c2a838b86a127ee6756a4c8f86be067022957f5b81d992adb9820",
+    "decode": "7abf3b68756a1821e21268292ac1ffd55bbd8b008aebd94f4f3fc2c909f4c709",
+    "verification": "6644b32ae142b88fbac1c298599cd02bd6202f722dcb00b7ef34abd64d48c3f1",
+    "solver": "30ef564da9356d80ee6f0aaac89696e72aa717f4fa29018be35439e5c2604a90",
+    "recovery_code": {
+      "interpolation": "84558d617331e29b3853598ace8bb2ea53d6b33c4e5d7b591ac12979fd693ab8",
+      "decoder": "0c922f4848a93941d2b8eb706a266e6e2767f00bd447a07adfeca2d76ed2fe98"
+    },
+    "timing_map": "7f27460e2030f8c7292910dbcd19e3b69c2211975fe037e40194af23864d13db",
+    "placement": {
+      "segments": [
+        {
+          "segment": 0,
+          "tape_start_s": 85.67972,
+          "tape_end_s": 58699.67954,
+          "get_equals_output_plus_s": 407717.32031000033,
+          "first_get_s": 407803.00003000034,
+          "last_get_s": 466416.9998500003
+        }
+      ],
+      "reference": "earlier measured row",
+      "rule": "GET is output tape time plus the supported segment offset"
+    },
+    "support": {
+      "covered_intervals_s": [
+        [
+          85.67972,
+          58699.67954
+        ]
+      ],
+      "unsupported": [
+        [
+          0.0,
+          85.67972
+        ],
+        [
+          58699.67954,
+          59915.654875
+        ]
+      ]
+    }
+  }
+}

@@ -93,10 +93,10 @@ def coverage(tapes, out):
 
 
 def motion_sources(tapes, out):
-    fig, ax = plt.subplots(figsize=(14, 5.3))
+    fig, ax = plt.subplots(figsize=(14, max(5.3, .38 * len(tapes))))
     fig.subplots_adjust(left=.07, right=.97, top=.88, bottom=.18)
     ax.set(xlim=(0, 17.5), xticks=range(18), ylim=(len(tapes) - .5, -.5))
-    ax.set_yticks(range(len(tapes)), [s["tape"][3:] for _, s, *_ in tapes])
+    ax.set_yticks(range(len(tapes)), [s["tape"].split("_")[-1] for _, s, *_ in tapes])
     ax.tick_params(length=0, pad=7)
     ax.spines[:].set_visible(False)
     ax.set_title("Tape motion evidence by hour of original playback", loc="left", pad=15,
@@ -123,11 +123,11 @@ def motion_sources(tapes, out):
 
 
 def channel_key(tapes, out):
-    fig, ax = plt.subplots(figsize=(14, 5.7))
+    fig, ax = plt.subplots(figsize=(14, max(5.7, .42 * len(tapes))))
     fig.subplots_adjust(left=.065, right=.99, top=.82, bottom=.15)
     ax.set(xlim=(1.5, 30.5), ylim=(len(tapes) - .5, -.5))
     ax.set_xticks(range(2, 31), [f"{n:02}" for n in range(2, 31)])
-    ax.set_yticks(range(len(tapes)), [s["tape"][3:] for _, s, *_ in tapes])
+    ax.set_yticks(range(len(tapes)), [s["tape"].split("_")[-1] for _, s, *_ in tapes])
     ax.xaxis.tick_top()
     ax.tick_params(length=0, pad=7)
     ax.spines[:].set_visible(False)

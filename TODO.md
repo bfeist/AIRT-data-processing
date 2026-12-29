@@ -1,8 +1,8 @@
 # Project to-do list
 
-**99 open · 11 blocked**
+**105 open · 12 blocked**
 
-[Apollo 7 (9)](#apollo-7) · [Apollo 8 (3)](#apollo-8) · [Apollo 9 (1)](#apollo-9) · [Apollo 11 (3)](#apollo-11) · [Apollo 12 (1)](#apollo-12) · [Apollo 14 (1)](#apollo-14) · [Apollo 15 (19)](#apollo-15) · [Apollo 16 (68)](#apollo-16) · [Apollo 17 (5)](#apollo-17)
+[Apollo 7 (9)](#apollo-7) · [Apollo 8 (3)](#apollo-8) · [Apollo 9 (1)](#apollo-9) · [Apollo 11 (3)](#apollo-11) · [Apollo 12 (8)](#apollo-12) · [Apollo 14 (1)](#apollo-14) · [Apollo 15 (19)](#apollo-15) · [Apollo 16 (68)](#apollo-16) · [Apollo 17 (5)](#apollo-17)
 
 Each mission register holds the evidence, closure checks and completed work. Edit the register and run `uv run python scripts/issues.py` to refresh this page.
 
@@ -57,6 +57,13 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | ID | Status | Task | Next step |
 | --- | --- | --- | --- |
 | VID-JSC | open | Identify overlap in the two camera-failure masters | Compare start and end events for 725252/2 and 743570/5 with the first four DVD chapters. |
+| ZIP | blocked | Missing 13 of 35 Hansen audio ZIPs | Obtain the 13 missing transfers per catalog/transfer_request.md, verify identities and retain the separate T593 duplicate. |
+| T590 | open | Check T590 ends against the missing T591 recording | Compare the unplaced opening and closing speech with T591 after delivery. |
+| T599 | open | Identify T599 CH02 and check recorded tracks 09 and 28 | Compare CH02 with independently identified Flight Plans and Track Left calls on adjacent HR1 reels. Keep both track numbers unassigned pending evidence. |
+| SHEETS | open | Check the recorder 2 change on T605 CH13 at GET 100 hours | Compare the T605 CH13 waveform around GET 100 h with independently identified Booster and ALSEP calls. The missing T606 may supply a reference. |
+| T593 | open | Check T593 against T592 and T594 at the unplaced ends | Test shorter waveform matches against T594 CH12 and withhold CH04 and CH27. Check the lead against T592 independently. Preserve both ends until verified. |
+| T597-T598 | open | Review interval placement and unresolved head rows on T597 and T598 | Test short-window drift on T598 CH20 against T599 CH22, withholding CH19. Recheck T597 against T598 and T599 for matching end calls and row evidence. |
+| HYBRID | open | Check the T616 local timing excursion near GET 195:28:32 | Compare raw T616 CH30 phase and independent calls with T617 across GET 703705–703726. Verify the interior seconds on a separate test render before changing any shared map. |
 
 ## Apollo 14
 

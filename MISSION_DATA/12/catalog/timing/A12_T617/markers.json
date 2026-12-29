@@ -1,0 +1,30 @@
+{
+  "source": "28 Dec 2026. Match CH30 by label to the original measured frame seed including the terminal anchor. Check all other consistent seconds independently and retain the full corrected decode. See T617 in review/issues.tsv.",
+  "inputs": {
+    "tape": "A12_T617",
+    "channel": 30,
+    "review": "f314ec5a2cc2afb129172c35de5d34b4893292b470503b90a8ead855f3aadaa5",
+    "map": "5219fd20d04d5093633ea1b60fa4309d3cf5e7b68bf6372d2053ae284a8c0f87",
+    "evidence": "a2e5bb64a301263c49d60bbb27a553e6586f15b315a31b557a166f5b493f7536",
+    "survey": "8d774920c90727c00d0fd2ac661d86afbaed151d0ccc236794b9caa866735da1",
+    "decoder": "0c922f4848a93941d2b8eb706a266e6e2767f00bd447a07adfeca2d76ed2fe98",
+    "decode": "642f7492f75f8381cab4939fb045907d245f67fac2abfc43e32bb3baf8c0b6e0"
+  },
+  "full_decode": {
+    "strict": 56375,
+    "accepted": 56051,
+    "rejected": 324,
+    "p99_ms": 2.6550013571977615,
+    "max_ms": 28.148967772722244,
+    "held_out": 16179,
+    "held_out_p99_ms": 4.628967493772507
+  },
+  "placement": {
+    "accepted": 39872,
+    "rejected": 0,
+    "label_mismatches": 0,
+    "rate_error_ppm": -6.44583269966374e-05,
+    "placement_p99_ms": 0.06897002458572388,
+    "clock_zero_s": 28150249.94903
+  }
+}

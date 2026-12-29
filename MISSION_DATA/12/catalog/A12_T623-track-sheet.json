@@ -1,0 +1,164 @@
+{
+  "tape": "A12_T623",
+  "head": "HR2U",
+  "layout": "reverse-30-irig01-annotation30-odd-early",
+  "source": "D:/Tape images/A12/A12_623_HR2U_heatmap.HEIC",
+  "sha256": "78a01c55651151428d70196936e711b4d12954703da930574b56c0763b711182",
+  "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69",
+  "note": "Recorded positions only. Verify assignments with clock, speech and measured rows. The sheet specifies CCS 663, ALSEP Senior Engineer, on recorded track 19 after T+100 hours.",
+  "tracks": {
+    "1": {
+      "label": "TIME GMT IRIG B FORMAT",
+      "position": "",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    },
+    "2": {
+      "label": "NASA RECOVERY COORD",
+      "position": "POS 082",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    },
+    "3": {
+      "label": "ASST NASA RECOVERY COORD",
+      "position": "POS 083",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    },
+    "4": {
+      "label": "RECOVERY STATUS",
+      "position": "POS 084",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    },
+    "5": {
+      "label": "RECOVERY EVALUATOR",
+      "position": "POS 641",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    },
+    "6": {
+      "label": "DOD COORD",
+      "position": "POS 076",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    },
+    "7": {
+      "label": "DOD PRIMARY OP",
+      "position": "POS 077",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    },
+    "8": {
+      "label": "DOD MANAGER [RCVY]",
+      "position": "POS 074",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    },
+    "9": {
+      "label": "DOD EXEC",
+      "position": "POS 075",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    },
+    "10": {
+      "label": "DOD ASST FOR COMM-1",
+      "position": "POS 078",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    },
+    "11": {
+      "label": "DOD PIO",
+      "position": "POS 079",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    },
+    "12": {
+      "label": "COMM TECH [3RD FL]",
+      "position": "POS 206",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    },
+    "13": {
+      "label": "COMM CONTROLLER [3RD FL]",
+      "position": "POS 205",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    },
+    "14": {
+      "label": "SPACE ENVIRONMENT",
+      "position": "POS 090",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    },
+    "15": {
+      "label": "COMPUTER SUPPORT",
+      "position": "POS 176",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    },
+    "16": {
+      "label": "SPAN",
+      "position": "POS 056",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    },
+    "17": {
+      "label": "BOOSTER [L]",
+      "position": "POS 013",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    },
+    "18": {
+      "label": "BOOSTER [C]",
+      "position": "POS 640",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    },
+    "19": {
+      "label": "ALSEP SENIOR ENGINEER",
+      "position": "CCS 663",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69",
+      "role": "Booster right before GET 100:00:00, ALSEP Senior Engineer (CCS 663) afterwards per sheet. Check actual speech.",
+      "printed_label": "BOOSTER [R]",
+      "printed_position": "POS 012"
+    },
+    "20": {
+      "label": "3 FLIGHT DIRECTOR LOOP",
+      "position": "I-301",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    },
+    "21": {
+      "label": "3 AFD CONF LOOP",
+      "position": "L-091",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    },
+    "22": {
+      "label": "3 GOSS 2 LOOP",
+      "position": "I-277",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    },
+    "23": {
+      "label": "DATA MANAGEMENT [L]",
+      "position": "POS 674",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    },
+    "24": {
+      "label": "3 MOCR DYN LOOP",
+      "position": "L-079",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    },
+    "25": {
+      "label": "3 GOSS CONF LOOP",
+      "position": "I-275",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    },
+    "26": {
+      "label": "3 GOSS 4 LOOP",
+      "position": "I-300",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    },
+    "27": {
+      "label": "LM GNC ENGINEER",
+      "position": "POS 011",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    },
+    "28": {
+      "label": "LM EECOM ENGINEER",
+      "position": "POS 604",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    },
+    "29": {
+      "label": "EXPMT ACTIVITIES OFFICER",
+      "position": "POS 603",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    },
+    "30": {
+      "label": "VOICE ANNOTATION",
+      "position": "",
+      "sheet": "Apollo 12 AS-507 3rd FL Historical Recorder #2, 08-08-69"
+    }
+  }
+}

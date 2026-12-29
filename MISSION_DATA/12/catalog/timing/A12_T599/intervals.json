@@ -1,0 +1,79 @@
+{
+  "source": "26 Dec 2026. Stage 05b CH30, independently checked strict labels and full stage 07 test render. See T599 in review/issues.tsv.",
+  "archive": "2026-12-26 T599 interval review.zip",
+  "archive_sha256": "43bf13ee4ed3f4c2980870ac25513bc2f9bb0aaf58c1b2c941b6f727c17cf6cc",
+  "held_out": 11340,
+  "rendered_checks": 48674,
+  "wrong_days_retained": 201,
+  "rendered_p99_ms": 2.893,
+  "rendered_max_ms": 19.78,
+  "candidate": {
+    "tape": "A12_T599",
+    "waveform": "c280f7fd52f20ee0a9ea3efc64a8a679d59bf2431abea744d31ea478e745ab44",
+    "calibration": "dd2fbf664a0c2a838b86a127ee6756a4c8f86be067022957f5b81d992adb9820",
+    "decode": "2a2ade8a3cdfa3383d2a0fdc3076517c804d87bdd9e8880dfaa1cd7ff0ac6d92",
+    "verification": "329f6e2d7e422644976e366a6fc4671d2c49c492a19b94937a68fa661c290171",
+    "solver": "30ef564da9356d80ee6f0aaac89696e72aa717f4fa29018be35439e5c2604a90",
+    "recovery_code": {
+      "interpolation": "84558d617331e29b3853598ace8bb2ea53d6b33c4e5d7b591ac12979fd693ab8",
+      "decoder": "0c922f4848a93941d2b8eb706a266e6e2767f00bd447a07adfeca2d76ed2fe98"
+    },
+    "timing_map": "9a2f13e659275b0b64b7b8991ea5a8b30155b2712e87e0426ff1b066a5b79bca",
+    "placement": {
+      "segments": [
+        {
+          "segment": 0,
+          "tape_start_s": 207.87438,
+          "tape_end_s": 27205.87439,
+          "get_equals_output_plus_s": 169778.12562000006,
+          "first_get_s": 169986.00000000006,
+          "last_get_s": 196984.00001000008
+        },
+        {
+          "segment": 1,
+          "tape_start_s": 27205.87439,
+          "tape_end_s": 59296.92099,
+          "get_equals_output_plus_s": 169778.12562000006,
+          "first_get_s": 196984.00001000008,
+          "last_get_s": 229048.9999999986
+        },
+        {
+          "segment": 2,
+          "tape_start_s": 59296.92099,
+          "tape_end_s": 60146.91985,
+          "get_equals_output_plus_s": 169778.12562000006,
+          "first_get_s": 229048.9999999986,
+          "last_get_s": 229898.9988599986
+        }
+      ],
+      "reference": "earlier measured row",
+      "rule": "GET is output tape time plus the supported segment offset"
+    },
+    "support": {
+      "covered_intervals_s": [
+        [
+          207.87438,
+          27205.87439
+        ],
+        [
+          27205.87439,
+          59296.92099
+        ],
+        [
+          59296.92099,
+          60146.91985
+        ]
+      ],
+      "unsupported": [
+        [
+          0.0,
+          207.87438
+        ],
+        [
+          60146.91985,
+          62513.47275
+        ]
+      ]
+    }
+  }
+}
