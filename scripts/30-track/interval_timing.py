@@ -160,6 +160,52 @@ def short_edges(clock, duration):
     return 0 <= start < stop <= duration and duration - (stop - start) <= MAX_UNSUPPORTED_EDGE_S + 1e-6
 
 
+def recovered_groups(tape, clock, duration, groups, channel):
+    extra, checks = recovery(tape, clock, duration)
+    groups = sorted(groups + extra)
+    details = dict(corrected_frames=checks)
+    if channel is not None and not any(c.get("review") == "Inconsistent clock chain" for c in checks):
+        zero = read(tape.base / "shared/range-zero.json")["range_zero_s"]
+        inserts, reports = carrier_groups(channel, zero, groups, duration)
+        groups = sorted(groups + inserts)
+        details["carrier"] = reports
+    return groups, details
+
+
+def bounded_recovery(tape, clock, duration, channel=None):
+    """Select only independently tested, continuous native time. Never lend the fit."""
+    import companion_fit as fit
+
+    if clock["authority"] != "native" or len(clock["intervals"]) < 2:
+        return False
+    groups, _ = joint_groups(tape.name, duration, clock["intervals"], None, {}, [])
+    groups, details = recovered_groups(tape, clock, duration, groups, channel)
+    if not any("held_out_ms" in c for c in details["corrected_frames"]) and not details.get("carrier"):
+        return False
+    if any("review" in c for c in details.get("carrier", [])):
+        return False
+    if any(a[-1] != b[0] for a, b in zip(groups, groups[1:])):
+        return False
+    left, right = groups[0][0][0], groups[-1][-1][0]
+    if not 0 <= left < right <= duration or left + duration - right > MAX_UNSUPPORTED_EDGE_S:
+        return False
+    # A successful carrier pass can supersede a sparse set of original
+    # labels only if it independently agrees with those same observations.
+    for check in details["corrected_frames"]:
+        if "review" not in check:
+            continue
+        if check["review"] != "Sparse second slots" or not any(
+                c["start"] <= check["start"] and c["stop"] >= check["stop"]
+                for c in details.get("carrier", [])):
+            return False
+        x, y, _, segments = fit.map_arrays(dict(groups=groups), duration, review=True)
+        slot, label = np.asarray(check["slots"]).T
+        errors = np.interp(slot, x, y) + segments[0]["get_equals_output_plus_s"] - label
+        if np.max(np.abs(errors)) > .025:
+            return False
+    return True
+
+
 def prepare(tape, work, args, status):
     import one_tape
 
@@ -198,8 +244,10 @@ def prepare(tape, work, args, status):
     if args.stage == "irig-rows":
         return
     status.stage("07 interval timing")
-    if short_edges(clock, data["duration"]):
-        # Use only the redecoded span. Preserve unity rate and no GET at both ends.
+    if short_edges(clock, data["duration"]) or (
+            not getattr(args, "sg_reference", None) and bounded_recovery(
+                tape, clock, data["duration"], next(c for c in channels if c["channel"] == data["clock"]))):
+        # Preserve unity rate and no GET at unsupported ends.
         root = candidate(tape, channels, clock, None, None, args.workers, [])
         tape.publish_timing(root, root / "head_rows.json")
         return
@@ -214,6 +262,169 @@ def gaps(intervals, duration):
         cursor = max(cursor, b)
     if cursor < duration:
         yield cursor, duration
+
+
+def frame_groups(frames, launch, native, duration):
+    """Fit residual transport from strict 05b labels outside verified native spans.
+
+    Keep the original verification immutable. These fits cannot lend a clock
+    to another tape. Validate the actual 07 interpolator against unused labels.
+    """
+    import companion_fit as fit
+
+    groups, checks = [], []
+    if not frames or not native:
+        return groups, checks
+    times, labels, _ = np.asarray(frames, float).T
+    labels -= launch
+    if (not np.isfinite([times, labels]).all() or np.any(np.diff(times) <= 0)
+            or np.any(labels != np.rint(labels))):
+        raise ValueError("Invalid corrected timecode frame order or labels")
+    ends = {t: t+offset for a, b, offset in native for t in (a, b)}
+    for lo, hi in gaps(native, duration):
+        mask = (times > lo) & (times < hi)
+        x, y = times[mask], labels[mask]
+        if len(x) < 4:
+            continue
+        # Reject isolated day/second misreads. A run on a different clock
+        # remains visible and must agree with the adjoining native clock.
+        votes = np.zeros(len(x), int)
+        for step in range(1, 6):
+            dt = x[step:] - x[:-step]
+            match = (dt <= irig_timing.BRIDGE_S) & (abs(y[step:] - y[:-step] - dt) <= .05*dt)
+            votes[step:] += match
+            votes[:-step] += match
+        x, y = x[votes >= 3], y[votes >= 3]
+        if not len(x):
+            continue
+        dt = np.diff(x)
+        if (np.any(abs(np.diff(y)-dt) > .05*dt)
+                or lo in ends and abs(y[0]-ends[lo]-(x[0]-lo)) > .05*(x[0]-lo)
+                or hi in ends and abs(ends[hi]-y[-1]-(hi-x[-1])) > .05*(hi-x[-1])):
+            checks.append(dict(start=lo, stop=hi, review="Inconsistent clock chain"))
+            continue
+        for ids in np.split(np.arange(len(x)), np.flatnonzero(dt > irig_timing.BRIDGE_S)+1):
+            a, b = x[ids], y[ids]
+            check = dict(start=float(a[0]), stop=float(a[-1]), frames=len(a))
+            checks.append(check)
+            if len(a) < 12:
+                check.update(review="Sparse second slots", slots=np.column_stack((a, b)).tolist())
+                continue
+            # Use alternate strict frames. Both endpoints are knots.
+            train = np.arange(len(a)) % 2 == 0
+            train[-1] = True
+            # Preserve both sides of sparse runs. Otherwise leave-one-out
+            # can double a gap or discard a rate change beside a dropout.
+            sparse = np.flatnonzero(np.diff(a) > 10)
+            train[sparse] = train[sparse+1] = True
+            if (~train).sum() < 5:
+                check["review"] = "Insufficient held-out slots"
+                continue
+            knots = np.column_stack((a[train], b[train])).tolist()
+            if lo in ends and a[0]-lo <= irig_timing.BRIDGE_S:
+                knots.insert(0, [lo, ends[lo]])
+            if hi in ends and hi-a[-1] <= irig_timing.BRIDGE_S:
+                knots.append([hi, ends[hi]])
+            if np.diff(np.asarray(knots)[:, 0]).max() > irig_timing.BRIDGE_S:
+                check["review"] = "Sparse training slots"
+                continue
+            # The same unity end slopes and sample grid are used in the final map.
+            try:
+                grid, output, rate, segments = fit.map_arrays(
+                    dict(groups=[knots]), knots[-1][0], review=True)
+            except ValueError as exc:
+                check["review"] = str(exc)
+                continue
+            offset = segments[0]["get_equals_output_plus_s"]
+            errors = np.interp(a[~train], grid, output) + offset - b[~train]
+            residual = fit.stats(errors)
+            check.update(held_out_ms=residual, max_rate_change=float(np.max(abs(rate-1))))
+            if residual["p99"] > 25 or residual["max"] > 50:
+                check["review"] = "Held-out clock disagreement"
+                continue
+            groups.append(knots)
+    return groups, checks
+
+
+def carrier_frames(channel, lo, hi, elapsed):
+    """Use measured carrier phase to recover strict symbols in a bounded dropout.
+
+    This inverse is solely for decoding. Return physical frame times on the
+    original 05b grid. Never scale phase to meet the expected duration.
+    """
+    import soundfile as sf
+    from scipy import signal, ndimage
+
+    decoder, _ = irig_timing._nara()
+    sr = 8000
+    origin = channel["origin_s"]
+    first = round((lo-origin-2)*sr)
+    count = round((hi-lo+4)*sr)
+    with sf.SoundFile(channel["wav"]) as source:
+        if source.channels != 1 or source.samplerate != sr or first < 0 or first+count > len(source):
+            return [], dict(review="Unavailable carrier margins")
+        source.seek(first)
+        pcm = source.read(count)
+    # Same 1 kHz demodulation and 110 Hz passband as stage 05 IRIG.
+    mixer = np.exp(-2j*np.pi*np.arange(8)/8)
+    carrier = signal.sosfiltfilt(signal.butter(4, 110, fs=sr, output="sos"),
+                                 pcm * np.resize(mixer, len(pcm)))[::8]
+    t = origin + first/sr + np.arange(len(carrier))/1000
+    phase = np.unwrap(np.angle(carrier))/(2*np.pi*1000)
+    measured = np.interp([lo, hi], t, t+phase)
+    error = float(measured[1]-measured[0]-elapsed)
+    diagnostics = dict(endpoint_ms=error*1000)
+    if not np.isfinite(phase).all() or abs(error) > .001:
+        return [], dict(diagnostics, review="Carrier disagrees with bounding labels")
+    grid = t + ndimage.gaussian_filter1d(phase, 10)
+    if np.any(np.diff(grid) <= 0):
+        return [], dict(diagnostics, review="Nonmonotonic carrier phase")
+    source_times = np.interp(np.arange(0, grid[-1]-grid[0], 1/sr), grid-grid[0], t)
+    audio = np.interp((source_times-origin)*sr-first, np.arange(len(pcm)), pcm)
+    times, envelope = decoder.Envelope(sr)(audio, 0.)
+    symbols = decoder.symbols(times, envelope)
+    frames = [[float(np.interp(f.t + grid[0], grid, t)), f.clock, f.quality]
+              for f in decoder.frames_from_symbols(*symbols) if f.strict]
+    # Exclude repeated decodes of the two known bounding seconds.
+    return [f for f in frames if lo+.5 < f[0] < hi-.5], diagnostics
+
+
+def carrier_groups(channel, launch, groups, duration):
+    """Only fill internal gaps whose entire extent passes a fresh strict decode."""
+    extra, checks = [], []
+    for left, right in zip(groups, groups[1:]):
+        lo, start = left[-1]
+        hi, stop = right[0]
+        if not irig_timing.BRIDGE_S < hi-lo <= 600:
+            continue
+        frames, check = carrier_frames(channel, lo, hi, stop-start)
+        check.update(start=lo, stop=hi, strict=len(frames))
+        checks.append(check)
+        if not frames:
+            check.setdefault("review", "No strict frames")
+            continue
+        # Give the fit only the two bounding positions and the fresh labels.
+        bounds = [[0., lo, start-lo], [hi, duration, stop-hi]]
+        recovered, tests = frame_groups(frames, launch, bounds, duration)
+        check["tests"] = tests
+        if (len(recovered) != 1 or recovered[0][0][0] != lo or recovered[0][-1][0] != hi
+                or any("review" in test for test in tests)):
+            check["review"] = "Incomplete carrier recovery"
+            continue
+        # Preserve the exact endpoints, including their floating-point
+        # representation after conversion from absolute GMT.
+        recovered[0][0], recovered[0][-1] = left[-1], right[0]
+        extra.extend(recovered)
+    return extra, checks
+
+
+def recovery(tape, clock, duration):
+    """Use only the exact decode and range zero previously checked by reference()."""
+    path = folder(tape) / "decode.json"
+    calibration = tape.base / "shared/range-zero.json"
+    if digest(path) != clock["decode"] or digest(calibration) != clock["calibration"]:
+        raise ValueError("Changed interval recovery evidence")
+    return frame_groups(read(path)["frames"], read(calibration)["range_zero_s"], clock["intervals"], duration)
 
 
 def sg_evidence(tape, channels, reference_path, prior, workers):
@@ -346,9 +557,16 @@ def candidate(tape, channels, clock, sg_path, prior, workers, attempts):
             speech.extend(result["groups"])
     native = clock["intervals"]
     groups, details = joint_groups(tape.name, duration, native, sg, priors, speech)
+    if native and not sg_path and not speech and not short_edges(clock, duration):
+        channel = next(c for c in channels if c["channel"] == data["clock"])
+        groups, diagnostics = recovered_groups(tape, clock, duration, groups, channel)
+        details.update(diagnostics)
     unsupported = list(gaps([(g[0][0], g[-1][0]) for g in groups], duration))
     binding = dict(native=clock, inputs=data, rows=clock["rows"], sg=info, companions=peers,
                    solver=digest(Path(__file__)))
+    if "corrected_frames" in details:
+        binding["recovery_code"] = dict(interpolation=digest(Path(fit.__file__)),
+                                        decoder=irig_timing.code_sha())
     root = tape.processing / "interval_candidates" / tape.name / irig_rows.key(binding)[:20]
     review = dict(groups=groups, unsupported=unsupported, fit=details, binding=binding)
     put(root / "review.json", encoded(review))

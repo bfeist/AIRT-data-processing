@@ -27,7 +27,8 @@ def solve(request, tape, references, status):
         clock = interval_timing.reference(tape)
         heads = read(interval_timing.folder(tape) / "head_rows.json")
         duration = max(row["knots"][-1][0] for row in heads["channels"].values())
-        if interval_timing.short_edges(clock, duration):
+        if interval_timing.short_edges(clock, duration) or (
+                not request.get("sg_reference") and interval_timing.bounded_recovery(tape, clock, duration)):
             # The normal timing stage rechecks input identities and publishes the native map.
             state["summary"].update(authority="intervals", confidence="verified native span")
             return state
@@ -53,6 +54,11 @@ def solve(request, tape, references, status):
     if mixed:
         channels = attempts[0][3] if attempts else list(one_tape.post_channels(tape, Path(request["work"])))
         try:
+            if not verified and not request.get("sg_reference") and len(clock["intervals"]) >= 2:
+                channel = next(c for c in channels if c["channel"] == heads["timecode_channel"])
+                if interval_timing.bounded_recovery(tape, clock, duration, channel):
+                    summary.update(authority="intervals", confidence="verified native recovery")
+                    return state
             summary.update(reference=", ".join(state["alignments"]), confidence="review",
                            anchors=sum(v[0]["anchors"] for v in verified))
             state["hold"] = summary["review"] = interval_timing.propose(

@@ -245,9 +245,19 @@ def map_arrays(result, duration, *, review=False):
     from scipy.interpolate import CubicHermiteSpline
 
     points = np.vstack(result["groups"])
-    if np.any(np.diff(points, axis=0) <= 0):
+    delta = np.diff(points, axis=0)
+    # Adjacent interval fits can share an identical endpoint. Keep the
+    # derivatives separate so a verified native span stays at unity rate.
+    if review:
+        delta = delta[np.any(delta != 0, axis=1)]
+    if np.any(delta <= 0):
         raise ValueError("Conflicting companion anchors")
-    grid = np.unique(np.r_[np.arange(0, duration, 0.1), points[:, 0], duration])
+    ticks = np.arange(0, duration, 0.1)
+    knots = np.r_[points[:, 0], duration]
+    # A decimal second slot and arange's tick can differ by one ULP.
+    # Keep the exact knot so the corresponding output samples stay ordered.
+    near = np.clip(np.rint(knots * 10).astype(int), 0, len(ticks)-1)
+    grid = np.unique(np.r_[np.delete(ticks, near[abs(ticks[near]-knots) < 1e-9]), knots])
     output = grid.copy()
     rate = np.ones_like(grid)
     segments = []

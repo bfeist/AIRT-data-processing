@@ -1,4 +1,6 @@
 """Independent clock checks on stage 04 audio after shared waveform correction."""
+import hashlib
+import json
 from pathlib import Path
 
 import numpy as np
@@ -44,6 +46,46 @@ def check_frames(rec, evidence, *, include_bounds=False):
     return report
 
 
+def review_inputs(rec, plan):
+    # File locations and elapsed runtime can change on restore. The receipt
+    # binds the audio, and every decoded label and timestamp must reproduce.
+    data = {k: v for k, v in rec.items() if k not in ("seconds", "source")}
+    return dict(tape=rec["tape"], channel=rec["channel"], review=rec["review_sha256"],
+                map=plan["map"]["sha256"], evidence=plan["evidence"]["sha256"],
+                survey=plan["irig_survey_sha256"], decoder=irig.code_sha(),
+                decode=hashlib.sha256(encoded(data)).hexdigest())
+
+
+def measured_markers(rec, evidence):
+    """Test original physical markers and independently check intervening seconds."""
+    if rec["strict"] != len(rec["frames"]):
+        raise ValueError("Incomplete corrected clock")
+    times, labels, _ = np.asarray(rec["frames"], float).T
+    curve = irig.IrigCurve(times, labels)
+    if len(curve.segments) != 1 or len(curve.segments[0]["covered"]) != 1:
+        raise ValueError("Discontinuous corrected clock")
+    idx = curve.segments[0]["idx"]
+    residual = labels[idx] - times[idx] - evidence["clock_at_output_zero_s"]
+    if (not np.isfinite(residual).all() or np.any(abs(residual) > .050)
+            or np.any(np.diff(labels[idx]) <= 0)):
+        raise ValueError("Conflicting corrected second slots")
+    # Membership is fixed by stage 05 before the corrected decode. Never
+    # select individual frames on the basis of the size of their residual.
+    original = set(evidence["decoded_clocks"]) | {evidence["terminal_anchor"]}
+    frames = [f for f in rec["frames"] if f[1] in original]
+    held = residual[~np.isin(labels[idx], list(original))]
+    if len(held) < 100 or np.percentile(abs(held), 99) > .025:
+        raise ValueError("Insufficient or inconsistent intervening seconds")
+    summary = dict(strict=rec["strict"], accepted=len(idx), rejected=curve.rejected,
+                   p99_ms=float(np.percentile(abs(residual), 99)*1000),
+                   max_ms=float(np.max(abs(residual))*1000), held_out=len(held),
+                   held_out_p99_ms=float(np.percentile(abs(held), 99)*1000))
+    selected = dict(rec, frames=frames, strict=len(frames), full_decode=summary,
+                    selection="Strict corrected labels also measured in the original frame seed")
+    # Apply the unmodified placement, continuity, coverage and drift tests.
+    return selected, check_frames(selected, evidence)
+
+
 def verify(tape, work, channels, decoder, status=None):
     if status:
         status.stage("07i verify corrected IRIG")
@@ -65,7 +107,27 @@ def verify(tape, work, channels, decoder, status=None):
     root = tape.processing / "retiming" / "waveform" / key[:20] / code[:20]
     put(root / "identity.json", encoded(dict(map_sha256=key, code_sha256=code)))
     rec = decoder(row, tape.name, root / "irig")
-    report = check_frames(rec, evidence)
+    review_path = (Path(__file__).resolve().parents[2] / "MISSION_DATA" /
+                   str(int(tape.base.name.split("_")[1])) / "catalog/timing" / tape.name / "markers.json")
+    raw = None
+    if review_path.is_file():
+        review = read(review_path)
+        if (not review.get("source") or review.get("inputs") != review_inputs(rec, plan)
+                or rec["tape"] != tape.name or rec["review_sha256"] != row["review_sha256"]):
+            raise ValueError("Changed reviewed marker inputs")
+        raw = rec
+        rec, report = measured_markers(raw, evidence)
+        if rec["full_decode"] != review["full_decode"] or report != review["placement"]:
+            raise ValueError("Changed reviewed marker verification")
+        report.update(full_decode=rec["full_decode"], marker_review_sha256=digest(review_path))
+        # Preserve the unfiltered cache. Give the identity-rate fitter a
+        # separate edition so resume cannot confuse the two observations.
+        root = root.parent / ("markers-" + digest(review_path)[:20])
+        rec.pop("seconds", None)
+        put(irig.decode_path(tape.name, row["channel"], root / "irig"),
+            (json.dumps(rec, separators=(",", ":"), allow_nan=False) + "\n").encode())
+    else:
+        report = check_frames(rec, evidence)
     report.update(channel=row["channel"], map_sha256=key, review_sha256=row["review_sha256"],
                   survey_sha256=plan["irig_survey_sha256"])
     put(root / tape.name / "verification.json", encoded(report))
@@ -73,6 +135,9 @@ def verify(tape, work, channels, decoder, status=None):
     # The portable decode omits workstation paths and survives cache removal.
     with tape.update():
         folder = tape.path / "irig/verified" / row["review_sha256"]
+        if raw is not None:
+            put(folder / "full-decode.json", encoded({k: v for k, v in raw.items() if k != "seconds"}))
+            put(folder / "markers.json", encoded(review))
         decode = {k: v for k, v in rec.items() if k != "seconds"}
         put(folder / f"CH{row['channel']:02}.json", encoded(decode))
         put(folder / "verification.json", encoded(report))

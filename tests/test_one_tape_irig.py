@@ -19,6 +19,26 @@ def frames():
     return dict(strict=1800, frames=[[i + .125, 10000 + i, 1] for i in range(1800)])
 
 
+def test_reviewed_markers_preserve_independent_seconds_and_check_their_error():
+    rec = frames()
+    evidence = dict(first_clock=10000, stop_clock=11799, terminal_anchor=11799,
+                    clock_at_output_zero_s=9999.875,
+                    decoded_clocks=[10000+i for i in range(1799) if i % 3 != 1])
+    for f in rec["frames"][1::3]:
+        f[0] += .004
+    with pytest.raises(ValueError, match="needs review"):
+        vi.check_frames(rec, evidence)
+    subset, report = vi.measured_markers(rec, evidence)
+    assert rec["strict"] == len(rec["frames"]) == 1800
+    assert subset["frames"] == [f for i, f in enumerate(rec["frames"]) if i % 3 != 1]
+    assert report["accepted"] == 1200 and subset["full_decode"]["held_out"] == 600
+    assert subset["full_decode"]["held_out_p99_ms"] == pytest.approx(4)
+    for f in rec["frames"][1::3]:
+        f[0] += .027
+    with pytest.raises(ValueError):
+        vi.measured_markers(rec, evidence)
+
+
 def test_label_and_coverage():
     rec = frames()
     rec["frames"][777][1] += 86400
@@ -272,7 +292,7 @@ def test_verification_saved_without_get(tmp_path):
     import mission_catalog
 
     ot.refresh_clock_catalog(tape, tmp_path / "work", SimpleNamespace(final=None))
-    assert (tape.base / "shared" / mission_catalog.BOOK).is_file()
+    assert (tape.base / "shared" / tape.catalog_book).is_file()
     item = next(r for r in mission_catalog.inventory(tape.base, [], None) if r["tape"] == tape.name)
     assert item["first_irig"] == "1968-01-01T02:46:40.000Z"
     assert item["last_irig"] == "1968-01-01T03:16:39.000Z"

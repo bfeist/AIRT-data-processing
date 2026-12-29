@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"scripts/30-track"))
 import one_tape
 from flutter import resample_at
 from irig_samples import SR, interval, pack, resample, unpack, validate
-from irig_waveform import checked_clock, compile_map, symbols
+from irig_waveform import checked_clock, compile_map, seed_clocks, symbols
 
 
 def test_clock_gaps_and_false_labels():
@@ -21,6 +21,43 @@ def test_clock_gaps_and_false_labels():
     code = symbols(np.array([86399, 86400]))
     assert code[0, 1] == 5 and code[1, 1] == 2
     assert code[1, 31] == 5 and np.all(code[:, 99] == 8)
+
+
+def test_strict_reading_near_slot_is_not_a_seed_anchor(monkeypatch):
+    import irig_timing
+    from types import SimpleNamespace
+
+    times = np.array([0., 1., 1.997, 3., 4.])
+    labels = np.arange(100, 105)
+    used = [0, 1, 3, 4]
+    curve = SimpleNamespace(segments=[dict(idx=used)], rejected=1)
+    monkeypatch.setattr(irig_timing, "IrigCurve", lambda t, c: curve)
+    seed = np.column_stack((times[used], times[used]))
+    evidence = dict(strict=5, rejected=1, clock_at_output_zero_s=100., pulse_rate=1.)
+    assert seed_clocks(times, labels, seed, evidence, 100, 104).tolist() == [100, 101, 103, 104]
+    seed[1, 1] += .003
+    with pytest.raises(ValueError, match="seed anchors"):
+        seed_clocks(times, labels, seed, evidence, 100, 104)
+    seed[1] = [1.001, 1.]
+    with pytest.raises(ValueError, match="seed anchors"):
+        seed_clocks(times, labels, seed, evidence, 100, 104)
+
+
+def test_uncertain_phase_requires_two_consistent_sets_of_seed_markers(monkeypatch):
+    import irig_waveform as wave
+
+    monkeypatch.setattr(wave, "demodulate", lambda x: x)
+    anchors = np.arange(2, 1026)
+    def run(values):
+        readings = iter([1, -1]*32 + values)
+        monkeypatch.setattr(wave, "seed_samples", lambda *args: np.full(32, next(readings)))
+        return wave.calibrate(None, None, 0, 0, 1100, anchors=anchors)
+
+    assert run([1j]*1024) == pytest.approx((np.pi/2, 1))
+    with pytest.raises(ValueError, match="Uncertain"):
+        run([1j, 1]*512)
+    with pytest.raises(ValueError, match="Uncertain"):
+        run([1, 1, 1, -1]*256)
 
 
 def test_fractional_filter_matches_spline():

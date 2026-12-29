@@ -168,33 +168,68 @@ def read_positions(source, positions):
     return resample(source.read(right-left), positions-left)
 
 
-def calibrate(source, seed, origin, first, seconds):
-    phase = []
-    for k in np.linspace(2, seconds-4, 64, dtype=int):
+def calibrate(source, seed, origin, first, seconds, *, anchors=None):
+    def marker(k):
         begin = first + k * SR
         z = demodulate(seed_samples(source, seed, begin, begin + SR, origin))
-        # The frame marker and the full carrier cycles within its high level
-        # calibrate the generator's constant phase offset.
-        phase.append(np.mean(z[8:24]) / max(np.mean(abs(z[8:24])), 1e-6))
-    result = np.mean(phase)
-    if abs(result) < .35:
+        return np.mean(z[8:24]) / max(np.mean(abs(z[8:24])), 1e-6)
+
+    result = np.mean([marker(k) for k in np.linspace(2, seconds-4, 64, dtype=int)])
+    if abs(result) < .35 and anchors is not None:
+        # A sparse uniform probe can land between measured markers. Check two
+        # interleaved sets of exact seed anchors before accepting a fixed phase.
+        slots = anchors[(anchors >= 2) & (anchors <= seconds-4)]
+        if len(slots) >= 1024:
+            sample = slots[np.linspace(0, len(slots)-1, 1024, dtype=int)]
+            halves = np.mean(np.array([marker(k) for k in sample]).reshape(-1, 2), axis=0)
+            if min(abs(halves)) >= .35 and abs(np.angle(halves[0]*halves[1].conjugate())) < .25:
+                result = halves.mean()
+    if not abs(result) >= .35:
         raise ValueError(f"Uncertain fixed carrier phase: {abs(result):.3f}")
     return float(np.angle(result)), float(abs(result))
 
 
-
-def checked_clock(times, clocks, nominal, zero, rate, start, end):
+def checked_clock(times, clocks, nominal, zero, rate, start, end, *, carrier_check=None):
     """Check both absolute labels and independently counted physical intervals."""
     slots = np.rint(nominal+zero).astype(np.int64)
     valid = ((abs(nominal+zero-slots) < .05) & (slots == clocks)
              & (slots >= start) & (slots <= end))
     accepted = slots[valid]
-    elapsed = np.diff(times[valid])*rate
+    positions = times[valid]
+    elapsed = np.diff(positions)*rate
     steps = np.diff(accepted)
     if (len(accepted) < 2 or accepted[0] != start or accepted[-1] != end
-            or np.any(steps <= 0) or np.any(abs(elapsed-steps) >= .45)):
+            or np.any(steps <= 0) or not np.isfinite(elapsed).all()):
         raise ValueError("Ambiguous physical frame sequence. Need separate discontinuity evidence.")
+    for i in np.flatnonzero(abs(elapsed-steps) >= .45):
+        if carrier_check is None or not carrier_check(positions[i], positions[i+1], accepted[i], accepted[i+1]):
+            raise ValueError("Ambiguous physical frame sequence. Need separate discontinuity evidence.")
     return accepted
+
+
+def seed_clocks(times, labels, seed, evidence, begin, end):
+    """Check the actual frame anchors, not every nearby strict decode."""
+    from irig_timing import IrigCurve
+
+    if np.any(np.diff(times) <= 0):
+        raise ValueError("Unordered IRIG survey frames")
+    curve = IrigCurve(times, labels)
+    if (len(curve.segments) != 1 or curve.rejected != evidence["rejected"]
+            or len(times) != evidence["strict"]):
+        raise ValueError("Different IRIG seed chain")
+    used = curve.segments[0]["idx"]
+    # synchronize inserts each retained time as an exact knot. A rejected
+    # reading can still fall inside the 50 ms physical-slot tolerance.
+    knots = np.searchsorted(seed[:, 0], times[used])
+    zero = evidence["clock_at_output_zero_s"]
+    if (np.any(knots >= len(seed)) or not np.array_equal(seed[knots, 0], times[used])
+            or np.any(abs(seed[knots, 1] + zero - labels[used]) > 1e-7)):
+        raise ValueError("Different IRIG seed anchors")
+    valid = checked_clock(times[used], labels[used], seed[knots, 1], zero,
+                          evidence["pulse_rate"], begin, end)
+    if len(valid) != len(times) - evidence["rejected"]:
+        raise ValueError("Seed anchors disagree with physical clock slots")
+    return valid
 
 
 def fit_blocks(source, seed, origin, first, clocks, valid, phase, workers):
@@ -320,13 +355,10 @@ def build(seed_path, output, workers):
     frames = [f for f in survey["frames"] if f["strict"]]
     times = np.array([f["t"] for f in frames])+origin
     labels = np.array([f["clock"] for f in frames])
-    valid = checked_clock(times, labels, np.interp(times, seed[:, 0], seed[:, 1]),
-                          zero, evidence["pulse_rate"], begin, end)
-    if len(valid) != len(frames)-evidence["rejected"]:
-        raise ValueError("Seed anchors disagree with physical clock slots")
+    valid = seed_clocks(times, labels, seed, evidence, begin, end)
     clocks = np.arange(begin, end)
     with sf.SoundFile(source) as src:
-        phase, coherence = calibrate(src, seed, origin, first, len(clocks))
+        phase, coherence = calibrate(src, seed, origin, first, len(clocks), anchors=valid-begin)
     output.mkdir(parents=True)
     path = output/"tape_map.npy"
     blocks = fit_blocks(source, seed, origin, first, clocks, valid, phase, workers)

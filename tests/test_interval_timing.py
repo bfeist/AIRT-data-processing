@@ -12,6 +12,85 @@ import interval_timing as timing
 import sg_curve
 
 
+def test_clock_recovery_tests_held_out_slots_and_preserves_native_rate(tmp_path):
+    tape = runner.Tape(tmp_path / "metadata", "A7_T106")
+    path = timing.folder(tape) / "decode.json"
+    zero = tape.base / "shared/range-zero.json"
+    runner.put(zero, runner.encoded(dict(range_zero_s=5000)))
+    frames = [[100 + i * 1.02, 5600 + i, .4] for i in range(1, 100)]
+    frames[40][1] -= 86400
+    runner.put(path, runner.encoded(dict(frames=frames)))
+    native = [[4., 100., 500.], [202., 300., 498.]]
+    clock = dict(authority="native", intervals=native, decode=runner.digest(path), calibration=runner.digest(zero))
+    groups, checks = timing.recovery(tape, clock, 314)
+    assert checks[0]["held_out_ms"]["count"] >= 40
+    assert checks[0]["held_out_ms"]["max"] < 5
+    assert timing.bounded_recovery(tape, clock, 314)
+    assert not timing.bounded_recovery(tape, clock, 1510)
+    original, _ = timing.joint_groups(tape.name, 314, native, None, {}, [])
+    x, y, rate, segments = fit.map_arrays(dict(groups=sorted(original+groups)), 314, review=True)
+    assert len(segments) == 3
+    assert np.allclose(rate[(x <= 100) | (x >= 202)], 1.)
+    assert np.interp(202, x, y) == pytest.approx(200)
+    assert segments[-1]["first_get_s"] == 700
+    path.write_bytes(b"{}")
+    with pytest.raises(ValueError, match="Changed interval recovery"):
+        timing.recovery(tape, clock, 314)
+
+
+def test_clock_recovery_rejects_breaks_and_never_fills_uncoded_time():
+    frames = [[i, 5000+i, .4] for i in range(100, 400) if not 175 <= i < 260]
+    native = [[0, 99, 0], [400, 500, 0]]
+    groups, _ = timing.frame_groups(frames, 5000, native, 500)
+    assert [(a[0][0], a[-1][0]) for a in groups] == [(99, 174), (260, 400)]
+    for row in frames[85:]:
+        row[1] += 120
+    groups, checks = timing.frame_groups(frames, 5000, native, 500)
+    assert not groups and "Inconsistent" in checks[0]["review"]
+    frames = [[i + (i % 2)*.035, 5000+i, .4] for i in range(100, 399)]
+    groups, checks = timing.frame_groups(frames, 5000, native, 500)
+    assert not groups and "Held-out" in checks[0]["review"]
+    assert timing.frame_groups(frames, 5000, [], 500) == ([], [])
+
+
+def test_carrier_recovery_decodes_real_symbols_without_forcing_endpoints(tmp_path):
+    import soundfile as sf
+
+    # Day 1, first 72 seconds of IRIG-B, with the recorder playing 2% slow.
+    widths = np.full((72, 100), 2)
+    widths[:, 0] = widths[:, 9::10] = 8
+    for i, row in enumerate(widths):
+        for start, value in ((1, i % 10), (6, i % 60 // 10), (10, i // 60), (30, 1), (80, i)):
+            for bit in range(value.bit_length()):
+                if value & (1 << bit):
+                    row[start+bit] = 5
+    seconds = np.arange(72 * 8160) / 8160
+    symbol = seconds * 100
+    high = (symbol % 1) * 10 < widths.ravel()[symbol.astype(int)]
+    wav = tmp_path / "clock.wav"
+    sf.write(wav, (.2 + .6*high)*np.cos(2*np.pi*1000*seconds), 8000)
+    channel = dict(wav=wav, origin_s=10.)
+    lo, hi = 10+3*1.02, 10+68*1.02
+    frames, check = timing.carrier_frames(channel, lo, hi, 65)
+    assert abs(check["endpoint_ms"]) < 1
+    assert [f[1] for f in frames] == list(range(4, 68))
+    assert all(abs(t-(10+label*1.02)) < .001 for t, label, _ in frames)
+    assert not timing.carrier_frames(channel, lo, hi, 66)[0]
+    tape = runner.Tape(tmp_path / "metadata", "A7_T106")
+    path = timing.folder(tape) / "decode.json"
+    zero = tape.base / "shared/range-zero.json"
+    runner.put(zero, runner.encoded(dict(range_zero_s=0)))
+    runner.put(path, runner.encoded(dict(frames=frames[5:12])))
+    clock = dict(authority="native", intervals=[[1, lo, 3-lo], [hi, 83, 68-hi]],
+                 decode=runner.digest(path), calibration=runner.digest(zero))
+    assert timing.bounded_recovery(tape, clock, 84, channel)
+    for f in frames[5:12]:
+        f[0] += .04
+    runner.put(path, runner.encoded(dict(frames=frames[5:12])), replace=True)
+    clock["decode"] = runner.digest(path)
+    assert not timing.bounded_recovery(tape, clock, 84, channel)
+
+
 def test_shared_native_endpoint_preserves_gaps_and_rejects_disagreement():
     native = [[10, 20, 100], [20, 30, 100], [30, 40, 100], [41, 50, 100]]
     groups, _ = timing.joint_groups("A7_T117", 60, native, None, {}, [])
@@ -46,6 +125,40 @@ def test_join_keeps_independent_clocks_and_tone_displacement():
         assert y + rec["clock_at_output_zero_s"] == pytest.approx(labels)
     assert np.diff(np.interp([55, 95, 115], seed[:, 0], seed[:, 1])) == pytest.approx([40.1, 20])
     assert seed[-1, 1] == pytest.approx(200.1)
+
+
+def test_join_keeps_exact_marker_instead_of_nearly_coincident_grid_tick():
+    grid = np.arange(0, 100, .005)
+    t = np.arange(60) + 25.000001314
+    g = np.arange(60) + 500
+    seed, _ = motion.join(np.column_stack((grid, grid)), grid, grid*0, np.ones_like(grid), [(t, g)])
+    assert np.all(np.isin(t, seed[:, 0]))
+    assert np.min(np.diff(seed[:, 0])) >= motion.MARKER_RADIUS
+    assert np.max(abs(np.diff(seed[:, 1])/np.diff(seed[:, 0])-1)) <= .05
+
+
+def test_slow_interval_needs_carrier_and_interior_labels(monkeypatch):
+    times = np.r_[np.arange(6), 39.9, 40.9]
+    labels = np.r_[np.arange(6), 39, 40]
+    frames = [[5+i*34.9/34, 5+i, .5] for i in range(1, 34)]
+    checks = []
+    diagnostic = dict(endpoint_ms=.1)
+    monkeypatch.setattr(timing, "carrier_frames", lambda *args: (frames, diagnostic))
+
+    def verify():
+        return motion.wave.checked_clock(times, labels, labels, 0, 1, 0, 40,
+            carrier_check=lambda *args: motion.confirm_interval({}, checks, *args))
+
+    assert np.array_equal(verify(), labels)
+    assert len(checks) == 1
+    diagnostic["review"] = "Carrier disagrees with bounding labels"
+    with pytest.raises(ValueError, match="discontinuity"):
+        verify()
+    del diagnostic["review"]
+    frames[12][1] += 1
+    with pytest.raises(ValueError, match="discontinuity"):
+        verify()
+    assert len(checks) == 1
 
 
 def test_one_bad_span_does_not_remove_other_reference():

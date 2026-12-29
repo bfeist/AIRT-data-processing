@@ -1,5 +1,6 @@
 """Compose independent IRIG islands and qualified shared tones on the stage 02 clock."""
 import json
+from functools import partial
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -15,6 +16,10 @@ import shared_tape as shared
 from tape_metadata import digest, encoded, put, read
 
 METHOD = "irig-tone-v1"
+# Keep exact markers in preference to a grid tick within half an audio
+# sample. Differencing tape-length float64 times across sub-microsecond
+# cells otherwise loses the safety margin on the 5% speed limit.
+MARKER_RADIUS = .5 / wave.SR
 
 
 def required(path, inv):
@@ -43,7 +48,29 @@ def islands(rec, origin):
         yield t[keep], g[keep]
 
 
-def join(tones, grid, speed, amp, spans):
+def confirm_interval(channel, checks, lo, hi, first, last):
+    """Check slow passages against raw carrier cycles and interior IRIG labels."""
+    import interval_timing
+
+    if channel is None:
+        return False
+    frames, diagnostic = interval_timing.carrier_frames(channel, lo, hi, last-first)
+    if diagnostic.get("review") or len(frames) < 12:
+        return False
+    # Independently resolve every step, including both margins. Never fit the
+    # carrier to the endpoints or insert these diagnostics into the seed.
+    times = np.array([lo, *(f[0] for f in frames), hi])
+    clocks = np.array([first, *(f[1] for f in frames), last])
+    steps = np.diff(clocks)
+    if (np.any(steps <= 0) or np.any(steps > 4) or np.any(np.diff(times) <= 0)
+            or np.any(abs(np.diff(times)-steps) >= .45)):
+        return False
+    checks.append(dict(input_s=[float(lo), float(hi)], frames=frames,
+                       decoder_sha256=digest(Path(interval_timing.__file__)), **diagnostic))
+    return True
+
+
+def join(tones, grid, speed, amp, spans, *, channel=None):
     """Integrate only within each island. Carry displacement through every bypass."""
     grid_points = tones[:, 0]
     anchors = np.concatenate([t for t, _ in spans])
@@ -51,7 +78,7 @@ def join(tones, grid, speed, amp, spans):
     nearest = np.searchsorted(grid_points, anchors)
     for ids in (nearest, nearest-1):
         ids = ids.clip(0, len(grid_points)-1)
-        keep_grid[ids[abs(grid_points[ids]-anchors) < 1e-7]] = False
+        keep_grid[ids[abs(grid_points[ids]-anchors) < MARKER_RADIUS]] = False
     keep_grid[[0, -1]] = True
     x = np.unique(np.concatenate([grid_points[keep_grid], anchors]))
     y = np.interp(x, tones[:, 0], tones[:, 1])
@@ -77,7 +104,7 @@ def join(tones, grid, speed, amp, spans):
         nearby = np.searchsorted(local, t-a)
         for indices in (nearby, nearby-1):
             ids = indices.clip(0, len(local)-1)
-            keep[ids[abs(local[ids]-(t-a)) < 1e-7]] = False
+            keep[ids[abs(local[ids]-(t-a)) < MARKER_RADIUS]] = False
         fitted, limited, _ = irig_motion.synchronize(local[keep], v[keep], ok[keep], t-a, g, b-a,
                                                       fade_to_unity=True)
         start = y[lo] + shift
@@ -85,11 +112,15 @@ def join(tones, grid, speed, amp, spans):
         shift = seed[hi, 1] - y[hi]
         cursor = hi + 1
         zero = float(g[0] - start)
+        checks = []
         valid = wave.checked_clock(t, g, np.interp(t, seed[lo:hi+1, 0], seed[lo:hi+1, 1]),
-                                   zero, ratio, g[0], g[-1])
+                                   zero, ratio, g[0], g[-1],
+                                   carrier_check=partial(confirm_interval, channel, checks))
         records.append(dict(input_s=[float(a), float(b)], first_tick=round(start * wave.SR),
                             first_clock=int(g[0]), stop_clock=int(g[-1]), decoded_clocks=valid.tolist(),
                             clock_at_output_zero_s=zero, limited=limited))
+        if checks:
+            records[-1]["carrier_checks"] = checks
     seed[cursor:, 1] += shift
     return seed, records
 
@@ -180,8 +211,10 @@ def build(inv, survey, qualification, output, workers):
         path = Path(scratch) / "tones.npy"
         stats = shared.compile_map(path, [candidate], selections, 0., duration)
         grid, speed, amp = irig_motion.trace(source, origin, duration)
-        tones = np.load(path, mmap_mode="r")
-        seed, records = join(tones, grid, speed, amp, spans)
+        # A failed join keeps its arguments alive in the traceback. Detach
+        # both columns so Windows can unlink scratch even on that path.
+        tones = np.array(np.load(path, mmap_mode="r")[:, :2], order="F", copy=True)
+        seed, records = join(tones, grid, speed, amp, spans, channel=dict(wav=source, origin_s=origin))
         del tones, grid, speed, amp
     selection = [dict(start_seconds=a, end_seconds=b, selected=f"irig-b/CH{rec['channel']:02}")
                  for a, b in bounds]
