@@ -1,0 +1,12 @@
+Crew and control
+Houston, CapCom, Flight Director, PAO, RETRO, GUIDO, EECOM, Network, Surgeon, MOCR, GOSS, MSFN.
+CDR commander, CMP command module pilot, LMP lunar module pilot. FAO flight activities officer, FIDO flight dynamics officer, GNC guidance navigation and control, RTCC real time computer complex.
+
+Communications and timing
+AOS acquisition of signal, LOS loss of signal, GET ground elapsed time, DSE data storage equipment. Voice, record, rewind, playback, dump, low bit rate, high bit rate, PCM, VHF, HGA, omni, antenna, telemetry, uplink, downlink, ranging, signal strength, tracking, Goldstone, Honeysuckle, Madrid, Guam, Hawaii, Canary Islands, Carnarvon, Bermuda, ARIA, USNS.
+
+Propulsion and flight
+SPS service propulsion system, RCS reaction control system, SCS stabilization and control system, CSM command service module, CM, SM, LM, Saturn, S-IC, S-II, S-IVB, IU, LOX, SECO, TLI, MCC, LOI lunar orbit insertion, TEI trans-Earth injection, PTC passive thermal control, TVC, MTVC, Delta-V, ullage, oxidizer, burn, thrust, gimbal, attitude, roll, pitch, yaw, deadband, limit cycle, trim, PAD, residuals, free return, retrograde, pericynthion, apocynthion.
+
+Guidance and systems
+CMC command module computer, G&N guidance and navigation, G&C, DAP, AGC, IMU, DSKY, REFSMMAT, COAS, FDAI, GDC, BMAG, PIPA, EMS, ECS, PRD, EPS, Verb, Noun, Program, state vector, alignment, mark, sextant, trunnion, shaft, optics, landmark, horizon, Sirius, Rigel, evaporator, water boiler, reservice, steam pressure, glycol, radiator, fuel cell, purge, cryo, waste water, hydrogen, oxygen.

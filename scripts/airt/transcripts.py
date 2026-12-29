@@ -1,6 +1,7 @@
 """Export already placed recordings, speech activity and a deterministic transcript ZIP."""
 
 import csv
+from hashlib import sha256
 from dataclasses import dataclass
 from heapq import merge
 import json
@@ -51,10 +52,41 @@ def write(path, text):
         temp.unlink()
 
 
+def edition_root(final, tape):
+    # The delivery trees (including historical Apollo 15) are read-only.
+    mission = final.parent
+    return mission.parent / "30-track-transcript-editions" / mission.name / tape
+
+
+def selected_transcript(path):
+    """Use only a fully published 06b edition bound to this exact base TSV."""
+    raw = path.read_bytes()
+    if path.name != "timed_transcript.tsv" or path.parent.parent.parent.name != "final":
+        return raw
+    channel, tape = path.parent.name, path.parents[1].name
+    root = edition_root(path.parents[2], tape)
+    active = root / "active.json"
+    if not active.is_file():
+        return raw
+    selection = json.loads(active.read_bytes())
+    version = selection["version"]
+    if not re.fullmatch(r"[a-z0-9-]+", version):
+        raise ValueError(f"Invalid edition at {active}")
+    entry = selection["channels"][channel]
+    if sha256(raw).hexdigest() != entry["base"]:
+        raise ValueError(f"Changed transcript base {path}")
+    if entry.get("native"):
+        return raw
+    corrected = (root / version / channel / path.name).read_bytes()
+    if sha256(corrected).hexdigest() != entry["corrected"]:
+        raise ValueError(f"Changed transcript edition for {path}")
+    return corrected
+
+
 def segments(path):
     # Scan for segment records in bytes before decoding. Word records
     # account for most of the 7 GB of timed transcript files.
-    raw = path.read_bytes()
+    raw = selected_transcript(path)
     header = raw[:raw.index(b"\n")].decode("utf-8-sig").strip().split("\t")
     records = (m[1].decode("utf-8") for m in re.finditer(rb"\n(segment\t[^\n]*)", raw))
     for row in csv.DictReader(records, fieldnames=header, delimiter="\t"):

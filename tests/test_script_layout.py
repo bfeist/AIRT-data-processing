@@ -134,7 +134,7 @@ class ScriptLayoutTests(unittest.TestCase):
                      'denoise_v2_console.py', 'denoise_v2_launcher.py', 'denoise_v2_cluster.py',
                      'denoise_v2_accelerated.py', 'denoise_v2_rollout.py', 'qualify_denoise_numba.py',
                      '04_crosstalk.py', '05_detect_flutter.py', '05_analyze_flutter.py', '05a_plan_deflutter.py', '05b_deflutter.py', 'render_channel_review.py', 'inspect_tone.py',
-                     '06_transcribe.py', 'sg_transcribe.py', 'dvd_transcribe.py', 'nara_retimed_transcribe.py', '07a_sg_retime.py', '07b_retime.py', '08_normalize.py', 'quindar_survey.py', 'irig_search.py'):
+                     '06_transcribe.py', 'correct_final.py', 'sg_transcribe.py', 'dvd_transcribe.py', 'nara_retimed_transcribe.py', '07a_sg_retime.py', '07b_retime.py', '08_normalize.py', 'quindar_survey.py', 'irig_search.py'):
             with self.subTest(script=name):
                 result = subprocess.run(layout.command(name, '--help'), capture_output=True,
                                         text=True, timeout=45, cwd=layout.REPO)
