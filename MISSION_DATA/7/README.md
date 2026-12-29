@@ -8,7 +8,7 @@ CH30. The WAVs contain 5,456.62 track-hours at 8 kHz, 16-bit PCM. The channel ke
 assigns 326 files to recorded tracks. The other 22 remain available under their
 original channel numbers.
 
-Open `O:/30-track-audio/Apollo_07_30-Track/final/tape_channel_key.xlsx` to find a loop.
+Open `O:/30-track-audio/Apollo_07_30-Track/final/A7_tape_channel_key.xlsx` to find a loop.
 For a given reel and channel, open the WAV and `timed_transcript.tsv` together.
 A blank ground elapsed time (GET) means the recording has a local time but lacks a
 verified position on the mission clock. [Reading the archive](#8-reading-the-archive)
@@ -366,10 +366,18 @@ files and processing stores live outside this repository.
 | --- | --- |
 | `originals/` | Original Hansen ZIPs, including T120 |
 | `final/tape_summary.tsv` | Outer time bounds, recorder, channel counts and timing method |
-| `final/tape_channel_key.tsv` and `.xlsx` | One row per WAV with both numbering systems, confidence and path |
+| `final/tape_channel_key.tsv` and `final/A7_tape_channel_key.xlsx` | One row per WAV with both numbering systems, confidence and path |
+| `final/A7_Tnnn.zip` | One uncompressed ZIP64 per reel with the tape folder at the root, 60 delivery files and 87 channel records |
 | `final/A7_Tnnn/` | `summary.md`, `channels.tsv` and the delivered channel folders |
 | `final/A7_Tnnn/CHnn/` | Mono WAV and `timed_transcript.tsv` |
 | `metadata/Apollo_07/tapes/A7_Tnnn/` | Source records, captures, flutter map, IRIG evidence, timing plan, identification, delivery receipts and `archive.json` |
+
+The ZIPs added on 23 December 2026 sit beside the original loose folders.
+Each channel folder inside a ZIP also includes `normalization.json`,
+`source_retime.json` and `timed_transcript.json`. The SHA-256 values for
+all 147 members come from the tape's `archive.json`. The verified sizes
+and CRCs are in `_processing/Apollo_07/jobs/<tape>/final_zip.json` under
+the working metadata root on F:.
 
 **Finding a Flight Director recording.** In `tape_channel_key.tsv` select
 `A7_T121` and recorded track `CH23`. The original filename calls the channel

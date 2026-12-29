@@ -169,6 +169,16 @@ class Tape:
         # Machine-local state is separate from portable, selected evidence.
         self.processing = processing_root(self.base.parent) / self.base.name
 
+    @property
+    def catalog_book(self):
+        program, number = self.base.name.split("_")
+        return f"{program[0]}{int(number)}_tape_channel_key.xlsx"
+
+    def is_catalog_file(self, name):
+        # These mutable indexes are rebuilt for archived deliveries. Also skip
+        # the old workbook name when working with pre-rename metadata.
+        return name in {self.catalog_book, "tape_channel_key.xlsx", "tape_channel_key.tsv", "tape_summary.tsv"}
+
     def default_work(self, drive):
         program, number = self.base.name.split("_")
         return drive / f"{program}_{int(number)}_30-Track"
@@ -272,6 +282,10 @@ class Tape:
                 fragments.append(
                     (f["member"], f.get("bytes", sizes.get(f["member"])), name, f.get("index", i), f["frames"], f["crc32"])
                 )
+        # A blank archived_wav records a source-only member. Archive verification
+        # compares this complete list to the ZIP, including unassigned audio.
+        for f in data.get("unassigned", []):
+            fragments.append((f["member"], f["bytes"], "", f["index"], f["frames"], f["crc32"]))
         with self.update():
             put(self.path / "source.json", encoded({k: data[k] for k in ("zip", "bytes")}))
             put(self.path / "originals.tsv", table("archived_wav bytes sha256", originals))
@@ -803,7 +817,7 @@ def archive(tape, source, final, root, status=None):
     # Release the local lock before copying anything over the network.
     with shared_write_lock(tape.base):
         shared = [p for p in (tape.base / "shared").rglob("*") if p.is_file()
-                  and p.name not in {"tape_channel_key.tsv", "tape_channel_key.xlsx", "tape_summary.tsv"}]
+                  and not tape.is_catalog_file(p.name)]
     with target.update():
         for path in shared:
             copy_verified(path, target.base / path.relative_to(tape.base))

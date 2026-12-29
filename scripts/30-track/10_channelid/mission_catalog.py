@@ -11,7 +11,6 @@ from lxml import etree
 from final_channel_key import COLUMNS, KEY
 from tape_metadata import digest, mission, protect_history, put, read, rows, shared_write_lock, table
 
-BOOK = "tape_channel_key.xlsx"
 SUMMARY = "tape_summary.tsv"
 FIELDS = ("tape", "head", "get_start", "get_stop", "get_start_s", "get_stop_s",
           "utc_start", "utc_stop", "audio_span_s", "channels", "mapped", "low_confidence", "timing")
@@ -314,7 +313,7 @@ def publish(tape, final, *, archived=False, workbook_only=False):
         reels = inventory(tape.base, tapes, zero, archived=archived)
         if not reels:
             raise ValueError("No completed deliveries or reel labels to catalog")
-        files = {BOOK: workbook(reels, channels)}
+        files = {tape.catalog_book: workbook(reels, channels)}
         if tapes and not workbook_only:
             files[KEY] = table(COLUMNS, [[r[k] for k in COLUMNS] for r in channels])
             files[SUMMARY] = table(FIELDS, [[r[k] for k in FIELDS] for r in tapes])

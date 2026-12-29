@@ -6,7 +6,7 @@ import shutil
 import tempfile
 import zipfile
 
-from tape_metadata import digest, encoded, put, read
+from tape_metadata import encoded, put, read
 
 ARCHIVE = Path("O:/30-track-audio")
 WORKING = Path("D:/")
@@ -38,26 +38,33 @@ def files(receipt):
     return entries
 
 
+def local_index(tape):
+    return tape.processing / "jobs" / tape.name / "final_zip.json"
+
+
 def _inspect(path, working, receipt, *, verify, status=None):
     """Check exact inventory on startup. Stream every member before publication and cleanup."""
     expected = files(receipt)
     index = {}
-    if path.resolve() != path.absolute() or working.resolve() != working.absolute():
-        raise ValueError(f"Redirected delivery for {working.name}")
-    if working.name != receipt["final"]:
+    name = receipt["final"]
+    if path.resolve() != path.absolute() or (working and working.resolve() != working.absolute()):
+        raise ValueError(f"Redirected delivery for {name}")
+    if path.stem != name or (working and working.name != name):
         raise ValueError("Wrong working tape")
     try:
         with zipfile.ZipFile(path) as archive:
             if len(archive.infolist()) != len(expected):
                 raise ValueError(f"Wrong member count in {path}")
             for number, (key, sha) in enumerate(expected.items(), 1):
-                member = archive.getinfo(f"{working.name}/{key}")
-                source = working / key
-                if (source.resolve() != source.absolute() or member.compress_type != zipfile.ZIP_STORED
-                        or member.flag_bits & 1 or member.file_size != member.compress_size
-                        or source.stat().st_size != member.file_size):
-                    raise ValueError(f"Wrong ZIP method, path or size for {source}")
-                if verify:
+                member = archive.getinfo(f"{name}/{key}")
+                if (member.compress_type != zipfile.ZIP_STORED or member.flag_bits & 1
+                        or member.file_size != member.compress_size):
+                    raise ValueError(f"Wrong ZIP method or size for {member.filename}")
+                if working:
+                    source = working / key
+                    if source.resolve() != source.absolute() or source.stat().st_size != member.file_size:
+                        raise ValueError(f"Wrong working path or size for {source}")
+                if verify or key == "channels.tsv":
                     if status:
                         status.progress(number-1, len(expected), key, unit="files")
                     with archive.open(member) as stream:
@@ -66,7 +73,24 @@ def _inspect(path, working, receipt, *, verify, status=None):
                 index[key] = [member.file_size, member.CRC]
     except (KeyError, zipfile.BadZipFile) as exc:
         raise ValueError(f"Invalid delivery ZIP {path}") from exc
-    return dict(tape=working.name, method="ZIP_STORED", size=path.stat().st_size, members=index)
+    return dict(tape=name, method="ZIP_STORED", size=path.stat().st_size, members=index)
+
+
+def inventory(destination, target, local, receipt):
+    """Read the archive itself for scheduling, even with the working drive offline."""
+    marker = target.path / "final_zip.json"
+    saved = local_index(local)
+    records = [p for p in (marker, saved) if p.is_file()]
+    if not records:
+        return None
+    path = destination.resolve() / "final" / (target.name + ".zip")
+    index = _inspect(path, None, receipt, verify=False)
+    for record in records:
+        if read(record) != index:
+            raise ValueError(f"Changed delivery ZIP {path} against {record}")
+    # A supplemental ZIP beside a legacy loose delivery has only a local
+    # index. Continue checking the loose tree until its explicit migration.
+    return index if marker in records else None
 
 
 def publish(destination, target, working, receipt, status=None):
@@ -104,7 +128,7 @@ def publish(destination, target, working, receipt, status=None):
     put(target.path / "final_zip.json", encoded(index))
 
 
-def delivered(destination, target, receipt, *, verify=False, status=None):
+def delivered(destination, target, receipt, *, verify=False, status=None, local=None):
     """Resolve existing loose archives too, without silently ignoring a missing ZIP."""
     marker = target.path / "final_zip.json"
     if not marker.is_file():
@@ -117,4 +141,6 @@ def delivered(destination, target, receipt, *, verify=False, status=None):
     index = _inspect(path, working, receipt, verify=verify, status=status)
     if index != read(marker):
         raise ValueError(f"Changed delivery ZIP {path}")
+    if verify and local is not None:
+        put(local_index(local), encoded(index))
     return working

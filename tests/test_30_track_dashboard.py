@@ -77,7 +77,7 @@ def test_done_uses_published_zip_and_handles_offline_archive(tmp_path):
         final = archive / "Apollo_07_30-Track/final"
         final.mkdir(parents=True)
         (final / "A7_T119.zip").write_bytes(b"partial")
-        (final / "tape_channel_key.xlsx").touch()
+        (final / "A7_tape_channel_key.xlsx").touch()
         assert monitor.snapshot(31)[1][0][2] == 0
         with ZipFile(final / "A7_T119.zip", "w") as z:
             z.writestr("A7_T119/CH01/audio.wav", bytes(100))

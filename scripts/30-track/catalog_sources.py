@@ -35,16 +35,26 @@ def wav_tapes(folders, mission):
 
 
 def inventory(mission, incoming, archive):
-    with zipfile.ZipFile(incoming / f"Hansen-Transcripts-A{mission}.zip") as book:
-        transcripts = transcript_tapes(book.namelist(), mission)
+    name = f"Hansen-Transcripts-A{mission}.zip"
+    transcripts = set()
+    for path in (archive / "hansen_transcripts" / name, incoming / name):
+        if path.is_file():
+            with zipfile.ZipFile(path) as book:
+                transcripts.update(transcript_tapes(book.namelist(), mission))
+    if not transcripts:
+        raise FileNotFoundError(name)
     sources = defaultdict(list)
     base = archive / f"Apollo_{mission:02}_30-Track"
     for folder, prefix, label in ((incoming, "Hansen-Audio-", "Hansen"),
+                                  (base / "originals", "Hansen-Audio-", "Hansen"),
                                   (base / "originals", "", "Archive"),
                                   (base / "original_fragmented", "", "Archive")):
         for path in folder.glob(f"{prefix}A{mission}_T*"):
             if re.fullmatch(rf"{prefix}A{mission}_T\d+\.(zip|rar)", path.name, re.I):
-                sources[path.stem[len(prefix):].upper()].append(f"{label} {path.suffix[1:].upper()}")
+                formats = sources[path.stem[len(prefix):].upper()]
+                source = f"{label} {path.suffix[1:].upper()}"
+                if source not in formats:
+                    formats.append(source)
     folders = {
         11: ["44.1", "concatenated_wav_files/original"],
         13: ["44.1/original", "44.1_redacted"],

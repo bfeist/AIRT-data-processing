@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import re
+import time
 
 import mission_catalog
 from processing_files import AUDIO, remove_empty, stage_receipts
@@ -23,6 +24,16 @@ def restoration_record(tape, channels):
                     name: digest(tape.path / f"channels/CH{ch:02}/{name}.json")
                     for name in ("denoised", "crosstalk", "flutter")
                 } for ch in sorted(channels)})
+
+
+def resume_restoration_cleanup(tape, work, status):
+    """Finish a journaled 05b cleanup before the next scheduled stage."""
+    if not restoration_journal(tape).is_file():
+        return
+    for stage in ("denoised", "crosstalk_removed"):
+        if any(tape.audio(work, stage).glob("CH[0-9][0-9]/" + AUDIO[stage].format(ch="CH[0-9][0-9]"))):
+            reclaim_restoration(tape, work, status)
+            return
 
 
 def reclaim_restoration(tape, work, status):
@@ -81,9 +92,7 @@ def reclaim_restoration(tape, work, status):
     status.stage("05b reclaim denoise and crosstalk")
     reclaimed = 0
     for index, path in enumerate(remove, 1):
-        if identity(path) != checked[path]:
-            raise ValueError(f"Working file changed during cleanup {path}")
-        path.unlink()
+        unlink_checked(path, checked[path])
         remove_empty(path.parent)
         reclaimed += checked[path][2]
         status.publish(done=index, total=len(remove), detail=path.name, unit="files", reclaimed=reclaimed)
@@ -99,7 +108,7 @@ def verify_archive(tape, target, destination, receipt, status=None):
         raise ValueError("Wrong tape in archive receipt")
     count = 0
     total = len(receipt["files"]) + len(receipt["delivery_receipts"])
-    working = final_storage.delivered(destination, target, receipt, verify=True, status=status)
+    working = final_storage.delivered(destination, target, receipt, verify=True, status=status, local=tape)
     for key, folder in (("files", working),
                         ("delivery_receipts", target.path / "delivery")):
         for name, expected in receipt[key].items():
@@ -113,12 +122,15 @@ def verify_archive(tape, target, destination, receipt, status=None):
             if key == "delivery_receipts" and working != destination / "final" / tape.name:
                 if digest(working / name) != expected:
                     raise ValueError(f"Working receipt verification failed at {working / name}")
+                retained = tape.receipts("final") / name
+                if retained.resolve() != retained.absolute() or digest(retained) != expected:
+                    raise ValueError(f"Retained receipt verification failed at {retained}")
     if status:
         status.stage("Verify archived metadata")
     for folder in (tape.path, tape.base / "shared"):
         for path in folder.rglob("*"):
             if not path.is_file() or (folder == tape.base / "shared" and
-                    path.name in {mission_catalog.BOOK, mission_catalog.KEY, mission_catalog.SUMMARY}):
+                    tape.is_catalog_file(path.name)):
                 continue
             copy = target.base / path.relative_to(tape.base)
             if digest(path) != digest(copy):
@@ -160,6 +172,22 @@ def identity(path):
     return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns
 
 
+def unlink_checked(path, before):
+    """Give Windows readers time to release a verified WAV. Recheck it on every attempt."""
+    delays = iter((.25, .5, 1, 2, 4, 8))
+    while True:
+        if identity(path) != before:
+            raise ValueError(f"Working file changed during cleanup {path}")
+        try:
+            path.unlink()
+            return
+        except OSError as exc:
+            delay = next(delays, None)
+            if getattr(exc, "winerror", None) not in (32, 33) or delay is None:
+                raise
+            time.sleep(delay)
+
+
 def reclaim(tape, work, final, delivery, status):
     from quindar_retime import verify_audio
 
@@ -177,9 +205,7 @@ def reclaim(tape, work, final, delivery, status):
     status.stage("Cleanup")
     reclaimed = 0
     for index, (path, before) in enumerate(checked.items(), 1):
-        if identity(path) != before:
-            raise ValueError(f"Working file changed during cleanup {path}")
-        path.unlink()
+        unlink_checked(path, before)
         if path.parent.name != tape.name:
             remove_empty(path.parent)
         reclaimed += before[2]

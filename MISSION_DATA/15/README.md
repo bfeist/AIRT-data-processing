@@ -1280,7 +1280,7 @@ uv run python -m pytest tests/test_denoise_v2_kernels.py tests/test_denoise_v2_n
 The archive on `O:/30-track-audio/Apollo_15_30-Track/` separates source
 fragments in `originals/`, listening copies and timed transcripts in `final/`,
 and the superseded T510105 delivery in `revisions/T510105-20261215/`.
-Open `final/tape_channel_key.xlsx` or `final/tape_channel_key.tsv` to locate a loop.
+Open `final/A15_tape_channel_key.xlsx` or `final/tape_channel_key.tsv` to locate a loop.
 D: is scratch. The [15 December correction](../../docs/apollo15_T510105_investigation.md)
 is in the final T510105 ZIP. The WAVs in `D:/Apollo_15_30-Track/final/A15_T510105/`
 predate that correction.

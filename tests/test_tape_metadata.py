@@ -24,6 +24,35 @@ from one_tape import crosstalk, deliver, denoise, flutter, retime
 from tape_metadata import ROOT, Tape, digest, mission, put, read, rows
 
 
+@pytest.mark.parametrize("changed", [False, True])
+def test_cleanup_retries_sharing_violation_only_on_same_file(tmp_path, monkeypatch, changed):
+    import tape_finalize
+
+    wav = tmp_path / "render.wav"
+    wav.write_bytes(b"verified")
+    before = tape_finalize.identity(wav)
+    unlink = Path.unlink
+    attempts = []
+
+    def busy(path):
+        attempts.append(path)
+        if len(attempts) == 1:
+            exc = PermissionError("busy")
+            exc.winerror = 32
+            raise exc
+        unlink(path)
+
+    monkeypatch.setattr(Path, "unlink", busy)
+    monkeypatch.setattr(tape_finalize.time, "sleep", lambda _: changed and wav.write_bytes(b"new"))
+    if changed:
+        with pytest.raises(ValueError, match="changed during cleanup"):
+            tape_finalize.unlink_checked(wav, before)
+        assert wav.read_bytes() == b"new" and attempts == [wav]
+    else:
+        tape_finalize.unlink_checked(wav, before)
+        assert not wav.exists() and attempts == [wav, wav]
+
+
 def save(path, data):
     put(path, json.dumps(data).encode())
 
@@ -157,8 +186,11 @@ def test_dsp_replay_delivery_and_portability(tmp_path, monkeypatch, early_cleanu
             with pytest.raises(PermissionError):
                 reclaim_restoration(tape, work, job)
         assert not den.exists() and cross.exists()
-        reclaim_restoration(tape, work, job)
+        from tape_finalize import resume_restoration_cleanup
+
+        resume_restoration_cleanup(tape, work, job)
         assert not cross.exists() and post.exists()
+        resume_restoration_cleanup(tape, work, job)
         sources = {r["archived_wav"]: r for r in rows(tape.path / "originals.tsv")}
         plan = read(tape.path / "flutter/plan.json")
         post.unlink()
@@ -282,7 +314,7 @@ def test_dsp_replay_delivery_and_portability(tmp_path, monkeypatch, early_cleanu
             deliver(tape, work, tmp_path / "final")
         final = tmp_path / "final"
         assert {p.suffix for p in final.rglob("*") if p.is_file()} == {".wav", ".tsv", ".xlsx", ".md"}
-        for name in ("tape_channel_key.xlsx", "tape_channel_key.tsv", "tape_summary.tsv"):
+        for name in ("G8_tape_channel_key.xlsx", "tape_channel_key.tsv", "tape_summary.tsv"):
             assert (final / name).read_bytes() == (tape.base / "shared" / name).read_bytes()
         assert "000:01:40 to 000:02:04" in (final / tape.name / "summary.md").read_text()
     work.rename(tmp_path / "offline")
@@ -340,7 +372,7 @@ def test_dsp_replay_delivery_and_portability(tmp_path, monkeypatch, early_cleanu
         command("archive")
     assert (tape.processing / "jobs" / tape.name / "cleanup.json").is_file()
     assert all(p.exists() for p in local)
-    for name in ("tape_summary.tsv", "tape_channel_key.xlsx", "tape_channel_key.tsv"):
+    for name in ("tape_summary.tsv", "G8_tape_channel_key.xlsx", "tape_channel_key.tsv"):
         assert (archived / "final" / name).read_bytes() == (final / name).read_bytes()
     audio = post.read_bytes()
     post.write_bytes(b"changed")
@@ -349,6 +381,15 @@ def test_dsp_replay_delivery_and_portability(tmp_path, monkeypatch, early_cleanu
     assert all(p.exists() for p in local)
     post.write_bytes(audio)
     if early_cleanup:
+        assert read(final_storage.local_index(tape)) == read(
+            archived / "metadata/Gemini_08/tapes/G8_T42/final_zip.json")
+        retained = tape.receipts("final") / "CH02/normalization.json"
+        previous = retained.read_bytes()
+        retained.write_bytes(b"changed")
+        with pytest.raises(SystemExit):
+            command("finalize")
+        assert all(p.exists() for p in local)
+        retained.write_bytes(previous)
         package_bytes = package.read_bytes()
         package.write_bytes(b"broken ZIP")
         with pytest.raises(SystemExit):

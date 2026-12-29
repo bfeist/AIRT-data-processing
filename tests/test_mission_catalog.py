@@ -31,6 +31,17 @@ def delivered(tmp_path, name, offsets):
     return tape
 
 
+def test_mission_workbooks_have_distinct_names(tmp_path):
+    final = tmp_path / "final"
+    for name in ("A8_T194", "A12_T590"):
+        tape = ot.Tape(tmp_path / "meta", name)
+        catalog.publish(tape, final, workbook_only=True)
+        assert tape.is_catalog_file(tape.catalog_book)
+        assert tape.is_catalog_file("tape_channel_key.xlsx")
+        assert (final / tape.catalog_book).read_bytes() == (tape.base / "shared" / tape.catalog_book).read_bytes()
+    assert {p.name for p in final.glob("*.xlsx")} == {"A8_tape_channel_key.xlsx", "A12_tape_channel_key.xlsx"}
+
+
 def test_mission_refresh(tmp_path):
     final = tmp_path / "final"
     tape = delivered(tmp_path, "A7_T100", [100, 120])
@@ -47,7 +58,7 @@ def test_mission_refresh(tmp_path):
     assert float(summary[1]["get_stop_s"]) == 240
     assert summary[2]["get_start_s"] == summary[2]["utc_stop"] == ""
     assert len(ot.rows(final / catalog.KEY)) == 6
-    book = final / catalog.BOOK
+    book = final / "A7_tape_channel_key.xlsx"
     with zipfile.ZipFile(book) as z:
         sheet = etree.fromstring(z.read("xl/worksheets/sheet1.xml"))
         assert sheet.findtext(".//{*}c[@r='C2']/{*}v") == "-001:00:01"
@@ -76,7 +87,7 @@ def test_reel_inventory_becomes_delivery_without_losing_label(tmp_path):
     assert not (final / catalog.KEY).exists()
 
     def cells():
-        with zipfile.ZipFile(final / catalog.BOOK) as z:
+        with zipfile.ZipFile(final / "A7_tape_channel_key.xlsx") as z:
             sheet = etree.fromstring(z.read("xl/worksheets/sheet1.xml"))
         return [[c.findtext("{*}v") for c in r] for r in sheet.findall(".//{*}row")[1:]]
 
@@ -122,6 +133,28 @@ def test_master_sources_and_delivery_precedence(tmp_path):
         list(master.combine(11, [], dates + dates, earlier))
 
 
+def test_archived_hansen_sources_and_new_transcripts(tmp_path):
+    import catalog_sources
+
+    incoming = tmp_path / "incoming"
+    books = tmp_path / "hansen_transcripts"
+    originals = tmp_path / "Apollo_12_30-Track/originals"
+    for folder in (incoming, books, originals):
+        folder.mkdir(parents=True)
+    name = "Hansen-Transcripts-A12.zip"
+    with zipfile.ZipFile(books / name, "w") as z:
+        for tape in ("A12_T590", "A12_T591"):
+            z.writestr(f"Transcripts/A12/{tape}/example.trs", "")
+    (originals / "Hansen-Audio-A12_T590.zip").touch()
+    (originals / "A12_T593 - duplicate mislabeled as A8_T208.zip").touch()
+    expected = [["A12_T590", "Yes", "Hansen ZIP"], ["A12_T591", "Yes", ""]]
+    assert list(catalog_sources.inventory(12, incoming, tmp_path)) == expected
+    with zipfile.ZipFile(incoming / name, "w") as z:
+        z.writestr("Transcripts/A12/A12_T592/new.trs", "")
+    (incoming / "Hansen-Audio-A12_T590.zip").touch()
+    assert list(catalog_sources.inventory(12, incoming, tmp_path)) == expected + [["A12_T592", "Yes", ""]]
+
+
 def test_transcript_only_tape_and_legacy_versions(tmp_path):
     import catalog_sources
     import master_catalog as master
@@ -149,7 +182,7 @@ def test_master_reel_identities_and_companions(tmp_path, monkeypatch):
     ot.put(tmp_path / "Apollo_15/shared" / catalog.KEY,
            table(catalog.COLUMNS, [[c.get(k, "") for k in catalog.COLUMNS] for c in channels]))
     tables = master.collect(tmp_path)
-    path = tmp_path / catalog.BOOK
+    path = tmp_path / master.BOOK
     path.write_bytes(master.workbook(tables))
     a8 = master.companions.catalog_rows(path, 8)
     rejected = a8["A8_T208"]
@@ -188,7 +221,8 @@ def test_master_workbook_and_local_only(tmp_path, monkeypatch):
     monkeypatch.setattr(master, "collect", lambda: (data, [], [], master.SOURCES))
     args = SimpleNamespace(local_only=True, work=tape.default_work(ot.WORK_ROOT), final=None)
     ot.refresh_master(tape, args)
-    path = tmp_path / catalog.BOOK
+    path = tmp_path / master.BOOK
+    assert path.name == "Apollo_all_tape_channel_key.xlsx"
     assert not path.exists()
     args.local_only = False
     ot.refresh_master(tape, args)

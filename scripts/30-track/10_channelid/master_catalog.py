@@ -15,6 +15,7 @@ import companions
 from tape_metadata import ROOT, put, read, rows, shared_write_lock
 
 ARCHIVE = Path("O:/30-track-audio")
+BOOK = "Apollo_all_tape_channel_key.xlsx"
 IDENTITY_FIELDS = ("NASA reel", "Archive ID", "Digitized tape ID")
 SOURCE_FIELDS = ("Transcript ZIP", "Audio evidence")
 SOURCES = [
@@ -252,7 +253,7 @@ def workbook(tables):
 def publish():
     if not ARCHIVE.is_absolute() or not ARCHIVE.is_dir():
         raise FileNotFoundError(f"Archive unavailable: {ARCHIVE}")
-    path = ARCHIVE / catalog.BOOK
+    path = ARCHIVE / BOOK
     with shared_write_lock(path):
         tables = collect()
         data = workbook(tables)
