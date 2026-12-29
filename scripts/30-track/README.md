@@ -105,6 +105,38 @@ Repeat that command or use `uv run python scripts/30-track/one_tape.py resume A7
 
 All routes use measured head rows for final placement and export segment and word times through the same audio map. A roughly 1.38-second difference can be the interleaved record heads. It alone cannot identify an echo.
 
+## 06b terminology correction
+
+The Apollo runner schedules `correct` between ASR and any companion Match. A tape with independent timing can skip Match. Timing fits retain the measured ASR evidence. Stage 07b applies verified edits to both the segment text and the corresponding word before channel identification and delivery. It keeps the raw ASR JSON and binds both inputs in the timed transcript receipt.
+
+Run just this step after ASR with `uv run python scripts/30-track/one_tape.py correct A8_T205 --workers 16` on an active tape. For a completed delivery use the separate command below. The rolling queue shares up to 16 HGX requests across its workers. Lower this with `--hgx-requests`. The standalone command uses `--workers`.
+
+Each request examines one utterance with nearby speech and mission vocabulary. The second high-reasoning request adds time-matched Hansen text only if the first proposed a safe edit. Both must independently return the same change. One unique word can change to a glossary spelling. Missing context, disagreement, ambiguous word alignment or exhausted structured-output retries leave ASR intact. There is no manual approval queue. The model receives text only.
+
+If HGX repeats a short phrase or block six times in succession, 06b closes that response and retries the same prompt once at medium reasoning. The usual agreement and word checks still apply. A second loop keeps the ASR and counts as `thinking_loop`. Each new request starts at high. The channel record lists `medium_retries` by segment and pass, and resume reuses the cached outcome. This applies to either pass with or without `--watch-hgx`.
+
+The reader uses `O:/30-track-audio/hansen_transcripts/Hansen-Transcripts-A<number>.zip`, the delivered fragment stems, recorded ingest gaps and the shared 05b inverse map. It never matches on assigned console names or GET. Apollo 8 uses its Flight Journal digest. Other missions use [the shared vocabulary](06b_correct/apollo_terms.txt) plus `MISSION_DATA/<number>/catalog/mcc_terms.txt` when available. Keep the vocabulary fixed during a run.
+
+Add `--watch-hgx` to a 06b backfill, a single-tape run or a rolling mission to watch the HGX server's thinking and JSON answer as they arrive. Each request identifies the tape, channel, segment and pass (ASR or ASR+Hansen). A proposed change still has to pass both checks. Cached answers and completed channels produce no new model output. Use `--watch-hgx --workers 1` for immediate text updates on a standalone run. Concurrent workers group streamed text into short labelled chunks. The rolling scheduler uses line mode and retains watched output in the stage log. Thinking text stays out of the response cache and correction records. After five seconds without server data a waiting message appears. Ctrl+C stops a standalone backfill even during a stalled request. Repeat the same command to resume.
+
+### Previously delivered transcripts
+
+Start with Apollo 15. The first command inventories the final key and receipts without calling HGX. The other two commands process one tape or the full mission, respectively. The full mission command also resumes a partial run.
+
+```powershell
+uv run python scripts/30-track/06b_correct/correct_final.py 15
+uv run python scripts/30-track/06b_correct/correct_final.py 15 --tape A15_T510073 --run --watch-hgx
+uv run python scripts/30-track/06b_correct/correct_final.py 15 --run
+```
+
+Use a single mission number per invocation. Set `--workers 8` to reduce VPN traffic. A service failure stops the run after retries. Repeat the same command to reuse completed channels and cached prompt responses in `_processing/Apollo_15/correction/`. The tools require the extracted final key and channel folders on D, or the older loose delivery on O. Use `--final`, `--metadata` and `--hansen` for other roots.
+
+Apollo 15 output goes in `D:/30-track-transcript-editions/Apollo_15_30-Track/<tape>/`. The version folder contains each channel's corrected TSV and `correction.json` with hashes, counts and word substitutions. Each tape becomes visible to the AiRT transcript exporter only when its `active.json` is written after all channels pass verification. A rerun checks existing results. To revert a tape, retain its version folder and move its selector out of the way before rebuilding the export. Finish the mission before rebuilding if a mixed edition is undesirable.
+
+The standard run copies and verifies the patches and tape manifest under `N:/Projects/Apollo/Mission Data/Apollo 15/Processing records/30-track transcript corrections/` before selecting a tape. Those records can rebuild the TSVs with the same inputs if the D scratch copies are lost. Alternate final roots use local records unless given `--records`.
+
+The historical D delivery, O archive, WAVs, ASR, time columns and receipts stay unchanged. This command neither retimes audio nor publishes a website. Historical Apollo 15 still cannot use the rolling runner. CH11-RECOVERY and SG-NARA-RETIME remain separate work.
+
 ## Automatic channel identification and delivery
 
 Every row disagreement stays visible and lowers the channel confidence.
