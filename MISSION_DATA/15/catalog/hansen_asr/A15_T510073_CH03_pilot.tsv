@@ -1,0 +1,48 @@
+segment	wav_start_s	wav_end_s	asr_token	proposed_token	listening_judgment	note
+34	301.5756	303.6306	BSM	CSM	unclear	Sounds like BSM or a similar initialism. CSM is uncertain.
+49	416.9304	422.1752	Floyd	flight	worse	I hear Floyd followed by a direct reply.
+79	596.0331	596.3267	Floyd	flight	unclear	The single call is too faint to distinguish Floyd from Flight.
+84	658.6267	661.1327	Floyd	flight	worse	I hear Floyd before the display instruction.
+107	729.2517	730.4264	Council	Noun	unsupported	Sounds like display console. I hear no Noun.
+217	1287.3401	1291.9598	ECOM	EECOM	better	Position list supports the EECOM spelling.
+233	1343.9396	1345.6442	controller	CONTROL	worse	I hear controller right with a final syllable.
+264	1455.4351	1457.9203	mocha	MOCR	better	The dynamics loop name sounds like MOCR.
+265	1458.5073	1462.3624	Gauss	GOSS	better	The conference loop name supports GOSS.
+266	1463.1257	1466.8437	Gauss	GOSS	better	Same GOSS pronunciation in the next loop name.
+300	1892.7331	1897.3511	ECOM	EECOM	better	Repeated EECOM position readout.
+339	2055.5133	2058.7419	Inko	INCO	better	INCO fits the spoken console designation.
+340	2059.4660	2063.3208	Mocha	MOCR	better	Repeated MOCR dynamics loop readout.
+341	2063.8883	2067.7431	GOS	GOSS	better	GOSS fits the conference loop name.
+345	2077.9635	2080.4110	Ecom	EECOM	better	EECOM fits the engineer position readout.
+370	2498.0732	2502.6928	ECOM	EECOM	better	Repeated EECOM position readout.
+484	2921.2668	2926.4643	Fox	FIDO	worse	Sounds like Fox. No second syllable of FIDO.
+485	2926.4839	2927.9712	tech	TEC	unclear	Tech or TEC cannot be resolved by sound alone.
+496	2990.7342	2991.1453	CP	CMP	worse	I hear C P without an M.
+620	3756.0968	3757.3108	Fernette	Fendell	unsupported	Sounds like a reference to Network. Fendell is doubtful.
+668	3909.8416	3911.6614	RTC	RTCC	worse	I hear R T C with only one C.
+747	4197.6609	4199.0897	GCC	GNC	worse	Sounds like G C C after Documentation.
+825	4826.5232	4831.6889	boys	Voice	unclear	Voice may be the call sign but the short first word is ambiguous.
+828	4905.1638	4906.2793	Comptroller	CONTROL	unclear	The initial call is clipped and may be a different control position.
+910	5317.5066	5321.7137	vowel	Voice	worse	Sounds like a vowel or valley test. I do not hear Voice.
+1081	5851.7952	5852.0495	MOC	MOCR	worse	M O C is spelled out without an R.
+1187	6175.0042	6177.0216	thrift	DSE	worse	Sounds like thrift or a similar one-syllable term. No D S E.
+1198	6210.5599	6211.2450	golf	GOSS	better	Conference loop context and pronunciation favor GOSS.
+1200	6212.3604	6215.2176	golf	GOSS	better	Same GOSS conference loop on the next line.
+1204	6218.2120	6219.9342	mock	MOCR	unclear	Sounds like mock. MOCR is uncertain.
+1224	6255.7291	6256.5905	Warren	Worden	worse	I hear Warren rather than Worden.
+1302	6432.9171	6434.9139	SCA	SCS	worse	The final letter sounds like A.
+1429	7003.5611	7008.6888	Co	INCO	unsupported	Sounds like Telco. INCO inserts an unsupported syllable.
+1458	7049.9682	7050.4971	Comgo	CapCom	unclear	Overlapping voices obscure the first call.
+1564	7341.6300	7344.5293	NC	GNC	unclear	Several voices overlap. The opening initial is unclear.
+1565	7344.5489	7347.6049	mock	MOCR	unclear	Sounds like mock but the ending is masked.
+1566	7347.6442	7352.9369	flunk	Falcon	unsupported	I hear a control reference with no clear Falcon.
+1600	7449.9629	7451.2353	TEM	TELMU	unsupported	Sounds like T M. TELMU is unsupported.
+1658	7566.8322	7569.6516	bomb	dump	unclear	Overlap makes this difficult to judge.
+1696	7672.9004	7675.3475	MOC	MOCR	worse	The speaker spells M O C.
+1743	7827.1594	7827.5117	RTC	RTCC	worse	The call uses R T C with a single C.
+1810	7972.2568	7972.7264	Warren	Worden	unsupported	Sounds like Tech Network. I hear no Worden.
+1845	8022.1247	8022.7317	RTC	RTCC	worse	The call uses R T C with a single C.
+1869	8067.7348	8068.6353	MOC	MOCR	worse	The speaker spells M O C.
+1890	8096.7138	8097.4382	CTM	CSM	unclear	Initials are split across the boundary.
+1914	8157.6552	8158.1249	DTV	DSE	worse	The last two letters sound like T V.
+1929	8190.4730	8191.6484	fight	flight	unclear	The clipped transmission may include Flight.

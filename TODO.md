@@ -1,8 +1,8 @@
 # Project to-do list
 
-**105 open · 12 blocked**
+**106 open · 12 blocked**
 
-[Apollo 7 (9)](#apollo-7) · [Apollo 8 (3)](#apollo-8) · [Apollo 9 (1)](#apollo-9) · [Apollo 11 (3)](#apollo-11) · [Apollo 12 (8)](#apollo-12) · [Apollo 14 (1)](#apollo-14) · [Apollo 15 (19)](#apollo-15) · [Apollo 16 (68)](#apollo-16) · [Apollo 17 (5)](#apollo-17)
+[Apollo 7 (9)](#apollo-7) · [Apollo 8 (3)](#apollo-8) · [Apollo 9 (1)](#apollo-9) · [Apollo 11 (3)](#apollo-11) · [Apollo 12 (8)](#apollo-12) · [Apollo 14 (1)](#apollo-14) · [Apollo 15 (20)](#apollo-15) · [Apollo 16 (68)](#apollo-16) · [Apollo 17 (5)](#apollo-17)
 
 Each mission register holds the evidence, closure checks and completed work. Edit the register and run `uv run python scripts/issues.py` to refresh this page.
 
@@ -98,6 +98,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | SG-EDITOR | open | Build the private expert transcript editor and import saved corrections | Package the 611 PAO opening and adjacent CAPCOM cuts with stable IDs. Check browser seeking from the editor origin. Pilot timing, speaker, wording, reorder, insert, remove, restore, split and merge. Pull and replay the log. |
 | SG-PAO-OVERLAP | open | Review remaining PAO and journal overlaps in the combined transcript | Recheck misplaced rows under GET 4–10 h on pages 20–21, 225–227, 956, 1024 and 1093–1094 against their own recordings. Compare the page 1124 headers and AFJ entries against the actual 649 programme, then check the remaining pairs by source ID and audio. |
 | CH11-RECOVERY | open | Render repaired CH11 on T510082 and recover CH11 on T510084 in the next edition | At the next approved processing pass, use the corrected fragments from O originals in a separate edition. Recheck capture offsets, common motion maps and recorded positions. Coordinate mission timing with SG-NARA-RETIME. |
+| MCC-HGX-QUALITY | open | Both HGX passes can agree on a wrong glossary expansion | Replay the Hansen acronym test in catalog/hansen_asr/README.md on a separate channel. Compare accepted and missed edits against audio and measure elapsed time before changing production defaults. |
 
 ## Apollo 16
 
