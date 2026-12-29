@@ -1,0 +1,193 @@
+sample	id	wav_start_s	wav_end_s	get_start_s	original	automatic	low	medium	high
+acronym	CH26-12536	46260.4808	46264.7426	322196.1530	Old stone type in LOSD, Hawaii type in ROSD.	Old stone type in LOSD, Hawaii type in ROSD.			
+acronym	CH16-283	1573.3646	1577.9271	277507.6573	Okay, the only thing we'll want is PCM data.	Okay, the only thing we'll want is PCM data.			
+acronym	CH06-441	1998.9605	2004.5846	277933.2530	We have an STM daytime group, 24-241756 GMT.	We have an STM daytime group, 24-241756 GMT.			
+acronym	CH10-738	5614.7754	5619.9177	281549.0682	site, okay, which is the old RLS value he had in there because he no longer has it in there.	site, okay, which is the old RLS value he had in there because he no longer has it in there.			
+acronym	CH03-1190	4406.4717	4408.0330	280342.1440	Roger, give me an LOST, please.	Roger, give me an LOS, please.	Roger, give me an LOS, please.	Roger, give me an LOS, please.	Roger, give me an LOS, please.
+acronym	CH23-6454	56016.7567	56018.2770	331951.0491	Yeah, I think that's what G&C is saying.	Yeah, I think that's what G&C is saying.			
+acronym	CH26-11679	41576.1983	41584.4808	317511.8705	We've done the DSD, we've looked at the PIPAs, we've updated his V27 state vectors, target load, voice updates, pads, block data.	We've done the DSD, we've looked at the PIPAs, we've updated his V27 state vectors, target load, voice updates, pads, block data.			
+acronym	CH03-2955	11331.5431	11332.6242	287267.2154	Roger, give me an ROS tape, please.	Roger, give me an ROS tape, please.			
+acronym	CH16-11414	47198.1381	47203.0252	323132.4307	why we don't have data we do not have the epc time to give them a switch indication bcs on channel 2	why we don't have data we do not have the epc time to give them a switch indication bcs on channel 2			
+acronym	CH07-10195	48130.2562	48134.2390	324065.9285	but grinning like elves, and laughed at their joke in spite of themselves.	but grinning like elves, and laughed at their joke in spite of themselves.			
+acronym	CH25-810	5960.8556	5963.5968	281895.1480	Boy, Houston, we're taking the DSV for a dump.	Boy, Houston, we're taking the DSE for a dump.	Boy, Houston, we're taking the DSE for a dump.	Boy, Houston, we're taking the DSE for a dump.	Boy, Houston, we're taking the DSE for a dump.
+acronym	CH12-13064	56959.4662	56963.5908	332893.7590	Recommend you set pitching yaw to attitude hold for PPC, over.	Recommend you set pitching yaw to attitude hold for PTC, over.	Recommend you set pitching yaw to attitude hold for PTC, over.	Recommend you set pitching yaw to attitude hold for PTC, over.	Recommend you set pitching yaw to attitude hold for PTC, over.
+acronym	CH22-8187	31117.1706	31122.8740	307052.8429	We're going to be looking at DSE data in format 10.	We're going to be looking at DSE data in format 10.			
+acronym	CH22-3689	14425.2780	14429.4195	290360.9502	Roger, you got your BFC back and you are go for the next lunar orbit, over.	Roger, you got your BFC back and you are go for the next lunar orbit, over.			
+acronym	CH13-8643	31042.1527	31050.6715	306977.8250	Conjecture is final. Network procedures, ASD conference. Thank you. Go ahead.	Conjecture is final. Network procedures, ASD conference. Thank you. Go ahead.			
+acronym	CH16-4320	16795.8987	16798.6994	292730.1913	How about playing back your tape on this DSC dump?	How about playing back your tape on this DSE dump?	How about playing back your tape on this DSE dump?	How about playing back your tape on this DSE dump?	How about playing back your tape on this DSE dump?
+acronym	CH09-5200	30591.1376	30592.3187	306526.8099	I don't have AFB Conference.	I don't have AFB Conference.			
+acronym	CH06-13751	55496.0692	55499.4905	331430.3618	Yes, your ECO and your USB transmitter has expired.	Yes, your ECO and your USB transmitter has expired.			
+acronym	CH07-237	973.1915	975.7345	276908.8637	We'll need a playback of the complete DSC dump.	We'll need a playback of the complete DSE dump.	We'll need a playback of the complete DSE dump.	We'll need a playback of the complete DSE dump.	We'll need a playback of the complete DSE dump.
+acronym	CH08-8522	34741.8770	34743.6176	310676.1699	Coalstone. He's lucky to configure for FM dump mode 02.	Goldstone. He's lucky to configure for FM dump mode 02.	Goldstone. He's lucky to configure for FM dump mode 02.	Goldstone. He's lucky to configure for FM dump mode 02.	Goldstone. He's lucky to configure for FM dump mode 02.
+acronym	CH13-11036	38158.8260	38166.5326	314094.4982	tag on the CSN they're both the same yeah but what's the time tag on it how far	tag on the CSM they're both the same yeah but what's the time tag on it how far	tag on the CSM they're both the same yeah but what's the time tag on it how far	tag on the CSM they're both the same yeah but what's the time tag on it how far	tag on the CSM they're both the same yeah but what's the time tag on it how far
+acronym	CH18-6916	42772.5651	42774.6063	318706.8579	And Capcom is no change in ALS, just for info.	And Capcom is no change in ALS, just for info.			And Capcom is no change in AOS, just for info.
+acronym	CH20-3703	14683.8484	14688.2097	290618.1409	I don't know how GCC is going to indicate that all that stuff is for 400.	I don't know how G&C is going to indicate that all that stuff is for 400.	I don't know how G&C is going to indicate that all that stuff is for 400.	I don't know how G&C is going to indicate that all that stuff is for 400.	
+acronym	CH27-2568	36770.2734	36773.7962	312704.5657	Captain Con, if you can get through to them, you might tell them adios and they're looking	Captain Con, if you can get through to them, you might tell them adios and they're looking			
+acronym	CH05-8914	31975.5655	31979.4668	307911.2377	What's your SDM going to read?	What's your SDM going to read?			
+acronym	CH09-654	5169.1943	5175.4580	281104.8665	On the B1 remarks still good, but the IP for DCA on control point too.	On the B1 remarks still good, but the IP for DCA on control point too.			
+acronym	CH25-2702	20952.2197	20962.2441	296886.5121	Hey, Bill, the flight plan people here in the room say they don't know anything about any agreements made with the, with FCSD concerning the evaluation of that 100 to 109 hours.	Hey, Bill, the flight plan people here in the room say they don't know anything about any agreements made with the, with FCSD concerning the evaluation of that 100 to 109 hours.			
+acronym	CH17-5305	45445.4583	45451.9016	321381.1305	if after the DEI will be 89, 28, 40 if not 90.	if after the TEI will be 89, 28, 40 if not 90.	if after the TEI will be 89, 28, 40 if not 90.	if after the TEI will be 89, 28, 40 if not 90.	if after the TEI will be 89, 28, 40 if not 90.
+acronym	CH22-1862	7153.6650	7160.8481	283089.3372	new cps though yeah i'll just give them a rise in time okay and uh we won't worry about ip for	new cps though yeah i'll just give them a rise in time okay and uh we won't worry about ip for			
+acronym	CH05-7704	27705.8327	27708.5944	303641.5050	I got a request for a DSC voice playback.	I got a request for a DSE voice playback.	I got a request for a DSE voice playback.	I got a request for a DSE voice playback.	I got a request for a DSE voice playback.
+acronym	CH27-4071	50278.8966	50286.2987	326213.1889	understand what I did he call you he came to me on AFT conference and he	understand what I did he call you he came to me on AFT conference and he			
+acronym	CH17-3118	25010.2944	25014.0981	300945.9666	It depends on whether the DSC tape was recorded at a 30-foot site.	It depends on whether the DSE tape was recorded at a 30-foot site.	It depends on whether the DSE tape was recorded at a 30-foot site.	It depends on whether the DSE tape was recorded at a 30-foot site.	It depends on whether the DSE tape was recorded at a 30-foot site.
+acronym	CH23-2335	24900.0051	24903.3868	300834.2975	And O&P will be set up to get you that back instantly, if not sooner.	And O&P will be set up to get you that back instantly, if not sooner.			
+acronym	CH03-12554	49504.9824	49508.9048	325440.6546	And would you also tell me the CPE time on that tape when we start the data, please?	And would you also tell me the DSE time on that tape when we start the data, please?	And would you also tell me the DSE time on that tape when we start the data, please?	And would you also tell me the DSE time on that tape when we start the data, please?	
+acronym	CH03-9897	37605.4195	37610.9041	313541.0917	This is, we're going to take the BSC dump on the FM downlink.	This is, we're going to take the DSE dump on the FM downlink.		This is, we're going to take the DSE dump on the FM downlink.	This is, we're going to take the DSE dump on the FM downlink.
+acronym	CH07-8316	39487.7672	39489.0897	315423.4395	You'll pick up the PABX, please.	You'll pick up the PABX, please.			
+acronym	CH20-2526	9516.1145	9518.7355	285450.4070	Okay, we're going to initiate a DSE voice playback now.	Okay, we're going to initiate a DSE voice playback now.			
+acronym	CH06-4476	18281.2527	18284.7143	294215.5452	goldstone is go for command see us like we have acquisition	goldstone is go for command see us like we have acquisition			
+acronym	CH08-2536	10221.8981	10224.4594	286156.1910	Roger. Would you clarify RSVM now?	Roger. Would you clarify RSVM now?			
+acronym	CH16-11902	48768.3522	48771.4140	324702.6449	Go ahead. Are your people ready for the FM FM playback?	Go ahead. Are your people ready for the FM FM playback?			
+acronym	CH15-3841	17958.9133	17961.6749	293894.5855	I think the thing to tell him on his tape recorder, we got a good DSC dump	I think the thing to tell him on his tape recorder, we got a good DSE dump	I think the thing to tell him on his tape recorder, we got a good DSE dump	I think the thing to tell him on his tape recorder, we got a good DSE dump	I think the thing to tell him on his tape recorder, we got a good DSE dump
+acronym	CH23-6535	56376.2649	56378.6070	332310.5573	Okay, but okay, up till that time we're just in PTC, right?	Okay, but okay, up till that time we're just in PTC, right?			
+acronym	CH23-875	7874.2766	7876.8987	283808.5691	When are we supposed to get this PRD thing?	When are we supposed to get this PRD thing?			
+acronym	CH04-6484	25779.6356	25781.5361	301713.9281	Miley would like a USM starting at 0103.	Miley would like a USM starting at 0103.			
+acronym	CH28-2392	25201.8830	25208.0257	301137.5552	do on our PEI burn and give those seconds to the Capcom so that he can think in terms	do on our TEI burn and give those seconds to the Capcom so that he can think in terms	do on our TEI burn and give those seconds to the Capcom so that he can think in terms	do on our TEI burn and give those seconds to the Capcom so that he can think in terms	do on our TEI burn and give those seconds to the Capcom so that he can think in terms
+acronym	CH07-11525	53537.1060	53541.9675	329472.7782	room got anything to say to the people yes please can we pass up to the rcs and spspatix.com	room got anything to say to the people yes please can we pass up to the rcs and spspatix.com			
+acronym	CH16-3157	12063.4298	12069.2534	287997.7224	Roger, this is TIC. Would you go back to format 9 and format 107, please?	Roger, this is TIC. Would you go back to format 9 and format 107, please?			
+acronym	CH16-5903	23798.0837	23803.7062	299732.3764	reason we don't get the EI on this rev, or the 10th rev rather, we've only got a couple	reason we don't get the TEI on this rev, or the 10th rev rather, we've only got a couple	reason we don't get the TEI on this rev, or the 10th rev rather, we've only got a couple	reason we don't get the TEI on this rev, or the 10th rev rather, we've only got a couple	reason we don't get the TEI on this rev, or the 10th rev rather, we've only got a couple
+acronym	CH17-3459	27366.4693	27368.6909	303302.1415	Flight Gen Z, we can update them on our ground, Rita.	Flight Gen Z, we can update them on our ground, Rita.			
+acronym	CH05-10844	40258.7337	40263.2775	316194.4060	Computer TMS, and Biomed Engineer on RTCC TMS.	Computer TMS, and Biomed Engineer on RTCC TMS.			
+acronym	CH23-3063	29204.7496	29211.8948	305139.0420	the parameters. We'll have a PEI pad for you and we'll use the last rev for a real good	the parameters. We'll have a TEI pad for you and we'll use the last rev for a real good	the parameters. We'll have a TEI pad for you and we'll use the last rev for a real good	the parameters. We'll have a TEI pad for you and we'll use the last rev for a real good	the parameters. We'll have a TEI pad for you and we'll use the last rev for a real good
+acronym	CH16-8007	31320.2320	31324.0138	307254.5247	At the present time our SEM worksheets indicate that honeysuckle,	At the present time our SEM worksheets indicate that honeysuckle,			
+acronym	CH04-11941	50244.9406	50255.6053	326179.2331	Could you give us interrupt the real-time biomed from the PM downlink and ship the biomed in place from the DSC dump tape?	Could you give us interrupt the real-time biomed from the PM downlink and ship the biomed in place from the DSE dump tape?		Could you give us interrupt the real-time biomed from the PM downlink and ship the biomed in place from the DSE dump tape?	Could you give us interrupt the real-time biomed from the PM downlink and ship the biomed in place from the DSE dump tape?
+acronym	CH05-9965	35966.5294	35968.1502	311902.2016	Roger, would you type in LOST please?	Roger, would you type in LOST please?			
+acronym	CH07-1427	6178.8980	6187.2029	282114.5702	It says 85-foot station should be advised that MCC may ask for the DSC data in an FM-FM	It says 85-foot station should be advised that MCC may ask for the DSE data in an FM-FM	It says 85-foot station should be advised that MCC may ask for the DSE data in an FM-FM	It says 85-foot station should be advised that MCC may ask for the DSE data in an FM-FM	It says 85-foot station should be advised that MCC may ask for the DSE data in an FM-FM
+acronym	CH15-9549	43293.9180	43298.0200	319229.5902	Okay, flight controllers, we're 10 minutes away from LOF. Everybody still go.	Okay, flight controllers, we're 10 minutes away from LOF. Everybody still go.			Okay, flight controllers, we're 10 minutes away from LOS. Everybody still go.
+acronym	CH10-4765	27154.5368	27157.8391	303088.8296	Okay, we need to ship it down to the ACR for the runner stuff.	Okay, we need to ship it down to the ACR for the runner stuff.			
+acronym	CH09-7781	45820.6689	45823.2696	321756.3411	At this point, the SPF engine should be shut down.	At this point, the SPS engine should be shut down.	At this point, the SPS engine should be shut down.	At this point, the SPS engine should be shut down.	At this point, the SPS engine should be shut down.
+acronym	CH08-2744	10935.2631	10936.8452	286869.5560	Roger. Give me an ROST, please.	Roger. Give me an ROST, please.			
+acronym	CH10-7462	36188.2664	36192.4875	312122.5591	Well, if you all talk it over with the MIT people and make a decision, then it'll take some	Well, if you all talk it over with the MIT people and make a decision, then it'll take some			
+acronym	CH16-11933	48859.8149	48864.4604	324794.1075	I will let you know what CPE times as soon as I find them out.	I will let you know what CPE times as soon as I find them out.			
+acronym	CH08-78	365.9150	373.8995	276300.2079	these encoders from at 120 inch from aos and we'll jump it off before ls that's true okay	these encoders from at 120 inch from aos and we'll jump it off before LOS that's true okay		these encoders from at 120 inch from aos and we'll jump it off before LOS that's true okay	these encoders from at 120 inch from aos and we'll jump it off before LOS that's true okay
+acronym	CH27-4627	55395.9969	55407.5232	331330.2892	him a lot of his problems with p52 yes what time what gt was this okay about 90 hours even	him a lot of his problems with p52 yes what time what GET was this okay about 90 hours even	him a lot of his problems with p52 yes what time what GET was this okay about 90 hours even	him a lot of his problems with p52 yes what time what GET was this okay about 90 hours even	him a lot of his problems with p52 yes what time what GET was this okay about 90 hours even
+acronym	CH19-3564	25457.9241	25462.5082	301393.5964	Okay, and nobody has told me anything else to tell a crew except for the PRD and the AP52.	Okay, and nobody has told me anything else to tell a crew except for the PRD and the AP52.			
+random	CH26-14315	52122.1780	52126.2004	328057.8502	go procedures we are ready for your voice playback i got	go procedures we are ready for your voice playback i got			
+random	CH22-2600	9637.6019	9639.5232	285573.2741	And we were just getting ready to come up on...	And we were just getting ready to come up on...			
+random	CH05-12471	47040.1425	47041.5634	322975.8147	You're not going to have any.	You're not going to have any.			
+random	CH13-10012	35356.0163	35357.0570	311291.6885	We have not uplinked it.	We have not uplinked it.			
+random	CH11-7461	32169.4003	32170.6215	308105.0725	Take procedures, you still here?	Take procedures, you still here?			
+random	CH07-3443	14142.7682	14145.3105	290078.4405	Flight Capcom, then bring me up and date.	Flight Capcom, then bring me up and date.			
+random	CH19-5291	34134.2642	34135.9453	310069.9365	The waters which were above the firmament.	The waters which were above the firmament.			
+random	CH06-5144	20840.3770	20845.0397	296774.6695	He noticed the restart and what program it has.	He noticed the restart and what program it has.			
+random	CH05-12688	47509.6994	47510.8808	323445.3716	You can burn that one too.	You can burn that one too.			
+random	CH07-4474	21387.0412	21388.5824	297322.7135	Would you believe I only know that AOS?	Would you believe I only know that AOS?			
+random	CH16-4337	16857.6870	16858.8080	292791.9796	Doesn't he know what he's receiving?	Doesn't he know what he's receiving?			
+random	CH07-8324	39607.3714	39610.6933	315543.0436	Okay, we're going down to BSC.	Okay, we're going down to BSC.			
+random	CH13-881	3568.6945	3570.0565	279504.3667	You want that abort scan solution again?	You want that abort scan solution again?			
+random	CH27-407	5584.2018	5589.1662	281518.4941	will change the radius reference if he incorporates at the end of the program.	will change the radius reference if he incorporates at the end of the program.			
+random	CH17-426	5478.4445	5480.2865	281414.1167	got off the mark, okay.	got off the mark, okay.			
+random	CH11-2777	13492.2905	13494.5712	289427.9627	They say they consider you have gone remote, don't worry.	They say they consider you have gone remote, don't worry.			
+random	CH11-2049	10051.8094	10053.0500	285987.4816	Do not change the load number.	Do not change the load number.			
+random	CH06-10602	43043.2143	43044.7550	318977.5068	No, we came in late today.	No, we came in late today.			
+random	CH11-13058	53388.1886	53395.9990	329323.8609	Of course, they're not giving you modulation on the backup for us down there.	Of course, they're not giving you modulation on the backup for us down there.			
+random	CH21-12829	49048.7527	49050.0534	324983.0452	Yeah, I didn't know we even did it.	Yeah, I didn't know we even did it.			
+random	CH26-701	2879.7454	2884.7296	278815.4176	network to set us up a loop it's going to be quite a ways into the past going	network to set us up a loop it's going to be quite a ways into the past going			
+random	CH09-2935	20203.1100	20204.9108	296138.7822	I don't, that doesn't bother us.	I don't, that doesn't bother us.			
+random	CH05-8642	30964.9364	30966.9770	306900.6086	to this one please switch back to this one please	to this one please switch back to this one please			
+random	CH15-7357	33003.0587	33005.6031	308938.7310	They'll tweak a little at the site, help them some.	They'll tweak a little at the site, help them some.			
+random	CH26-9617	33116.8720	33123.7360	309052.5442	You can see by the numerous craters that this planet has been bombarded through the eons	You can see by the numerous craters that this planet has been bombarded through the eons			
+random	CH03-5172	20583.3413	20591.1481	296519.0135	zero eight zero zero you can have them go to mode zero two at this time we're in habit	zero eight zero zero you can have them go to mode zero two at this time we're in habit			
+random	CH14-10634	58842.7072	58851.0331	334776.9999	Roger Smith, dip man right around there in the whole time.	Roger Smith, dip man right around there in the whole time.			
+random	CH03-10751	41412.6766	41415.6991	317348.3489	Can you look for sites that were going to most states, downlink?	Can you look for sites that were going to most states, downlink?			
+random	CH11-14402	58979.4446	58981.0652	334915.1169	Is that vector two O's?	Is that vector two O's?			
+random	CH17-4283	34278.3840	34281.6855	310214.0562	Yeah, yeah, I want to know if you concur and bring it out of TV lines.	Yeah, yeah, I want to know if you concur and bring it out of TV lines.			
+random	CH08-5522	23745.6043	23747.5073	299679.8971	We'll go help you, and then we'll go over to picket.	We'll go help you, and then we'll go over to picket.			
+random	CH06-9938	40128.6858	40129.7870	316062.9783	Stand by for high bitrate.	Stand by for high bitrate.			
+random	CH15-275	1449.5077	1450.6881	277385.1800	Take me and me on TM Monitor, please.	Take me and me on TM Monitor, please.			
+random	CH13-3401	12236.7600	12237.9211	288172.4322	Ranger support is a retro.	Ranger support is a retro.			
+random	CH04-4333	16608.7304	16613.0529	292543.0229	What did it, do you know what it looked like at the 200%?	What did it, do you know what it looked like at the 200%?			
+random	CH26-14037	51294.5417	51296.9685	327230.2140	Okay, you won't have any trouble getting this time.	Okay, you won't have any trouble getting this time.			
+random	CH02-4909	40421.8697	40427.2132	316356.1624	84 degrees and the other 37 to 48.	84 degrees and the other 37 to 48.			
+random	CH10-11573	52329.2356	52336.3416	328263.5283	And let's see, we just wanted to let you know we've got a real good battery charge going here this time.	And let's see, we just wanted to let you know we've got a real good battery charge going here this time.			
+random	CH04-7440	30021.2244	30023.8056	305955.5170	We're taking command district of Goldstone right now.	We're taking command district of Goldstone right now.			
+random	CH20-14511	58780.2131	58783.2909	334714.5056	Okay. I'm disconnected for some reason.	Okay. I'm disconnected for some reason.			
+random	CH22-11734	47615.7852	47618.3267	323551.4575	That's all I heard when we put them cameras in.	That's all I heard when we put them cameras in.			
+random	CH06-6708	26697.8135	26699.1740	302632.1061	It starts about five minutes ago.	It starts about five minutes ago.			
+random	CH11-8346	35524.3923	35527.5965	311460.0645	the other stuff was good enough to get you in the corridor by staying two ahead,	the other stuff was good enough to get you in the corridor by staying two ahead,			
+random	CH22-1268	5353.3447	5354.5455	281289.0170	Okay, we got your act, brother.	Okay, we got your act, brother.			
+random	CH19-6680	41183.3142	41186.0190	317118.9865	Okay, it's an hour and 14 minutes right now.	Okay, it's an hour and 14 minutes right now.			
+random	CH15-7814	34913.6742	34915.5755	310849.3465	If we don't have any, call me.	If we don't have any, call me.			
+random	CH28-5669	52414.7146	52416.5562	328350.3869	He can't turn on his radio. There he goes	He can't turn on his radio. There he goes			
+random	CH16-2086	7774.3270	7780.5331	283708.6196	one seven four is that the number nine one one four and one four and seven four and one	one seven four is that the number nine one one four and one four and seven four and one			
+random	CH23-4443	40545.8640	40547.6050	316480.1565	That was 84 degrees at...	That was 84 degrees at...			
+random	CH11-6247	28363.1944	28365.7969	304298.8666	Okay, you're going to start, you give us a go when they're ready.	Okay, you're going to start, you give us a go when they're ready.			
+random	CH06-8140	31783.2746	31785.5554	307717.5672	If somebody here in this row is going to call it, I'd rather have him do it.	If somebody here in this row is going to call it, I'd rather have him do it.			
+random	CH12-2391	11489.1172	11490.2180	287423.4099	Okay, we're going to enter.	Okay, we're going to enter.			
+random	CH24-429	6601.9612	6604.3430	282537.6335	I got one last comment for Jim before you do so.	I got one last comment for Jim before you do so.			
+random	CH16-4839	19042.2468	19045.2134	294976.5394	Let's see if you can.	Let's see if you can.			
+random	CH10-9869	46806.6313	46812.2566	322740.9240	five the 30-foot stations at canarvin and guam reporting signal strength of one four five	five the 30-foot stations at Carnarvon and guam reporting signal strength of one four five	five the 30-foot stations at Carnarvon and guam reporting signal strength of one four five	five the 30-foot stations at Carnarvon and guam reporting signal strength of one four five	five the 30-foot stations at Carnarvon and guam reporting signal strength of one four five
+random	CH15-488	2604.2106	2605.6919	278539.8829	Oh, it'll be way over the pass.	Oh, it'll be way over the pass.			
+random	CH09-1777	12131.3906	12133.2722	288067.0629	I've got nine loads total for this day.	I've got nine loads total for this day.			
+random	CH21-12656	48348.8627	48356.0080	324283.1552	Yeah, I heard he sent you a drogue for him, but what we'd like you to do is run off a copy for you.	Yeah, I heard he sent you a drogue for him, but what we'd like you to do is run off a copy for you.			
+random	CH13-6002	22896.2706	22906.1658	298831.9429	uh correction on starting time just a second how much how much network flight	uh correction on starting time just a second how much how much network flight			
+random	CH07-3531	14762.7308	14765.6520	290698.4030	or if you can set up for it now, we'll take it after LOS.	or if you can set up for it now, we'll take it after LOS.			
+random	CH12-11885	51871.3131	51876.1366	327805.6058	Yeah, between EI and the target point, 164.36?	Yeah, between EI and the target point, 164.36?			
+random	CH13-10680	37160.3648	37163.3074	313096.0370	Do you have any requirements for the tape, right?	Do you have any requirements for the tape, right?			
+random	CH04-6878	27553.3647	27555.1053	303487.6572	stop modulation at this time	stop modulation at this time			
+random	CH04-11534	48494.1074	48497.0486	324428.3999	That's one for network zero for tick.	That's one for network zero for tick.			
+random	CH05-11211	41636.0540	41637.2547	317571.7262	Roger, you've got a problem down there?	Roger, you've got a problem down there?			
+random	CH17-5185	42118.9885	42123.5707	318054.6607	I'll go to orbit and by the way retro are we still in the same situation for TEI 13?	I'll go to orbit and by the way retro are we still in the same situation for TEI 13?			
+random	CH25-3653	26544.7664	26546.8874	302479.0587	You have the up-and-tramp block.	You have the up-and-tramp block.			
+random	CH27-2873	40456.9027	40460.0455	316391.1950	And what's the estimate on how soon you can have the data at the time he wants?	And what's the estimate on how soon you can have the data at the time he wants?			
+random	CH27-2039	33579.6066	33581.0480	309513.8989	Guidance flight, hey, uplink, Scott.	Guidance flight, hey, uplink, Scott.			
+random	CH12-7848	35251.5414	35255.7029	311185.8341	We'll have a post-TEI PTC attitude for you.	We'll have a post-TEI PTC attitude for you.			
+random	CH12-13232	57706.5285	57710.0300	333640.8213	beam safe flight put control mode of beam there	beam safe flight put control mode of beam there			
+random	CH12-5582	26389.1283	26390.4096	302323.4211	You might mention that Capcom.	You might mention that Capcom.			
+random	CH22-8630	32369.9416	32371.3625	308305.6139	Or Guam, which will be on the FM.	Or Guam, which will be on the FM.			
+random	CH03-1785	6524.8112	6526.1519	282460.4835	I did not know what time.	I did not know what time.			
+random	CH03-812	3333.3952	3334.7772	279269.0675	Well, we have a track network.	Well, we have a track network.			
+random	CH22-14000	57142.3430	57144.2645	333078.0152	I'd like to give you one item.	I'd like to give you one item.			
+random	CH28-1669	19585.8360	19590.0585	295521.5082	And we might like to clear the crew here in a minute flight.	And we might like to clear the crew here in a minute flight.			
+random	CH29-5354	49217.3062	49224.4306	325151.5985	Western Pacific all right flight we're only gonna start showing one point here	Western Pacific all right flight we're only gonna start showing one point here			
+random	CH09-3716	24126.0804	24132.5252	300061.7526	Okay, so the Delta line and the back stand line.	Okay, so the Delta line and the back stand line.			
+random	CH18-6229	37528.8510	37535.8252	313463.1438	So we end up that period in CPC.	So we end up that period in CPC.			So we end up that period in PTC.
+random	CH15-4725	22446.6275	22448.4085	298382.2997	Prepare to switch to mode zero.	Prepare to switch to mode zero.			
+random	CH29-453	5525.3220	5528.6050	281459.6142	and not using 0, 1 as the target identifier.	and not using 0, 1 as the target identifier.			
+random	CH03-1611	5925.7846	5927.2465	281861.4569	With a two-minute notice, be good enough.	With a two-minute notice, be good enough.			
+random	CH26-10587	36843.4045	36850.7498	312779.0767	we'll get out of that surprise you guys	we'll get out of that surprise you guys			
+random	CH14-4118	25923.7111	25926.4327	301858.0038	Okay, and you're coming and pulling yourself together for a 9 pad.	Okay, and you're coming and pulling yourself together for a 9 pad.			
+random	CH06-6383	25524.6438	25526.3050	301458.9363	Roger. We'll be standing by for it.	Roger. We'll be standing by for it.			
+random	CH02-3400	31465.9582	31470.2228	307400.2509	And monitor and tell them that to listen to the listen.	And monitor and tell them that to listen to the listen.			
+random	CH12-10617	47393.1243	47394.9058	323327.4170	Raj, you got to wait till the playback is over, but...	Raj, you got to wait till the playback is over, but...			
+random	CH22-8195	31166.8669	31168.1875	307102.5391	Are these formats still good?	Are these formats still good?			
+random	CH08-2131	8663.9220	8665.3840	284598.2149	Seek as command, that's in go, go ahead.	Seek as command, that's in go, go ahead.			
+random	CH19-4409	29484.6665	29486.7280	305420.3387	The LOF. All systems are go.	The LOF. All systems are go.			
+random	CH21-9091	33227.8098	33229.4920	309162.1024	I think you're probably getting that game.	I think you're probably getting that game.			
+random	CH13-13538	47284.3441	47287.3650	323220.0164	We have FM data now at HoneySuckle Flight.	We have FM data now at HoneySuckle Flight.			
+random	CH03-9367	35610.8909	35618.2341	311546.5631	so that the retro and phytos got them get their hard caught out of them get their uh hard caught	so that the retro and FIDO got them get their hard caught out of them get their uh hard caught	so that the retro and FIDO got them get their hard caught out of them get their uh hard caught		so that the retro and FIDO got them get their hard caught out of them get their uh hard caught
+random	CH16-5432	21815.7522	21818.9337	297750.0448	That's when I did the rewind, started the rewind, I think.	That's when I did the rewind, started the rewind, I think.			
+random	CH22-13087	53214.8355	53223.3154	329150.5077	The channel of you on 40-yard length, signals from 15-yard.	The channel of you on 40-yard length, signals from 15-yard.			
+random	CH10-6741	33857.4071	33858.7076	309791.6998	pattern around the middle of it	pattern around the middle of it			
+random	CH21-1174	4904.5117	4907.1334	280838.8042	Gold zone track net too.	Gold zone track net too.			
+random	CH24-2748	56430.0297	56433.7330	332365.7020	They still have to feel like I'm certainly still ready.	They still have to feel like I'm certainly still ready.			
+random	CH15-2862	13326.5020	13328.8431	289262.1742	If I do that, I probably clobber up his settings.	If I do that, I probably clobber up his settings.			
+random	CH07-5457	25410.7145	25413.4775	301346.3867	Goldstone is go for command. CSM. Goldstone go for command.	Goldstone is go for command. CSM. Goldstone go for command.			
+random	CH25-6222	40028.9336	40038.8180	315963.2260	5 3 scopii Delta down 0 6 9 left 45 plus 0 7 4 8	5 3 scopii Delta down 0 6 9 left 45 plus 0 7 4 8			
+random	CH08-11325	49630.6053	49635.4880	325564.8982	Normally we're on a 12-8, 8-4-4-12, but we let it go an extra hour tonight.	Normally we're on a 12-8, 8-4-4-12, but we let it go an extra hour tonight.			
+random	CH07-7519	34817.6802	34820.9630	310753.3525	Well, I don't think God, I think God is telling me he'll be out of it by the time he gets	Well, I don't think God, I think God is telling me he'll be out of it by the time he gets			
+random	CH20-9549	38066.2397	38072.1842	314000.5322	Well, you can remote it and we'll select it here during this next dress from the best available source.	Well, you can remote it and we'll select it here during this next dress from the best available source.			
+random	CH10-9752	46194.4731	46195.7543	322128.7658	Flight network, Honey's got you.	Flight network, Honey's got you.			
+random	CH22-9024	34040.9471	34047.8910	309976.6194	preclude to uh having to dodge mountains now you can see the uh long shadows of	preclude to uh having to dodge mountains now you can see the uh long shadows of			
+random	CH09-2372	15912.6710	15917.3751	291848.3432	Yeah, Madrid's next view period starts at about 94 hours, 53 minutes.	Yeah, Madrid's next view period starts at about 94 hours, 53 minutes.			
+random	CH18-8470	53488.5692	53497.9977	329422.8620	s-band off state to off take the quarter forward switch to off and when they	s-band off state to off take the quarter forward switch to off and when they			
+random	CH13-11637	40488.7225	40494.3490	316424.3947	He's almost through, though, as soon as he gets through in the next minute and you start dumping the wind and V and see...	He's almost through, though, as soon as he gets through in the next minute and you start dumping the wind and V and see...			
+random	CH03-3850	14846.9053	14848.4465	290782.5775	What time would you like it to start?	What time would you like it to start?			
+random	CH20-8017	32436.3079	32438.1084	308370.6004	Hold up, we hadn't got it 30 seconds.	Hold up, we hadn't got it 30 seconds.			
+random	CH05-6887	24977.7238	24984.9268	300913.3960	okay could you break in and check with hawaii if they got a good vsc dot of the last lunar rest	okay could you break in and check with hawaii if they got a good vsc dot of the last lunar rest			
+random	CH06-8872	34597.8463	34602.6914	310532.1388	We have the tape re-racked if anybody wants to see it, and we're going to secure here pretty quick.	We have the tape re-racked if anybody wants to see it, and we're going to secure here pretty quick.			
+random	CH09-4711	28505.8510	28510.7555	304441.5232	On your Goldstone question, we will hand over from Goldstone for the Honey Stocker wing site.	On your Goldstone question, we will hand over from Goldstone for the Honey Stocker wing site.			
+random	CH06-3334	13365.9044	13375.2511	289300.1969	It's concentrated at that spot when the sun comes up that's initially said it goes away.	It's concentrated at that spot when the sun comes up that's initially said it goes away.			
+random	CH12-4032	20019.7617	20025.4347	295954.0544	I have a new one by now, don't you?	I have a new one by now, don't you?			
+random	CH17-1866	15982.6000	15984.3808	291918.2722	Each of them has two seconds added to it,	Each of them has two seconds added to it,			
+random	CH22-12935	52712.5910	52714.7521	328648.2632	Watch that they don't get out of it too far.	Watch that they don't get out of it too far.			
+random	CH16-9421	36432.9664	36441.1124	312367.2590	like a remote side readout and percent full scale on Charlie tango 0 620 okay	like a remote side readout and percent full scale on Charlie tango 0 620 okay			
+random	CH21-11375	43418.4981	43423.7219	319352.7907	Lenzo Kated and who you are, in fact that you're the prime mission network controller and	Lenzo Kated and who you are, in fact that you're the prime mission network controller and			
+random	CH05-10377	37670.7222	37671.9228	313606.3945	Houston TMC, CATS, TAM, and check.	Houston TMC, CATS, TAM, and check.			
+random	CH08-4420	18931.2395	18940.6636	294865.5324	delay 100 to 109 PTC analysis until receive attitude data from time period TEI to $100.	delay 100 to 109 PTC analysis until receive attitude data from time period TEI to $100.			
+random	CH15-6130	27804.0164	27805.0172	303739.6886	ACSC, can I go ahead?	ACSC, can I go ahead?			
+random	CH26-12642	46689.7520	46693.0952	322625.4242	following the hearing and hearing the signal	following the hearing and hearing the signal			
+random	CH03-32	263.2270	265.4680	276198.8992	follow away houston follow away houston	follow away houston follow away houston			
+random	CH21-2860	10326.1727	10333.5770	286260.4652	Although we will give you a cure approximately 3 minutes prior to starting the dump.	Although we will give you a cure approximately 3 minutes prior to starting the dump.			
+random	CH08-13077	56832.8937	56835.0361	332767.1866	We've got time for the tail.	We've got time for the tail.			

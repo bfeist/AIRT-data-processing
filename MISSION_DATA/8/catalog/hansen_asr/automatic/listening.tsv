@@ -1,0 +1,28 @@
+id	replacement	assessment	evidence
+CH03-1190	LOS	wrong	I hear the operator request L O S T from Bermuda. The last T is audible.
+CH25-810	DSE	supported	DSE dump. Collins at 078:18:14 in the Flight Journal.
+CH12-13064	PTC	supported	Pitch and yaw to attitude hold for PTC. Carr at 092:28:09 in the Flight Journal.
+CH16-4320	DSE	supported	Goldstone playback request, DSE dump.
+CH07-237	DSE	supported	Playback of the complete DSE dump.
+CH08-8522	Goldstone	supported	Station name audible before the FM dump request.
+CH13-11036	CSM	supported	Soft final consonant. Two preceding segments refer to updating the CSM first.
+CH18-6916	AOS	supported	No change in A O S. Hansen also spells it out.
+CH20-3703	G&C	wrong	I hear G C C, discussing a 400 K note for Madrid. No audible and.
+CH17-5305	TEI	supported	After the TEI before the reference to 89 hours.
+CH05-7704	DSE	supported	DSE voice playback. The recording supports DSE even though Hansen suggests GNC.
+CH17-3118	DSE	supported	DSE tape recorded at a 30-foot site.
+CH03-12554	DSE	wrong	The tape time request starts with C. The next segment repeats the time identifier. DSE does not fit the audio.
+CH03-9897	DSE	unclear	FM downlink dump. The context fits DSE but the first consonant is indistinct even on other monitored copies.
+CH15-3841	DSE	supported	DSE dump following the tape recorder discussion.
+CH28-2392	TEI	supported	TEI burn in the discussion about engine performance.
+CH16-5903	TEI	supported	The speaker says TEI on this rev or the tenth rev.
+CH23-3063	TEI	supported	TEI PAD. Mattingly at 084:45:31 in the Flight Journal.
+CH04-11941	DSE	supported	DSE dump tape at the end of the biomed request.
+CH07-1427	DSE	supported	85-foot station request for DSE data in FM-FM format.
+CH15-9549	LOS	supported	Flight controllers are ten minutes away from LOS.
+CH09-7781	SPS	supported	SPS engine shutdown. Two voices overlap.
+CH08-78	LOS	supported	From AOS to LOS repeated in the next segment and heard on CH06 segment 40.
+CH27-4627	GET	supported	What GET was this, answered with about 90 hours.
+CH10-9869	Carnarvon	supported	Carnarvon and Guam station report.
+CH18-6229	PTC	unclear	Very faint speech. PTC is plausible but the middle consonant is hard to resolve.
+CH03-9367	FIDO	supported	Retro and FIDO audible in the foreground. Only the role name was corrected.
