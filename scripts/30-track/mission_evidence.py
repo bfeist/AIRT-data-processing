@@ -176,6 +176,8 @@ def registered(tape, work, inventory, originals):
 
 def channel_receipts(tape, work, channels, originals, flutter, *, cold=()):
     """Adopt only complete generations. Leave partial channels for their stage's own resume."""
+    from transcript_correction import selected as correction_path, verified
+
     completed = defaultdict(list)
     marker = restoration_journal(tape)
     retired = bool(flutter and marker.is_file())
@@ -226,7 +228,11 @@ def channel_receipts(tape, work, channels, originals, flutter, *, cold=()):
                 transcript = working_receipt(tape, work, generation, f"{stem}/timed_transcript.tsv")
                 if not timed.is_file() or not transcript.is_file():
                     continue
-                if digest(transcript) != read(timed)["tsv_sha256"]:
+                receipt = read(timed)
+                patch = correction_path(tape, ch)
+                if receipt.get("inputs", {}).get("correction_sha256") != (digest(patch) if patch.exists() else None):
+                    raise ValueError(f"Changed correction for {timed}")
+                if digest(transcript) != receipt["tsv_sha256"]:
                     raise ValueError(f"Changed timed transcript {timed}")
             completed[stage].append(ch)
             if stage == "flutter" and (folder / "transcript.json").is_file():
@@ -239,6 +245,10 @@ def channel_receipts(tape, work, channels, originals, flutter, *, cold=()):
                         or not state["chunks"] or state["chunks"] != state["aligned_chunks"]):
                     raise ValueError(f"Changed or incomplete transcript for {stem}")
                 completed["transcribe"].append(ch)
+                patch = correction_path(tape, ch)
+                if patch.is_file():
+                    verified(patch, digest(folder / "transcript.json"))
+                    completed["correct"].append(ch)
     # An incomplete 05b needs actual inputs again, including every 03 donor.
     if completed.get("flutter") != channels or completed.get("crosstalk") != channels:
         for stage in absent:
@@ -540,6 +550,17 @@ class Evidence:
                     or flutter["cleanup_version"] != "v2" or not flutter["full_tape"]):
                 raise ValueError(f"Invalid shared selection {plan_file}")
             info["flutter_coverage"] = flutter["map"].get("coverage", flutter["map"].get("high_confidence_fraction"))
+        if "deliver" in finished:
+            if info["channels"] and all((tape.path / f"correction/CH{ch:02}.json").is_file()
+                                        for ch in info["channels"]):
+                finished.append("correct")
+            else:
+                info["bypass"].append("correct")
+        elif "correct" not in finished and any(
+                (tape.path / f"channels/CH{ch:02}/retime.json").is_file()
+                and ch not in info["channel_done"].get("correct", ()) for ch in info["channels"]):
+            # Never change the inputs of a partially published legacy 07b.
+            info["bypass"].append("correct")
         if summary["survey"] in NATIVE:
             info["bypass"].append("genus-census")
         elif flutter or (summary["survey"] in ("mixed", "missing") and "align" in finished and census_ready(tape, self.work)):
@@ -804,6 +825,8 @@ class Evidence:
                 offer("timing", why=reason if requested[k] else "Verify corrected native clock and GET")
             elif "transcribe" not in done:
                 offer("transcribe")
+            elif "correct" not in done and "correct" not in info["bypass"]:
+                offer("correct", why="Check ASR terminology with Hansen and HGX")
             elif self.status(k) == "mixed" and "irig-rows" not in done:
                 offer("irig-rows", why="Verify independent IRIG intervals and measure head rows")
             elif info.get("needs_rows"):

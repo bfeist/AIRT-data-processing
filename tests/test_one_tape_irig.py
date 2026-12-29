@@ -134,6 +134,7 @@ def test_dispatch_resume(tmp_path, monkeypatch, primary):
              identity=dict(key="tape/A7_T121/CH02", canonical_origin_s=0, map_sha256="map",
                            content_sha256="corrected"), state=dict(chunks=1, aligned_chunks=1))
     monkeypatch.setattr(ot, "transcribe", asr)
+    monkeypatch.setattr(ot, "correct_transcripts", lambda *args: calls.append("correct"))
     start = ["ingest", "register", "scan", "align", "denoise", "crosstalk"]
     if primary:
         calibration, args.calibration = args.calibration, None
@@ -144,8 +145,8 @@ def test_dispatch_resume(tmp_path, monkeypatch, primary):
         args.calibration = calibration
         calls.clear()
     ot.run(args, status)
-    route = ["render", "verify", "GET", "identity", "ASR"] if primary else [
-        "census", "render", "ASR", "fallback"]
+    route = ["render", "verify", "GET", "identity", "ASR", "correct"] if primary else [
+        "census", "render", "ASR", "correct", "fallback"]
     assert calls == start + route + ["retime", "deliver"]
     calls.clear()
     args.stage = "resume"
@@ -154,7 +155,7 @@ def test_dispatch_resume(tmp_path, monkeypatch, primary):
     args.calibration = None
     monkeypatch.setattr(ot, "transcribe", transcribe)
     ot.run(args, status)
-    assert calls == start + ["render"] + (["verify", "identity"] if primary else ["fallback"]) + [
+    assert calls == start + ["render"] + (["verify", "identity", "correct"] if primary else ["correct", "fallback"]) + [
         "retime", "deliver", "finalize"]
 
 

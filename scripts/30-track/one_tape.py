@@ -1304,7 +1304,11 @@ def retime(tape, work, job_status=None, *, workers=1):
         tape.channel(ch, "retime", record)
         transcript = tape.path / "channels" / folder / "transcript.json"
         if transcript.exists() or not primary:
-            write_timed_transcript(output / folder, Path(c["wav"]), selected=transcript, compare=not primary)
+            from transcript_correction import selected
+
+            patch = selected(tape, ch)
+            write_timed_transcript(output / folder, Path(c["wav"]), selected=transcript, compare=not primary,
+                                   correction=patch if patch.is_file() else None)
 
     # Workers only read the frozen shared plan. Publish receipts and timed
     # transcripts in the parent for both full and interval placements.
@@ -1420,7 +1424,7 @@ def run(args, status):
     if args.maps and args.assessments:
         raise ValueError("Choose --maps or --assessments")
     command = "restore" if args.stage == "run" else args.stage
-    if command in ("retime", "deliver", "transcribe", "irig", "timing", "mapping", "irig-rows"):
+    if command in ("retime", "deliver", "transcribe", "correct", "irig", "timing", "mapping", "irig-rows"):
         return finish(args, status, tape, work)
     with stage_receipts(tape, work, command, args.final):
         process(args, status, tape, work, original)
@@ -1594,6 +1598,22 @@ def process(args, status, tape, work, original):
             flutter(tape, work, aligned, qualification, status, args.workers)
 
 
+def correct_transcripts(tape, workers, status, watch_hgx=False):
+    import re
+    from transcript_correction import correct, selected
+
+    if not tape.name.startswith("A"):
+        return
+    channels = sorted(int(re.search(r"_CH(\d+)_", r["archived_wav"])[1])
+                      for r in rows(tape.path / "originals.tsv"))
+    if any((tape.path / f"channels/CH{ch:02}/retime.json").is_file()
+           and not selected(tape, ch).exists() for ch in channels):
+        # An existing immutable 07b must finish with its original inputs.
+        print("Legacy 07b already started. Use 06b_correct/correct_final.py after delivery.")
+        return
+    correct(tape, channels, workers, status, watch_hgx=watch_hgx)
+
+
 def finish(args, status, tape, work):
     import verified_irig
     from processing_files import stage_receipts
@@ -1612,6 +1632,7 @@ def finish(args, status, tape, work):
             if args.stage == "run":
                 status.stage("06 ASR")
                 transcribe(tape, work, status)
+                correct_transcripts(tape, args.workers, status, getattr(args, "watch_hgx", False))
             return interval_timing.prepare(tape, work, args, status)
     if args.stage == "irig-rows" and not primary:
         raise ValueError("Need selected IRIG waveform edition")
@@ -1626,6 +1647,10 @@ def finish(args, status, tape, work):
     if args.stage in ("run", "transcribe"):
         status.stage("06 ASR")
         transcribe(tape, work, status)
+    if args.stage in ("run", "correct"):
+        correct_transcripts(tape, args.workers, status, getattr(args, "watch_hgx", False))
+        if args.stage == "correct":
+            return
     if primary and args.stage in ("run", "retime", "irig-rows"):
         if "head_rows.json" not in tape.timing()[0]["artifacts"]:
             import irig_rows
@@ -1764,6 +1789,7 @@ def main():
             "crosstalk",
             "flutter",
             "transcribe",
+            "correct",
             "irig",
             "irig-scan",
             "irig-render",
@@ -1812,10 +1838,14 @@ def main():
                    help="local CPU slots for 03, 04, 05, 05b, IRIG rows, IRIG 07b, identification (max 2 model calls) and 08")
     p.add_argument("--genus-workers", type=int, choices=range(1, 17), metavar="1-16",
                    help="additional Genus CPU slots for mission restoration and delivery")
+    p.add_argument("--watch-hgx", action="store_true",
+                   help="Stream stage 06b HGX thinking and answers. Mission mode uses line logs.")
     p.add_argument("--execute", action="store_true", help="run the mission queue (default prints a read-only plan)")
     mission_queue.add_options(p)
     p.add_argument("--select-companion",action="store_true",help="allow validated companion selections after qualification")
     args = p.parse_args()
+    if args.watch_hgx and args.stage == "mission":
+        args.plain = True
     if (args.batch or args.plain) and args.stage != "mission":
         p.error("--batch and --plain are mission options")
     if args.retry_parked and (args.stage != "mission" or not args.execute):

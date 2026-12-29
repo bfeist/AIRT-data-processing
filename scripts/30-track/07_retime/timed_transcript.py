@@ -71,7 +71,7 @@ def _cell(value):
     return str(value).replace('\t', ' ').replace('\n', ' ')
 
 
-def write_timed_transcript(destination, source, progress=print, store=STORES['tape'], *, selected=None, compare=True):
+def write_timed_transcript(destination, source, progress=print, store=STORES['tape'], *, selected=None, compare=True, correction=None):
     """Write (or verify and reuse) ``timed_transcript.tsv/.json`` for one completed 07b channel."""
     destination, source = Path(destination), Path(source)
     record_path, review_path = destination/'retime.json', source.parent/'review.json'
@@ -106,6 +106,12 @@ def write_timed_transcript(destination, source, progress=print, store=STORES['ta
                   timing_map_sha256=sha256_file(destination/'timing_map.npz'),
                   retime_record_sha256=sha256_file(record_path),
                   shared_plan=record.get('shared_plan'))
+    if correction is not None:
+        from transcript_correction import apply, verified
+
+        patch = verified(correction, settings)
+        apply(segments_in, patch["edits"])
+        inputs["correction_sha256"] = sha256_file(correction)
     tsv, meta = destination/'timed_transcript.tsv', destination/'timed_transcript.json'
     if meta.is_file():
         old = json.loads(meta.read_text(encoding='utf-8'))

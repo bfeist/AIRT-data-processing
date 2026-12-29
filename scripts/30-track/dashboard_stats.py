@@ -244,7 +244,7 @@ def forecast(data, history, now):
         if not size:
             return learning
         route = item.get("summary", {}).get("survey")
-        stages = ["ingest", "irig-scan", "align", "denoise", "crosstalk", "flutter", "transcribe",
+        stages = ["ingest", "irig-scan", "align", "denoise", "crosstalk", "flutter", "transcribe", "correct",
                   "timing", "retime", "mapping", "deliver", "archive"]
         if route in ("detected", "partial", "verified"):
             stages.append("irig-rows")

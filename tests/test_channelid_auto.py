@@ -245,7 +245,7 @@ def test_run_orders_identification_after_retime(tmp_path, monkeypatch):
     calls = []
     monkeypatch.setattr("verified_irig.selected", lambda tape: True)
     monkeypatch.setattr(tape, "timing", lambda: (dict(artifacts={"head_rows.json": "x"}), None))
-    for name in ("timing", "transcribe", "retime", "deliver"):
+    for name in ("timing", "transcribe", "correct_transcripts", "retime", "deliver"):
         monkeypatch.setattr(ot, name, lambda *a, step=name, **kw: calls.append(step))
 
     def identify(t, *args):
@@ -255,7 +255,7 @@ def test_run_orders_identification_after_retime(tmp_path, monkeypatch):
     monkeypatch.setattr(auto, "identify", identify)
     args = SimpleNamespace(stage="run", workers=2, maps=None, assessments=None, final=None)
     ot.finish(args, ot.Job(tape.processing, tape.name), tape, tmp_path / "audio")
-    assert calls == ["timing", "transcribe", "retime", "identify", "deliver"]
+    assert calls == ["timing", "transcribe", "correct_transcripts", "retime", "identify", "deliver"]
 
 
 def test_pi_hgx_selection(tmp_path, monkeypatch):
