@@ -1,0 +1,247 @@
+{
+ "hashes": {
+  "O:\\30-track-audio\\hansen_transcripts\\Hansen-Transcripts-A8.zip": "e0446672824c3a8a1ab2775db775bbcf79a0e696bffaf514248db41e3fb77e24",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\source-fragments.tsv": "874580e359415b7aff1cde09e30f02fcbe14dd71cd17cf8de9d889feda66911f",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\flutter\\tape_map.npy": "6451a4ea376a08f32390e3b629db5989b5b1c0282e79d7d9015bc0cce37b09b9",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\channels.tsv": "be74355a31d06edaf77fc3b8df19d14dfd8a0c98b57dbe44ca27d548bb822c4c",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH02\\transcript.json": "809663783c1d4d26c4007a7e2bf577096b389d2f119341256f9c3e16eadf5418",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH02\\timed_transcript.tsv": "09b84b27ebbb309dfaa61ddd47092ee2efa8453e8c92f4a7a2d0e11afa91436f",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH02\\flutter.json": "7e06310095644a1f78b000e4746525e6b745ef3eeead81b139c50eab4c8f5c44",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH03\\transcript.json": "5a332c34778c0b5e9431c16268c862911844c76838af92a5e68bbfd43974f1b6",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH03\\timed_transcript.tsv": "d8a2b5da53096d8ff52be1f01b3cfd99c7810be18581fb5ab5d39e86bdb45eca",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH03\\flutter.json": "f127f234cbe8e9c0a5aae4db60c675dafb459dfc9c8f35070e48b217ee9f800d",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH04\\transcript.json": "672431b7d8f88e1cf4e2aedcc08eda2caa8a836adfb5bc4a2670ef90acb2a0f4",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH04\\timed_transcript.tsv": "700e681e85b521691618b943fcefc74ef4948b0ed7381ef2d7c507c6cacfc9b9",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH04\\flutter.json": "114bda9a404d513fb5dadab74bb9a3f41fd0599f190cba089bc5c3f11abf7c4a",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH05\\transcript.json": "57526801d0892eff12bfd175bfb195652e2755bfc261a9ecedf4d516e66a3892",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH05\\timed_transcript.tsv": "6c84f9730dd336910521dcf5da38d519656fa9ca07a53c4582b8b69a01581db2",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH05\\flutter.json": "ce52f9ebe8dff664ba77dd11260713d50c15382ef6742e20b31c1b8b4c1e3b78",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH06\\transcript.json": "41779ce71d0df0e0251378edffc2858d9abd305532146075d4ebc4644ab7ec6f",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH06\\timed_transcript.tsv": "8fff14ffdef839e4da1fd9ab0822b8510313fa2a9fd0b8f95cfbe4daebbd0114",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH06\\flutter.json": "342758e168f17cf7fc4456772ccd96b492b7bd994cd3fba5c891ca83e45d3c2e",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH07\\transcript.json": "0ad73c595858420600666d65185bfc16487aa7c50014c84d205f17268fc4eb43",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH07\\timed_transcript.tsv": "258949818d8685171d9815ae7df64933a6775c8dd947ca91a8c90eee9428e02d",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH07\\flutter.json": "ef7cb81cb26d962dea420aba34fa5a7bdb7abbe02e24067e8958a7b54d0a97d2",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH08\\transcript.json": "b987fe8641cf9856a54bb102b169a20b0ffd7313279501b45781a168e05bfe51",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH08\\timed_transcript.tsv": "4c95c440e3631e9820a977dad78d95df276aa880697a1e47b51ca4ac4cb27390",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH08\\flutter.json": "82c23b5d96f5ac8593c4cd82af8dcae3e3315d6419ff57f36306befdf04dfa92",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH09\\transcript.json": "23a6e30135a290a5f2a172e8453cb571fc80033ff63999b7f76c63c5e50379ce",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH09\\timed_transcript.tsv": "398a11b81ffe2f247d706509e9795a21b204f36a7072d06cb9cd0d2aa66cec29",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH09\\flutter.json": "5f6881d14e67191a9d0f371a024ed3f4112cad4d515c27477f89cbe1eabc69a7",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH10\\transcript.json": "5b166cecd05f714216e3422178e30195447757a7f020b27b6dbcc4b55d08fbae",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH10\\timed_transcript.tsv": "e2c1675248bf70bc9571985d960174b46838145a2dbd58f9c35f15c85cfd18b6",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH10\\flutter.json": "cec7205b8eaa4df376a3168095d2608addc030de5e1dae96a3671852ae128158",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH11\\transcript.json": "d1c7e781b44e4012705d7d5f78c739579a840fe4a6d4a55f567e5486d021cded",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH11\\timed_transcript.tsv": "8ec3268e1a376e77fa05eecf2626bad88e663bdbb223275f666c076b04b05606",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH11\\flutter.json": "e6bcd88bb39db0de45da0de5206b2c11287a20746431acaa2e42a31cea400c81",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH12\\transcript.json": "ea63b08a7da0a5bf219798e68a5d2897e7e5b655a4be8b6eb2154549c9134508",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH12\\timed_transcript.tsv": "b2b38d3a566f5ba8fbc77e10262aab518e372ddb956229b60923ecf936b93859",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH12\\flutter.json": "ba0d5fbad0590e6a5e56f3d1c018a035321450cffc8ea2f27cc8191a3bb2c450",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH13\\transcript.json": "568cbbe7529fcc89d22d8dde6d20599dd34e63cbd5a9cc44afb62a2ae5be7486",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH13\\timed_transcript.tsv": "28f631f7938fa96790c0ef685fe5234160d43ad95450b3854fd6b2398cf4a719",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH13\\flutter.json": "56f7aa179fb9261fb60b9ba3f71ec0f9a5f23101e4f16f46ca49f3bb17672d38",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH14\\transcript.json": "7b0eb1b97523da43c31644ba4f8c4ef2d2655f8e17f4a1b87538a73b0f9b769b",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH14\\timed_transcript.tsv": "f88db7cfb30999bac8f0052fbd9e21192c3a1c3c2fd09a71726dbf8147e00bfb",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH14\\flutter.json": "2a15096c15b99874e52ee5c7bd6fd40abfab83b4966bf8c80d18c4c7d7c2306d",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH15\\transcript.json": "7d663088342b375a280241de8b3b93c2009dff5010b91da51105eefbdc3d0b93",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH15\\timed_transcript.tsv": "6ccaf87aa3909bec016cf4c81743273faadcc95961578d582ed71443454071d5",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH15\\flutter.json": "ca234308e9a2f1a092b47ce935e24a6605825b0b7c4bf4980fdd0c0a8ae7bef3",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH16\\transcript.json": "0def043981831bc64b53acf8ecf716330de93650343f1c86d32f701910bdaab9",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH16\\timed_transcript.tsv": "f75caf42b1112b597dfcedede6e65f870d7c20851a8ae399e3e10b8a55a076a3",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH16\\flutter.json": "df3c420f665eb3481a61ec05a24e7e6b99499c9df904e527ae5693944d641cc7",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH17\\transcript.json": "6e2ed8b58b732a01deb571c29c0e4a1ab654aa40adf0584001b2eb5d70fbf385",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH17\\timed_transcript.tsv": "65d60e3af9cb4db0906dfed44ec3a8121ce6564e470a65af24874601be6983c9",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH17\\flutter.json": "e7d4cd282bcac6794ca4755ce9e44c952ec3ffec74eadf23fcea4a6e68eaf552",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH18\\transcript.json": "78e191023c58905f08feb3ddf638e55a3416fb4dc0663d2e639154d319bbde1e",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH18\\timed_transcript.tsv": "4a8f2c4b65e53f2b32845f9a16c885c4e4f6c2d51a4446f47f474e0209963646",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH18\\flutter.json": "5312079cfa24c291a7f445d09e56e64475237a3f8b2dcb5a178da6cf663e9790",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH19\\transcript.json": "8eac4033dbc0b1d028ccd76dedc42771b59aee89fbe40cd487bc088cd2457a19",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH19\\timed_transcript.tsv": "dd8ea33bdbf46c1c96b657685a36164a12f6a91b3ff5f94d93959c45334bec24",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH19\\flutter.json": "6ab63307e818a2aa9edd9baa63d2f542b0857f91677a684fc2f1c3573ebc347b",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH20\\transcript.json": "d9819713a0dc939c1835078b5736cc46f4545c2c30e41d67a2967954513b3571",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH20\\timed_transcript.tsv": "0a54e4cb758dfffd4d29494508cc80c6e925af7afe83387a5d92f86c252e8c17",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH20\\flutter.json": "2506c8b429ba35a70ede882356f25c60b6c4fe266ab9e55c6738798659b7c32e",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH21\\transcript.json": "519a88b456be43c6ff1c6bdc7cf8db13ea35ad024f4441547a58007dcb5a1cd9",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH21\\timed_transcript.tsv": "05737870d2c6082172e44f85fa21c21820555125c1bb8a9943ea6721e0db4853",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH21\\flutter.json": "ebb503395a7c1e1d3505e8163dd292bda4b868bc7a3021f44a0c5c6a2f8a03f5",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH22\\transcript.json": "57805b5ce22b902516b01228a67b74809e97ee7edea69b5981f348ecfd40e3b8",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH22\\timed_transcript.tsv": "6f93c01784a7540b9fafd47cae294a911c480d2d77c85a2a1af2b2932bcf783a",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH22\\flutter.json": "fe38b168ae3e6cd3d2b7d1f4d58a0c32331d0c7bbceee2eda097fa4773fa4bfd",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH23\\transcript.json": "9e09fe79f7003bc66d35d96f12af7c822b2f2d33aebe22e125926262bffcdd25",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH23\\timed_transcript.tsv": "ea7ca211d8f13c08409a7a0e336bd760107781010bc65f20857a3727d67cf62e",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH23\\flutter.json": "462fbece4c05a1ba004f509c9857b1910a0009a2b8b0ed3bbf5eec5d7bcd5a6b",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH24\\transcript.json": "780a4307fe7250ebeb41c79198299192d504e8850e6491eccbe9cdf30485333a",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH24\\timed_transcript.tsv": "a53fc8808bb6d5629d1771d63b48f09ef0f80909ab3a708a0b318b53c3cab7d4",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH24\\flutter.json": "3281be12aaa77c0ef32fc6a0185e3d09163a0a0d42e2fc1d5eb76e734d612872",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH25\\transcript.json": "8dfd496378de7a719a5a85a929c937a44a028f9844e68a04fb6bc2e8ba73c4d8",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH25\\timed_transcript.tsv": "034b037dc8a2ae0153f8cc6d3f7049e732ebbd874eb7dd6a332bcdd43fe1f28a",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH25\\flutter.json": "8bb8b87583c8dffbad5be8214189d5478b56d8e606c95ed92c1d5fb857772205",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH26\\transcript.json": "6b9837e21cf60fa0578bd5022c3ce4f757eeee22260a7979060db51071ed0b10",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH26\\timed_transcript.tsv": "3cd53d2f75c496a9a265e2cb6d220bfcfabcfd89bacca455b7ed82a111c7e00d",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH26\\flutter.json": "af5f4935e949ed864d1a2adcf25c765c7a49e25d002047a9e50de536ecb12e94",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH27\\transcript.json": "4108e7bcde00216455bdf1fc93ae845c325b4015913c282c474aa254bbc12175",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH27\\timed_transcript.tsv": "fd80a3eb76a0b5cc76aeb31c1fd3a0f159ad246777a85422ded7c5e72f396418",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH27\\flutter.json": "f0769d0e50a084f8bb20424e1794ef7659877b3f1d10fe519e57c8bb316ddb4c",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH28\\transcript.json": "d4c326c083c18364aa5d2d03081b11a0f8fd6512160abe4c684935ddc5743a2f",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH28\\timed_transcript.tsv": "96875bb79d3452438c05b42d1660e299a1100b073110632f7af05acd0f30fe9d",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH28\\flutter.json": "a41081a0f7f2e464a0d692a21be4d89fcd34b1ae01b4193f54fa2cc057f0aafd",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH29\\transcript.json": "9c83ccce78c8c479579c17213069c266ff29b5d6881f6c28410692c526056fc7",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH29\\timed_transcript.tsv": "7278fd3fa37bc19248c16b9cf21465eacef90e3a7d2da707f2dafe120cb4b2fe",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH29\\flutter.json": "55b353360853d315d4582d639184793e1a93d977ef65983fcc167425ae23a74d",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH30\\transcript.json": "f4813b39fb7be91c2b54865429a3d330301f398a134dd121a9cb45aab7654dba",
+  "D:\\Apollo_08_30-Track\\final\\A8_T205\\CH30\\timed_transcript.tsv": "1fe79d46150488f371907b9aad856bba259c44ac2b36f5adff08e11fdbdfe539",
+  "F:\\30-track-processing-metadata\\Apollo_08\\tapes\\A8_T205\\channels\\CH30\\flutter.json": "c29fbaab2297e66599438c08d220bf3a4cac45fdecc9b1d887d846b66feb7cf6",
+  "N:\\Projects\\Apollo\\Mission Data\\Apollo 8\\Transcripts\\AFJ\\16day4_orbit4.html": "6977c59949562b50d50b8c065171e198c66c7e0f6e3bbb69e59ac58191f6ca50",
+  "N:\\Projects\\Apollo\\Mission Data\\Apollo 8\\Transcripts\\AFJ\\17day4_orbit5.html": "34c8dbeed96177fd42201c9e3c849e39aa0d54c9621535b31f86974f29ff3b09",
+  "N:\\Projects\\Apollo\\Mission Data\\Apollo 8\\Transcripts\\AFJ\\19day4_orbit7.html": "52f9260d6eaf57c9c0f746117ed872e1b6dd39ff09c54cc6aec72eae229f47b8",
+  "N:\\Projects\\Apollo\\Mission Data\\Apollo 8\\Transcripts\\AFJ\\20day4_orbit8.html": "f2d53a8d00505d2dd12b47d157216365d3c21484cceeaab240963d4633eeb0f7",
+  "N:\\Projects\\Apollo\\Mission Data\\Apollo 8\\Transcripts\\AFJ\\22b-day4_tei.html": "71e7d2a5339e9b47659b1c832f4978dc9ffeccea774cf757fd833823c1d281a8"
+ },
+ "counts": {
+  "CH02": [
+   12354,
+   7264,
+   0
+  ],
+  "CH03": [
+   15702,
+   15012,
+   0
+  ],
+  "CH04": [
+   15004,
+   14223,
+   0
+  ],
+  "CH05": [
+   16365,
+   16320,
+   0
+  ],
+  "CH06": [
+   16131,
+   14950,
+   0
+  ],
+  "CH07": [
+   14183,
+   12782,
+   0
+  ],
+  "CH08": [
+   15125,
+   13683,
+   0
+  ],
+  "CH09": [
+   13265,
+   9991,
+   0
+  ],
+  "CH10": [
+   30074,
+   13170,
+   0
+  ],
+  "CH11": [
+   15381,
+   14553,
+   0
+  ],
+  "CH12": [
+   17485,
+   13532,
+   0
+  ],
+  "CH13": [
+   17117,
+   17226,
+   0
+  ],
+  "CH14": [
+   15479,
+   10875,
+   0
+  ],
+  "CH15": [
+   17130,
+   13042,
+   0
+  ],
+  "CH16": [
+   17185,
+   14712,
+   0
+  ],
+  "CH17": [
+   14229,
+   7330,
+   0
+  ],
+  "CH18": [
+   14776,
+   9562,
+   0
+  ],
+  "CH19": [
+   13184,
+   10086,
+   0
+  ],
+  "CH20": [
+   17074,
+   14864,
+   0
+  ],
+  "CH21": [
+   15985,
+   15440,
+   0
+  ],
+  "CH22": [
+   16792,
+   14449,
+   0
+  ],
+  "CH23": [
+   9592,
+   6901,
+   0
+  ],
+  "CH24": [
+   13223,
+   2809,
+   0
+  ],
+  "CH25": [
+   13213,
+   9754,
+   0
+  ],
+  "CH26": [
+   17546,
+   16332,
+   0
+  ],
+  "CH27": [
+   21596,
+   5266,
+   0
+  ],
+  "CH28": [
+   15970,
+   6660,
+   0
+  ],
+  "CH29": [
+   11980,
+   6581,
+   0
+  ],
+  "CH30": [
+   1050,
+   0,
+   0
+  ]
+ }
+}

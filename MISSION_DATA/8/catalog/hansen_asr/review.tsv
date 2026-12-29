@@ -1,0 +1,55 @@
+id	asr_text_only	with_hansen	afj_asr_text_only	afj_with_hansen	listening_note
+CH10-4096	pass	pass	pass	pass	DSE is audible. Hansen's final C would be wrong.
+CH09-2479	yes	yes	yes	yes	Voice playback of the DSE dump. Final E audible.
+CH14-356	pass	pass	pass	pass	TEI is already present.
+CH16-6069	yes	yes	yes	yes	Two valid fixes in different places. EECOM earlier and GNC later. The recorder sheet lists both.
+CH16-8285	yes	yes	yes	yes	A O S is clear before the command to dump.
+CH14-4723	no	yes	yes	yes	LOS is clear. AFJ 20 at 084:44:31 confirms loss of signal.
+CH16-8308	yes	no	yes	yes	DSE dump. The first letter sounds like D and the playback discussion supports DSE. No G.
+CH14-4847	pass	pass	pass	no	Sounds like AFD conference, certainly not FAO.
+CH09-6658	yes	yes	yes	yes	EECOM call is clear. Both passes left DSC elsewhere in the utterance.
+CH22-7118	yes	yes	pass	yes	L M P column two. The M is audible.
+CH03-2842	pass	pass	pass	pass	Sounds like ROST. Neither pass proposed a change.
+CH03-8215	pass	yes	pass	pass	Middle letter is soft. The reply to the site at CH03 segment 8241 about 82 s later clearly names the SCM they transmitted.
+CH18-3817	no	pass	pass	pass	Speaker says normal. AFJ 20 at 084:01:26 in the long TEI-9 PAD confirms normal Delta-V.
+CH07-9399	pass	no	pass	pass	ROST with final T. Compare the repeated request at segment 9404.
+CH15-12334	yes	yes	yes	yes	GNC and FAO are audible. PTC itself was already correct.
+CH04-4206	yes	yes	yes	yes	Three letters G E T are audible.
+CH07-6469	pass	no	no	no	Four letters audible so LOS drops one. Also hear TIC Guam, replacing pick one with just Guam loses TIC. Compare CH03 segment 7881.
+CH05-6955	pass	unclear	pass	pass	Last letter unclear even on CH06 segment 6331 and the reply on CH05 segment 6958. Hold.
+CH06-7210	pass	pass	pass	pass	The last letter of the typed command is uncertain.
+CH10-5497	pass	pass	pass	pass	TEI already correct.
+CH14-1607	no	yes	no	yes	CMC audible. The same speaker discusses CMC biases at segment 1604.
+CH06-8820	pass	pass	pass	pass	PM signal strength. No convincing extra letter.
+CH07-12291	no	no	pass	no	GCC is audible and repeated two segments later. Neither GNC nor G&C fits.
+CH05-998	pass	pass	pass	pass	DSE dump. The P in Hansen would be wrong.
+CH13-9951	pass	pass	pass	pass	RCS already present.
+CH16-13283	yes	no	yes	no	SPS Delta-V. AFJ 22b at 091:37:52 also gives the distinctive 3320 value.
+CH22-6929	yes	yes	yes	yes	Previous SPS burns. AFJ 20 at 084:01:26 in the long TEI-9 PAD.
+CH09-5897	pass	no	yes	yes	FAO Flight twice. Hansen has FAO but HGX without the glossary invented FIDO. Both glossary passes recovered FAO.
+CH08-3040	pass	pass	pass	pass	FAO already present.
+CH19-4520	yes	yes	yes	yes	PTC fits the audible call and ensuing discussion of control mode and limit cycle.
+CH22-6613	pass	pass	pass	pass	RTCC is audible. Hansen loses a C.
+CH14-8710	pass	pass	pass	pass	SPS oxidizer already present. Cross talk before it.
+CH26-16276	pass	no	yes	yes	DSE voice playback. First consonant is D. TSC does not fit.
+CH29-5432	pass	yes	pass	yes	LMP and AFD conference loop are audible. Each Hansen pass catches a different term.
+CH05-11860	pass	unclear	pass	unclear	Letter order unclear even on CH03 segment 11346. No firm support for GET.
+CH21-13936	pass	pass	pass	pass	ID on biomed data is already correct.
+CH05-6152	pass	pass	pass	yes	AFJ 19 at 082:51:42 confirms DSE. Only the combined pass got it.
+CH10-5844	yes	no	yes	yes	G and N in the foreground. Another voice overlaps. Compare CH12 segment 6780.
+CH06-1073	pass	pass	pass	pass	Sounds like four letters rather than three. No edit proposed.
+CH03-9450	pass	pass	pass	pass	TEI is clear. Hansen's PDI would be wrong.
+CH05-2933	no	pass	yes	yes	DSE voice is audible. DSN does not match the recording.
+CH05-11883	pass	pass	pass	yes	DSE dump duration fits the audible D onset and recorder context.
+CH17-10	yes	yes	yes	yes	Reserviced. AFJ 16 at 076:41:17. Both passes use a hyphen.
+CH17-149	no	yes	yes	yes	EECOM is audible and on the recorder sheet. CAPCOM is a different call.
+CH17-168	pass	pass	pass	no	Sounds like primary evaporator given the preceding water discussion. Neither operator nor recorder fits.
+CH17-178	pass	pass	pass	pass	DSE under your control. AFJ 16 at 076:56:36.
+CH17-192	pass	yes	yes	yes	Reservice on the primary evaporator. AFJ 16 at 076:58:03. Hansen also gets Apollo 8 wrong.
+CH17-303	yes	yes	yes	yes	Trunnion is the appropriate spelling for the telescope term. Orthographic improvement only.
+CH17-104	pass	pass	pass	pass	Apollo 8 is clear. AFJ 16 at 076:49:56. Hansen says eleven.
+CH17-341	pass	pass	pass	pass	Resolve Medium confirmed by AFJ 17 at 077:54:43.
+CH17-11	pass	pass	pass	pass	Steam pressure auto is correct. AFJ 16 at 076:41:17.
+CH17-188	pass	pass	pass	pass	LOS already present.
+CH17-206	no	pass	pass	pass	Comtech sounds like comm tech. No CAPCOM call here.
+CH17-374	pass	pass	pass	pass	Nav updates is audible.
