@@ -1,0 +1,9 @@
+{
+  "tape": "A8_T213",
+  "members_sha256": "d69525f35c5848072d16231c5213b31d5c405d821dbcda11283022f3b9e1e5f8",
+  "delivered_start": "362-11-22-00",
+  "head": "HR1L",
+  "nominal_start": "362-11-22-00",
+  "unassigned_base": "A8_T213_HR1L_",
+  "source": "Hansen-Audio-A8_T213.zip, 690 numbered WAVs plus 23 in A8-/. Retain the extra stream in the source ZIP without assigning a channel. Its tail runs 29 seconds beyond the numbered channels."
+}

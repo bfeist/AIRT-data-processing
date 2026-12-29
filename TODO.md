@@ -28,7 +28,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 
 | ID | Status | Task | Next step |
 | --- | --- | --- | --- |
-| ZIP | blocked | No audio located for T203, T207, T212 and T213 | Obtain original transfers using catalog/transfer_request.md. Verify the audio identities and parts, preserve originals on O: and repeat the mission preview. |
+| ZIP | blocked | Locate T203 and T212 and verify new T207 and T213 audio archives | After ingest verify 30 originals per reel and 1085/713 source-fragments.tsv rows including 35/23 unassigned. Check measured timing and mapping evidence. Seek T203 and T212 per catalog/transfer_request.md. |
 | T208 | blocked | Hansen A8_T208 contains Apollo 12 T593 launch audio. Locate the actual Apollo 8 HR2U transfer. | Obtain an independent A8_T208 capture from Hansen. Keep this delivery out of Apollo 8 GET, companion timing and publication. Check any replacement as a separate edition. |
 | GAPS | open | Seek additional timing evidence for unplaced audio on eight tapes, nonblocking | Compare new verified peer audio with the selected unsupported ranges, especially a genuine T208 with T209. Try independently timed SG audio and verify held-out calls. Leave approved editions unchanged. |
 

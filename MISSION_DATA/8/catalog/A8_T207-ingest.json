@@ -1,0 +1,9 @@
+{
+  "tape": "A8_T207",
+  "members_sha256": "da9d23a810e9decf7022f8f00a0b2e9ca93f37ec1825057688124afdbdc41bae",
+  "delivered_start": "360-09-59-00",
+  "head": "HR1U",
+  "nominal_start": "360-09-59-00",
+  "unassigned_base": "A8_T207_HR1U_",
+  "source": "Hansen-Audio-A8_T207.zip, 1050 numbered WAVs plus 35 in A8-/. Retain the extra stream in the source ZIP without assigning a channel. Preserve each channel's delivered endpoints."
+}

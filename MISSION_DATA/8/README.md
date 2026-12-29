@@ -3,19 +3,19 @@
 [Source inventory](catalog/source_inventory.tsv) · [Reel identities](catalog/tape_identities.tsv) · [GET intervals](catalog/get_intervals.tsv) · [Channel review](catalog/channel_review.md) · [Timing review](catalog/timing_review.md) · [Editorial decisions](review/issues.tsv)
 
 **Delivered edition, 23 December 2026.** Restoration and archival verification are
-complete for **all nine available Apollo 8 reels**. The delivery contains 261 mono
+complete for **the nine Apollo 8 reels available then**. The delivery contains 261 mono
 WAVs and 261 timed transcripts, one pair for each digitized channel. The WAVs
 total **4,413.59 track-hours** at 8 kHz, 16-bit PCM. The channel key identifies
 243 files by recorded track. The other 18 retain their original channel numbers.
 
-**To find a recording**, open `D:/Apollo_08_30-Track/final/tape_channel_key.xlsx`.
+**To find a recording**, open `D:/Apollo_08_30-Track/final/A8_tape_channel_key.xlsx`.
 Follow the path in `final_wav` and open the accompanying `timed_transcript.tsv`.
 The [archive layout](#appendix-b-data-layout) lists the working copies, original
 transfers, uncompressed ZIPs and processing records.
 
 The [restoration notes by reel](#11-restoration-by-reel) cover all 14 catalogued reels.
-**[Current work](../../TODO.md#apollo-8)** covers five missing Apollo 8 transfers
-and gaps in mission timing. The archive preserves the audio through every timing gap.
+**[Current work](../../TODO.md#apollo-8)** covers two additional transfers received
+in December, three missing recordings and gaps in mission timing.
 
 ---
 
@@ -114,6 +114,25 @@ and [channel review](catalog/channel_review.md) give the checks behind each deci
 | **T209** · HR1L | There was no usable time code and the supposed companion T208 belonged to another mission. | Combined 520 journal calls with speed measurements to place 14 spans. The overlap with T211 lacked enough independent calls to extend the fit. CH02 and CH03 retain their original timing where the head row was unresolved. |
 | **T211** · HR1U | This was the only reel with continuous GET placement. The first and last decoded frames still fell inside the recording. | Fit the clock to 57,664 frames and used estimated rates at the two edges for motion correction. Kept CH02 unassigned because the loop could not be identified. |
 
+#### Additional transfers, 29 December 2026
+
+The [T207](catalog/A8_T207-ingest.json) and [T213](catalog/A8_T213-ingest.json)
+reviews bind the ZIP member names, sizes and CRCs. Each reel has 30 numbered
+channels and one unlabeled stream in `A8-/`. Stage 01 verifies the extra
+fragments and leaves them in the original ZIP. It lists them in `ingest.json`
+under `unassigned` and in `source-fragments.tsv` with a blank `archived_wav`.
+They contribute no channel assignment or tape endpoint.
+
+| Reel · head | Numbered WAVs | Unassigned WAVs | Delivered start |
+| --- | ---: | ---: | --- |
+| **T207** · HR1U | 1,050 | 35 | 360-09-59-00 |
+| **T213** · HR1L | 690 | 23 | 362-11-22-00 |
+
+T207 has different channel endpoints. The T213 unlabeled stream runs 29 seconds
+past the numbered channels. The [T207](catalog/A8_T207-track-sheet.json) and
+[T213](catalog/A8_T213-track-sheet.json) recorder sheets list the recorded
+positions. Delivered channel assignments require independent audio evidence.
+
 #### Reels still sought
 
 The [transfer request](catalog/transfer_request.md) gives the search dates,
@@ -122,10 +141,8 @@ recorder codes and original filenames. These are gaps in the source collection.
 | Reel · head | Evidence and restoration requirement |
 | --- | --- |
 | **T203** · HR1U | A reel photograph identifies the 24 December start. Both audio and transcripts are missing. |
-| **T207** · HR1U | The 986 transcript files identify a 25 December recording. The original WAV fragments are still needed. |
 | **T208** · HR2U | The [duplicate investigation](catalog/T208.md) matched every supplied WAV part to Apollo 12 T593. The genuine Apollo 8 reel is needed before its overlap with T209 can be tested. |
 | **T212** · HR2U | The photograph and transfer note give 01:46 on 27 December. Neither audio nor a transcript set has surfaced. |
-| **T213** · HR1L | The 586 transcript files point to an 11:22 start on 27 December. No corresponding audio was delivered. |
 
 **Future timing revisions.** New National Archives (NARA) space-to-ground
 audio can help place gaps when it carries an independent clock and matching
@@ -147,7 +164,7 @@ The table above describes the December delivery.
 
 ## 3. Ingest and capture alignment (stages 01–02)
 
-The nine source ZIPs contain **9,048 WAV fragments**. Stage 01 orders the
+The nine ZIPs in the 23 December edition contain **9,048 WAV fragments**. Stage 01 orders the
 parts by channel and preserves their acquisition filenames. Stage 02 compares
 signals at several points on each tape to detect channels whose capture
 started late. All 261 channels had zero delayed frames in the selected offset
@@ -220,7 +237,7 @@ the working and archive drives.
 
 | Register ID | What remains | Evidence needed |
 | --- | --- | --- |
-| `ZIP` | No audio for T203, T207, T212 or T213. T207 and T213 have transcripts. | Original channel WAVs and all parts identified in the [transfer request](catalog/transfer_request.md). |
+| `ZIP` | T203 and T212 are missing. T207 and T213 arrived after the first edition. | Obtain the missing originals and verify the ingest records for the new ZIPs. |
 | `T208` | The delivered recording is a [duplicate of Apollo 12 T593](catalog/T208.md). | A distinct HR2U transfer with an Apollo 8 clock and calls. |
 | `GAPS` | Eight delivered reels have intervals without GET. T211 has continuous placement. | Independently timed space-to-ground or overlapping recorder audio, checked against withheld calls. |
 
@@ -335,7 +352,7 @@ uv run --with matplotlib python research/readme_figures/apollo8.py
 | --- | --- |
 | `D:/Apollo_08_30-Track/final/` | Working WAVs, timed transcripts and normalization records under `A8_Tnnn/CHnn/`. |
 | `O:/30-track-audio/Apollo_08_30-Track/final/` | One ZIP per reel, stored without compression (`ZIP_STORED`, level 0). |
-| Both `final/` directories | `tape_channel_key.xlsx`, `tape_channel_key.tsv` and `tape_summary.tsv`. |
+| Both `final/` directories | `A8_tape_channel_key.xlsx`, `tape_channel_key.tsv` and `tape_summary.tsv`. |
 | `O:/30-track-audio/Apollo_08_30-Track/originals/` | Original Hansen ZIPs. |
 | `O:/30-track-audio/Apollo_08_30-Track/metadata/Apollo_08/` | Archived processing evidence and receipts. |
 | `F:/30-track-processing-metadata/Apollo_08/tapes/` | Per-reel capture offsets, motion maps, timing plans and channel evidence. |
