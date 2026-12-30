@@ -15,6 +15,7 @@ A source can be an incomplete collection. Partial includes pilots and older edit
 | Source inventory and preservation | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ |
 | GET zero and UTC reference | ◐ | ✓ | □ | □ | □ | ✓ | □ | □ | ✓ | ✓ | □ |
 | Mission reports, logs and manuals | ◐ | ◐ | ◐ | ◐ | S | ◐ | S | ◐ | ◐ | ◐ | S |
+| Read Phil Stooke’s research and check his data | □ | S | □ | S | S | S | S | S | ◐ | S | S |
 | As-flown flight plan and page scans | S | S | S | S | S | S | □ | S | ◐ | S | S |
 | Crew and systems debrief documents | □ | S | □ | S | □ | S | □ | S | ✓ | S | ◐ |
 
@@ -59,6 +60,7 @@ A source can be an incomplete collection. Partial includes pilots and older edit
 | 3D terrain, imagery and horizons | — | — | — | — | ◐ | □ | — | □ | ◐ | ◐ | ◐ |
 | Match surface photos and refine GET | — | — | — | — | ◐ | S | — | S | ◐ | ◐ | ◐ |
 | Place TV and film frames on horizons | — | — | — | — | □ | □ | — | □ | ◐ | □ | □ |
+| Apollo 15 research on time-tagged Gaussian splats | — | — | — | — | — | — | — | — | ◐ | — | — |
 | Sample inventory and documents | — | — | — | — | ◐ | S | — | S | ✓ | S | ◐ |
 | Sample bags, stations and GET | — | — | — | — | ◐ | S | — | S | ◐ | S | ◐ |
 | Geology references and publications | — | — | — | — | ◐ | □ | — | □ | ! | □ | ◐ |
@@ -89,7 +91,7 @@ Agents update the underlying mission records and regenerate this page with `uv r
 
 ## Apollo 7
 
-**1** verified · **10** partial · **7** source located · **12** open · **1** blocked
+**1** verified · **10** partial · **7** source located · **13** open · **1** blocked
 
 [Mission folder](7/) · [Detailed issues](../TODO.md#apollo-7) · [Compare missions](#compare-missions)
 
@@ -98,6 +100,7 @@ Agents update the underlying mission records and regenerate this page with `uv r
 | Source inventory and preservation | ◐ Partial | raw_manifest.tsv and catalog/source_inventory.tsv cover separate inputs. Check later deliveries. Reconcile original paths, editions, credits, hashes and missing deliveries across collections. |
 | GET zero and UTC reference | ◐ Partial | catalog/range-zero.json cites the ascent summary. Cross-check the timeline row. Cite the SP-4029 mission timeline range-zero row and record UTC and seconds since January 1. |
 | Mission reports, logs and manuals | ◐ Partial | See catalog/source_additions_2026-12-13.tsv and Transcripts/original_docs on N. Index mission and flight evaluation reports, press kits, maps, logs and checklists by edition and page. |
+| Read Phil Stooke’s research and check his data | □ Open | No dedicated chapter in the [Moon Chronicle index](https://publish.uwo.ca/~pjstooke/moon-chronicle.htm). Check Stooke’s publications for Apollo 7 coverage and record any relevant material or the scope searched. |
 | As-flown flight plan and page scans | S Source | Transcripts/original_docs/flight_plan on N. Verify edition before assigning actual times. Compare plan editions, OCR, handwritten updates and actual events. Link activities to printed pages and GET. |
 | Crew and systems debrief documents | □ Open | Search mission report references and journal citations for crew and systems debriefs. Preserve scans, URLs and page references. |
 | 30-track restoration of available reels | ✓ Verified | 18 Dec 2026. All 12 reels had 348 WAVs and 348 timed transcripts in total. Archive and cleanup receipts agreed. |
@@ -129,7 +132,7 @@ Agents update the underlying mission records and regenerate this page with `uv r
 
 ## Apollo 8
 
-**1** verified · **4** partial · **14** source located · **13** open · **1** blocked
+**1** verified · **4** partial · **15** source located · **13** open · **1** blocked
 
 [Mission folder](8/) · [Detailed issues](../TODO.md#apollo-8) · [Compare missions](#compare-missions)
 
@@ -138,6 +141,7 @@ Agents update the underlying mission records and regenerate this page with `uv r
 | Source inventory and preservation | ◐ Partial | Mission Data/Apollo 8 on N and catalog/source_inventory.tsv cover different collections. Reconcile original paths, editions, credits, hashes and missing deliveries across collections. |
 | GET zero and UTC reference | ✓ Verified | 1968-12-21 12:51:00 UTC in the cited SP-4029 record. The mission inspector and calendar conversion agree. |
 | Mission reports, logs and manuals | ◐ Partial | See catalog/source_additions_2026-12-13.tsv and Transcripts/original_docs on N. Index mission and flight evaluation reports, press kits, maps, logs and checklists by edition and page. |
+| Read Phil Stooke’s research and check his data | S Source | [Moon Chronicle, part 3](https://publish.uwo.ca/~pjstooke/moon-chronicle.htm). Compare the lunar orbit maps with the mission record and identify landmarks in the orbital photographs. |
 | As-flown flight plan and page scans | S Source | Transcripts/original_docs/flight_plan on N. Verify edition before assigning actual times. Compare plan editions, OCR, handwritten updates and actual events. Link activities to printed pages and GET. |
 | Crew and systems debrief documents | S Source | a08-medical_debrief.pdf in the additions catalog. Check for a separate technical debrief. Locate crew, systems and specialist debriefs. Preserve scans, URLs and page references for commentary. |
 | 30-track restoration of available reels | ◐ Partial | Nine reels archived. T207 timing and T213 flutter checks passed in review. Resume both and verify their delivery. See T207 and T213. |
@@ -171,7 +175,7 @@ Agents update the underlying mission records and regenerate this page with `uv r
 
 ## Apollo 9
 
-**0** verified · **2** partial · **13** source located · **15** open · **1** blocked
+**0** verified · **2** partial · **13** source located · **16** open · **1** blocked
 
 [Mission folder](9/) · [Detailed issues](../TODO.md#apollo-9) · [Compare missions](#compare-missions)
 
@@ -180,6 +184,7 @@ Agents update the underlying mission records and regenerate this page with `uv r
 | Source inventory and preservation | ◐ Partial | Mission Data/Apollo 9 on N and catalog/source_inventory.tsv cover different collections. Reconcile original paths, editions, credits, hashes and missing deliveries across collections. |
 | GET zero and UTC reference | □ Open | Cite the SP-4029 mission timeline range-zero row and record UTC and seconds since January 1. |
 | Mission reports, logs and manuals | ◐ Partial | See catalog/source_additions_2026-12-13.tsv and Transcripts/original_docs on N. Index mission and flight evaluation reports, press kits, maps, logs and checklists by edition and page. |
+| Read Phil Stooke’s research and check his data | □ Open | No dedicated chapter in the [Moon Chronicle index](https://publish.uwo.ca/~pjstooke/moon-chronicle.htm). Check Stooke’s publications for Apollo 9 coverage and record any relevant material or the scope searched. |
 | As-flown flight plan and page scans | S Source | Transcripts/original_docs/flight_plan on N. Verify edition before assigning actual times. Compare plan editions, OCR, handwritten updates and actual events. Link activities to printed pages and GET. |
 | Crew and systems debrief documents | □ Open | Search mission report references and journal citations for crew and systems debriefs. Preserve scans, URLs and page references. |
 | 30-track restoration of available reels | S Source | Fragmented originals on O and catalog/archive_check_2026-12-15.tsv. See ZIP for T309 and T336. Reconcile transfers, channel keys, head rows and GET. Restore available tapes and retain original and final receipts. |
@@ -211,7 +216,7 @@ Agents update the underlying mission records and regenerate this page with `uv r
 
 ## Apollo 10
 
-**0** verified · **2** partial · **16** source located · **15** open · **0** blocked
+**0** verified · **2** partial · **17** source located · **15** open · **0** blocked
 
 [Mission folder](10/) · [Detailed issues](../TODO.md#apollo-10) · [Compare missions](#compare-missions)
 
@@ -220,6 +225,7 @@ Agents update the underlying mission records and regenerate this page with `uv r
 | Source inventory and preservation | ◐ Partial | Mission Data/Apollo 10 on N and catalog/source_inventory.tsv cover different collections. Reconcile original paths, editions, credits, hashes and missing deliveries across collections. |
 | GET zero and UTC reference | □ Open | Cite the SP-4029 mission timeline range-zero row and record UTC and seconds since January 1. |
 | Mission reports, logs and manuals | ◐ Partial | See catalog/source_additions_2026-12-13.tsv and Transcripts/original_docs on N. Index mission and flight evaluation reports, press kits, maps, logs and checklists by edition and page. |
+| Read Phil Stooke’s research and check his data | S Source | [Moon Chronicle, part 3](https://publish.uwo.ca/~pjstooke/moon-chronicle.htm). Compare the LM approach and landing site maps with the flight record and photographs. |
 | As-flown flight plan and page scans | S Source | Transcripts/original_docs/flight_plan on N. Verify edition before assigning actual times. Compare plan editions, OCR, handwritten updates and actual events. Link activities to printed pages and GET. |
 | Crew and systems debrief documents | S Source | Crew and Bellcomm photo debriefs in the additions catalog. Locate crew, systems and specialist debriefs. Preserve scans, URLs and page references for commentary. |
 | 30-track restoration of available reels | S Source | catalog/tape_identities.tsv and O:/30-track-audio/Apollo_10_30-Track. Check delivery and prior work. Reconcile transfers, channel keys, head rows and GET. Restore available tapes and retain original and final receipts. |
@@ -253,7 +259,7 @@ Agents update the underlying mission records and regenerate this page with `uv r
 
 ## Apollo 11
 
-**1** verified · **26** partial · **9** source located · **6** open · **0** blocked
+**1** verified · **26** partial · **10** source located · **6** open · **0** blocked
 
 [Mission folder](11/) · [Detailed issues](../TODO.md#apollo-11) · [Compare missions](#compare-missions)
 
@@ -262,6 +268,7 @@ Agents update the underlying mission records and regenerate this page with `uv r
 | Source inventory and preservation | ◐ Partial | SOURCE-MANIFEST.tsv describes the legacy snapshot. Compare external originals and later edits. Reconcile original paths, editions, credits, hashes and missing deliveries across collections. |
 | GET zero and UTC reference | □ Open | Cite the SP-4029 mission timeline range-zero row and record UTC and seconds since January 1. |
 | Mission reports, logs and manuals | S Source | Transcripts/original_docs and AFJ document references on N. Index mission and flight evaluation reports, press kits, maps, logs and checklists by edition and page. |
+| Read Phil Stooke’s research and check his data | S Source | [Moon Chronicle, part 3](https://publish.uwo.ca/~pjstooke/moon-chronicle.htm). Compare the mapped walks around Eagle with LROC, the TV record and the LM inspection photographs in MAP-PHOTO. |
 | As-flown flight plan and page scans | S Source | Apollo 11 as-flown flight plan.pdf in the mission folder on N. Compare plan editions, OCR, handwritten updates and actual events. Link activities to printed pages and GET. |
 | Crew and systems debrief documents | □ Open | Search mission report references and journal citations for crew and systems debriefs. Preserve scans, URLs and page references. |
 | 30-track restoration of available reels | ◐ Partial | Legacy audio on O and MOCR_audio on N. See catalog/earlier_processing.tsv. Reconcile transfers, channel keys, head rows and GET. Restore available tapes and retain original and final receipts. |
@@ -304,7 +311,7 @@ Agents update the underlying mission records and regenerate this page with `uv r
 
 ## Apollo 12
 
-**3** verified · **5** partial · **17** source located · **16** open · **1** blocked
+**3** verified · **5** partial · **18** source located · **16** open · **1** blocked
 
 [Mission folder](12/) · [Detailed issues](../TODO.md#apollo-12) · [Compare missions](#compare-missions)
 
@@ -313,6 +320,7 @@ Agents update the underlying mission records and regenerate this page with `uv r
 | Source inventory and preservation | ◐ Partial | Mission Data/Apollo 12 on N and catalog/source_inventory.tsv cover different collections. Reconcile original paths, editions, credits, hashes and missing deliveries across collections. |
 | GET zero and UTC reference | ✓ Verified | 1969-11-14 16:22:00 UTC in the cited SP-4029 record. The mission inspector and calendar conversion agree. |
 | Mission reports, logs and manuals | ◐ Partial | See catalog/source_additions_2026-12-13.tsv and Transcripts/original_docs on N. Index mission and flight evaluation reports, press kits, maps, logs and checklists by edition and page. |
+| Read Phil Stooke’s research and check his data | S Source | [Moon Chronicle, part 3](https://publish.uwo.ca/~pjstooke/moon-chronicle.htm). Compare both walks and the Surveyor 3 stop with LROC, the crew calls and surface photographs. |
 | As-flown flight plan and page scans | S Source | Transcripts/original_docs/flight_plan on N. Verify edition before assigning actual times. Compare plan editions, OCR, handwritten updates and actual events. Link activities to printed pages and GET. |
 | Crew and systems debrief documents | S Source | a12-techdebrief.pdf under Transcripts/original_docs on N. Locate crew, systems and specialist debriefs. Preserve scans, URLs and page references for commentary. |
 | 30-track restoration of available reels | ✓ Verified | 29 Dec 2026. All 22 available reels passed archive verification with 638 WAV and transcript pairs. |
@@ -355,7 +363,7 @@ Agents update the underlying mission records and regenerate this page with `uv r
 
 ## Apollo 13
 
-**0** verified · **16** partial · **10** source located · **7** open · **0** blocked
+**0** verified · **16** partial · **11** source located · **7** open · **0** blocked
 
 [Mission folder](13/) · [Detailed issues](../TODO.md#apollo-13) · [Compare missions](#compare-missions)
 
@@ -364,6 +372,7 @@ Agents update the underlying mission records and regenerate this page with `uv r
 | Source inventory and preservation | ◐ Partial | SOURCE-MANIFEST.tsv describes the legacy snapshot. Compare external originals and later edits. Reconcile original paths, editions, credits, hashes and missing deliveries across collections. |
 | GET zero and UTC reference | □ Open | Cite the SP-4029 mission timeline range-zero row and record UTC and seconds since January 1. |
 | Mission reports, logs and manuals | S Source | Transcripts/original_docs and AFJ document references on N. Index mission and flight evaluation reports, press kits, maps, logs and checklists by edition and page. |
+| Read Phil Stooke’s research and check his data | S Source | [Moon Chronicle, part 4](https://publish.uwo.ca/~pjstooke/moon-chronicle.htm). Check flyby maps and photographs against the flight record. Keep the planned landing separate from the flown route. |
 | As-flown flight plan and page scans | □ Open | Use the Mission Ops Report on N to locate abort updates. Match the flown events to the original plan and dialogue. |
 | Crew and systems debrief documents | □ Open | Search mission report references and journal citations for crew and systems debriefs. Preserve scans, URLs and page references. |
 | 30-track restoration of available reels | ◐ Partial | Legacy audio on O and MOCR_audio on N. See catalog/earlier_processing.tsv. Reconcile transfers, channel keys, head rows and GET. Restore available tapes and retain original and final receipts. |
@@ -397,7 +406,7 @@ Agents update the underlying mission records and regenerate this page with `uv r
 
 ## Apollo 14
 
-**1** verified · **4** partial · **19** source located · **18** open · **0** blocked
+**1** verified · **4** partial · **20** source located · **18** open · **0** blocked
 
 [Mission folder](14/) · [Detailed issues](../TODO.md#apollo-14) · [Compare missions](#compare-missions)
 
@@ -406,6 +415,7 @@ Agents update the underlying mission records and regenerate this page with `uv r
 | Source inventory and preservation | ◐ Partial | Mission Data/Apollo 14 on N and catalog/source_inventory.tsv cover different collections. Reconcile original paths, editions, credits, hashes and missing deliveries across collections. |
 | GET zero and UTC reference | □ Open | Cite the SP-4029 mission timeline range-zero row and record UTC and seconds since January 1. |
 | Mission reports, logs and manuals | ◐ Partial | The ALSJ surface map index returned 404. Five replacement images are documented in docs/mission_downloads_2026-12-13.md. Recover an independent map listing and compare the five images before completing the document inventory. |
+| Read Phil Stooke’s research and check his data | S Source | [Moon Chronicle, part 4](https://publish.uwo.ca/~pjstooke/moon-chronicle.htm). Compare the walk toward Cone crater and the sampling stops with LROC, photographs and crew calls. |
 | As-flown flight plan and page scans | S Source | Transcripts/original_docs/flight_plan on N. Verify edition before assigning actual times. Compare plan editions, OCR, handwritten updates and actual events. Link activities to printed pages and GET. |
 | Crew and systems debrief documents | S Source | a14-techdebrief.pdf under Transcripts/original_docs on N. Locate crew, systems and specialist debriefs. Preserve scans, URLs and page references for commentary. |
 | 30-track restoration of available reels | S Source | catalog/tape_identities.tsv and O:/30-track-audio/Apollo_14_30-Track. Check delivery and prior work. Reconcile transfers, channel keys, head rows and GET. Restore available tapes and retain original and final receipts. |
@@ -448,7 +458,7 @@ Agents update the underlying mission records and regenerate this page with `uv r
 
 ## Apollo 15
 
-**8** verified · **25** partial · **4** source located · **4** open · **2** blocked
+**8** verified · **27** partial · **4** source located · **4** open · **2** blocked
 
 [Mission folder](15/) · [Detailed issues](../TODO.md#apollo-15) · [Compare missions](#compare-missions)
 
@@ -457,6 +467,7 @@ Agents update the underlying mission records and regenerate this page with `uv r
 | Source inventory and preservation | ◐ Partial | raw_manifest.tsv and catalog/source_inventory.tsv cover separate inputs. Check later deliveries. Reconcile original paths, editions, credits, hashes and missing deliveries across collections. |
 | GET zero and UTC reference | ✓ Verified | Mission inspect and catalog/sg_web/manifest.json both use 1971-07-26T13:34:00Z. The countdown comparison is recorded in README.md. |
 | Mission reports, logs and manuals | ◐ Partial | See catalog/source_additions_2026-12-13.tsv and Transcripts/original_docs on N. Index mission and flight evaluation reports, press kits, maps, logs and checklists by edition and page. |
+| Read Phil Stooke’s research and check his data | ◐ Partial | [Apollo 15 review](15/catalog/surface/stooke.md) confirms LROC used Stooke’s rover maps. Compare the remaining station maps with the timed tracks. |
 | As-flown flight plan and page scans | ◐ Partial | flight_plan/fp_anchors.tsv and indexes/flightPlanData.json exist. fp_actual.tsv has only a header. Reconcile fp_updates.tsv and fp_reconciliation.tsv with flown activities and fill fp_actual.tsv. |
 | Crew and systems debrief documents | ✓ Verified | Both originals matched the additions catalog SHA-256 on 29 Dec 2026. 390 and 11 PDF pages respectively. Selection remains in TXT-COMMENTARY. |
 | 30-track restoration of available reels | ✓ Verified | 26 Dec 2026. FINAL-ARCHIVE checked 7,973 members on 38 tapes covering 1,139 delivered channels. |
@@ -477,21 +488,22 @@ Agents update the underlying mission records and regenerate this page with `uv r
 | Lunar revolutions and AOS/LOS times | ◐ Partial | WEB-TELEMETRY verified 74 revolutions and TEI. Check Javier’s A15_LOS_AOS.csv separately. Check revolution boundaries and communications acquisition and loss times against journal, tracking and audio evidence. |
 | Heart rate and metabolic data | □ Open | Locate biomedical series, identify crew, units and time basis and digitize supported intervals. |
 | Flight scan inventory and frame IDs | ✓ Verified | Matched all 2,395 JPEG filenames and distinct IDs, including 2,390 flight scans and five charts. |
-| Photo timing, captions and gallery | ◐ Partial | A15_photos.csv, A15_photos.md and AiRT2 photoData.csv. See MAP-FRAMES and SPACE-PHOTO. Match magazine order, camera calls and visual landmarks. Record GET bounds, captions, confidence, credits and exclusions. |
+| Photo timing, captions and gallery | ◐ Partial | Irwin’s first Station 2 panorama now has 17 separate ticks. Two transfers show an empty flag at the assigned times for 12448 to 12451. Check the later salutes in catalog/spatial_media/reverse.md. |
 | Crew, launch and recovery photos | ✓ Verified | Verified the opening portrait and 70 supporting photos on Britannia, including filenames, hashes and display order. |
 | Locate lunar photos on the 3D Moon | S Source | Flight scans available. Establish spacecraft positions before deriving footprints. Compare lunar landmarks to the 3D Moon using trajectory, camera attitude, lens and exposure time. Include flyby views. |
 | Mapping and panoramic camera data | S Source | ap15_sim_index.pdf under Apollo 15 Project/original_docs on N. Check the frame listings. Obtain frame catalogs, calibration, scans, timing and footprint data for each camera. |
 | LROC temporal traverse extraction | ✓ Verified | All 24 cached traverse JSON and GeoJSON files matched their SHA-256 records. Crew and photo tables present. |
-| EVA tracks, stations and rover timing | ◐ Partial | LROC used Stooke’s rover maps. Check Irwin’s missing ALSEP walk and the 75 m jump on EVA 3 in catalog/surface/stooke.md. |
-| 3D terrain, imagery and horizons | ◐ Partial | Valley terrain staged. MAP-COVER, MAP-HORIZON and MAP-SPIKES verified. SPACE-TERRAIN remains open. Compare independent ridge controls before choosing terrain for camera matching. |
-| Match surface photos and refine GET | ◐ Partial | All 1,153 scans follow mission time. Blue dots reopen located photos. Check estimated positions and bearings against independent landmarks. |
-| Place TV and film frames on horizons | ◐ Partial | AiRT2/15/station7 uses 57 trail views. Of 1,709 TV samples, 634 have skyline support, 961 are estimated and 114 remain unplaced. Validate camera motion, an independent film shot and a second site. |
+| EVA tracks, stations and rover timing | ◐ Partial | LROC used Stooke’s rover maps. Check Irwin’s missing ALSEP walk and the 75 m jump on EVA 3 in catalog/surface/stooke.md. The Station 8 panorama pause still needs timing checks in catalog/spatial_media/reverse.md. |
+| 3D terrain, imagery and horizons | ◐ Partial | The valley covers the traverse. At Station 7 the ridge limits southward shifts but boot heights disagree. See catalog/spatial_media/reverse.md. |
+| Match surface photos and refine GET | ◐ Partial | All 1,153 photos are indexed. 798 have directions, 350 positions only and five disputed sites. Check four early flag times and the 11062 wheel fit in catalog/spatial_media/reverse.md. |
+| Place TV and film frames on horizons | ◐ Partial | 7 h 8 min of staged TV project in 3D (84.4%). Check Station 2 glare and other gaps in tv.md and the flag exchange in reverse.md. Test film. Later DVD material remains on hold. |
+| Apollo 15 research on time-tagged Gaussian splats | ◐ Partial | Move around the Genesis Rock in [the local viewer](15/catalog/gaussian_splatting/Genesis.html). Check the scale and the opposite side against Irwin’s photographs. |
 | Sample inventory and documents | ✓ Verified | 480 distinct sample records reconciled with the NASA inventory. Document and link checks are recorded under SAMPLE-DOCS. |
 | Sample bags, stations and GET | ◐ Partial | Two loose rocks and 18 unclassified entries lack a confirmed sampling event (`SAMPLE-TIME`) |
 | Geology references and publications | ! Blocked | The existing index links 192 publications. The live bibliography refresh needs NASA ADS credentials. |
 | Spacecraft Films DVD extraction | ◐ Partial | catalog/video/dvd_titles.tsv and dvd_review.tsv. PROGRESS.md records 153 review clips and picture holds. Reconcile selected angles and remaining picture holds against the original discs. |
 | DVD audio matching and picture sync | ◐ Partial | catalog/video/anchors.tsv, dvd_review.tsv and picture trials. Check the remaining holds. Check liftoff, splashdown and descent picture timing against an independent transfer. |
-| Original downlinks and JSC coverage | ◐ Partial | Resolve the post-ascent TV and trans-Earth differences (`VID-JSC`) |
+| Original downlinks and JSC coverage | ◐ Partial | Final parking, liftoff and later rover TV remain on hold. Compare an independent picture clock and JSC coverage with catalog/spatial_media/tv_dvd.md. |
 | BBC, CBS and other broadcasts | ◐ Partial | catalog/video/BBC.md and PROGRESS.md record 131 BBC cuts and an alternate edit without simulations. Verify the selected programme and keep simulations identifiable in the cut list. |
 | Stephen Slater and 16 mm reel sync | S Source | FR-Masters and Master 5 on O. VID-5 holds AS15-9 for review. Check Stephen Slater sources separately. Inventory Stephen Slater transfers, FR masters and shot lists. Extract takes and match room audio and visible events to GET. |
 | Main 16 mm Premiere sequence | □ Open | Relink original media in a preserved project copy. Assemble approved takes on a GET timeline and retain the cut list. |
@@ -500,7 +512,7 @@ Agents update the underlying mission records and regenerate this page with `uv r
 
 ## Apollo 16
 
-**3** verified · **9** partial · **17** source located · **11** open · **3** blocked
+**3** verified · **9** partial · **18** source located · **11** open · **3** blocked
 
 [Mission folder](16/) · [Detailed issues](../TODO.md#apollo-16) · [Compare missions](#compare-missions)
 
@@ -509,6 +521,7 @@ Agents update the underlying mission records and regenerate this page with `uv r
 | Source inventory and preservation | ◐ Partial | The inventory covers 65 WAVs and two MP3s. Hash the source recordings and freeze the manifest. |
 | GET zero and UTC reference | ✓ Verified | 1972-04-16 17:54 UTC converts to 9,222,840 s from January 1. The mission inspector reads the same epoch. |
 | Mission reports, logs and manuals | ◐ Partial | See catalog/source_additions_2026-12-13.tsv and Transcripts/original_docs on N. Index mission and flight evaluation reports, press kits, maps, logs and checklists by edition and page. |
+| Read Phil Stooke’s research and check his data | S Source | [Moon Chronicle, part 5](https://publish.uwo.ca/~pjstooke/moon-chronicle.htm). Compare all three rover drives, parking spots and walks with LROC. Check station calls and photographs under MAP-TIME and MAP-PHOTO. |
 | As-flown flight plan and page scans | S Source | Match flight-plan updates to actual mission events (`FP-ACTUAL`) |
 | Crew and systems debrief documents | S Source | a16-techdebrief.pdf under Transcripts/original_docs on N. Locate crew, systems and specialist debriefs. Preserve scans, URLs and page references for commentary. |
 | 30-track restoration of available reels | ! Blocked | No delivered 30-track set identified in the archive on O. On delivery verify tape identities, transfers and timing before processing. Continue SG work independently. |
@@ -552,7 +565,7 @@ Agents update the underlying mission records and regenerate this page with `uv r
 
 ## Apollo 17
 
-**1** verified · **24** partial · **10** source located · **4** open · **4** blocked
+**1** verified · **24** partial · **11** source located · **4** open · **4** blocked
 
 [Mission folder](17/) · [Detailed issues](../TODO.md#apollo-17) · [Compare missions](#compare-missions)
 
@@ -561,6 +574,7 @@ Agents update the underlying mission records and regenerate this page with `uv r
 | Source inventory and preservation | ◐ Partial | SOURCE-MANIFEST.tsv describes the legacy snapshot. Compare external originals and later edits. Reconcile original paths, editions, credits, hashes and missing deliveries across collections. |
 | GET zero and UTC reference | □ Open | Cite the SP-4029 mission timeline range-zero row and record UTC and seconds since January 1. |
 | Mission reports, logs and manuals | S Source | Mission report, press kit and lunar photography index maps in the mission folder on N. Index mission and flight evaluation reports, press kits, maps, logs and checklists by edition and page. |
+| Read Phil Stooke’s research and check his data | S Source | [Moon Chronicle, part 6](https://publish.uwo.ca/~pjstooke/moon-chronicle.htm). Compare the drives and walks with LROC, starting with the missing EVA 2 segments near Station 3 in MAP-ROUTES. Keep the MAP-TIME audio hold. |
 | As-flown flight plan and page scans | S Source | A17_FlightPlan.pdf on N. Check edition and updates. Compare plan editions, OCR, handwritten updates and actual events. Link activities to printed pages and GET. |
 | Crew and systems debrief documents | ◐ Partial | Technical crew debrief PDF and HTML on N and a transcribed CSV in the mission folder. Locate crew, systems and specialist debriefs. Preserve scans, URLs and page references for commentary. |
 | 30-track restoration of available reels | ! Blocked | No delivered 30-track set identified in the archive on O. On delivery verify tape identities, transfers and timing before processing. Continue SG work independently. |

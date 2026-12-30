@@ -10,6 +10,23 @@ uv run python scripts/mission.py 7 --help
 
 Read the mission README, source manifests and relevant register rows. The inspection lists recognized files and outstanding issues. A minus sign means the named file is absent. Check for other formats and decide whether that subject applies. The [Apollo 7 inventory](../MISSION_DATA/7/README.md), for example, already has journal matches, speech transcripts and document pages. The two Prime GOSS excerpts have limited coverage. The provisional matches cannot establish a continuous playback clock. Apollo 7 has no lunar traverses or returned lunar samples.
 
+## Phil Stooke’s research and data
+
+For every mission, start with [Stooke’s Moon Chronicle](https://publish.uwo.ca/~pjstooke/moon-chronicle.htm).
+Read the relevant text, maps and captions. Follow the sources to his papers, annotated images,
+later corrections and any available coordinate or route data. Record the edition, page or figure,
+links and findings in the mission catalog. If nothing applies, record which sources you checked.
+
+For landings, compare the mapped walks, equipment, stations and any rover tracks with the
+LROC files and the timed export. Identify which evidence LROC already used. Check proposed
+changes against independent photographs, film or crew calls. Keep planned routes separate
+from actual travel and estimated times separate from observed events. For other flights,
+check relevant maps against the mission record and photographs.
+
+Use `DATA-STOOKE` for the source review. Link discrepancies to detailed issues and keep any
+delivery holds in place. The [Apollo 15 review](../MISSION_DATA/15/catalog/surface/stooke.md)
+shows how a mapped path can disappear in playback.
+
 ## Where the code and data go
 
 Use [Mission](../scripts/airt/__init__.py) from a script under `scripts/` to resolve paths. For example, `from airt import Mission` followed by `m = Mission(7)` gives these locations.

@@ -32,6 +32,7 @@ def test_mission_data_checklist_is_complete_and_reproducible(tmp_path):
         rows[mission].append(row)
     items = collect(rows)
     assert all("COMMENTS" in mission for mission in items.values())
+    assert all("STOOKE" in mission for mission in items.values())
     assert "LROC" not in items[13] and "ALSJ" in items[13] and "ORBITPHOTO" in items[13]
     assert "CAMERA" not in items[14] and "CAMERA" in items[15]
     assert "LROC" in items[11] and "ORBITPHOTO" not in items[7]
