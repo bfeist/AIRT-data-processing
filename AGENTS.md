@@ -28,10 +28,26 @@ Preserve a source link for each comment and all inline links.
 
 ## Outstanding work across sessions
 
-- [TODO.md](TODO.md) is the project-wide list. The command below regenerates it
-  from the mission registers. Record new work and decisions there, including
-  work awaiting future deliveries. Keep procedures and evidence in their
-  respective guides and catalogs. Do not maintain a parallel task list.
+- Agents maintain the [mission data checklist](MISSION_DATA/CHECKLIST.md) and
+  [detailed to-do list](TODO.md) for the owner. Both are generated from
+  `MISSION_DATA/<mission>/review/issues.tsv`. Keep procedures and evidence in
+  their guides and catalogs. Do not maintain a parallel task list.
+- For every mission touched, review its checklist before work. Whenever you
+  find a source, deliver a pilot or edition, discover a gap or change a hold,
+  update the corresponding checklist row and any related detailed issues in
+  the same task. Include a short plain-language result, the next action and
+  where to find the evidence. The owner does not edit the registers.
+- In the register's `checklist` column keep one row per applicable subject in
+  `scripts/mission_checklist.py`. For example, use `SG` for work still to check,
+  `SG/source` for recordings located and `SG/partial` for processing underway
+  or a previous edition awaiting review. Keep these rows open. Blocked and
+  verified status take precedence. Use `checklist_note` for a concise summary
+  when the technical record needs explanation. Update it with the evidence.
+  Use `-` for unused notes and for checklist tags on other detailed issues.
+  Only verify the named scope with proof in `verified_by`. A pilot or a file
+  on disk cannot establish complete coverage. Keep delivery holds visible.
+  For a new subject, add its scope and a row for each applicable mission.
+  Regenerate both views and read the affected mission sections before handoff.
 
 - At the start of each task, after resuming and before finishing, run
   `uv run python scripts/issues.py`. Read the evidence for related entries,

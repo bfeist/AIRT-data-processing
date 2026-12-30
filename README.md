@@ -2,7 +2,7 @@
 
 This repository turns Apollo recordings, transcripts, photographs, film and flight plans into synchronized media and indexes for [Apollo in Real Time](https://github.com/bfeist/apolloinrealtime.org).
 
-[Mission data](#mission-data) · [Processing guides](#processing-guides) · [Open and blocked work](TODO.md)
+[Mission data checklist](MISSION_DATA/CHECKLIST.md) · [Mission data](#mission-data) · [Processing guides](#processing-guides) · [Open and blocked work](TODO.md)
 
 ## Mission Control recordings
 
@@ -20,6 +20,8 @@ The audio lives outside Git. On the archive drive, open `O:/30-track-audio/Apoll
 ## Mission data
 
 Each [mission folder](MISSION_DATA/) holds its source records, catalogs and editorial decisions.
+
+Use the [Apollo 7–17 checklist](MISSION_DATA/CHECKLIST.md) to compare sources, processing, verified results and blockers. Select a mission number for its next steps. Agents refresh this page from the same records as the detailed to-do list.
 
 | Mission | Sources and processing |
 | --- | --- |

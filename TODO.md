@@ -1,14 +1,16 @@
 # Project to-do list
 
-**121 open · 13 blocked**
+[Mission data checklist](MISSION_DATA/CHECKLIST.md) · Compare collection and processing across missions. Counts below cover detailed issues.
 
-[Apollo 7 (10)](#apollo-7) · [Apollo 8 (4)](#apollo-8) · [Apollo 9 (2)](#apollo-9) · [Apollo 10 (1)](#apollo-10) · [Apollo 11 (4)](#apollo-11) · [Apollo 12 (9)](#apollo-12) · [Apollo 13 (1)](#apollo-13) · [Apollo 14 (2)](#apollo-14) · [Apollo 15 (27)](#apollo-15) · [Apollo 16 (68)](#apollo-16) · [Apollo 17 (6)](#apollo-17)
+**123 open · 13 blocked**
+
+[Apollo 7 (10)](#apollo-7) · [Apollo 8 (6)](#apollo-8) · [Apollo 9 (2)](#apollo-9) · [Apollo 10 (1)](#apollo-10) · [Apollo 11 (4)](#apollo-11) · [Apollo 12 (9)](#apollo-12) · [Apollo 13 (1)](#apollo-13) · [Apollo 14 (2)](#apollo-14) · [Apollo 15 (27)](#apollo-15) · [Apollo 16 (68)](#apollo-16) · [Apollo 17 (6)](#apollo-17)
 
 Each mission register holds the evidence, closure checks and completed work. Edit the register and run `uv run python scripts/issues.py` to refresh this page.
 
 ## Apollo 7
 
-[Mission register](MISSION_DATA/7/review/issues.tsv)
+[Mission register](MISSION_DATA/7/review/issues.tsv) · [Data checklist](MISSION_DATA/CHECKLIST.md#apollo-7)
 
 | ID | Status | Task | Next step |
 | --- | --- | --- | --- |
@@ -25,7 +27,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 
 ## Apollo 8
 
-[Mission register](MISSION_DATA/8/review/issues.tsv)
+[Mission register](MISSION_DATA/8/review/issues.tsv) · [Data checklist](MISSION_DATA/CHECKLIST.md#apollo-8)
 
 | ID | Status | Task | Next step |
 | --- | --- | --- | --- |
@@ -33,10 +35,12 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | T208 | blocked | Hansen A8_T208 contains Apollo 12 T593 launch audio. Locate the actual Apollo 8 HR2U transfer. | Obtain an independent A8_T208 capture from Hansen. Keep this delivery out of Apollo 8 GET, companion timing and publication. Check any replacement as a separate edition. |
 | GAPS | open | Seek additional timing evidence for unplaced audio on eight tapes, nonblocking | Compare new verified peer audio with the selected unsupported ranges, especially a genuine T208 with T209. Try independently timed SG audio and verify held-out calls. Leave approved editions unchanged. |
 | TXT-COMMENTARY | open | Build the separate journal and debrief commentary transcript | Check the AFJ document index for crew accounts and compare the medical debrief with timed events. |
+| T207 | open | Check the T207 native clock and preserve unsupported ends | Recheck the corrected boundaries, native map and measured rows against all 30 inputs. |
+| T213 | open | Recheck T213 flutter validation against parked originals | Compare raw widths and all held-out measurements against the frozen census. Recheck the original degradation gate. |
 
 ## Apollo 9
 
-[Mission register](MISSION_DATA/9/review/issues.tsv)
+[Mission register](MISSION_DATA/9/review/issues.tsv) · [Data checklist](MISSION_DATA/CHECKLIST.md#apollo-9)
 
 | ID | Status | Task | Next step |
 | --- | --- | --- | --- |
@@ -45,7 +49,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 
 ## Apollo 10
 
-[Mission register](MISSION_DATA/10/review/issues.tsv)
+[Mission register](MISSION_DATA/10/review/issues.tsv) · [Data checklist](MISSION_DATA/CHECKLIST.md#apollo-10)
 
 | ID | Status | Task | Next step |
 | --- | --- | --- | --- |
@@ -53,7 +57,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 
 ## Apollo 11
 
-[Mission register](MISSION_DATA/11/review/issues.tsv)
+[Mission register](MISSION_DATA/11/review/issues.tsv) · [Data checklist](MISSION_DATA/CHECKLIST.md#apollo-11)
 
 | ID | Status | Task | Next step |
 | --- | --- | --- | --- |
@@ -64,7 +68,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 
 ## Apollo 12
 
-[Mission register](MISSION_DATA/12/review/issues.tsv)
+[Mission register](MISSION_DATA/12/review/issues.tsv) · [Data checklist](MISSION_DATA/CHECKLIST.md#apollo-12)
 
 | ID | Status | Task | Next step |
 | --- | --- | --- | --- |
@@ -80,7 +84,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 
 ## Apollo 13
 
-[Mission register](MISSION_DATA/13/review/issues.tsv)
+[Mission register](MISSION_DATA/13/review/issues.tsv) · [Data checklist](MISSION_DATA/CHECKLIST.md#apollo-13)
 
 | ID | Status | Task | Next step |
 | --- | --- | --- | --- |
@@ -88,7 +92,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 
 ## Apollo 14
 
-[Mission register](MISSION_DATA/14/review/issues.tsv)
+[Mission register](MISSION_DATA/14/review/issues.tsv) · [Data checklist](MISSION_DATA/CHECKLIST.md#apollo-14)
 
 | ID | Status | Task | Next step |
 | --- | --- | --- | --- |
@@ -97,7 +101,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 
 ## Apollo 15
 
-[Mission register](MISSION_DATA/15/review/issues.tsv)
+[Mission register](MISSION_DATA/15/review/issues.tsv) · [Data checklist](MISSION_DATA/CHECKLIST.md#apollo-15)
 
 | ID | Status | Task | Next step |
 | --- | --- | --- | --- |
@@ -131,7 +135,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 
 ## Apollo 16
 
-[Mission register](MISSION_DATA/16/review/issues.tsv) · [Processing checklist](MISSION_DATA/16/TODO.md)
+[Mission register](MISSION_DATA/16/review/issues.tsv) · [Data checklist](MISSION_DATA/CHECKLIST.md#apollo-16) · [Processing checklist](MISSION_DATA/16/TODO.md)
 
 | ID | Status | Task | Next step |
 | --- | --- | --- | --- |
@@ -206,7 +210,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 
 ## Apollo 17
 
-[Mission register](MISSION_DATA/17/review/issues.tsv)
+[Mission register](MISSION_DATA/17/review/issues.tsv) · [Data checklist](MISSION_DATA/CHECKLIST.md#apollo-17)
 
 | ID | Status | Task | Next step |
 | --- | --- | --- | --- |
