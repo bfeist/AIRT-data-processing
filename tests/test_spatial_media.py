@@ -252,8 +252,8 @@ def test_station6a_clipped_stereo_skylines():
 def test_revised_camera_clocks():
     from exposure_catalog import table, EVIDENCE
     times = table(EVIDENCE/"timing.tsv")
-    assert len(times)==157
-    assert sum(r["previous_get"]!=r["selected_get"] for r in times)==147
+    assert len(times)==174
+    assert sum(r["previous_get"]!=r["selected_get"] for r in times)==163
     master = {r["photo_id"]:r for r in table(CAT.parent/"A15_photos.csv", "|")}
     for r in times:
         assert master[r["id"]]["GET_taken"] == r["selected_get"]

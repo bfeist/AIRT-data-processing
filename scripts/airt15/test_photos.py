@@ -80,6 +80,12 @@ def test_traverse_photo_timing():
     assert all(exported[k].startswith("16") for k in decisions if k.startswith("AS15-88-"))
     assert exported["AS15-84-11346"] <= "1445050"
     assert exported["AS15-86-11587"] < "1234529"
+    # The first Station 2 panorama shared one journal link. Every exposure
+    # must now have its own tick, including the up-Sun frame 11431.
+    station2 = [exported[f"AS15-85-{n}"] for n in range(11422, 11439)]
+    assert station2 == sorted(set(station2))
+    assert (station2[0], station2[9], station2[-1]) == ("1223847", "1223923", "1223951")
+    assert exported["AS15-85-11421"] < station2[0] < station2[-1] < exported["AS15-85-11439"]
     # Irwin finished the ALSEP pan before the heat-flow pair exhausted mag 87.
     pan = [exported[f"AS15-87-{frame}"] for frame in range(11843, 11859)]
     assert pan == sorted(set(pan)) and pan[-1] <= "1473840"

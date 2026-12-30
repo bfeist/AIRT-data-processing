@@ -1,4 +1,5 @@
 first	last	clip	from_get	to_get	anchor_frame	estimate	interpretation
+11422	11438	d2t3c23a1-50000	122:39:28	122:40:40			Rover hardware obscures the early view. Scott is visible at the boulder by 122:40:22 and moves away around 122:40:40. No shutter cue.
 11446	11465	d2t3c27a1-6000	123:16:26	123:16:38	11446	123:16:33	Scott approaches the rover. Start estimated by back-propagating the frame order.
 11446	11465	d2t3c27a1-6000	123:16:42	123:16:54	11452	123:16:46	Scott bends at rover. Corresponds to the action in 11452, possibly repeated.
 11446	11465	d2t3c27a1-6000	123:17:02	123:17:08	11460	123:17:05	Irwin turns away uphill. Journal identifies 11460 or 11461. Bearings 170 and 186 degrees.

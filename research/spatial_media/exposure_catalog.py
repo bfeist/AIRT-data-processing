@@ -106,6 +106,10 @@ def catalog(indexes):
         # The three LM sequences have observed sides of Falcon. A track
         # transition through another side during one sweep is not a camera fix.
         anchor = get
+        if "AS15-85-11422" <= photo <= "AS15-85-11438":
+            # Irwin point 569 marks the pan site. The next fix is his
+            # return to the boulder, not motion during the sweep.
+            anchor = seconds("122:38:47")
         if magazine == "87":
             for lo, hi, fix in [(11781,11804,"147:20:50"), (11805,11821,"147:24:53"),
                                 (11822,11840,"147:27:05")]:

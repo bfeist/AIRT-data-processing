@@ -18,6 +18,10 @@ The [flight master](../../A15_photos.csv) and [scan inventory](../flight_photos.
 
 Only groups 1–3 refer to numbered moonwalks. Groups 0, 4 and 5 locate the camera at Falcon's map origin and use approximate heights of 7 m at the hatch and 5 m at the windows. Window sides come from the [post-SEVA](https://www.apollojournals.org/alsj/a15/a15.postseva.html#1073157) and [post-EVA 3](https://www.apollojournals.org/alsj/a15/a15.eva3post.html#1693747) accounts. The last partial 11217a, blurred 12257–58 and 12266 inherit their sequence assignments. No offsets for individual window geometry have been measured.
 
+### First Station 2 panorama, EVA 1
+
+Use Irwin’s EVA 1 point 569 (122:38:47) for all 17 [individual exposure estimates](../../A15_photos.md#first-station-2-panorama-30-december-2026) from 11422 through 11438. Straight interpolation towards point 570 would move the camera about 6.7 m towards the boulder by 11438. The [first and last rover views](https://apollojournals.org/alsj/a15/images15.html#11438) show a downhill shift during the turn. Its size remains uncertain. Retain the common site and each measured direction.
+
 ### Boundaries and unresolved frames
 
 - [NASA's MM index](https://an.rsl.wustl.edu/apollo/data/A15/resources/a15photidx.pdf#page=46) identifies 11350–52 as post-rendezvous Langrenus photographs. [ALSJ 11349](https://www.apollojournals.org/alsj/a15/images15.html#11349) agrees on the boundary. The master retains all three as open pending orbital timing. The simultaneous orbital exposures in magazines 96, 97 and 99 also stay outside Lunar Surface.

@@ -204,6 +204,30 @@ and [LROC comparison](catalog/surface/photo_times.tsv) now use the same choices.
 overlapping review rows. Of 686 distinct LROC IDs, 534 now use a listed GET.
 Times and crew positions can share a source. Do not count agreement as independent evidence.
 
+## First Station 2 panorama, 30 December 2026
+
+The [Station 2 journal](https://apollojournals.org/alsj/a15/a15.sta2.html#1223847)
+identifies Irwin’s first sweep as **AS15-85-11422 through 11438**. The earlier
+pan call at 122:36:53 precedes the rover readings. Use the renewed request
+at AiRT 122:38:46 and Scott’s reply at 122:38:47 to place the first frame.
+The [bearings](catalog/spatial_media/exposures.tsv) turn clockwise through
+north. Allow four seconds per frame, putting 11431 at 122:39:23 and 11438
+at 122:39:51. This is an estimate in film order. The journal time remains
+in every source row.
+
+The four-second spacing places Scott at the boulder in
+[11435–37](https://apollojournals.org/alsj/a15/images15.html#11435) after
+the uphill remarks at 122:39:21 and 122:39:28. Three seconds per frame
+would put 11435 at 122:39:26, during the climb. The [TV review](catalog/spatial_media/tv.tsv)
+shows rover hardware during the estimated final frames and Scott by the
+boulder at 122:40:22. It cannot establish when Irwin pressed the shutter.
+Use his return at 122:41:04 (EVA 1 point 570) as the working upper bound.
+The boulder pair beginning at 11439 is separate.
+
+The [timing review](catalog/spatial_media/timing.tsv) now covers 174 frames
+with 163 changed estimates. Photography has 2,219 flight estimates at 975
+distinct times. No LROC image events cover this sweep.
+
 ## Timing passes
 
 1. Work by magazine and activity. Mark blanks, alternate scans, magazine
