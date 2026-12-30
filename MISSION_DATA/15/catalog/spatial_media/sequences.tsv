@@ -1,0 +1,16 @@
+first	last	from_get	to_get	earliest	latest	journal	evidence
+11398	11415	122:13:41	122:14:35	122:13:39	122:14:35	a15.elbow.html#1221341	Irwin announces at 122:13:39 in AiRT and confirms completion at 122:14:35. ALSJ locates all 18 at Elbow. Clockwise horizon passes north.
+11472	11480	143:38:25	143:39:21	143:38:21	143:39:25	a15.trvsta6.html#1433821	Scott requests seated sequence. Irwin reports 90 degrees. Rover holds at 710–711 throughout. Terrain confirms the right sweep then the journal identifies a separate return.
+11782	11784	147:19:46	147:20:33	147:19:33	147:20:50	images15.html#11783	After first solar wind shot. Scott driving in 11783. Position from path 1475. Bound by departure call and park announcement.
+11785	11804	147:20:50	147:21:42	147:19:33	147:22:23	a15.heatflow2.html#1472712	Rover approaches park in 11785 before brake call at 147:21:30. Solar wind site west of LM. Use park announcement as first estimate. Allow time to relocate north.
+11805	11821	147:22:23	147:24:53	147:21:30	147:24:58	a15.heatflow2.html#1472712	11805 still seated, Scott discusses brushes and dismount at 147:22:23. Antenna sighting in 11821 near picture calls 147:24:42–58. 147:24:53 anchors the end, not the start.
+12201	12222	145:28:12	145:29:29	145:28:09	145:30:09	a15.spur.html#1452812	Irwin announces sweep. Scott sets up TV then sights high-gain antenna in 12218–20 during 145:28:39–145:29:38. End estimated near first intermittent picture report.
+12237	12248	146:30:33	146:32:28	146:30:30	146:32:34	a15.trvsta4.html#1463033	Station 4. Announcement then gap until Scott calls Irwin and Irwin reports camera jam. Bearings increase after two westward shots.
+11047	11064	164:26:10	164:26:54	164:26:02	164:26:56	images15.html#11047	TV D5T2C02A1. Irwin leaves the rover, turns through a back view and returns to face TV. Piecewise anchors in tv.tsv supersede the conversation grouping.
+11446	11465	123:16:33	123:17:15	123:16:26	123:17:19	a15.sta2.html#1231712	TV D2T3C27A1. Scott approaches and reaches down. Irwin then faces uphill. Piecewise anchors in tv.tsv.
+11864	11866	163:59:21	163:59:31	163:59:17	163:59:35	a15.eva3prelim.html#1635905	Scott settles facing the flag, then leaves. The framing changes between 11864 and 11865. Estimated spacing.
+11867	11871	164:03:40	164:03:40	163:59:41	164:22:16	a15.eva3prelim.html#1640340	After camera return and before the first trench pair. Shared journal estimate only. Film order and the TV gaps leave the location unresolved.
+11872	11873	164:22:05	164:22:13	164:21:57	164:22:16	a15.coreextract.html#1642157	Irwin faces down-Sun, steps between views and starts moving to the north.
+11874	11875	164:22:30	164:22:36	164:22:26	164:22:40	a15.coreextract.html#1642157	At north side, turned toward rover as in the two cross-Sun frames.
+11876	11877	164:22:54	164:22:59	164:22:51	164:23:03	a15.coreextract.html#1642237	At south side in front of TV, then leaves. Body obscures shutter. Trench completion call at 164:23:00.
+11878	11881	164:23:27	164:23:36	164:23:19	164:24:11	a15.coreextract.html#1642313	Irwin moves north and turns. Terrain bearings increase 290 to 343 degrees. Last time extrapolated across TV cut before camera fault.

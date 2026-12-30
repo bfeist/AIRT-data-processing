@@ -1,0 +1,17 @@
+{
+  "shot": "AS15-82-11062",
+  "anchor": [
+    -68.324,
+    -41.748
+  ],
+  "xy": [
+    -65.484,
+    -44.878
+  ],
+  "above_hub_m": 0.849,
+  "pixel_width_sensitivity_m": [
+    0.104,
+    0.21
+  ],
+  "rear_check_deg": 0.489
+}

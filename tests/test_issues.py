@@ -79,3 +79,30 @@ def test_mission_checklist_keeps_stage_order_and_separates_pilots(tmp_path):
     rows[2][-1] = ""
     with pytest.raises(ValueError, match="Invalid or duplicate issue"):
         refresh()
+
+
+def test_research_tracker_filters_across_missions(tmp_path):
+    path = tmp_path / "research/spatial_media/TRACKER.md"
+    path.parent.mkdir(parents=True)
+    path.write_bytes(b"Handwritten\n")
+    for mission in (17, 15):
+        register = tmp_path / f"MISSION_DATA/{mission}/review/issues.tsv"
+        register.parent.mkdir(parents=True)
+        rows = [
+            FIELDS,
+            ["TV", "video,spatial_media", "open", "Fit", "file", "Try", "Measure", "-"],
+            ["ID", "sg", "blocked", "Unrelated", "file", "Wait", "Check", "-"],
+            ["PH", "spatial_media", "verified", "Photo", "ref", "redo", "check", "Pass"],
+        ]
+        register.write_bytes("".join("\t".join(r)+"\n" for r in rows).encode())
+    refresh_todo(tmp_path)
+    assert path.read_bytes() == b"Handwritten\n"
+    path.write_bytes(TRACKER_MARKER.encode())
+    refresh_todo(tmp_path)
+    data = path.read_bytes()
+    assert data.index(b"Apollo 15") < data.index(b"Apollo 17")
+    assert data.count(b"1/2 verified") == 2 and data.count(b"Pass") == 2
+    assert b"Unrelated" not in data and b"\r" not in data
+    assert b"Try" in data and b"Measure" in data and b"redo" not in data
+    refresh_todo(tmp_path)
+    assert path.read_bytes() == data

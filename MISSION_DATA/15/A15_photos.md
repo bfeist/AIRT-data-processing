@@ -45,8 +45,7 @@ Run `uv run python scripts/airt15/photos.py --keep-flight` to update the
 supporting rows in AiRT2 without changing the existing flight edition.
 Add `--check --verify-media` to check the index and the 71 selected files
 without writing. A full rebuild with `--include-estimates`
-also picks up any subsequent edits to the flight master, including the
-14 pending magazine 87 revisions described under MAP-FRAMES.
+includes the magazine 87 revisions and the later surface timing review.
 
 ## Flight exposures
 
@@ -187,6 +186,23 @@ After a timing edit, update the reviewed selection, run
 `uv run python scripts/airt15/surface_audit.py` to refresh the comparison
 and run `uv run python -m pytest scripts/airt15/test_photos.py`. Then
 regenerate the estimate preview using the commands above.
+
+## 29 December 2026 surface timing review
+
+The local Photography preview contains 2,219 flight estimates at 959 times and
+71 supporting images. Of 2,390 flight records, 168 remain open and three are
+marked skip. [Coverage and boundaries](catalog/spatial_media/placements.md)
+explain the three orbital corrections and the newly placed partial scan.
+[Original boundary times](catalog/spatial_media/revisions.tsv) are preserved.
+
+[Sequence decisions](catalog/spatial_media/sequences.tsv) and
+[TV checks](catalog/spatial_media/tv.tsv) cover 157 individual frames with
+147 changes to the display estimate. [Per-frame timing](catalog/spatial_media/timing.tsv)
+retains the previous estimate and bounds. The [traverse review](catalog/surface/photo_retime.tsv)
+and [LROC comparison](catalog/surface/photo_times.tsv) now use the same choices.
+[Prior selections](catalog/spatial_media/prior_selections.tsv) preserve the 51
+overlapping review rows. Of 686 distinct LROC IDs, 534 now use a listed GET.
+Times and crew positions can share a source. Do not count agreement as independent evidence.
 
 ## Timing passes
 

@@ -1,8 +1,8 @@
 # Project to-do list
 
-**105 open · 13 blocked**
+**111 open · 13 blocked**
 
-[Apollo 7 (9)](#apollo-7) · [Apollo 8 (3)](#apollo-8) · [Apollo 9 (1)](#apollo-9) · [Apollo 11 (3)](#apollo-11) · [Apollo 12 (8)](#apollo-12) · [Apollo 14 (1)](#apollo-14) · [Apollo 15 (20)](#apollo-15) · [Apollo 16 (68)](#apollo-16) · [Apollo 17 (5)](#apollo-17)
+[Apollo 7 (9)](#apollo-7) · [Apollo 8 (3)](#apollo-8) · [Apollo 9 (1)](#apollo-9) · [Apollo 11 (3)](#apollo-11) · [Apollo 12 (8)](#apollo-12) · [Apollo 14 (1)](#apollo-14) · [Apollo 15 (26)](#apollo-15) · [Apollo 16 (68)](#apollo-16) · [Apollo 17 (5)](#apollo-17)
 
 Each mission register holds the evidence, closure checks and completed work. Edit the register and run `uv run python scripts/issues.py` to refresh this page.
 
@@ -86,7 +86,13 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | SG-092-CLOCK | open | T510092 and T510090 clocks differ during the IA sleep gap | Test 090 CH7 and 092 CH50 and alternate Endeavour feeds around 630 file seconds 15607–16696 against the measured head rows. Use the later Honeysuckle check and 569 to bridge to 093. Keep SG-NARA-RETIME on hold. |
 | SG-655 | open | NARA 655 voice offset still unresolved | Separate the late CAPCOM clock from 655 using independent speech and timing evidence. |
 | VID-5 | open | Master 5 AS15-9 excluded pending shot review | Compare camera changes against the eight launch views and check cuts near timing gaps. |
-| MAP-FRAMES | open | The LROC traverse photo list omits frames on every moonwalk and the stand-up EVA. | Continue the missing-frame census with stand-up EVA and the 11254 and 11348 magazine boundaries. Check ALSJ and NASA 70 mm index against orbital shots. Include the reviewed magazine 87 estimates in the next AiRT2 preview refresh. |
+| MAP-FRAMES | open | The LROC traverse photo list omits frames on every moonwalk and the stand-up EVA. | The documented 16 mm camera check comes after this interval. Inspect the start of the original magazine F for any earlier coverage of Irwin's walk. Compare the rover track pattern with new controls. Determine orbital GETs for 11350–52 using the ground track and Langrenus lighting. |
+| SPACE-TERRAIN | open | Select and validate the offline reference terrain for Hadley | Check the 2 m confidence encoding with the source team or product-specific documentation. Compare overlap against independent laser tracks and test a second station and withheld photo before stitching. |
+| SPACE-PHOTO | open | Place individual photographs in the Lunar Surface scene at catalog GET | Check the 11242–43 pan order and 12259–61 target names against independent landmarks. Cross-check 11751–52 and test the 27 shadow estimates against TV or independent ground features. For the 350 position-only scans seek additional controls on repeated ground and rover details. Resolve 11867–71 under MAP-FRAMES before pinning. |
+| SPACE-TV | open | Recover a continuous pan and zoom from the rover TV | Review active raster, aspect and return drift on 530 / 595 and 533.5 / 590.5 s. Refit with independently marked surface points, test unseen pairs and recheck the zoom after occlusion. |
+| SPACE-POS | open | Separate camera location from direction | Reconcile the Station 7 wheel scale with the terrain crest and rover attitude. Fit the Station 8 wheel plane from additional wheel and chassis landmarks. Test withheld hubs and independently tied boulders. Measure the TV mount offset and check occlusion before using the result as ground control. |
+| SPACE-VIEW | open | Test a standalone Station 7 TV trail before AiRT2 integration | Measure playback performance and compare rendered buffers after direct and reverse seeks. Check all crew masks at native resolution and test on phones before considering mission integration. |
+| SPACE-SCALE | open | Measure coverage and repeat the pilot at a second site | Reserve independent station controls and an Apollo 17 sequence before refitting. Record review time and check unseen ridge landmarks, bearing transfer and position uncertainty. |
 | SG-03190 | open | GOSS 03190 has no IRIG and the IA 600 and T510111 clocks diverge | Check late recovery calls against independent timed events and T510112 before choosing a clock. Keep the waveform transfer separate from the live edit. |
 | SG-616-CLOCK | open | 616 has no confirmed IRIG after GET 049:04:47 | Check the next overlapping timecoded delivery against 616 and IA 549. Use shared calls to bound the late drift without treating T510080 as independent evidence for its own fit. |
 | SG-651 | open | NARA 651 tracks 1, 2 and 4 have assumed start offsets | Compare each track with overlapping timed speech and transcript anchors before using it in the final fit. |

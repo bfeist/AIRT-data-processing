@@ -73,6 +73,37 @@ def refresh_tracker(path, mission, rows):
         path.write_bytes(data)
 
 
+def refresh_research_tracker(root, registers, area):
+    """Opt-in cross-mission view. The mission registers own status and decisions."""
+    path = root / "research" / area / "TRACKER.md"
+    if not path.exists() or path.read_bytes().splitlines()[:1] != [TRACKER_MARKER.encode()]:
+        return
+    lines = [TRACKER_MARKER, "", f"# {area.replace('_', ' ').capitalize()} research", "",
+             "[Research plan](README.md) · [Project TODO](../../TODO.md)", "",
+             f"Edit the `{area}` rows in each mission register and run "
+             "`uv run python scripts/issues.py`. This view is regenerated.", ""]
+    for mission in sorted(registers, key=lambda m: (len(m), m)):
+        rows = [r for r in registers[mission] if area in r["areas"].split(",")]
+        if not rows:
+            continue
+        done = sum(r["status"] == "verified" for r in rows)
+        lines.extend([f"## Apollo {mission} · {done}/{len(rows)} verified", "",
+                      f"[Mission register](../../MISSION_DATA/{mission}/review/issues.tsv)", ""])
+        for row in rows:
+            mark = "x" if row["status"] == "verified" else " "
+            lines.append(f"- [{mark}] **{row['id']}** · {row['status']} · {row['issue']}")
+            lines.append(f"  - {row['evidence']}")
+            if mark == "x":
+                lines.append(f"  - **Verified** · {row['verified_by']}")
+            else:
+                lines.append(f"  - **Next** · {row['next_step']}")
+                lines.append(f"  - **Check** · {row['closure_check']}")
+            lines.append("")
+    data = "\n".join(lines).encode()
+    if path.read_bytes() != data:
+        path.write_bytes(data)
+
+
 def refresh_todo(root=ROOT):
     """Build project and mission views from the same validated registers."""
     missions = defaultdict(list)
@@ -81,6 +112,7 @@ def refresh_todo(root=ROOT):
         registers[mission].append(row)
         if row["status"] != "verified":
             missions[mission].append(row)
+    refresh_research_tracker(root, registers, "spatial_media")
     for mission, rows in registers.items():
         refresh_tracker(root / "MISSION_DATA" / mission / "TODO.md", mission, rows)
     order = sorted(missions, key=lambda m: (len(m), m))

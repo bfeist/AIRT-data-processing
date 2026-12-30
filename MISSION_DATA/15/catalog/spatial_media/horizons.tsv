@@ -1,0 +1,1154 @@
+id	crosses	samples	span_px	fit_samples	upper_samples	auto	dark_span_px	smooth_columns	skyline	pointing
+AS15-82-11047	0	240	956	0	0	dark	936	890	yes	ridge fragment
+AS15-82-11048	0	240	956	0	0	dark	936	921	yes	ridge fragment
+AS15-82-11049	9	204	956	204	0	dark	936	909	yes	skyline
+AS15-82-11050	11	220	956	220	0	dark	936	915	yes	skyline
+AS15-82-11051	6	240	956	0	0	dark	936	922	yes	ridge fragment
+AS15-82-11052	10	240	956	240	0	dark	936	914	yes	skyline
+AS15-82-11053	16	235	956	235	0	dark	936	716	yes	skyline
+AS15-82-11054	17	238	956	238	234	dark	248	166	yes	skyline
+AS15-82-11055	10	194	860	194	187	edge	0	157	yes	contrast skyline
+AS15-82-11056	18	183	852	183	0	edge	30	2	yes	contrast skyline
+AS15-82-11057	18	161	832	161	0	edge	32	0	yes	contrast skyline
+AS15-82-11058	15	204	872	204	203	dark	468	382	yes	skyline
+AS15-82-11059	16	240	956	240	0	dark	936	921	yes	skyline
+AS15-82-11060	14	237	956	237	0	dark	936	931	yes	skyline
+AS15-82-11061	10	218	916	218	0	dark	936	929	yes	skyline
+AS15-82-11062	10	202	956	202	0	dark	936	930	yes	overlap
+AS15-82-11063	10	216	948	216	0	dark	936	928	yes	overlap
+AS15-82-11064	7	236	956	0	0	dark	936	932	yes	ridge fragment
+AS15-82-11065	14	188	948	188	185	dark	515	596	yes	contrast skyline
+AS15-82-11066	14	232	956	232	0	dark	936	916	yes	skyline
+AS15-82-11067	14	231	956	231	0	dark	936	920	yes	skyline
+AS15-82-11068	12	240	956	240	0	dark	936	927	yes	skyline
+AS15-82-11069	13	240	956	240	0	dark	936	914	yes	skyline
+AS15-82-11070	15	208	956	208	0	dark	936	928	yes	skyline
+AS15-82-11071	12	220	956	220	0	dark	936	911	yes	skyline
+AS15-82-11072	14	216	956	216	0	dark	936	929	yes	skyline
+AS15-82-11073	9	222	956	222	0	dark	936	918	yes	skyline
+AS15-82-11074	14	219	956	219	0	dark	936	927	yes	skyline
+AS15-82-11075	12	236	956	236	0	dark	936	932	yes	skyline
+AS15-82-11076	15	240	956	240	0	dark	936	932	yes	skyline
+AS15-82-11077	16	240	956	240	0	dark	936	914	yes	skyline
+AS15-82-11078	19	222	956	222	0	dark	270	266	yes	skyline
+AS15-82-11079	17	192	956	192	0	dark	54	0	yes	contrast skyline
+AS15-82-11080	17	173	848	173	0	edge	33	0	yes	contrast skyline
+AS15-82-11081	14	186	860	186	0	edge	0	18	yes	contrast skyline
+AS15-82-11082	14	199	932	199	0	dark	102	53	yes	contrast skyline
+AS15-82-11083	17	205	828	205	213	dark	420	258	yes	skyline
+AS15-82-11084	17	172	688	172	238	dark	686	487	yes	skyline
+AS15-82-11085	16	237	956	237	0	dark	936	884	yes	skyline
+AS15-82-11086	16	240	956	240	0	dark	936	815	yes	skyline
+AS15-82-11087	15	232	956	232	0	dark	936	854	yes	skyline
+AS15-82-11088	13	232	956	232	0	dark	936	908	yes	skyline
+AS15-82-11089	10	222	956	222	0	dark	936	919	yes	skyline
+AS15-82-11090	13	224	956	224	0	dark	936	928	yes	skyline
+AS15-82-11091	14	232	956	232	0	dark	936	919	yes	skyline
+AS15-82-11092	13	208	956	208	0	dark	936	922	yes	skyline
+AS15-82-11093	19	7	24	0	0	weak	27	0	no	
+AS15-82-11094	18	7	24	0	0	weak	31	0	no	
+AS15-82-11095	14	7	24	0	0	weak	27	0	no	
+AS15-82-11096	14	18	76	0	0	weak	28	0	no	
+AS15-82-11097	15	14	768	0	0	weak	28	0	no	
+AS15-82-11098	16	7	24	0	0	weak	28	0	no	
+AS15-82-11099	15	5	16	0	0	weak	24	0	no	
+AS15-82-11100	16	21	828	0	0	dark	47	0	no	
+AS15-82-11101	14	3	12	0	0	weak	18	0	no	
+AS15-82-11102	17	7	24	0	0	weak	29	0	no	
+AS15-82-11103	15	13	872	0	0	weak	30	0	no	
+AS15-82-11104	14	23	856	0	0	weak	25	0	no	
+AS15-82-11105	15	105	800	105	0	dark	142	33	no	
+AS15-82-11106	15	3	8	0	0	weak	48	0	no	
+AS15-82-11107	15	17	800	0	0	weak	27	0	no	
+AS15-82-11108	18	228	956	228	0	dark	936	925	yes	skyline
+AS15-82-11109	15	57	892	57	0	dark	68	8	no	
+AS15-82-11110	9	224	956	224	0	dark	936	907	yes	skyline
+AS15-82-11111	13	240	956	240	0	dark	936	921	yes	skyline
+AS15-82-11112	11	240	956	240	0	dark	936	922	yes	skyline
+AS15-82-11113	14	240	956	240	0	dark	936	929	yes	skyline
+AS15-82-11114	11	231	956	231	0	dark	936	923	yes	sequence skyline
+AS15-82-11115	15	181	720	181	240	dark	717	652	yes	skyline
+AS15-82-11116	17	226	956	226	0	dark	936	932	yes	partial skyline
+AS15-82-11117	18	229	956	229	0	dark	936	934	yes	skyline
+AS15-82-11118	15	212	948	212	0	edge	0	74	yes	contrast skyline
+AS15-82-11119	19	197	884	197	0	edge	32	0	yes	contrast skyline
+AS15-82-11120	17	203	884	203	0	dark	188	131	yes	skyline
+AS15-82-11121	17	214	956	214	235	dark	620	453	yes	skyline
+AS15-82-11122	17	235	956	235	0	dark	936	828	yes	skyline
+AS15-82-11123	15	233	956	233	0	dark	936	921	yes	skyline
+AS15-82-11124	10	240	956	240	0	dark	936	928	yes	skyline
+AS15-82-11125	8	222	956	222	0	dark	936	929	yes	skyline
+AS15-82-11126	13	231	956	231	0	dark	936	926	yes	skyline
+AS15-82-11127	14	222	956	222	0	dark	936	925	yes	skyline
+AS15-82-11128	18	30	756	0	0	edge	35	0	no	
+AS15-82-11129	23	45	724	45	0	edge	37	0	no	
+AS15-82-11130	20	32	596	0	0	edge	38	0	no	
+AS15-82-11131	20	20	744	0	0	weak	28	0	no	
+AS15-82-11132	21	19	412	0	0	weak	28	0	no	
+AS15-82-11133	16	28	252	0	0	weak	0	0	no	helmet shadow
+AS15-82-11134	15	17	728	0	0	weak	38	0	no	helmet shadow
+AS15-82-11135	16	15	308	0	0	weak	39	0	no	
+AS15-82-11136	17	4	540	0	0	weak	0	0	no	helmet shadow
+AS15-82-11137	21	12	372	0	0	weak	32	0	no	
+AS15-82-11138	17	18	68	0	0	dark	72	0	yes	ridge fragment
+AS15-82-11139	20	14	656	0	0	weak	28	0	no	
+AS15-82-11140	21	21	408	0	0	weak	28	0	no	
+AS15-82-11141	16	6	772	0	0	weak	27	0	no	
+AS15-82-11142	13	42	444	0	0	edge	0	0	no	
+AS15-82-11143	14	7	80	0	0	weak	23	0	no	
+AS15-82-11144	12	23	112	0	0	weak	11	0	no	
+AS15-82-11145	15	49	620	49	0	edge	35	0	no	
+AS15-82-11146	15	75	692	75	0	dark	48	0	no	
+AS15-82-11147	20	87	584	87	0	dark	280	177	yes	ridge fragment
+AS15-82-11148	14	2	4	0	0	weak	0	0	no	
+AS15-82-11149	15	2	8	0	0	weak	2	0	no	
+AS15-82-11150	21	9	32	0	0	weak	30	0	no	
+AS15-82-11151	18	3	8	0	0	weak	27	0	no	
+AS15-82-11152	18	1	0	0	0	weak	15	0	no	
+AS15-82-11153	18	15	768	0	0	weak	32	0	no	helmet shadow
+AS15-82-11154	21	8	28	0	0	weak	35	0	no	
+AS15-82-11155	18	7	24	0	0	weak	32	0	no	
+AS15-82-11156	19	126	508	126	235	dark	343	0	possible	ridge fragment
+AS15-82-11157	17	14	88	0	0	weak	8	0	no	
+AS15-82-11158	15	13	572	0	0	weak	0	0	no	helmet shadow
+AS15-82-11159	21	234	956	234	0	dark	936	914	yes	skyline
+AS15-82-11160	13	34	408	0	0	edge	0	0	no	
+AS15-82-11161	16	4	80	0	0	weak	3	0	no	
+AS15-82-11162	19	4	24	0	0	weak	28	0	no	
+AS15-82-11163	16	119	528	119	221	dark	334	351	no	
+AS15-82-11164	15	3	16	0	0	weak	5	0	no	
+AS15-82-11165	17	240	956	240	0	dark	936	919	yes	skyline
+AS15-82-11166	16	236	956	236	0	dark	936	919	yes	skyline
+AS15-82-11167	16	229	956	229	0	dark	936	922	yes	partial skyline
+AS15-82-11168	17	225	956	225	0	dark	936	905	yes	overlap
+AS15-82-11169	18	229	956	229	0	dark	936	921	yes	moving panorama
+AS15-82-11170	19	240	956	240	0	dark	936	909	yes	moving panorama
+AS15-82-11171	19	228	908	228	240	dark	904	818	yes	moving panorama
+AS15-82-11172	14	230	956	230	0	dark	936	929	yes	moving panorama
+AS15-82-11173	12	232	956	232	0	dark	936	907	yes	skyline
+AS15-82-11174	19	232	956	232	0	dark	936	598	yes	skyline
+AS15-82-11175	17	196	884	196	0	edge	30	56	yes	overlap
+AS15-82-11176	21	193	876	193	0	edge	31	0	yes	contrast skyline
+AS15-82-11177	20	194	896	194	0	dark	165	120	yes	contrast skyline
+AS15-82-11178	19	231	956	231	229	dark	474	315	yes	skyline
+AS15-82-11179	18	229	956	229	0	dark	936	781	yes	skyline
+AS15-82-11180	16	239	956	239	0	dark	936	866	yes	skyline
+AS15-82-11181	16	236	956	236	0	dark	936	919	yes	skyline
+AS15-82-11182	15	240	956	240	0	dark	936	914	yes	skyline
+AS15-82-11183	14	231	956	231	0	dark	936	928	yes	skyline
+AS15-82-11184	16	240	956	240	0	dark	936	926	yes	skyline
+AS15-82-11185	15	58	544	58	0	edge	32	0	no	
+AS15-82-11186	16	23	228	0	0	weak	35	0	no	
+AS15-82-11187	17	10	60	0	0	weak	30	0	no	
+AS15-82-11188	15	15	320	0	0	weak	8	0	no	
+AS15-82-11189	19	100	872	100	0	dark	346	138	yes	ridge fragment
+AS15-82-11190	16	232	956	232	0	dark	936	925	yes	ridge fragment
+AS15-82-11191	9	174	728	174	0	dark	936	926	yes	partial skyline
+AS15-82-11192	20	165	924	165	0	edge	33	0	yes	contrast skyline
+AS15-82-11193	19	170	920	170	0	edge	29	0	yes	contrast skyline
+AS15-82-11194	21	152	884	152	0	edge	30	0	yes	contrast skyline
+AS15-82-11195	20	163	864	163	0	edge	29	0	yes	contrast skyline
+AS15-82-11196	11	12	44	0	0	weak	20	0	no	
+AS15-82-11197	9	53	856	53	0	dark	64	0	no	
+AS15-82-11198	10	29	868	0	0	dark	41	0	no	
+AS15-82-11199	14	13	368	0	0	dark	40	0	no	
+AS15-82-11200	16	34	760	0	0	dark	52	0	no	
+AS15-82-11201	15	89	788	89	240	dark	145	0	yes	ridge fragment
+AS15-82-11202	15	32	868	0	0	dark	60	0	no	
+AS15-82-11203	13	9	644	0	0	weak	27	0	no	
+AS15-82-11204	15	235	936	235	0	dark	584	466	yes	target skyline
+AS15-82-11205	13	235	936	235	233	dark	936	386	yes	telephoto strip
+AS15-82-11206	12	213	936	213	0	dark	936	499	yes	telephoto strip
+AS15-82-11207	15	236	940	236	0	dark	936	558	yes	telephoto strip
+AS15-82-11208	13	227	940	227	0	dark	936	759	yes	telephoto strip
+AS15-82-11209	12	236	940	236	0	dark	936	605	yes	telephoto strip
+AS15-82-11210	14	235	936	235	0	dark	936	812	yes	telephoto strip
+AS15-82-11211	11	235	936	235	0	dark	936	820	yes	telephoto strip
+AS15-82-11212	6	238	952	0	0	dark	936	795	yes	telephoto strip
+AS15-82-11213	7	236	940	0	0	dark	936	641	yes	telephoto strip
+AS15-82-11214	14	230	940	230	0	dark	936	727	yes	strip overlap
+AS15-82-11215	12	224	936	224	0	dark	867	737	yes	strip overlap
+AS15-82-11216	14	226	936	226	0	dark	421	587	yes	strip overlap
+AS15-82-11217	16	227	940	227	0	dark	936	730	yes	strip overlap
+AS15-82-11217a	8	183	952	183	0	dark	312	585	yes	strip overlap
+AS15-84-11235	0	91	468	0	0	dark	236	1	no	wide reference
+AS15-84-11236	8	53	220	53	0	dark	285	0	no	wide reference
+AS15-84-11237	24	6	544	0	0	weak	3	0	no	wide reference
+AS15-84-11238	9	226	936	226	0	dark	936	1	yes	telephoto strip
+AS15-84-11239	19	234	936	234	0	dark	936	238	yes	telephoto strip
+AS15-84-11240	16	227	936	227	0	dark	936	648	yes	telephoto strip
+AS15-84-11241	12	235	936	235	0	dark	936	742	yes	telephoto strip
+AS15-84-11242	13	219	936	219	0	dark	936	540	yes	wide reference
+AS15-84-11243	11	226	936	226	0	dark	936	487	yes	wide reference
+AS15-84-11244	15	226	936	226	0	dark	936	921	yes	telephoto
+AS15-84-11245	20	235	936	235	0	dark	936	895	yes	telephoto
+AS15-84-11246	8	235	936	235	0	dark	936	880	yes	strip overlap
+AS15-84-11247	8	198	836	198	0	dark	936	906	yes	wide reference
+AS15-84-11248	10	234	932	234	0	dark	936	757	yes	wide reference
+AS15-84-11249	11	208	944	208	0	dark	936	917	yes	wide reference
+AS15-84-11250	12	202	936	202	0	dark	936	803	yes	wide reference
+AS15-84-11251	10	227	936	227	0	dark	936	652	yes	wide reference
+AS15-84-11252	9	226	932	226	0	dark	936	867	yes	telephoto
+AS15-84-11253	8	235	936	235	0	dark	936	928	yes	telephoto
+AS15-84-11254	20	227	936	227	0	edge	21	0	yes	telephoto
+AS15-84-11255	18	219	936	219	0	edge	26	0	yes	telephoto
+AS15-84-11256	21	196	812	196	0	dark	476	0	yes	telephoto
+AS15-84-11257	21	134	936	134	0	dark	591	0	yes	telephoto
+AS15-84-11258	24	94	936	94	0	dark	283	34	yes	telephoto overlap
+AS15-84-11259	24	40	156	0	0	dark	162	96	yes	telephoto overlap
+AS15-84-11260	21	4	632	0	0	weak	0	0	no	telephoto overlap
+AS15-84-11261	22	6	828	0	0	weak	0	0	no	telephoto overlap
+AS15-84-11262	24	3	288	0	0	weak	0	0	no	telephoto overlap
+AS15-84-11263	25	9	152	0	0	weak	0	0	no	telephoto overlap
+AS15-84-11264	24	8	632	0	0	weak	0	0	no	telephoto overlap
+AS15-84-11265	24	7	484	0	0	weak	0	0	no	telephoto overlap
+AS15-84-11266	24	3	844	0	0	weak	0	0	no	strip overlap
+AS15-84-11267	24	5	852	0	0	weak	0	0	no	strip overlap
+AS15-84-11268	23	1	0	0	0	weak	0	0	no	strip overlap
+AS15-84-11269	24	77	940	77	0	dark	289	209	yes	strip overlap
+AS15-84-11270	19	6	928	0	0	weak	0	0	no	strip overlap
+AS15-84-11271	16	11	504	0	0	weak	9	5	no	strip overlap
+AS15-84-11272	18	49	876	49	0	edge	3	0	no	strip overlap
+AS15-84-11273	24	7	200	0	0	weak	0	0	no	strip overlap
+AS15-84-11274	24	2	828	0	0	weak	0	0	no	strip overlap
+AS15-84-11275	22	3	152	0	0	weak	1	0	no	strip overlap
+AS15-84-11276	17	87	344	87	0	dark	355	293	yes	strip overlap
+AS15-84-11277	22	60	236	60	0	dark	239	167	yes	strip overlap
+AS15-84-11278	20	30	664	0	0	edge	3	0	no	strip overlap
+AS15-84-11279	24	60	900	60	0	edge	0	0	no	strip overlap
+AS15-84-11280	17	1	0	0	0	weak	3	0	no	strip overlap
+AS15-84-11281	21	3	936	0	0	weak	0	0	no	strip overlap
+AS15-84-11282	21	2	32	0	0	weak	0	0	no	strip overlap
+AS15-84-11283	20	2	724	0	0	weak	2	0	no	strip overlap
+AS15-84-11284	18	7	576	0	0	weak	4	0	no	
+AS15-84-11285	21	6	40	0	0	weak	2	0	no	
+AS15-84-11286	23	3	64	0	0	weak	0	0	no	
+AS15-84-11287	15	19	136	0	0	dark	130	29	no	
+AS15-84-11288	15	48	916	48	0	dark	197	41	no	
+AS15-84-11289	0	235	936	0	0	dark	936	34	yes	telephoto strip
+AS15-84-11290	24	1	0	0	0	weak	0	0	no	
+AS15-84-11291	7	235	936	0	0	dark	634	20	yes	telephoto strip
+AS15-84-11292	13	130	580	130	124	dark	524	98	yes	telephoto
+AS15-84-11293	13	142	580	142	0	dark	485	136	yes	telephoto
+AS15-84-11294	16	233	932	233	0	dark	712	71	yes	telephoto
+AS15-84-11295	18	229	936	229	0	dark	936	19	yes	telephoto
+AS15-84-11296	16	235	936	235	0	dark	471	146	yes	telephoto
+AS15-84-11297	12	235	936	235	0	dark	936	39	yes	telephoto
+AS15-84-11298	11	235	936	235	0	dark	936	92	yes	telephoto overlap
+AS15-84-11299	11	222	940	222	0	dark	936	64	yes	telephoto
+AS15-84-11300	13	220	936	220	0	dark	936	123	yes	telephoto overlap
+AS15-84-11301	10	235	940	235	0	dark	634	95	yes	telephoto overlap
+AS15-84-11302	19	226	932	226	226	dark	936	85	yes	telephoto
+AS15-84-11303	19	226	936	226	0	dark	936	397	yes	telephoto
+AS15-84-11304	19	227	936	227	0	dark	936	56	yes	telephoto
+AS15-84-11305	20	235	936	235	0	dark	936	152	yes	telephoto overlap
+AS15-84-11306	21	217	932	217	0	dark	936	726	yes	telephoto
+AS15-84-11307	17	235	936	235	0	dark	936	449	yes	telephoto
+AS15-84-11308	20	227	936	227	0	dark	936	802	yes	telephoto overlap
+AS15-84-11309	16	235	936	235	0	dark	936	432	yes	telephoto
+AS15-84-11310	23	235	936	235	0	dark	936	894	yes	telephoto
+AS15-84-11311	24	7	132	0	0	weak	5	0	no	telephoto overlap
+AS15-84-11312	24	8	192	0	0	weak	17	0	no	telephoto overlap
+AS15-84-11313	24	13	932	0	0	weak	17	0	no	telephoto overlap
+AS15-84-11314	23	13	176	0	0	weak	8	0	no	telephoto overlap
+AS15-84-11315	24	17	884	0	0	dark	90	0	no	telephoto overlap
+AS15-84-11316	21	1	0	0	0	weak	14	0	no	
+AS15-84-11317	22	9	844	0	0	weak	0	0	no	
+AS15-84-11318	14	225	932	225	225	dark	936	554	yes	wide reference
+AS15-84-11319	15	224	936	224	0	dark	936	630	yes	wide reference
+AS15-84-11320	12	230	932	230	0	dark	936	841	yes	wide reference
+AS15-84-11321	19	166	708	166	218	dark	709	606	yes	wide reference
+AS15-84-11322	21	99	436	99	184	dark	442	337	yes	wide reference
+AS15-84-11323	16	217	936	217	0	dark	936	267	yes	telephoto strip
+AS15-84-11324	18	236	940	236	0	dark	936	455	yes	telephoto strip
+AS15-84-11325	11	224	936	224	0	dark	936	804	yes	telephoto strip
+AS15-84-11326	15	0	0	0	0	weak	6	0	no	wide reference
+AS15-84-11327	18	0	0	0	0	weak	4	0	no	wide reference
+AS15-84-11328	16	219	872	219	234	dark	878	0	yes	wide reference
+AS15-84-11329	21	132	524	132	224	dark	542	0	yes	wide reference
+AS15-84-11330	24	75	296	75	0	dark	307	15	yes	wide reference
+AS15-84-11331	13	235	936	235	0	dark	936	2	yes	telephoto strip
+AS15-84-11332	13	235	936	235	0	dark	936	0	yes	telephoto strip
+AS15-84-11333	14	226	936	226	0	dark	936	6	yes	telephoto
+AS15-84-11334	11	227	936	227	0	dark	936	16	yes	telephoto strip
+AS15-84-11335	14	227	936	227	0	dark	936	0	yes	telephoto
+AS15-84-11336	15	235	936	235	0	dark	936	27	yes	telephoto strip
+AS15-84-11337	15	235	936	235	0	dark	936	0	yes	telephoto strip
+AS15-84-11338	10	235	936	235	0	dark	936	4	yes	telephoto strip
+AS15-84-11339	12	226	936	226	0	dark	936	12	yes	telephoto strip
+AS15-84-11340	14	236	940	236	0	dark	936	4	yes	telephoto strip
+AS15-84-11341	13	226	936	226	0	dark	936	1	yes	telephoto strip
+AS15-84-11342	10	235	936	235	0	dark	936	28	yes	telephoto strip
+AS15-84-11343	11	235	936	235	0	dark	936	57	yes	telephoto strip
+AS15-84-11344	11	235	936	235	0	dark	936	85	yes	telephoto strip
+AS15-84-11345	11	234	932	234	0	dark	936	74	yes	telephoto strip
+AS15-84-11346	8	230	936	230	0	dark	936	468	yes	telephoto strip
+AS15-84-11347	9	235	936	235	0	dark	936	80	yes	telephoto strip
+AS15-84-11348	7	209	832	0	0	dark	385	3	yes	telephoto strip
+AS15-84-11349	9	234	932	234	229	dark	784	57	yes	telephoto strip
+AS15-85-11353	7	184	732	0	0	dark	936	936	yes	hatch skyline
+AS15-85-11354	7	188	944	0	0	dark	936	936	yes	hatch skyline
+AS15-85-11355	16	198	948	198	0	dark	936	936	yes	hatch skyline
+AS15-85-11356	10	214	956	214	0	dark	936	936	yes	skyline
+AS15-85-11357	10	236	956	236	0	dark	936	936	yes	skyline
+AS15-85-11358	10	240	956	240	0	dark	936	936	yes	skyline
+AS15-85-11359	10	240	956	240	0	dark	936	936	yes	skyline
+AS15-85-11360	10	238	948	238	0	dark	936	936	yes	skyline
+AS15-85-11361	9	239	956	239	0	dark	936	936	yes	partial skyline
+AS15-85-11362	7	239	956	0	0	dark	936	936	yes	hatch overlap
+AS15-85-11363	13	207	956	207	0	dark	936	936	yes	hatch overlap
+AS15-85-11364	15	173	956	173	0	dark	936	936	yes	hatch overlap
+AS15-85-11365	21	178	956	178	0	dark	936	888	yes	hatch overlap
+AS15-85-11366	24	103	904	103	0	edge	0	156	yes	hatch overlap
+AS15-85-11367	20	78	932	78	72	graded	0	283	yes	hatch overlap
+AS15-85-11368	23	118	840	118	0	graded	0	389	yes	hatch overlap
+AS15-85-11369	23	79	764	79	75	dark	413	264	yes	hatch overlap
+AS15-85-11370	17	226	956	226	0	dark	936	936	yes	partial skyline
+AS15-85-11371	15	240	956	240	0	dark	936	936	yes	contrast skyline
+AS15-85-11372	17	233	956	233	0	dark	936	936	yes	overlap
+AS15-85-11373	15	229	956	229	0	dark	936	936	yes	overlap
+AS15-85-11374	14	215	956	215	0	dark	936	936	yes	overlap
+AS15-85-11375	13	219	956	219	0	dark	936	936	yes	overlap
+AS15-85-11376	11	227	956	227	0	dark	936	936	yes	hatch overlap
+AS15-85-11377	9	234	956	234	0	dark	936	936	yes	overlap
+AS15-85-11378	11	219	956	219	0	dark	936	936	yes	contrast skyline
+AS15-85-11379	11	229	956	229	0	dark	936	936	yes	partial skyline
+AS15-85-11380	13	227	956	227	0	dark	936	936	yes	partial skyline
+AS15-85-11381	10	240	956	240	0	dark	936	936	yes	skyline
+AS15-85-11382	10	232	956	232	0	dark	936	936	yes	skyline
+AS15-85-11383	11	182	952	182	0	dark	936	645	yes	skyline
+AS15-85-11384	10	186	740	186	0	dark	936	683	yes	skyline
+AS15-85-11385	13	240	956	240	0	dark	936	671	yes	skyline
+AS15-85-11386	14	227	956	227	0	dark	936	765	yes	skyline
+AS15-85-11387	12	223	956	223	0	dark	936	647	yes	skyline
+AS15-85-11388	17	240	956	240	0	dark	936	676	yes	skyline
+AS15-85-11389	14	232	956	232	0	dark	936	816	yes	skyline
+AS15-85-11390	19	240	956	240	0	dark	936	790	yes	skyline
+AS15-85-11391	14	227	956	227	0	dark	936	706	yes	contrast skyline
+AS15-85-11392	16	215	900	215	229	dark	905	739	yes	overlap
+AS15-85-11393	19	230	956	230	0	dark	936	623	yes	overlap
+AS15-85-11394	8	130	588	130	0	dark	936	586	yes	skyline
+AS15-85-11395	12	199	944	199	0	dark	936	537	yes	skyline
+AS15-85-11396	15	238	956	238	0	dark	936	570	yes	skyline
+AS15-85-11397	14	225	956	225	0	dark	936	728	yes	skyline
+AS15-85-11398	18	222	956	222	0	dark	936	716	yes	skyline
+AS15-85-11399	22	240	956	240	0	dark	936	916	yes	skyline
+AS15-85-11400	20	240	956	240	0	dark	936	930	yes	skyline
+AS15-85-11401	20	240	956	240	0	dark	936	804	yes	skyline
+AS15-85-11402	19	217	956	217	0	dark	936	824	yes	partial skyline
+AS15-85-11403	19	221	956	221	209	dark	861	684	yes	moving panorama
+AS15-85-11404	24	167	932	167	0	dark	594	427	yes	skyline
+AS15-85-11405	24	191	956	191	0	dark	44	105	yes	contrast skyline
+AS15-85-11406	24	120	928	120	0	edge	0	31	yes	moving panorama
+AS15-85-11407	23	81	952	81	0	graded	0	419	yes	moving panorama
+AS15-85-11408	25	140	824	140	144	edge	0	190	yes	moving panorama
+AS15-85-11409	24	118	956	118	120	dark	105	136	yes	moving panorama
+AS15-85-11410	24	62	956	62	71	dark	110	18	yes	moving panorama
+AS15-85-11411	22	20	612	0	0	weak	0	0	no	
+AS15-85-11412	16	139	956	139	171	dark	512	346	yes	partial skyline
+AS15-85-11413	14	193	796	193	222	dark	807	637	yes	skyline
+AS15-85-11414	14	240	956	240	0	dark	936	903	yes	skyline
+AS15-85-11415	16	222	956	222	0	dark	936	899	yes	skyline
+AS15-85-11416	17	34	900	0	0	edge	0	0	no	
+AS15-85-11417	23	48	308	48	0	dark	95	0	yes	ridge fragment
+AS15-85-11418	22	25	536	0	0	weak	8	0	no	
+AS15-85-11419	23	152	956	152	202	dark	289	26	yes	contrast skyline
+AS15-85-11420	19	55	608	55	48	edge	0	43	no	
+AS15-85-11421	23	33	676	0	81	edge	1	45	yes	ridge fragment
+AS15-85-11422	21	167	848	167	181	dark	679	569	yes	partial skyline
+AS15-85-11423	22	240	956	240	0	dark	936	936	yes	skyline
+AS15-85-11424	22	215	956	215	0	dark	936	936	yes	skyline
+AS15-85-11425	17	240	956	240	0	dark	936	936	yes	skyline
+AS15-85-11426	17	219	956	219	0	dark	936	915	yes	ground overlap
+AS15-85-11427	21	194	956	194	197	dark	936	836	yes	moving panorama
+AS15-85-11428	23	196	920	196	187	dark	361	291	yes	moving panorama
+AS15-85-11429	24	201	956	201	0	edge	26	11	yes	contrast skyline
+AS15-85-11430	24	91	952	91	0	edge	0	87	yes	moving panorama
+AS15-85-11431	22	37	956	0	0	edge	0	404	possible	moving panorama
+AS15-85-11432	24	182	804	182	198	dark	67	36	yes	contrast skyline
+AS15-85-11433	23	231	956	231	0	dark	936	625	yes	skyline
+AS15-85-11434	22	175	736	175	207	dark	726	616	yes	skyline
+AS15-85-11435	22	133	536	133	159	dark	543	409	yes	partial skyline
+AS15-85-11436	18	240	956	240	0	dark	936	936	yes	skyline
+AS15-85-11437	17	223	944	223	0	dark	936	936	yes	overlap
+AS15-85-11438	17	201	956	201	0	dark	936	931	yes	partial skyline
+AS15-85-11439	18	31	376	0	0	edge	0	0	possible	helmet shadow
+AS15-85-11440	21	210	888	210	215	dark	757	674	yes	skyline
+AS15-85-11441	17	67	792	67	0	edge	5	0	no	
+AS15-85-11442	23	54	568	54	54	edge	0	0	no	
+AS15-85-11443	25	3	588	0	0	weak	0	0	no	
+AS15-85-11444	21	142	908	142	168	dark	521	68	yes	partial skyline
+AS15-85-11445	14	222	956	222	0	dark	936	934	yes	skyline
+AS15-85-11446	11	232	956	232	0	dark	936	868	yes	skyline
+AS15-85-11447	16	231	956	231	0	dark	936	936	yes	skyline
+AS15-85-11448	17	240	956	240	0	dark	936	930	yes	skyline
+AS15-85-11449	20	240	956	240	0	dark	936	909	yes	skyline
+AS15-85-11450	18	240	956	240	0	dark	936	921	yes	skyline
+AS15-85-11451	15	239	956	239	0	dark	936	914	yes	partial skyline
+AS15-85-11452	16	217	956	217	0	dark	936	918	yes	partial skyline
+AS15-85-11453	16	177	956	177	0	dark	936	914	yes	partial skyline
+AS15-85-11454	23	170	956	170	0	dark	447	657	yes	partial skyline
+AS15-85-11455	25	185	952	185	0	dark	69	151	yes	contrast skyline
+AS15-85-11456	24	104	956	104	0	edge	0	17	yes	moving panorama
+AS15-85-11457	21	64	516	64	0	graded	0	312	possible	moving panorama
+AS15-85-11458	25	130	676	130	0	graded	0	441	yes	overlap
+AS15-85-11459	24	215	956	215	0	graded	0	234	yes	overlap
+AS15-85-11460	22	222	956	222	0	dark	936	733	yes	skyline
+AS15-85-11461	21	218	956	218	229	dark	936	578	yes	skyline
+AS15-85-11462	19	235	956	235	0	dark	936	893	yes	skyline
+AS15-85-11463	20	232	956	232	0	dark	936	914	yes	sequence skyline
+AS15-85-11464	19	240	956	240	0	dark	936	923	yes	skyline
+AS15-85-11465	19	231	956	231	0	dark	936	936	yes	skyline
+AS15-85-11466	24	0	0	0	0	weak	0	0	no	
+AS15-85-11467	23	0	0	0	0	weak	0	0	no	
+AS15-85-11468	19	1	0	0	0	weak	12	0	no	
+AS15-85-11469	18	0	0	0	0	weak	0	0	no	
+AS15-85-11470	15	188	928	188	0	dark	936	902	yes	ridge fragment
+AS15-85-11471	20	184	956	184	0	dark	936	894	yes	ridge fragment
+AS15-85-11472	24	171	900	171	0	graded	0	382	yes	contrast skyline
+AS15-85-11473	23	205	956	205	0	dark	191	230	yes	contrast skyline
+AS15-85-11474	22	230	956	230	0	dark	345	498	yes	skyline
+AS15-85-11475	18	234	956	234	0	dark	936	908	yes	skyline
+AS15-85-11476	14	224	956	224	0	dark	936	881	yes	skyline
+AS15-85-11477	16	239	956	239	0	dark	936	870	yes	skyline
+AS15-85-11478	22	134	924	134	0	graded	0	562	yes	ridge fragment
+AS15-85-11479	24	50	388	50	0	graded	0	281	yes	target skyline
+AS15-85-11480	24	148	956	148	0	graded	0	348	yes	contrast skyline
+AS15-85-11481	20	240	956	240	0	dark	936	887	yes	skyline
+AS15-85-11482	20	240	956	240	0	dark	936	936	yes	skyline
+AS15-85-11483	18	240	956	240	0	dark	936	936	yes	skyline
+AS15-85-11484	19	240	956	240	0	dark	936	885	yes	skyline
+AS15-85-11485	18	240	956	240	0	dark	936	883	yes	skyline
+AS15-85-11486	21	235	936	235	240	dark	931	833	yes	skyline
+AS15-85-11487	22	160	656	160	169	dark	650	581	yes	skyline
+AS15-85-11488	22	240	956	240	0	dark	936	869	yes	skyline
+AS15-85-11489	22	225	956	225	0	dark	936	930	yes	skyline
+AS15-85-11490	24	232	956	232	0	dark	385	313	yes	skyline
+AS15-85-11491	22	97	688	97	108	edge	0	0	yes	contrast skyline
+AS15-85-11492	24	170	956	170	176	edge	0	129	yes	partial skyline
+AS15-85-11493	24	128	688	128	133	edge	0	82	yes	contrast skyline
+AS15-85-11494	23	113	476	113	93	edge	21	49	yes	contrast skyline
+AS15-85-11495	22	176	736	176	197	dark	278	233	yes	contrast skyline
+AS15-85-11496	19	240	956	240	0	dark	936	912	yes	partial skyline
+AS15-85-11497	19	240	956	240	0	dark	936	935	yes	skyline
+AS15-85-11498	20	93	820	93	0	edge	0	50	no	helmet shadow
+AS15-85-11499	19	100	740	100	147	dark	246	0	yes	ridge fragment
+AS15-85-11500	21	165	952	165	175	dark	632	481	yes	partial skyline
+AS15-85-11501	20	90	872	90	89	edge	0	5	no	helmet shadow
+AS15-85-11502	21	98	880	98	90	edge	0	3	yes	helmet shadow
+AS15-85-11503	20	83	704	83	76	edge	6	0	yes	helmet shadow
+AS15-85-11504	21	117	800	117	143	dark	288	83	yes	ridge fragment
+AS15-85-11505	21	182	940	182	189	dark	710	555	yes	skyline
+AS15-85-11506	24	69	640	69	97	dark	192	17	yes	ridge fragment
+AS15-85-11507	11	231	956	231	0	dark	936	936	yes	skyline
+AS15-85-11508	18	227	904	227	240	dark	913	717	yes	skyline
+AS15-85-11509	10	234	956	234	234	dark	936	850	yes	skyline
+AS15-85-11510	21	192	764	192	200	dark	758	693	yes	skyline
+AS15-85-11511	12	224	956	224	0	dark	936	936	yes	skyline
+AS15-85-11512	21	235	956	235	0	dark	936	890	yes	skyline
+AS15-85-11513	21	194	948	194	193	dark	159	124	yes	skyline
+AS15-85-11514	25	203	956	203	200	edge	0	91	yes	contrast skyline
+AS15-85-11515	23	38	468	0	0	edge	4	6	yes	ground plane
+AS15-85-11516	23	209	944	209	208	dark	73	145	yes	contrast skyline
+AS15-85-11517	24	181	788	181	195	dark	150	161	yes	contrast skyline
+AS15-85-11518	24	49	192	49	77	dark	193	48	yes	ridge fragment
+AS15-85-11519	24	184	956	184	229	dark	670	452	yes	skyline
+AS15-85-11520	23	236	956	236	236	dark	936	582	yes	skyline
+AS15-85-11521	24	221	880	221	240	dark	894	572	yes	partial skyline
+AS15-85-11522	19	240	956	240	0	dark	936	936	yes	skyline
+AS15-85-11523	21	146	952	146	183	dark	454	124	yes	partial skyline
+AS15-85-11524	23	110	492	110	139	dark	451	260	yes	ridge fragment
+AS15-85-11525	20	173	936	173	196	dark	712	488	yes	skyline
+AS15-85-11526	20	204	940	204	210	dark	777	634	yes	skyline
+AS15-85-11527	21	166	904	166	167	dark	555	271	yes	skyline
+AS15-85-11528	21	181	956	181	179	dark	576	614	yes	skyline
+AS15-85-11529	22	173	880	173	0	edge	0	114	yes	partial skyline
+AS15-86-11530	9	28	864	0	0	dark	75	0	no	
+AS15-86-11531	19	20	764	0	0	weak	28	0	no	
+AS15-86-11532	13	0	0	0	0	weak	5	0	no	
+AS15-86-11533	17	1	0	0	0	weak	14	0	no	
+AS15-86-11534	19	50	412	50	0	dark	143	0	no	
+AS15-86-11535	13	2	4	0	0	weak	22	0	no	
+AS15-86-11536	16	2	12	0	0	weak	7	0	no	
+AS15-86-11537	13	0	0	0	0	weak	9	0	no	
+AS15-86-11538	17	190	956	190	178	dark	299	517	no	
+AS15-86-11539	15	12	680	0	0	weak	31	0	no	
+AS15-86-11540	13	13	456	0	0	weak	22	3	no	
+AS15-86-11541	19	7	24	0	0	weak	30	0	no	
+AS15-86-11542	20	4	80	0	0	weak	27	0	no	
+AS15-86-11543	13	28	716	0	0	dark	63	53	no	
+AS15-86-11544	11	6	352	0	0	weak	25	0	no	
+AS15-86-11545	11	2	8	0	0	weak	25	0	no	
+AS15-86-11546	13	7	864	0	0	weak	29	0	no	
+AS15-86-11547	12	60	724	60	0	dark	126	0	no	
+AS15-86-11548	15	49	840	49	0	dark	43	9	no	
+AS15-86-11549	18	8	28	0	0	weak	28	0	no	
+AS15-86-11550	18	6	24	0	0	weak	28	0	no	
+AS15-86-11551	17	10	36	0	0	weak	32	0	no	
+AS15-86-11552	16	61	344	61	0	edge	30	0	no	
+AS15-86-11553	13	70	624	70	0	edge	20	0	no	
+AS15-86-11554	17	24	584	0	0	dark	48	3	no	
+AS15-86-11555	16	38	612	0	0	dark	51	24	no	
+AS15-86-11556	8	2	4	0	0	weak	5	0	no	
+AS15-86-11557	10	126	632	126	0	dark	45	24	no	
+AS15-86-11558	9	4	20	0	0	weak	27	0	no	
+AS15-86-11559	12	1	0	0	0	weak	19	0	no	
+AS15-86-11560	16	34	724	0	0	edge	31	0	no	
+AS15-86-11561	12	11	212	0	0	weak	26	9	no	
+AS15-86-11562	14	28	860	0	0	dark	55	4	no	
+AS15-86-11563	12	130	872	130	220	dark	245	40	no	
+AS15-86-11564	13	22	588	0	0	weak	37	0	no	
+AS15-86-11565	17	36	836	0	0	edge	28	0	no	
+AS15-86-11566	13	3	8	0	0	weak	19	0	no	
+AS15-86-11567	14	136	556	136	238	dark	540	370	no	
+AS15-86-11568	12	6	20	0	0	weak	30	0	no	
+AS15-86-11569	14	88	884	88	0	edge	28	0	no	
+AS15-86-11570	14	25	100	0	0	dark	180	144	no	
+AS15-86-11571	14	20	76	0	0	dark	114	78	no	
+AS15-86-11572	12	29	816	0	0	dark	53	0	no	
+AS15-86-11573	14	8	100	0	0	weak	28	0	no	
+AS15-86-11574	18	83	928	83	0	dark	297	243	no	
+AS15-86-11575	15	24	204	0	0	dark	57	0	no	
+AS15-86-11576	19	8	28	0	0	weak	30	0	no	
+AS15-86-11577	17	9	32	0	0	weak	30	0	no	
+AS15-86-11578	13	7	772	0	0	weak	25	0	no	
+AS15-86-11579	19	8	28	0	0	weak	33	0	no	
+AS15-86-11580	18	12	44	0	0	weak	36	0	no	
+AS15-86-11581	17	6	596	0	0	weak	0	0	no	
+AS15-86-11582	15	13	48	0	0	dark	46	0	no	
+AS15-86-11583	17	16	60	0	0	dark	60	0	possible	moving panorama
+AS15-86-11584	19	136	864	136	238	dark	534	436	yes	moving panorama
+AS15-86-11585	16	240	956	240	0	dark	936	926	yes	skyline
+AS15-86-11586	18	42	956	0	0	dark	156	0	possible	ground plane
+AS15-86-11587	19	38	180	0	0	dark	116	0	possible	ground plane
+AS15-86-11588	13	11	40	0	0	weak	39	0	no	
+AS15-86-11589	17	10	36	0	0	weak	35	0	no	
+AS15-86-11590	17	112	896	112	0	dark	541	204	no	
+AS15-86-11591	18	31	200	0	0	edge	29	91	no	
+AS15-86-11592	14	11	708	0	0	weak	31	0	no	
+AS15-86-11593	14	4	12	0	0	weak	30	0	no	
+AS15-86-11594	17	18	792	0	0	dark	59	0	no	
+AS15-86-11595	15	54	768	54	0	dark	141	66	no	
+AS15-86-11596	16	45	332	45	0	edge	28	0	no	
+AS15-86-11597	13	10	36	0	0	weak	35	0	no	
+AS15-86-11598	15	182	956	182	207	dark	485	358	yes	partial skyline
+AS15-86-11599	16	106	948	106	0	dark	173	167	yes	ridge fragment
+AS15-86-11600	17	153	956	153	216	dark	425	366	yes	contrast skyline
+AS15-86-11601	15	183	932	183	188	dark	772	761	yes	moving panorama
+AS15-86-11602	12	191	936	191	0	dark	756	720	yes	moving panorama
+AS15-86-11603	16	182	956	182	0	dark	224	190	yes	ridge fragment
+AS15-86-11604	22	31	572	0	0	dark	57	12	no	
+AS15-86-11605	19	17	528	0	0	weak	27	0	no	
+AS15-86-11606	15	16	572	0	0	dark	40	26	no	
+AS15-86-11607	13	17	768	0	0	weak	27	0	no	
+AS15-86-11608	18	20	220	0	0	dark	74	0	no	
+AS15-86-11609	17	1	0	0	0	weak	7	0	no	
+AS15-86-11610	17	5	16	0	0	weak	29	0	no	
+AS15-86-11611	16	0	0	0	0	weak	20	0	no	
+AS15-86-11612	17	18	628	0	0	weak	28	0	no	
+AS15-86-11613	15	45	176	0	0	dark	141	0	no	
+AS15-86-11614	18	132	560	132	0	dark	297	286	no	
+AS15-86-11615	15	11	616	0	0	weak	28	0	no	
+AS15-86-11616	18	0	0	0	0	weak	26	0	no	
+AS15-86-11617	20	7	24	0	0	weak	33	0	no	
+AS15-86-11618	11	232	956	232	0	dark	936	901	yes	skyline
+AS15-86-11619	16	240	956	240	0	dark	936	785	yes	skyline
+AS15-86-11620	16	214	956	214	0	dark	936	670	yes	skyline
+AS15-86-11621	17	6	20	0	0	weak	29	0	no	
+AS15-86-11622	19	0	0	0	0	weak	24	0	no	
+AS15-86-11623	18	5	16	0	0	weak	28	0	no	
+AS15-86-11624	20	8	28	0	0	weak	31	0	no	
+AS15-86-11625	20	6	20	0	0	weak	30	0	no	
+AS15-86-11626	17	4	12	0	0	weak	20	0	no	
+AS15-86-11627	19	6	20	0	0	weak	30	0	no	
+AS15-86-11628	20	8	28	0	0	weak	29	0	no	
+AS15-86-11629	19	11	116	0	0	weak	32	0	no	
+AS15-86-11630	15	6	20	0	0	weak	4	0	no	
+AS15-86-11631	19	25	832	0	0	weak	31	0	no	
+AS15-86-11632	14	51	252	51	0	dark	200	193	no	
+AS15-86-11633	20	6	20	0	0	weak	27	0	no	
+AS15-86-11634	20	6	20	0	0	weak	29	0	no	
+AS15-86-11635	18	19	848	0	0	weak	33	0	no	
+AS15-86-11636	19	3	16	0	0	weak	25	0	no	
+AS15-86-11637	18	6	20	0	0	weak	28	0	no	
+AS15-86-11638	16	1	0	0	0	weak	19	0	no	
+AS15-86-11639	17	7	28	0	0	weak	25	0	no	
+AS15-86-11640	13	9	720	0	0	weak	25	0	no	
+AS15-86-11641	18	8	60	0	0	weak	30	0	no	
+AS15-86-11642	18	12	208	0	0	weak	29	0	no	
+AS15-86-11643	10	8	32	0	0	weak	30	0	no	
+AS15-86-11644	12	92	552	92	0	edge	30	0	no	
+AS15-86-11645	16	25	792	0	0	weak	27	0	no	
+AS15-86-11646	16	9	316	0	0	weak	15	0	no	
+AS15-86-11647	18	28	704	0	0	weak	25	0	no	
+AS15-86-11648	17	13	868	0	0	weak	25	0	no	
+AS15-86-11649	13	11	76	0	0	weak	0	0	no	
+AS15-86-11650	18	15	792	0	0	weak	38	0	no	
+AS15-86-11651	14	117	616	117	0	dark	270	187	no	
+AS15-86-11652	18	6	20	0	0	weak	31	0	no	
+AS15-86-11653	17	4	12	0	0	weak	26	0	no	
+AS15-86-11654	16	0	0	0	0	weak	25	0	no	
+AS15-86-11655	17	7	24	0	0	weak	32	0	no	
+AS15-86-11656	12	184	768	184	229	dark	767	0	no	
+AS15-86-11657	17	49	844	49	0	dark	115	0	no	
+AS15-86-11658	18	12	300	0	0	weak	29	0	no	
+AS15-86-11659	12	41	660	0	0	edge	23	0	no	
+AS15-86-11660	11	13	544	0	0	weak	33	0	no	
+AS15-86-11661	14	5	20	0	0	weak	66	0	no	
+AS15-86-11662	18	9	36	0	0	weak	34	0	no	
+AS15-86-11663	14	2	4	0	0	weak	2	0	no	
+AS15-86-11664	17	73	956	73	0	dark	69	0	no	
+AS15-86-11665	16	146	936	146	0	dark	170	26	no	
+AS15-86-11666	16	14	108	0	0	weak	32	0	no	
+AS15-86-11667	15	2	12	0	0	weak	27	0	no	
+AS15-86-11668	9	20	188	0	0	weak	23	0	no	
+AS15-86-11669	11	6	20	0	0	weak	30	0	no	
+AS15-86-11670	14	6	24	0	0	weak	21	0	no	
+AS15-86-11671	13	1	0	0	0	weak	6	0	no	
+AS15-86-11672	0	7	24	0	0	weak	31	0	no	
+AS15-86-11673	11	32	176	0	0	dark	105	69	no	
+AS15-86-11674	14	11	216	0	0	weak	36	0	no	
+AS15-86-11675	16	4	12	0	0	weak	28	0	no	
+AS15-86-11676	16	9	804	0	0	weak	30	0	no	
+AS15-86-11677	8	7	24	0	0	weak	33	0	no	
+AS15-86-11678	15	6	20	0	0	weak	29	0	no	
+AS15-86-11679	16	4	196	0	0	weak	25	0	no	
+AS15-86-11680	14	163	872	163	0	dark	410	0	no	
+AS15-86-11681	13	4	12	0	0	weak	28	0	no	
+AS15-86-11682	17	19	740	0	0	weak	28	0	no	
+AS15-86-11683	17	17	872	0	0	weak	29	0	no	
+AS15-86-11684	17	25	864	0	0	weak	27	0	no	
+AS15-86-11685	15	35	704	0	0	edge	30	0	no	
+AS15-86-11686	12	23	576	0	0	weak	30	0	no	
+AS15-86-11687	14	22	528	0	0	weak	37	0	no	
+AS15-86-11688	14	123	844	123	0	dark	452	0	no	
+AS15-86-11689	15	106	872	106	0	dark	344	52	no	
+AS15-86-11690	16	25	764	0	0	dark	210	48	no	
+AS15-86-11691	16	12	72	0	0	dark	122	6	no	
+AS15-86-11692	16	41	868	0	0	dark	263	151	no	
+AS15-86-11693	13	46	632	46	0	edge	0	0	no	
+AS15-86-11694	8	9	32	0	0	weak	0	0	no	
+AS15-87-11730	6	202	956	0	0	dark	936	935	yes	hatch skyline
+AS15-87-11731	0	169	956	0	0	dark	936	935	yes	hatch skyline
+AS15-87-11732	15	207	952	207	0	dark	936	936	yes	overlap
+AS15-87-11733	15	231	956	231	0	dark	936	936	yes	skyline
+AS15-87-11734	14	213	956	213	0	dark	936	936	yes	skyline
+AS15-87-11735	12	213	956	213	0	dark	936	936	yes	skyline
+AS15-87-11736	15	236	956	236	0	dark	936	936	yes	skyline
+AS15-87-11737	15	239	956	239	0	dark	936	936	yes	overlap
+AS15-87-11738	11	239	956	239	0	dark	936	936	yes	hatch overlap
+AS15-87-11739	13	218	956	218	0	dark	936	936	yes	hatch overlap
+AS15-87-11740	15	190	944	190	0	dark	936	936	yes	hatch overlap
+AS15-87-11741	23	171	944	171	0	edge	0	0	yes	hatch overlap
+AS15-87-11742	21	63	336	63	0	edge	0	0	yes	hatch overlap
+AS15-87-11743	18	135	956	135	0	edge	0	178	possible	hatch overlap
+AS15-87-11744	21	172	952	172	0	edge	0	0	possible	hatch overlap
+AS15-87-11745	19	153	744	153	0	graded	0	466	yes	hatch overlap
+AS15-87-11746	22	121	948	121	0	edge	0	0	yes	hatch overlap
+AS15-87-11747	17	226	952	226	0	dark	936	933	yes	partial skyline
+AS15-87-11748	17	233	956	233	0	dark	936	936	yes	skyline
+AS15-87-11749	21	228	956	228	0	dark	936	936	yes	partial skyline
+AS15-87-11750	20	234	956	234	0	dark	936	936	yes	overlap
+AS15-87-11751	18	229	956	229	0	dark	936	936	yes	overlap
+AS15-87-11752	14	223	956	223	0	dark	936	930	yes	partial skyline
+AS15-87-11753	14	224	952	224	0	dark	936	936	yes	overlap
+AS15-87-11754	16	232	956	232	0	dark	936	936	yes	overlap
+AS15-87-11755	15	213	948	213	0	dark	936	930	yes	partial skyline
+AS15-87-11756	11	211	956	211	0	dark	936	936	yes	partial skyline
+AS15-87-11757	10	238	956	238	0	dark	936	933	yes	skyline
+AS15-87-11758	8	225	896	225	0	graded	0	615	yes	skyline
+AS15-87-11759	20	104	872	104	237	dark	330	0	no	
+AS15-87-11760	18	9	32	0	0	weak	38	0	no	
+AS15-87-11761	17	125	928	125	0	edge	29	0	no	helmet shadow
+AS15-87-11762	18	8	28	0	0	weak	42	3	no	
+AS15-87-11763	19	227	956	227	232	dark	933	791	yes	skyline
+AS15-87-11764	17	21	180	0	0	dark	40	0	no	
+AS15-87-11765	20	33	852	0	0	edge	33	0	no	
+AS15-87-11766	19	15	760	0	0	weak	31	0	no	
+AS15-87-11767	14	40	760	0	0	edge	30	0	no	helmet shadow
+AS15-87-11768	15	240	956	240	0	dark	936	933	yes	skyline
+AS15-87-11769	18	40	772	0	0	edge	33	0	no	
+AS15-87-11770	16	34	864	0	0	edge	33	0	no	
+AS15-87-11771	18	43	664	0	0	edge	30	0	no	
+AS15-87-11772	15	28	668	0	0	weak	35	0	no	
+AS15-87-11773	15	61	324	61	0	edge	27	0	no	
+AS15-87-11774	15	84	952	84	0	edge	27	0	no	
+AS15-87-11775	11	128	616	128	167	dark	747	441	no	
+AS15-87-11776	8	139	696	139	190	dark	681	385	no	
+AS15-87-11777	11	59	248	59	0	dark	204	139	no	
+AS15-87-11778	14	68	744	68	0	edge	33	0	no	
+AS15-87-11779	16	76	852	76	0	edge	30	0	no	
+AS15-87-11780	16	148	900	148	0	dark	469	323	yes	target skyline
+AS15-87-11781	15	197	788	197	239	dark	787	711	yes	skyline
+AS15-87-11782	15	201	872	201	222	dark	873	790	yes	skyline
+AS15-87-11783	13	223	956	223	0	dark	936	771	yes	skyline
+AS15-87-11784	14	240	956	240	0	dark	936	532	yes	skyline
+AS15-87-11785	10	224	956	224	0	dark	936	910	yes	skyline
+AS15-87-11786	13	232	956	232	0	dark	936	510	yes	skyline
+AS15-87-11787	13	231	956	231	0	dark	936	485	yes	skyline
+AS15-87-11788	15	240	956	240	0	dark	936	541	yes	skyline
+AS15-87-11789	15	240	956	240	0	dark	936	542	yes	skyline
+AS15-87-11790	14	240	956	240	0	dark	936	762	yes	skyline
+AS15-87-11791	14	236	956	236	0	dark	936	785	yes	skyline
+AS15-87-11792	13	196	780	196	239	dark	833	595	yes	skyline
+AS15-87-11793	16	240	956	240	0	dark	936	935	yes	skyline
+AS15-87-11794	17	229	952	229	0	edge	29	0	yes	contrast skyline
+AS15-87-11795	18	183	924	183	0	edge	28	83	yes	contrast skyline
+AS15-87-11796	16	176	932	176	0	graded	23	420	yes	contrast skyline
+AS15-87-11797	17	192	924	192	0	edge	25	79	yes	contrast skyline
+AS15-87-11798	18	234	932	234	0	dark	49	45	yes	contrast skyline
+AS15-87-11799	16	240	956	240	229	dark	555	445	yes	skyline
+AS15-87-11800	14	237	956	237	0	dark	936	905	yes	skyline
+AS15-87-11801	13	231	956	231	0	dark	936	924	yes	skyline
+AS15-87-11802	11	240	956	240	0	dark	936	856	yes	skyline
+AS15-87-11803	11	240	956	240	0	dark	936	541	yes	sequence skyline
+AS15-87-11804	11	229	944	229	0	dark	936	554	yes	sequence skyline
+AS15-87-11805	11	232	956	232	0	dark	936	851	yes	skyline
+AS15-87-11806	11	232	956	232	0	dark	936	527	yes	skyline
+AS15-87-11807	12	231	956	231	0	dark	936	681	yes	skyline
+AS15-87-11808	11	224	956	224	0	dark	936	815	yes	skyline
+AS15-87-11809	11	236	956	236	0	dark	936	904	yes	skyline
+AS15-87-11810	12	239	952	239	240	dark	936	543	yes	skyline
+AS15-87-11811	18	240	956	240	0	dark	936	884	yes	overlap
+AS15-87-11812	15	236	952	236	0	edge	28	99	yes	contrast skyline
+AS15-87-11813	15	181	944	181	0	graded	21	520	yes	contrast skyline
+AS15-87-11814	18	218	944	218	0	edge	28	5	yes	contrast skyline
+AS15-87-11815	16	235	956	235	0	graded	27	205	yes	contrast skyline
+AS15-87-11816	17	200	828	200	0	dark	256	217	yes	contrast skyline
+AS15-87-11817	13	195	844	195	0	dark	861	756	yes	skyline
+AS15-87-11818	16	126	940	126	204	dark	364	268	yes	overlap
+AS15-87-11819	15	187	956	0	0	dark	936	862	yes	overlap
+AS15-87-11820	10	240	956	240	0	dark	936	568	yes	sequence skyline
+AS15-87-11821	10	240	956	240	0	dark	936	672	yes	sequence skyline
+AS15-87-11822	11	240	956	240	0	dark	936	893	yes	skyline
+AS15-87-11823	13	240	956	240	0	dark	936	476	yes	sequence skyline
+AS15-87-11824	13	224	956	224	0	dark	936	649	yes	sequence skyline
+AS15-87-11825	11	240	956	240	0	dark	936	500	yes	skyline
+AS15-87-11826	13	232	956	232	0	dark	936	709	yes	skyline
+AS15-87-11827	15	237	956	237	0	dark	936	700	yes	skyline
+AS15-87-11828	16	232	956	232	0	dark	936	544	yes	skyline
+AS15-87-11829	17	239	952	239	0	dark	357	302	yes	skyline
+AS15-87-11830	17	235	952	235	0	edge	33	0	yes	contrast skyline
+AS15-87-11831	17	227	952	227	0	edge	31	0	yes	contrast skyline
+AS15-87-11832	16	223	956	223	0	edge	27	171	yes	contrast skyline
+AS15-87-11833	16	207	932	207	0	graded	25	358	yes	contrast skyline
+AS15-87-11834	15	235	956	235	0	edge	36	0	yes	overlap
+AS15-87-11835	15	231	956	231	0	dark	936	936	yes	skyline
+AS15-87-11836	10	238	952	238	0	dark	936	530	yes	skyline
+AS15-87-11837	10	240	956	240	0	dark	936	818	yes	skyline
+AS15-87-11838	11	195	952	195	176	dark	732	623	yes	contrast skyline
+AS15-87-11839	13	127	956	0	0	dark	255	256	yes	overlap
+AS15-87-11840	11	162	956	162	0	dark	489	378	yes	overlap
+AS15-87-11841	13	41	876	0	0	edge	29	0	no	
+AS15-87-11842	12	9	32	0	0	weak	32	0	no	
+AS15-87-11843	11	240	956	240	0	dark	936	922	yes	skyline
+AS15-87-11844	14	234	956	234	223	dark	689	477	yes	skyline
+AS15-87-11845	12	216	956	216	206	dark	737	751	yes	skyline
+AS15-87-11846	14	236	940	236	0	dark	936	713	yes	skyline
+AS15-87-11847	13	236	956	236	0	dark	936	931	yes	skyline
+AS15-87-11848	13	149	952	149	236	dark	597	522	yes	skyline
+AS15-87-11849	14	239	956	239	0	dark	936	936	yes	skyline
+AS15-87-11850	15	232	956	232	0	graded	27	285	yes	contrast skyline
+AS15-87-11851	15	185	892	185	0	edge	30	0	yes	contrast skyline
+AS15-87-11852	16	230	932	230	0	edge	26	160	yes	contrast skyline
+AS15-87-11853	17	222	948	222	0	edge	28	86	yes	contrast skyline
+AS15-87-11854	15	234	952	234	0	dark	258	227	yes	contrast skyline
+AS15-87-11855	15	129	512	129	240	dark	512	440	yes	skyline
+AS15-87-11856	12	229	956	229	0	dark	936	910	yes	skyline
+AS15-87-11857	9	207	956	207	0	dark	936	453	yes	sequence skyline
+AS15-87-11858	9	195	956	195	0	dark	936	778	yes	sequence skyline
+AS15-87-11859	13	215	956	215	237	graded	0	381	possible	ridge fragment
+AS15-87-11860	14	20	120	0	0	weak	22	7	no	
+AS15-88-11861	24	117	940	117	0	edge	0	0	no	
+AS15-88-11862	22	76	756	76	0	edge	25	0	no	
+AS15-88-11863	21	230	956	230	229	dark	468	351	yes	partial skyline
+AS15-88-11864	18	215	956	215	0	dark	936	936	yes	skyline
+AS15-88-11865	18	222	956	222	0	dark	936	919	yes	skyline
+AS15-88-11866	18	214	928	214	0	dark	936	923	yes	overlap
+AS15-88-11867	25	29	568	0	0	weak	0	0	no	
+AS15-88-11868	23	21	608	0	0	weak	0	0	no	
+AS15-88-11869	20	26	568	0	0	weak	0	0	no	
+AS15-88-11870	21	34	564	0	0	edge	0	0	no	
+AS15-88-11871	19	13	648	0	0	weak	0	0	no	
+AS15-88-11872	19	19	488	0	0	weak	0	0	no	helmet shadow
+AS15-88-11873	19	31	800	0	0	edge	0	0	no	helmet shadow
+AS15-88-11874	24	14	392	0	0	weak	0	0	no	
+AS15-88-11875	20	3	520	0	0	weak	0	0	no	
+AS15-88-11876	17	10	492	0	0	weak	0	0	no	
+AS15-88-11877	14	5	316	0	0	weak	0	0	no	
+AS15-88-11878	15	238	956	238	0	dark	936	934	yes	skyline
+AS15-88-11879	13	223	956	223	0	dark	936	935	yes	skyline
+AS15-88-11880	19	240	956	240	0	dark	936	924	yes	skyline
+AS15-88-11881	18	240	956	240	0	dark	936	935	yes	skyline
+AS15-88-11882	0	25	268	0	0	dark	226	65	no	
+AS15-88-11883	0	10	136	0	0	weak	294	95	no	
+AS15-88-11884	20	45	796	45	0	edge	28	0	no	
+AS15-88-11885	18	39	872	0	0	edge	32	0	no	
+AS15-88-11886	14	93	604	93	0	dark	154	17	no	helmet shadow
+AS15-88-11887	20	112	868	112	0	dark	170	99	no	
+AS15-88-11888	20	190	776	190	240	dark	787	410	yes	skyline
+AS15-88-11889	17	226	908	226	238	dark	906	680	yes	skyline
+AS15-88-11890	16	43	856	0	0	edge	37	0	no	
+AS15-88-11891	15	39	784	0	0	edge	36	0	no	
+AS15-88-11892	17	73	740	73	0	edge	33	0	no	
+AS15-88-11893	20	7	24	0	0	weak	29	0	no	
+AS15-88-11894	20	8	28	0	0	weak	32	0	no	
+AS15-88-11895	13	237	956	237	0	dark	936	873	yes	skyline
+AS15-88-11896	12	237	956	237	0	dark	936	889	yes	skyline
+AS15-88-11897	12	239	956	239	0	dark	936	901	yes	skyline
+AS15-88-11898	17	240	956	240	0	dark	936	895	yes	skyline
+AS15-88-11899	17	217	956	217	0	dark	936	916	yes	overlap
+AS15-88-11900	16	192	956	192	0	dark	936	930	yes	overlap
+AS15-88-11901	16	176	956	176	0	dark	936	922	yes	skyline
+AS15-88-11902	13	204	956	204	0	dark	936	918	yes	skyline
+AS15-88-11903	18	232	956	232	0	dark	936	757	yes	skyline
+AS15-88-11904	18	240	956	240	0	dark	936	870	yes	skyline
+AS15-88-11905	15	227	956	227	0	dark	936	908	yes	skyline
+AS15-88-11906	17	240	956	240	0	dark	936	704	yes	skyline
+AS15-88-11907	19	232	956	232	0	dark	936	924	yes	skyline
+AS15-88-11908	19	240	956	240	221	edge	36	25	yes	contrast skyline
+AS15-88-11909	20	231	952	231	0	edge	31	63	yes	contrast skyline
+AS15-88-11910	22	220	952	220	0	edge	32	4	yes	contrast skyline
+AS15-88-11911	20	219	932	219	0	edge	31	185	yes	contrast skyline
+AS15-88-11912	19	219	956	219	0	edge	32	67	yes	contrast skyline
+AS15-88-11913	21	224	928	224	0	edge	30	9	yes	contrast skyline
+AS15-88-11914	20	237	956	237	0	edge	36	0	yes	contrast skyline
+AS15-88-11915	19	227	956	227	0	edge	33	46	yes	contrast skyline
+AS15-88-11916	19	240	956	240	234	dark	471	327	yes	skyline
+AS15-88-11917	17	233	956	233	0	dark	936	919	yes	skyline
+AS15-88-11918	17	231	956	231	0	dark	936	907	yes	skyline
+AS15-88-11919	16	222	948	222	0	dark	936	932	yes	skyline
+AS15-88-11920	17	217	904	217	230	dark	911	768	yes	skyline
+AS15-88-11921	14	238	956	238	0	dark	936	919	yes	skyline
+AS15-88-11922	15	216	956	216	0	dark	936	912	yes	skyline
+AS15-88-11923	15	234	956	234	0	dark	936	916	yes	skyline
+AS15-88-11924	15	216	956	216	0	dark	936	841	yes	skyline
+AS15-88-11925	13	239	956	239	0	dark	936	918	yes	skyline
+AS15-88-11926	14	232	956	232	0	dark	936	685	yes	skyline
+AS15-88-11927	14	240	956	240	0	dark	936	917	yes	skyline
+AS15-88-11928	15	225	956	225	0	dark	936	916	yes	ridge fragment
+AS15-88-11929	20	12	76	0	0	weak	32	0	no	
+AS15-88-11930	17	157	932	157	0	edge	30	0	yes	ridge fragment
+AS15-88-11931	9	160	636	160	0	dark	936	327	yes	partial skyline
+AS15-88-11932	10	240	956	240	0	dark	936	765	yes	skyline
+AS15-88-11933	9	240	956	240	0	dark	936	257	yes	skyline
+AS15-88-11934	9	240	956	240	0	dark	936	411	yes	skyline
+AS15-88-11935	10	240	956	240	0	dark	481	239	yes	skyline
+AS15-88-11936	10	231	956	231	0	dark	936	405	yes	skyline
+AS15-88-11937	11	211	956	211	0	dark	936	907	yes	skyline
+AS15-88-11938	10	240	956	240	0	dark	588	498	yes	skyline
+AS15-88-11939	11	202	804	202	0	dark	351	248	yes	contrast skyline
+AS15-88-11940	16	240	956	240	0	dark	936	866	yes	skyline
+AS15-88-11941	13	240	956	240	0	dark	936	809	yes	skyline
+AS15-88-11942	14	180	716	180	0	dark	736	611	yes	skyline
+AS15-88-11943	12	210	956	210	0	dark	936	823	yes	skyline
+AS15-88-11944	16	194	772	194	0	dark	763	707	yes	skyline
+AS15-88-11945	20	8	28	0	0	weak	34	0	no	
+AS15-88-11946	17	122	868	122	240	dark	493	114	yes	partial skyline
+AS15-88-11947	9	168	736	168	0	dark	936	903	yes	skyline
+AS15-88-11948	11	210	956	210	0	dark	936	888	yes	skyline
+AS15-88-11949	12	233	956	233	0	dark	936	918	yes	skyline
+AS15-88-11950	9	222	956	222	0	dark	936	936	yes	skyline
+AS15-88-11951	11	201	800	201	0	dark	936	912	yes	skyline
+AS15-88-11952	15	232	956	232	0	dark	936	922	yes	skyline
+AS15-88-11953	12	42	796	0	0	edge	38	0	no	
+AS15-88-11954	12	178	708	178	0	dark	936	859	yes	skyline
+AS15-89-12015	9	208	936	208	0	dark	224	30	yes	telephoto
+AS15-89-12016	16	236	940	236	0	dark	936	0	yes	telephoto
+AS15-89-12017	14	235	936	235	0	dark	487	452	yes	telephoto
+AS15-89-12018	13	235	936	235	0	dark	936	927	yes	telephoto
+AS15-89-12019	15	235	936	235	0	dark	936	886	yes	telephoto overlap
+AS15-89-12020	12	235	936	235	0	dark	936	922	yes	telephoto overlap
+AS15-89-12021	9	236	940	236	0	dark	936	926	yes	telephoto overlap
+AS15-89-12022	11	235	936	235	0	dark	936	928	yes	telephoto overlap
+AS15-89-12023	9	219	936	219	0	dark	936	936	yes	telephoto overlap
+AS15-89-12024	8	235	936	235	0	dark	936	936	yes	telephoto
+AS15-89-12025	15	236	940	236	0	dark	936	926	yes	telephoto
+AS15-89-12026	10	226	936	226	0	dark	936	936	yes	telephoto
+AS15-89-12027	8	228	940	228	0	dark	936	925	yes	telephoto
+AS15-89-12028	19	27	836	0	0	weak	1	0	no	strip overlap
+AS15-89-12029	16	45	876	45	0	edge	4	0	no	strip overlap
+AS15-89-12030	16	39	876	0	0	edge	5	0	no	strip overlap
+AS15-89-12031	21	35	772	0	0	edge	4	0	no	strip overlap
+AS15-89-12032	20	11	176	0	0	weak	36	0	no	strip overlap
+AS15-89-12033	21	7	812	0	0	weak	2	0	no	strip overlap
+AS15-89-12034	23	5	108	0	0	weak	2	0	no	strip overlap
+AS15-89-12035	19	1	0	0	0	weak	3	0	no	strip overlap
+AS15-89-12036	17	10	120	0	0	weak	4	0	no	strip overlap
+AS15-89-12037	25	8	336	0	0	weak	0	0	no	strip overlap
+AS15-89-12038	18	6	396	0	0	weak	5	0	no	strip overlap
+AS15-89-12039	22	5	68	0	0	weak	62	0	no	strip overlap
+AS15-89-12040	20	14	324	0	0	weak	4	0	no	strip overlap
+AS15-89-12041	21	15	932	0	0	weak	4	0	no	strip overlap
+AS15-89-12042	24	16	284	0	0	weak	0	0	no	strip overlap
+AS15-89-12043	21	34	788	0	0	edge	0	0	no	strip overlap
+AS15-89-12044	23	21	932	0	0	weak	0	0	no	strip overlap
+AS15-89-12045	17	226	936	226	0	dark	936	0	yes	strip overlap
+AS15-89-12046	15	235	936	235	0	dark	936	790	yes	strip overlap
+AS15-89-12047	25	17	928	0	0	weak	0	0	no	strip overlap
+AS15-89-12048	22	7	504	0	0	weak	3	0	no	strip overlap
+AS15-89-12049	15	211	936	211	0	dark	936	0	yes	strip overlap
+AS15-89-12050	20	234	932	234	235	dark	936	135	yes	strip overlap
+AS15-89-12051	25	1	0	0	0	weak	17	0	no	strip overlap
+AS15-89-12052	24	1	0	0	0	weak	2	0	no	strip overlap
+AS15-89-12053	18	235	936	235	0	dark	936	0	yes	strip overlap
+AS15-89-12054	25	16	828	0	0	weak	0	0	no	strip overlap
+AS15-89-12055	19	29	688	0	0	weak	2	0	no	strip overlap
+AS15-89-12056	25	21	696	0	0	weak	0	0	no	strip overlap
+AS15-89-12057	22	16	688	0	0	weak	0	0	no	
+AS15-89-12058	22	6	880	0	0	weak	0	0	no	
+AS15-89-12059	22	14	368	0	0	dark	70	0	no	
+AS15-89-12060	20	1	0	0	0	weak	0	0	no	
+AS15-89-12061	24	0	0	0	0	weak	0	0	no	
+AS15-89-12062	20	0	0	0	0	weak	0	0	no	
+AS15-89-12063	20	2	4	0	0	weak	0	0	no	
+AS15-89-12064	15	1	0	0	0	weak	5	0	no	
+AS15-89-12065	21	8	436	0	0	weak	1	0	no	
+AS15-89-12066	23	1	0	0	0	weak	66	0	no	
+AS15-89-12067	24	7	496	0	0	weak	0	0	no	
+AS15-89-12068	20	2	4	0	0	weak	3	0	no	
+AS15-89-12069	24	6	552	0	0	weak	0	0	no	
+AS15-89-12070	24	9	192	0	0	weak	0	0	no	
+AS15-89-12071	18	1	0	0	0	weak	5	0	no	
+AS15-89-12072	22	1	0	0	0	weak	29	0	no	
+AS15-89-12073	19	1	0	0	0	weak	0	0	no	
+AS15-89-12074	16	46	656	46	0	dark	180	0	yes	wide reference
+AS15-89-12075	20	1	0	0	0	weak	0	0	no	wide reference
+AS15-89-12076	24	1	0	0	0	weak	1	0	no	wide reference
+AS15-89-12077	23	7	396	0	0	weak	0	0	no	strip overlap
+AS15-89-12078	18	8	612	0	0	weak	2	0	no	strip overlap
+AS15-89-12079	21	6	24	0	0	weak	19	0	no	
+AS15-89-12080	22	1	0	0	0	weak	65	0	no	
+AS15-89-12081	20	1	0	0	0	weak	8	0	no	
+AS15-89-12082	21	3	24	0	0	weak	3	0	no	
+AS15-89-12083	22	0	0	0	0	weak	25	0	no	
+AS15-89-12084	18	2	4	0	0	weak	49	0	no	
+AS15-89-12085	22	0	0	0	0	weak	5	0	no	
+AS15-89-12086	25	0	0	0	0	weak	12	0	no	
+AS15-89-12087	18	3	936	0	0	weak	3	0	no	
+AS15-89-12088	21	2	4	0	0	weak	0	0	no	
+AS15-89-12089	17	1	0	0	0	weak	2	0	no	
+AS15-89-12090	19	1	0	0	0	weak	2	0	no	
+AS15-89-12091	23	5	244	0	0	weak	2	0	no	
+AS15-89-12092	22	1	0	0	0	weak	0	0	no	
+AS15-89-12093	18	1	0	0	0	weak	3	0	no	
+AS15-89-12094	14	2	652	0	0	weak	21	0	no	
+AS15-89-12095	18	1	0	0	0	weak	3	0	no	
+AS15-89-12096	23	1	0	0	0	weak	2	0	no	
+AS15-89-12097	7	236	940	0	0	dark	936	926	yes	strip overlap
+AS15-89-12098	8	236	940	236	0	dark	936	848	yes	telephoto overlap
+AS15-89-12099	13	236	940	236	0	dark	936	618	yes	telephoto overlap
+AS15-89-12100	15	226	936	226	0	dark	936	913	yes	telephoto
+AS15-89-12101	13	235	936	235	0	dark	936	925	yes	telephoto overlap
+AS15-89-12102	15	236	940	236	0	dark	936	866	yes	telephoto
+AS15-89-12103	16	235	936	235	0	dark	936	867	yes	telephoto overlap
+AS15-89-12104	20	235	936	235	0	dark	936	194	yes	telephoto overlap
+AS15-89-12105	22	219	936	219	0	dark	936	6	yes	telephoto
+AS15-89-12106	19	236	940	236	0	dark	936	809	yes	telephoto
+AS15-89-12107	16	236	940	236	0	dark	936	692	yes	telephoto overlap
+AS15-89-12108	20	235	936	235	0	dark	936	0	yes	telephoto
+AS15-89-12109	20	235	936	235	0	dark	936	2	yes	telephoto overlap
+AS15-89-12110	20	235	936	235	0	dark	936	1	yes	telephoto
+AS15-89-12111	20	235	936	235	0	dark	936	0	yes	telephoto
+AS15-89-12112	18	235	936	235	0	dark	936	794	yes	telephoto
+AS15-89-12113	20	235	936	235	0	dark	936	632	yes	telephoto
+AS15-89-12114	18	236	940	236	0	dark	936	602	yes	telephoto
+AS15-89-12115	17	235	936	235	0	dark	936	762	yes	telephoto overlap
+AS15-89-12116	17	235	936	235	0	dark	936	891	yes	telephoto overlap
+AS15-89-12117	17	11	608	0	0	weak	5	1	no	
+AS15-89-12118	19	9	608	0	0	weak	2	0	no	
+AS15-89-12119	21	12	936	0	0	weak	19	0	no	
+AS15-89-12120	20	13	748	0	0	weak	6	1	no	
+AS15-89-12121	20	5	436	0	0	weak	7	3	no	
+AS15-89-12122	24	7	384	0	0	weak	0	0	no	
+AS15-89-12123	21	4	12	0	0	weak	3	0	no	
+AS15-89-12124	22	8	324	0	0	weak	2	0	no	
+AS15-89-12125	22	11	568	0	0	weak	0	0	no	
+AS15-89-12126	19	10	724	0	0	weak	7	2	no	
+AS15-89-12127	20	8	544	0	0	weak	6	1	no	
+AS15-89-12128	18	1	0	0	0	weak	7	2	no	
+AS15-89-12129	19	1	0	0	0	weak	8	4	no	
+AS15-89-12130	25	0	0	0	0	weak	0	0	no	
+AS15-89-12131	24	1	0	0	0	weak	0	0	no	
+AS15-89-12132	19	0	0	0	0	weak	16	0	no	
+AS15-89-12133	19	4	732	0	0	weak	13	0	no	
+AS15-89-12134	21	2	4	0	0	weak	6	0	no	
+AS15-89-12135	23	5	16	0	0	weak	0	0	no	
+AS15-89-12136	22	2	56	0	0	weak	6	0	no	
+AS15-89-12137	22	2	4	0	0	weak	0	0	no	
+AS15-89-12138	22	10	500	0	0	weak	0	0	no	
+AS15-89-12139	22	1	0	0	0	weak	15	0	no	
+AS15-89-12140	19	0	0	0	0	weak	11	0	no	
+AS15-89-12141	25	2	4	0	0	weak	2	0	no	
+AS15-89-12142	19	1	0	0	0	weak	4	0	no	
+AS15-89-12143	23	2	4	0	0	weak	25	0	no	
+AS15-89-12144	17	2	4	0	0	weak	2	0	no	
+AS15-89-12145	23	1	0	0	0	weak	0	0	no	
+AS15-89-12146	23	2	4	0	0	weak	0	0	no	
+AS15-89-12147	23	0	0	0	0	weak	0	0	no	
+AS15-89-12148	21	1	0	0	0	weak	0	0	no	
+AS15-89-12149	20	31	692	0	0	edge	5	0	no	
+AS15-89-12150	23	15	808	0	0	weak	2	0	no	
+AS15-89-12151	23	16	864	0	0	weak	2	0	no	
+AS15-89-12152	17	236	940	236	0	dark	936	913	yes	strip overlap
+AS15-89-12153	18	10	932	0	0	weak	3	0	no	strip overlap
+AS15-89-12154	23	2	4	0	0	weak	0	0	no	strip overlap
+AS15-89-12155	22	9	572	0	0	weak	0	0	no	strip overlap
+AS15-89-12156	20	23	928	0	0	weak	7	2	no	strip overlap
+AS15-89-12157	17	190	936	190	0	dark	936	913	yes	strip overlap
+AS15-89-12158	23	43	756	0	0	edge	2	0	no	strip overlap
+AS15-89-12159	20	9	784	0	0	weak	0	0	no	strip overlap
+AS15-89-12160	20	5	600	0	0	weak	0	0	no	wide reference
+AS15-89-12161	21	1	0	0	0	weak	0	0	no	wide reference
+AS15-89-12162	18	1	0	0	0	weak	5	0	no	wide reference
+AS15-89-12163	20	1	0	0	0	weak	0	0	no	wide reference
+AS15-89-12164	20	1	0	0	0	weak	3	0	no	
+AS15-89-12165	21	2	4	0	0	weak	0	0	no	strip overlap
+AS15-89-12166	17	1	0	0	0	weak	5	0	no	strip overlap
+AS15-89-12167	20	1	0	0	0	weak	0	0	no	strip overlap
+AS15-89-12168	20	236	940	236	0	dark	936	86	yes	telephoto strip
+AS15-89-12169	14	235	936	235	0	dark	936	56	yes	telephoto strip
+AS15-89-12170	22	1	0	0	0	weak	2	0	no	strip overlap
+AS15-89-12171	20	12	404	0	0	weak	0	0	no	strip overlap
+AS15-89-12172	19	1	0	0	0	weak	0	0	no	
+AS15-89-12173	12	211	940	211	0	dark	936	339	yes	telephoto strip
+AS15-89-12174	11	235	936	235	0	dark	936	602	yes	telephoto strip
+AS15-89-12175	14	230	936	230	0	dark	936	154	yes	telephoto strip
+AS15-89-12176	12	235	936	235	0	dark	936	779	yes	telephoto strip
+AS15-89-12177	16	9	432	0	0	weak	9	4	no	
+AS15-89-12178	19	1	0	0	0	weak	3	0	no	
+AS15-90-12179	14	211	956	211	0	dark	936	256	yes	skyline
+AS15-90-12180	20	240	956	240	0	dark	936	565	yes	skyline
+AS15-90-12181	20	240	956	240	0	dark	936	546	yes	skyline
+AS15-90-12182	19	240	956	240	0	dark	936	603	yes	skyline
+AS15-90-12183	20	240	956	240	0	dark	936	725	yes	skyline
+AS15-90-12184	21	226	936	226	232	dark	924	739	yes	skyline
+AS15-90-12185	22	163	648	163	174	dark	645	536	yes	skyline
+AS15-90-12186	21	240	956	240	0	dark	936	630	yes	skyline
+AS15-90-12187	24	227	956	227	240	dark	936	343	yes	overlap
+AS15-90-12188	25	229	956	229	228	dark	232	234	yes	contrast skyline
+AS15-90-12189	24	210	936	210	207	edge	0	34	yes	contrast skyline
+AS15-90-12190	25	154	956	154	156	edge	0	1	yes	contrast skyline
+AS15-90-12191	24	118	956	118	116	edge	0	89	yes	contrast skyline
+AS15-90-12192	25	141	720	141	147	edge	0	41	yes	contrast skyline
+AS15-90-12193	25	82	324	82	88	dark	123	97	yes	partial skyline
+AS15-90-12194	20	227	956	227	0	dark	936	913	yes	skyline
+AS15-90-12195	22	232	956	232	0	dark	936	593	yes	skyline
+AS15-90-12196	19	232	956	232	0	dark	936	563	yes	sequence skyline
+AS15-90-12197	18	233	956	233	0	dark	936	403	yes	sequence skyline
+AS15-90-12198	17	240	956	240	0	dark	936	477	yes	sequence skyline
+AS15-90-12199	22	97	808	97	143	dark	351	9	yes	clipped skyline
+AS15-90-12200	22	119	724	119	213	dark	452	202	yes	clipped skyline
+AS15-90-12201	18	236	956	236	0	dark	936	568	yes	contrast skyline
+AS15-90-12202	19	229	956	229	0	dark	936	583	yes	contrast skyline
+AS15-90-12203	16	214	956	214	0	dark	936	764	yes	contrast skyline
+AS15-90-12204	15	214	956	214	0	dark	936	733	yes	pilot
+AS15-90-12205	20	240	956	240	0	dark	936	784	yes	pilot
+AS15-90-12206	20	240	956	240	0	dark	936	719	yes	pilot
+AS15-90-12207	23	136	956	136	161	dark	486	424	yes	pilot
+AS15-90-12208	24	233	956	233	0	dark	936	657	yes	pilot
+AS15-90-12209	24	228	956	228	0	dark	430	448	yes	pilot
+AS15-90-12210	25	202	956	202	201	edge	0	133	yes	contrast skyline
+AS15-90-12211	25	199	956	199	0	graded	0	270	yes	contrast skyline
+AS15-90-12212	24	156	928	156	0	graded	0	399	yes	contrast skyline
+AS15-90-12213	25	181	868	181	187	edge	0	168	yes	contrast skyline
+AS15-90-12214	25	150	656	150	156	edge	0	42	yes	contrast skyline
+AS15-90-12215	25	71	692	71	76	dark	163	136	yes	overlap skyline
+AS15-90-12216	25	154	664	154	161	dark	148	217	yes	overlap skyline
+AS15-90-12217	24	22	84	0	57	dark	99	0	yes	overlap skyline
+AS15-90-12218	17	240	956	240	0	dark	936	497	yes	contrast skyline
+AS15-90-12219	20	213	880	213	228	dark	882	312	yes	contrast skyline
+AS15-90-12220	20	240	956	240	0	dark	936	282	yes	contrast skyline
+AS15-90-12221	20	231	956	231	0	dark	936	387	yes	contrast skyline
+AS15-90-12222	20	231	956	231	0	dark	936	807	yes	contrast skyline
+AS15-90-12223	21	84	748	84	75	edge	2	135	no	helmet shadow
+AS15-90-12224	24	192	956	192	188	dark	481	610	yes	partial skyline
+AS15-90-12225	19	103	816	0	0	edge	0	44	no	helmet shadow
+AS15-90-12226	21	86	764	86	81	edge	0	145	no	helmet shadow
+AS15-90-12227	18	36	668	0	0	edge	0	88	no	helmet shadow
+AS15-90-12228	22	16	392	0	0	weak	0	113	no	helmet shadow
+AS15-90-12229	13	51	792	51	46	edge	0	37	no	helmet shadow
+AS15-90-12230	20	186	772	186	199	dark	779	432	yes	helmet shadow
+AS15-90-12231	20	79	944	79	76	edge	0	90	no	helmet shadow
+AS15-90-12232	23	87	912	87	104	dark	264	312	yes	helmet shadow
+AS15-90-12233	24	76	840	76	65	edge	7	0	no	
+AS15-90-12234	24	83	772	83	85	edge	0	32	no	
+AS15-90-12235	24	47	888	47	0	edge	0	0	no	
+AS15-90-12236	25	29	712	0	0	weak	0	0	no	
+AS15-90-12237	19	240	956	240	0	dark	936	918	yes	skyline
+AS15-90-12238	20	240	956	240	0	dark	936	878	yes	skyline
+AS15-90-12239	20	240	956	240	0	dark	936	820	yes	skyline
+AS15-90-12240	20	240	956	240	0	dark	936	913	yes	skyline
+AS15-90-12241	20	240	956	240	0	dark	936	927	yes	skyline
+AS15-90-12242	20	240	956	240	0	dark	936	936	yes	skyline
+AS15-90-12243	21	175	732	175	186	dark	725	660	yes	skyline
+AS15-90-12244	23	240	956	240	0	dark	936	626	yes	skyline
+AS15-90-12245	25	227	956	227	0	dark	510	438	yes	skyline
+AS15-90-12246	25	199	956	199	196	edge	0	62	yes	contrast skyline
+AS15-90-12247	25	198	956	198	197	graded	0	322	yes	contrast skyline
+AS15-90-12248	25	166	880	166	0	edge	0	161	yes	contrast skyline
+AS15-90-12249	0	240	956	0	0	dark	936	31	yes	telephoto strip
+AS15-90-12250	15	240	956	240	0	dark	936	16	yes	telephoto strip
+AS15-90-12251	15	240	956	240	0	dark	936	783	yes	telephoto strip
+AS15-90-12252	15	240	956	240	0	dark	936	605	yes	telephoto strip
+AS15-90-12253	15	240	956	240	0	dark	936	37	yes	telephoto strip
+AS15-90-12254	15	240	956	240	0	dark	936	607	yes	telephoto strip
+AS15-90-12255	10	240	956	240	0	dark	936	22	yes	telephoto strip
+AS15-90-12256	15	240	956	240	0	dark	936	421	yes	strip overlap
+AS15-90-12257	10	240	956	240	0	dark	936	293	yes	telephoto strip
+AS15-90-12258	10	240	956	240	0	dark	936	106	yes	telephoto strip
+AS15-90-12259	12	232	956	232	0	dark	936	203	yes	telephoto strip
+AS15-90-12260	13	224	956	224	0	dark	936	201	yes	telephoto strip
+AS15-90-12261	15	232	956	232	0	dark	936	183	yes	telephoto strip
+AS15-90-12262	12	240	956	240	0	dark	936	462	yes	telephoto strip
+AS15-90-12263	12	240	956	240	0	dark	936	404	yes	telephoto strip
+AS15-90-12264	13	232	956	232	0	dark	936	374	yes	telephoto strip
+AS15-90-12265	11	231	956	231	0	dark	936	241	yes	telephoto strip
+AS15-90-12266	13	236	956	236	0	dark	936	225	yes	telephoto strip
+AS15-92-12405a	0	13	712	0	0	weak	32	0	no	
+AS15-92-12406	22	4	12	0	0	weak	30	0	no	
+AS15-92-12407	15	136	956	136	193	dark	406	415	yes	skyline
+AS15-92-12408	18	76	856	76	0	dark	266	139	yes	ridge fragment
+AS15-92-12409	18	92	760	92	0	dark	325	202	yes	partial skyline
+AS15-92-12410	18	8	740	0	0	weak	27	0	no	
+AS15-92-12411	20	7	24	0	0	weak	32	0	no	
+AS15-92-12412	18	143	884	143	233	dark	489	392	yes	ridge fragment
+AS15-92-12413	13	67	752	67	0	dark	243	0	yes	ridge fragment
+AS15-92-12414	14	231	956	231	231	dark	936	628	yes	skyline
+AS15-92-12415	20	55	428	55	0	dark	107	0	yes	ridge fragment
+AS15-92-12416	18	157	864	157	237	dark	499	0	yes	partial skyline
+AS15-92-12417	20	2	4	0	0	weak	28	0	no	
+AS15-92-12418	22	9	732	0	0	weak	29	0	no	
+AS15-92-12419	13	53	504	53	0	edge	26	0	no	helmet shadow
+AS15-92-12420	12	211	956	211	0	dark	936	926	yes	skyline
+AS15-92-12421	17	235	956	235	0	dark	936	921	yes	skyline
+AS15-92-12422	15	240	956	240	0	dark	936	924	yes	skyline
+AS15-92-12423	14	240	956	240	0	dark	936	927	yes	skyline
+AS15-92-12424	15	171	768	171	218	dark	762	471	yes	partial skyline
+AS15-92-12425	17	222	956	222	222	dark	936	463	yes	ground plane
+AS15-92-12426	17	221	956	221	221	dark	936	578	yes	skyline
+AS15-92-12427	19	211	952	211	0	edge	36	0	yes	contrast skyline
+AS15-92-12428	20	146	896	146	0	edge	32	0	yes	contrast skyline
+AS15-92-12429	19	84	488	84	0	edge	28	0	yes	contrast skyline
+AS15-92-12430	20	199	936	199	0	edge	32	0	yes	contrast skyline
+AS15-92-12431	20	206	872	206	0	dark	190	164	yes	contrast skyline
+AS15-92-12432	18	148	596	148	233	dark	558	442	yes	skyline
+AS15-92-12433	17	140	956	140	240	dark	351	349	yes	skyline
+AS15-92-12434	20	110	492	110	226	dark	492	417	yes	contrast skyline
+AS15-92-12435	18	158	716	158	199	dark	756	624	yes	contrast skyline
+AS15-92-12436	15	148	956	148	0	dark	491	629	yes	contrast skyline
+AS15-92-12437	15	147	956	147	176	dark	542	569	yes	contrast skyline
+AS15-92-12438	15	221	956	221	0	dark	936	934	yes	partial skyline
+AS15-92-12439	19	7	24	0	0	weak	28	0	no	
+AS15-92-12440	15	2	4	0	0	weak	25	0	no	
+AS15-92-12441	15	58	352	58	0	edge	18	0	no	helmet shadow
+AS15-92-12442	15	61	724	61	0	edge	33	0	no	helmet shadow
+AS15-92-12443	15	235	956	235	0	dark	936	932	yes	skyline
+AS15-92-12444	19	212	956	212	228	dark	843	595	yes	skyline
+AS15-92-12445	21	201	840	201	230	dark	828	565	yes	skyline
+AS15-92-12446	21	224	956	224	0	dark	936	815	yes	skyline
+AS15-92-12447	16	233	956	233	233	dark	936	531	yes	skyline
+AS15-92-12448	17	155	956	155	227	dark	586	457	yes	skyline
+AS15-92-12449	20	161	952	161	230	dark	668	520	yes	skyline
+AS15-92-12450	18	177	956	177	224	dark	662	517	yes	skyline
+AS15-92-12451	17	214	956	214	232	dark	698	568	yes	skyline
