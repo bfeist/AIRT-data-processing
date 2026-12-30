@@ -484,7 +484,7 @@ Agents update the underlying mission records and regenerate this page with `uv r
 | LROC temporal traverse extraction | ✓ Verified | All 24 cached traverse JSON and GeoJSON files matched their SHA-256 records. Crew and photo tables present. |
 | EVA tracks, stations and rover timing | ◐ Partial | MAP-TIME, MAP-SCOTT and MAP-IRWIN document fixes and estimates. See catalog/surface/clocks.json and rover.tsv. Verify the estimated walks and all station boundaries in playback. |
 | 3D terrain, imagery and horizons | ◐ Partial | Valley terrain staged. MAP-COVER, MAP-HORIZON and MAP-SPIKES verified. SPACE-TERRAIN remains open. Compare independent ridge controls before choosing terrain for camera matching. |
-| Match surface photos and refine GET | ◐ Partial | The survey covers 1,153 frames. Recheck positions and estimated bearings against independent landmarks. |
+| Match surface photos and refine GET | ◐ Partial | All 1,153 scans follow mission time. Blue dots reopen located photos. Check estimated positions and bearings against independent landmarks. |
 | Place TV and film frames on horizons | ◐ Partial | AiRT2/15/station7 uses 57 trail views. Of 1,709 TV samples, 634 have skyline support, 961 are estimated and 114 remain unplaced. Validate camera motion, an independent film shot and a second site. |
 | Sample inventory and documents | ✓ Verified | 480 distinct sample records reconciled with the NASA inventory. Document and link checks are recorded under SAMPLE-DOCS. |
 | Sample bags, stations and GET | ◐ Partial | Two loose rocks and 18 unclassified entries lack a confirmed sampling event (`SAMPLE-TIME`) |
