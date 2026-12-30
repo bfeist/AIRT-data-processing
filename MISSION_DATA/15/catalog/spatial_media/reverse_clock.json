@@ -1,0 +1,1522 @@
+{
+  "pal": "O:/BBC Apollo Coverage/Apollo 15/DA7265.mxf",
+  "disc": {
+    "member": "chapters/D4T2.hits.tsv",
+    "sha256": "644a8609aa6c949703c1862370e0da4ab5e94bb09a68806e3df826b06267ec24",
+    "n": 30,
+    "rate": 1.0002980437834434,
+    "base": 535987.4049644233,
+    "max_residual": 0.012779363198205829,
+    "matches": [
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "140.047",
+        "get_s": "536127.5",
+        "correlation": "0.8774",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "144.047",
+        "get_s": "536131.5",
+        "correlation": "0.8506",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "148.047",
+        "get_s": "536135.5",
+        "correlation": "0.8042",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "152.047",
+        "get_s": "536139.5",
+        "correlation": "0.8516",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "156.047",
+        "get_s": "536143.5",
+        "correlation": "0.9204",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "160.047",
+        "get_s": "536147.5",
+        "correlation": "0.9087",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "164.047",
+        "get_s": "536151.5",
+        "correlation": "0.9009",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "168.047",
+        "get_s": "536155.5",
+        "correlation": "0.9102",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "172.047",
+        "get_s": "536159.5",
+        "correlation": "0.897",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "176.047",
+        "get_s": "536163.5",
+        "correlation": "0.8667",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "180.047",
+        "get_s": "536167.5",
+        "correlation": "0.6929",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "184.047",
+        "get_s": "536171.5",
+        "correlation": "0.8687",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "188.047",
+        "get_s": "536175.5",
+        "correlation": "0.8516",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "196.047",
+        "get_s": "536183.5",
+        "correlation": "0.8784",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "200.047",
+        "get_s": "536187.5",
+        "correlation": "0.894",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "204.047",
+        "get_s": "536191.5",
+        "correlation": "0.8774",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "208.047",
+        "get_s": "536195.525",
+        "correlation": "0.8628",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "212.047",
+        "get_s": "536199.525",
+        "correlation": "0.8662",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "216.047",
+        "get_s": "536203.525",
+        "correlation": "0.8872",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "220.047",
+        "get_s": "536207.525",
+        "correlation": "0.9189",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "224.047",
+        "get_s": "536211.525",
+        "correlation": "0.9219",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "228.047",
+        "get_s": "536215.525",
+        "correlation": "0.9292",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "232.047",
+        "get_s": "536219.525",
+        "correlation": "0.9399",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "236.047",
+        "get_s": "536223.525",
+        "correlation": "0.9287",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "240.047",
+        "get_s": "536227.525",
+        "correlation": "0.9336",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "244.047",
+        "get_s": "536231.525",
+        "correlation": "0.9126",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "248.047",
+        "get_s": "536235.525",
+        "correlation": "0.9097",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "252.047",
+        "get_s": "536239.525",
+        "correlation": "0.8887",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "256.047",
+        "get_s": "536243.525",
+        "correlation": "0.8389",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      },
+      {
+        "source": "D4T2C21A1",
+        "stream": "0",
+        "file_s": "260.047",
+        "get_s": "536247.525",
+        "correlation": "0.8037",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3"
+      }
+    ]
+  },
+  "broadcast": {
+    "member": "bbc/dense/BBC-DA7265.audio.tsv",
+    "sha256": "7429a9a0898db299ae917e186b9ae4b91c03f2a0ac0a299a57e6439efc4cb13d",
+    "n": 130,
+    "rate": 1.0003491922601133,
+    "base": 534020.0740966222,
+    "max_residual": 0.0014730560360476375,
+    "matches": [
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2105",
+        "get_s": "536125.809",
+        "correlation": "0.97016",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2106",
+        "get_s": "536126.81",
+        "correlation": "0.96443",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2107",
+        "get_s": "536127.81",
+        "correlation": "0.95939",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2108",
+        "get_s": "536128.81",
+        "correlation": "0.95676",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2109",
+        "get_s": "536129.81",
+        "correlation": "0.9517",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2110",
+        "get_s": "536130.81",
+        "correlation": "0.93897",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2111",
+        "get_s": "536131.81",
+        "correlation": "0.92056",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2112",
+        "get_s": "536132.813",
+        "correlation": "0.89818",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2113",
+        "get_s": "536133.813",
+        "correlation": "0.92467",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2114",
+        "get_s": "536134.813",
+        "correlation": "0.93779",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2115",
+        "get_s": "536135.813",
+        "correlation": "0.94152",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2116",
+        "get_s": "536136.813",
+        "correlation": "0.93242",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2117",
+        "get_s": "536137.814",
+        "correlation": "0.88239",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2118",
+        "get_s": "536138.814",
+        "correlation": "0.81384",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2119",
+        "get_s": "536139.815",
+        "correlation": "0.94346",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2120",
+        "get_s": "536140.815",
+        "correlation": "0.95409",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2121",
+        "get_s": "536141.815",
+        "correlation": "0.9593",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2122",
+        "get_s": "536142.815",
+        "correlation": "0.95629",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2123",
+        "get_s": "536143.816",
+        "correlation": "0.9618",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2124",
+        "get_s": "536144.816",
+        "correlation": "0.96105",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2125",
+        "get_s": "536145.817",
+        "correlation": "0.96332",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2126",
+        "get_s": "536146.817",
+        "correlation": "0.96394",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2127",
+        "get_s": "536147.817",
+        "correlation": "0.93202",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2128",
+        "get_s": "536148.818",
+        "correlation": "0.89011",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2129",
+        "get_s": "536149.819",
+        "correlation": "0.92358",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2130",
+        "get_s": "536150.819",
+        "correlation": "0.94742",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2131",
+        "get_s": "536151.819",
+        "correlation": "0.95623",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2132",
+        "get_s": "536152.82",
+        "correlation": "0.96524",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2133",
+        "get_s": "536153.82",
+        "correlation": "0.96748",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2134",
+        "get_s": "536154.82",
+        "correlation": "0.96932",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2135",
+        "get_s": "536155.82",
+        "correlation": "0.97056",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2136",
+        "get_s": "536156.82",
+        "correlation": "0.965",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2137",
+        "get_s": "536157.82",
+        "correlation": "0.95389",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2138",
+        "get_s": "536158.821",
+        "correlation": "0.95279",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2139",
+        "get_s": "536159.821",
+        "correlation": "0.94583",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2140",
+        "get_s": "536160.821",
+        "correlation": "0.94567",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2141",
+        "get_s": "536161.821",
+        "correlation": "0.95523",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2142",
+        "get_s": "536162.822",
+        "correlation": "0.93616",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2143",
+        "get_s": "536163.822",
+        "correlation": "0.92389",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2144",
+        "get_s": "536164.822",
+        "correlation": "0.91747",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2145",
+        "get_s": "536165.823",
+        "correlation": "0.79781",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2146",
+        "get_s": "536166.823",
+        "correlation": "0.71744",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2147",
+        "get_s": "536167.823",
+        "correlation": "0.71453",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2148",
+        "get_s": "536168.824",
+        "correlation": "0.73296",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2149",
+        "get_s": "536169.825",
+        "correlation": "0.93689",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2150",
+        "get_s": "536170.825",
+        "correlation": "0.96346",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2151",
+        "get_s": "536171.825",
+        "correlation": "0.96674",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2152",
+        "get_s": "536172.825",
+        "correlation": "0.96656",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2153",
+        "get_s": "536173.825",
+        "correlation": "0.94569",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2154",
+        "get_s": "536174.825",
+        "correlation": "0.82541",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2155",
+        "get_s": "536175.826",
+        "correlation": "0.7274",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2156",
+        "get_s": "536176.826",
+        "correlation": "0.73922",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2157",
+        "get_s": "536177.827",
+        "correlation": "0.74146",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2158",
+        "get_s": "536178.827",
+        "correlation": "0.74867",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2159",
+        "get_s": "536179.827",
+        "correlation": "0.72962",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2160",
+        "get_s": "536180.828",
+        "correlation": "0.73386",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2161",
+        "get_s": "536181.828",
+        "correlation": "0.78627",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2162",
+        "get_s": "536182.829",
+        "correlation": "0.93755",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2163",
+        "get_s": "536183.829",
+        "correlation": "0.96109",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2164",
+        "get_s": "536184.83",
+        "correlation": "0.96794",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2165",
+        "get_s": "536185.83",
+        "correlation": "0.97264",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2166",
+        "get_s": "536186.83",
+        "correlation": "0.97542",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2167",
+        "get_s": "536187.831",
+        "correlation": "0.97698",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2168",
+        "get_s": "536188.831",
+        "correlation": "0.97178",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2169",
+        "get_s": "536189.831",
+        "correlation": "0.96455",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2170",
+        "get_s": "536190.831",
+        "correlation": "0.95492",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2171",
+        "get_s": "536191.831",
+        "correlation": "0.95566",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2172",
+        "get_s": "536192.832",
+        "correlation": "0.96713",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2173",
+        "get_s": "536193.832",
+        "correlation": "0.97382",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2174",
+        "get_s": "536194.833",
+        "correlation": "0.97677",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2175",
+        "get_s": "536195.833",
+        "correlation": "0.97214",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2176",
+        "get_s": "536196.833",
+        "correlation": "0.96351",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2177",
+        "get_s": "536197.834",
+        "correlation": "0.96838",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2178",
+        "get_s": "536198.834",
+        "correlation": "0.95715",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2179",
+        "get_s": "536199.834",
+        "correlation": "0.95172",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2180",
+        "get_s": "536200.835",
+        "correlation": "0.9489",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2181",
+        "get_s": "536201.835",
+        "correlation": "0.94156",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2182",
+        "get_s": "536202.836",
+        "correlation": "0.95505",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2183",
+        "get_s": "536203.836",
+        "correlation": "0.96511",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2184",
+        "get_s": "536204.837",
+        "correlation": "0.97198",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2185",
+        "get_s": "536205.837",
+        "correlation": "0.97064",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2186",
+        "get_s": "536206.837",
+        "correlation": "0.97039",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2187",
+        "get_s": "536207.837",
+        "correlation": "0.97292",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2188",
+        "get_s": "536208.837",
+        "correlation": "0.9747",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2189",
+        "get_s": "536209.838",
+        "correlation": "0.97501",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2190",
+        "get_s": "536210.838",
+        "correlation": "0.97524",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2191",
+        "get_s": "536211.839",
+        "correlation": "0.96974",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2192",
+        "get_s": "536212.839",
+        "correlation": "0.9577",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2193",
+        "get_s": "536213.84",
+        "correlation": "0.96132",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2194",
+        "get_s": "536214.841",
+        "correlation": "0.96438",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2195",
+        "get_s": "536215.841",
+        "correlation": "0.97119",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2196",
+        "get_s": "536216.841",
+        "correlation": "0.97331",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2197",
+        "get_s": "536217.841",
+        "correlation": "0.97231",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2198",
+        "get_s": "536218.842",
+        "correlation": "0.97151",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2199",
+        "get_s": "536219.842",
+        "correlation": "0.97187",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2200",
+        "get_s": "536220.842",
+        "correlation": "0.96415",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2201",
+        "get_s": "536221.842",
+        "correlation": "0.95216",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2202",
+        "get_s": "536222.843",
+        "correlation": "0.94301",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2203",
+        "get_s": "536223.844",
+        "correlation": "0.94047",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2204",
+        "get_s": "536224.844",
+        "correlation": "0.96846",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2205",
+        "get_s": "536225.844",
+        "correlation": "0.96979",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2206",
+        "get_s": "536226.845",
+        "correlation": "0.97244",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2207",
+        "get_s": "536227.845",
+        "correlation": "0.96972",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2208",
+        "get_s": "536228.845",
+        "correlation": "0.95656",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2209",
+        "get_s": "536229.845",
+        "correlation": "0.9521",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2210",
+        "get_s": "536230.846",
+        "correlation": "0.94881",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2211",
+        "get_s": "536231.846",
+        "correlation": "0.94282",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2212",
+        "get_s": "536232.846",
+        "correlation": "0.94376",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2213",
+        "get_s": "536233.847",
+        "correlation": "0.94481",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2214",
+        "get_s": "536234.847",
+        "correlation": "0.93138",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2215",
+        "get_s": "536235.848",
+        "correlation": "0.95052",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2216",
+        "get_s": "536236.848",
+        "correlation": "0.95549",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2217",
+        "get_s": "536237.849",
+        "correlation": "0.95546",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2218",
+        "get_s": "536238.849",
+        "correlation": "0.94486",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2219",
+        "get_s": "536239.849",
+        "correlation": "0.8535",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2220",
+        "get_s": "536240.85",
+        "correlation": "0.91728",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2221",
+        "get_s": "536241.85",
+        "correlation": "0.91645",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2222",
+        "get_s": "536242.851",
+        "correlation": "0.91742",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2223",
+        "get_s": "536243.851",
+        "correlation": "0.9578",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2224",
+        "get_s": "536244.851",
+        "correlation": "0.94739",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2225",
+        "get_s": "536245.851",
+        "correlation": "0.94561",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2226",
+        "get_s": "536246.852",
+        "correlation": "0.94601",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2227",
+        "get_s": "536247.852",
+        "correlation": "0.84356",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2228",
+        "get_s": "536248.853",
+        "correlation": "0.69464",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2229",
+        "get_s": "536249.853",
+        "correlation": "0.70346",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2230",
+        "get_s": "536250.853",
+        "correlation": "0.70495",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2231",
+        "get_s": "536251.854",
+        "correlation": "0.71184",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2232",
+        "get_s": "536252.854",
+        "correlation": "0.70466",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2233",
+        "get_s": "536253.854",
+        "correlation": "0.69844",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      },
+      {
+        "source": "BBC-DA7265",
+        "file_s": "2234",
+        "get_s": "536254.855",
+        "correlation": "0.68553",
+        "reference": "SG_audio/A15_SG_573-AAA.mp3",
+        "channel": "1"
+      }
+    ]
+  },
+  "columns": "after_1485600 pal_frame pal_get cut84_sample index_get dvd_get pal_luma_sha256",
+  "records": [
+    [
+      8,
+      53679,
+      536167.9838682754,
+      698,
+      536167.9588175458,
+      536167.9587613262,
+      "71e07b3ecf0b01916c35811111163726fcc2a17896b8f6ce875e83670a337794"
+    ],
+    [
+      9,
+      53704,
+      536168.9842174677,
+      702,
+      536168.9590512451,
+      536168.95905937,
+      "51e94f348ff30a9c0e33e18916065771aaab3fca79b10c2de17e02e7f4e432c1"
+    ],
+    [
+      10,
+      53729,
+      536169.9845666599,
+      706,
+      536169.9592849446,
+      536169.9593574137,
+      "c12053a0c42e47add52f126560b98393d5e1811cda19f94f206b62b234eb6f15"
+    ],
+    [
+      11,
+      53754,
+      536170.9849158522,
+      710,
+      536170.9595186439,
+      536170.9596554575,
+      "38644ed416108a43cc8859dc85549e582792fad6faa1b0c478dc4b4857faa7d2"
+    ],
+    [
+      17,
+      53904,
+      536176.9870110058,
+      734,
+      536176.9609208404,
+      536176.9614437203,
+      "9c3e088f00e71ced2d4a13d72a287f6ce7493a82a87c54c22ee57ae44244c70c"
+    ],
+    [
+      20,
+      53979,
+      536179.9880585825,
+      746,
+      536179.9616219386,
+      536179.9623378516,
+      "a52a5fb7d997d08543b0fe9408f372996cc0a376186123c0e63fb074f0e3526f"
+    ],
+    [
+      39,
+      54454,
+      536198.9946932355,
+      822,
+      536198.9660622273,
+      536198.9680006835,
+      "979fdc2accc2306b061686cb51d37995e96814112a428d2218eb14efb23c2f33"
+    ],
+    [
+      40,
+      54479,
+      536199.9950424277,
+      826,
+      536199.9662959266,
+      536199.9682987273,
+      "70c0da2cc6d968a43ae3496d8a8fb1d78971584e42875f2ff4fdf5ddd20f5b3a"
+    ],
+    [
+      41,
+      54504,
+      536200.99539162,
+      830,
+      536200.966529626,
+      536200.968596771,
+      "226df9d8abd541012b40a72c3881b3bc7227055d36e47b1612a23e4d0ff2816b"
+    ],
+    [
+      42,
+      54529,
+      536201.9957408123,
+      834,
+      536201.9667633255,
+      536201.9688948148,
+      "50250acb09bd915acd7c994a1c6225a27668fa2701efa8daf833ae5e14450625"
+    ],
+    [
+      43,
+      54554,
+      536202.9960900045,
+      838,
+      536202.9669970248,
+      536202.9691928586,
+      "41c45a6448ae50055c59d14974592ca173518eea7218276a2201a1a702153479"
+    ],
+    [
+      44,
+      54579,
+      536203.9964391968,
+      842,
+      536203.9672307243,
+      536203.9694909024,
+      "e80df08897a3d1922abf369fb0dbb92ed1668f7873498a7a7af3548a06db2679"
+    ],
+    [
+      45,
+      54604,
+      536204.996788389,
+      846,
+      536204.9674644236,
+      536204.9697889462,
+      "d0d82495064c8676434d85714f646d9251c1bc803bb8268be2e1a116f2a397b9"
+    ],
+    [
+      52,
+      54779,
+      536211.9992327349,
+      874,
+      536211.9691003194,
+      536211.9718752527,
+      "42dc12061e3706e0032a2cf11ead4a7832ad39667eefc9e0b1f565d15df25d08"
+    ],
+    [
+      56,
+      54879,
+      536216.0006295039,
+      890,
+      536215.9700351171,
+      536215.9730674278,
+      "f036f6171622bfd8bf9ebb064c98a1aa22319ad540e46f5e432b6fb1c5003fbb"
+    ],
+    [
+      57,
+      54904,
+      536217.0009786962,
+      894,
+      536216.9702688165,
+      536216.9733654716,
+      "6eebaa8eacccf82e872b9a5f4a9507106a2e031a5511cd9a065dd4b5b66ffc7a"
+    ],
+    [
+      58,
+      54929,
+      536218.0013278885,
+      898,
+      536217.9705025159,
+      536217.9736635154,
+      "a5ce8c37ac2e3cf3dcc89d0616b2a4dbbd254cd9b02e85a02fd2df37486ab7b8"
+    ],
+    [
+      59,
+      54954,
+      536219.0016770806,
+      902,
+      536218.9707362152,
+      536218.9739615591,
+      "1d09a60d616ed1cea086db2b4a0a407b1e0096b2aa4360ab18e314b20b0895bd"
+    ],
+    [
+      60,
+      54979,
+      536220.0020262729,
+      906,
+      536219.9709699147,
+      536219.974259603,
+      "7988b43dab02df8a7f636f33f6804c0e342cab5574c168ac3562cb1018875bdb"
+    ],
+    [
+      62,
+      55029,
+      536222.0027246574,
+      914,
+      536221.9714373135,
+      536221.9748556905,
+      "0228d786d7e2a4a9108370c7ef35d3c22aa10ad9e338a3bdb90517090cb0f418"
+    ],
+    [
+      63,
+      55054,
+      536223.0030738497,
+      918,
+      536222.9716710129,
+      536222.9751537343,
+      "aa85f06cfad63c42c80869d440c980d0d7e1c79928657f61c83487fd088ed875"
+    ],
+    [
+      64,
+      55079,
+      536224.003423042,
+      922,
+      536223.9719047123,
+      536223.975451778,
+      "a0086e97393fccda6fdc5ce8b5a9726050fd6b0421632015be9a95d75802c6ce"
+    ],
+    [
+      65,
+      55104,
+      536225.0037722342,
+      926,
+      536224.9721384117,
+      536224.9757498219,
+      "097f3661aac05e9eb1cd334a7c94a2777ac94c8fc0bb972a642d85cc27921402"
+    ],
+    [
+      68,
+      55179,
+      536228.004819811,
+      938,
+      536227.97283951,
+      536227.9766439532,
+      "9a39f4573d2f7a8a18a8dca1a3c97484ea762e53dee6abe8e38f0768009bfaa5"
+    ]
+  ]
+}
