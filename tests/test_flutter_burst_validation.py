@@ -53,7 +53,8 @@ class BurstTests(unittest.TestCase):
         self.assertIsNone(burst.families([2410., 2460.] * 14))
         self.assertEqual(burst.families([2410., 2460.] * 20)["counts"], [20, 20])
 
-    def replay(self, worse, n=20, leaks=0, separated=True, window=(1, 2), physical=(1, 2)):
+    def replay(self, worse, n=20, leaks=0, separated=True, window=(1, 2), physical=(1, 2),
+               unscored=None):
         events, copies, applied = [], {}, []
         for i in range(30 + n + 1):
             key = str(i)
@@ -61,7 +62,7 @@ class BurstTests(unittest.TestCase):
             measurement = dict(channels=list(window), ratio=ratio, wrong_sign_ratio=1.9,
                                shift_ratio=.9, identity_hz=40., curve_hz=ratio*40)
             events.append(dict(id=key, channels=list(physical), start=float(i), partition="decision" if i < 30 else "held_out",
-                               windows={"w": measurement}))
+                               windows={"rejected" if i == unscored else "w": measurement}))
             if i >= 30:
                 applied.append(measurement)
             copies[key] = [dict(channel=1, confirmed=False),
@@ -98,3 +99,16 @@ class BurstTests(unittest.TestCase):
             self.replay(0, physical=(1, 2, 3))
         with self.assertRaisesRegex(ValueError, "Incomplete copies"):
             self.replay(0, window=(1, 3))
+
+    def test_unscored_decision_keeps_copies_without_borrowing_a_rejected_fit(self):
+        report = self.replay(0, unscored=0)
+        event = report["events"][0]
+        self.assertIsNone(event["measurement"])
+        self.assertTrue(event["confirmed"])
+        self.assertEqual(len(event["copies"]), 2)
+        self.assertEqual(report["confirmed_decision"]["events"], 29)
+        # The unscored copy cannot supply the 30th frequency for the family test.
+        self.assertFalse(report["passed"])
+        self.assertEqual(report["partitions"], self.replay(0)["partitions"])
+        with self.assertRaisesRegex(ValueError, "lacks contributing measurement"):
+            self.replay(0, unscored=30)

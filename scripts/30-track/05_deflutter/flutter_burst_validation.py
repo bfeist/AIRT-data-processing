@@ -89,14 +89,22 @@ def score(events, copies, accepted, partitions, name, report):
     replay = []
     for event in events:
         measured = qualification.applied_measurement(event, accepted)
-        if measured is None:
-            raise ValueError("Applied event lacks contributing measurement")
         key, split = event["id"], event["partition"]
         # Duration is measured on every physical copy across overlapping
         # windows. The frozen score comes from just one contributing window.
         channels = set(event["channels"])
-        if (sorted(c["channel"] for c in copies[key]) != sorted(channels)
-                or not set(measured["channels"]) <= channels):
+        if not channels or sorted(c["channel"] for c in copies[key]) != sorted(channels):
+            raise ValueError(f"Incomplete copies for {key}")
+        if measured is None:
+            # A neighbouring window can supply the curve without detecting the
+            # decision beep. Keep its raw copies, never score the rejected fit.
+            if split != "decision" or not event["windows"]:
+                raise ValueError(f"Applied event lacks contributing measurement: {key}")
+            evidence.append(dict(id=key, partition=split, copies=copies[key],
+                                 confirmed=any(c["confirmed"] for c in copies[key]),
+                                 measurement=None, reason="no contributing window measurement"))
+            continue
+        if not set(measured["channels"]) <= channels:
             raise ValueError(f"Incomplete copies for {key}")
         tones = [c["frequency_hz"] for c in copies[key] if c["confirmed"]]
         if tones:
