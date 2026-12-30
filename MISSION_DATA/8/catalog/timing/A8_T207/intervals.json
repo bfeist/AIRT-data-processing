@@ -1,0 +1,48 @@
+{
+  "source": "29 Dec 2026. Reviewed T207 native CH30 only, candidate 29db18d5cfa86aaf8c6d. Rehashed all 30 stage 05b WAVs and checked their shifted maps. Boundary renders confirmed 129 and 187 strict frames. Leave both unsupported ends unplaced. See T207 in review/issues.tsv.",
+  "candidate": {
+    "tape": "A8_T207",
+    "waveform": "73abf0d0bd931e30076e3d75c16533e89f934b5d4010d94f22a94a744ca75d42",
+    "calibration": "8fcb57bd6c8100dd16d8da44d31f8f811871744122e5151ef0f61d44eca45cf0",
+    "decode": "f249bb9b24b1929c2946d44ea57485b902fe5aab4836a0e8b27eeb4afc21c2e0",
+    "verification": "a36b8b4b0395e0688c17b5dbac8ea9df2fd267c8132e67c01a8186814e462809",
+    "solver": "30ef564da9356d80ee6f0aaac89696e72aa717f4fa29018be35439e5c2604a90",
+    "recovery_code": {
+      "interpolation": "84558d617331e29b3853598ace8bb2ea53d6b33c4e5d7b591ac12979fd693ab8",
+      "decoder": "0c922f4848a93941d2b8eb706a266e6e2767f00bd447a07adfeca2d76ed2fe98"
+    },
+    "timing_map": "6aee98c0b9ba820b9d43151145646fe4572714f19654da63edc9fe6ebdececed",
+    "placement": {
+      "segments": [
+        {
+          "segment": 0,
+          "tape_start_s": 87.604,
+          "tape_end_s": 59334.60322,
+          "get_equals_output_plus_s": 335260.39601999894,
+          "first_get_s": 335348.00001999893,
+          "last_get_s": 394594.9992399989
+        }
+      ],
+      "reference": "earlier measured row",
+      "rule": "GET is output tape time plus the supported segment offset"
+    },
+    "support": {
+      "covered_intervals_s": [
+        [
+          87.604,
+          59334.60322
+        ]
+      ],
+      "unsupported": [
+        [
+          0.0,
+          87.604
+        ],
+        [
+          59334.60322,
+          60851.216625
+        ]
+      ]
+    }
+  }
+}

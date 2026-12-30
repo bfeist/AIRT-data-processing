@@ -31,12 +31,12 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 
 | ID | Status | Task | Next step |
 | --- | --- | --- | --- |
-| ZIP | blocked | Locate T203 and T212 and verify new T207 and T213 audio archives | After ingest verify 30 originals per reel and 1085/713 source-fragments.tsv rows including 35/23 unassigned. Check measured timing and mapping evidence. Seek T203 and T212 per catalog/transfer_request.md. |
+| ZIP | blocked | Obtain missing T203 and T212 recordings | Seek T203 and T212 per catalog/transfer_request.md. Verify any replacement against reel identities and fragment counts. |
 | T208 | blocked | Hansen A8_T208 contains Apollo 12 T593 launch audio. Locate the actual Apollo 8 HR2U transfer. | Obtain an independent A8_T208 capture from Hansen. Keep this delivery out of Apollo 8 GET, companion timing and publication. Check any replacement as a separate edition. |
 | GAPS | open | Seek additional timing evidence for unplaced audio on eight tapes, nonblocking | Compare new verified peer audio with the selected unsupported ranges, especially a genuine T208 with T209. Try independently timed SG audio and verify held-out calls. Leave approved editions unchanged. |
 | TXT-COMMENTARY | open | Build the separate journal and debrief commentary transcript | Check the AFJ document index for crew accounts and compare the medical debrief with timed events. |
-| T207 | open | Check the T207 native clock and preserve unsupported ends | Recheck the corrected boundaries, native map and measured rows against all 30 inputs. |
-| T213 | open | Recheck T213 flutter validation against parked originals | Compare raw widths and all held-out measurements against the frozen census. Recheck the original degradation gate. |
+| T207 | open | Check the T207 native clock and preserve unsupported ends | Resume the mission, then verify the selected map, all 30 renders and timed TSVs with research/apollo8_check_placement.py A8_T207. |
+| T213 | open | Recheck T213 flutter validation against parked originals | Resume with --retry-parked A8_T213, compare the production burst record and all 30 stage 05b receipts, then review corrected timecode coverage. |
 
 ## Apollo 9
 
