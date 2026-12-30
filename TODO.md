@@ -1,8 +1,8 @@
 # Project to-do list
 
-**111 open · 13 blocked**
+**121 open · 13 blocked**
 
-[Apollo 7 (9)](#apollo-7) · [Apollo 8 (3)](#apollo-8) · [Apollo 9 (1)](#apollo-9) · [Apollo 11 (3)](#apollo-11) · [Apollo 12 (8)](#apollo-12) · [Apollo 14 (1)](#apollo-14) · [Apollo 15 (26)](#apollo-15) · [Apollo 16 (68)](#apollo-16) · [Apollo 17 (5)](#apollo-17)
+[Apollo 7 (10)](#apollo-7) · [Apollo 8 (4)](#apollo-8) · [Apollo 9 (2)](#apollo-9) · [Apollo 10 (1)](#apollo-10) · [Apollo 11 (4)](#apollo-11) · [Apollo 12 (9)](#apollo-12) · [Apollo 13 (1)](#apollo-13) · [Apollo 14 (2)](#apollo-14) · [Apollo 15 (27)](#apollo-15) · [Apollo 16 (68)](#apollo-16) · [Apollo 17 (6)](#apollo-17)
 
 Each mission register holds the evidence, closure checks and completed work. Edit the register and run `uv run python scripts/issues.py` to refresh this page.
 
@@ -21,6 +21,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | T119-RETIME | open | T119 CH26 recovered locally and archived. Distributed retiming failure remains unexplained | Reproduce Errno 22 with a separate Genus test render and capture the failing operation. Keep the archived local result. |
 | T119-PART | blocked | T119 delivered CH23 lacks fragment 30 | Request A7_T119_HR2L_CH23_FD_296-08-10-00_296-08-40-00-30.wav from Hansen and ingest it in a separate edition. |
 | HEADS | open | 25 archived channels lack a measured head row | Review independent common speech on the flagged channels, starting with T106. Compare signed delays and strength against measured early and late references. |
+| TXT-COMMENTARY | open | Build the separate journal and debrief commentary transcript | Trace AFJ matches to full chapters and check the document index for crew debriefs. |
 
 ## Apollo 8
 
@@ -31,6 +32,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | ZIP | blocked | Locate T203 and T212 and verify new T207 and T213 audio archives | After ingest verify 30 originals per reel and 1085/713 source-fragments.tsv rows including 35/23 unassigned. Check measured timing and mapping evidence. Seek T203 and T212 per catalog/transfer_request.md. |
 | T208 | blocked | Hansen A8_T208 contains Apollo 12 T593 launch audio. Locate the actual Apollo 8 HR2U transfer. | Obtain an independent A8_T208 capture from Hansen. Keep this delivery out of Apollo 8 GET, companion timing and publication. Check any replacement as a separate edition. |
 | GAPS | open | Seek additional timing evidence for unplaced audio on eight tapes, nonblocking | Compare new verified peer audio with the selected unsupported ranges, especially a genuine T208 with T209. Try independently timed SG audio and verify held-out calls. Leave approved editions unchanged. |
+| TXT-COMMENTARY | open | Build the separate journal and debrief commentary transcript | Check the AFJ document index for crew accounts and compare the medical debrief with timed events. |
 
 ## Apollo 9
 
@@ -39,6 +41,15 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | ID | Status | Task | Next step |
 | --- | --- | --- | --- |
 | ZIP | blocked | T309 and T336 have no independent Hansen delivery | Locate independent transfers for T309 HR2U and T336 HR1U using catalog/digitization.tsv and compare against the retained originals |
+| TXT-COMMENTARY | open | Build the separate journal and debrief commentary transcript | Follow AFJ references to locate debriefs and inventory the full chapter sequence. |
+
+## Apollo 10
+
+[Mission register](MISSION_DATA/10/review/issues.tsv)
+
+| ID | Status | Task | Next step |
+| --- | --- | --- | --- |
+| TXT-COMMENTARY | open | Build the separate journal and debrief commentary transcript | Match crew and photo debrief passages to AFJ events and check overlap. |
 
 ## Apollo 11
 
@@ -49,6 +60,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | MAP-PHOTO | open | EVA photo times differ by up to 331 seconds | Check LM inspection 5894 to 5899 against TV and the Q1 deflector call before retiming |
 | MAP-SPIKES | open | Isolated SLDEM2015 pixels can distort a distant skyline | Compare flagged elevations outside NAC coverage with LOLA shot data or independent stereo before using the screened grid for production. |
 | VID-JSC | open | Compare the two restoration sets to the DVD EVA | Ask for source and timing logs for each restoration reel, including duplicated margins. |
+| TXT-COMMENTARY | open | Audit the separate journal and debrief commentary transcript | Trace the merged rows to both journals and compare them with the original crew debrief. |
 
 ## Apollo 12
 
@@ -64,6 +76,15 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | T593 | open | Check T593 against T592 and T594 at the unplaced ends | Test shorter waveform matches against T594 CH12 and withhold CH04 and CH27. Check the lead against T592 independently. Preserve both ends until verified. |
 | T597-T598 | open | Review interval placement and unresolved head rows on T597 and T598 | Test short-window drift on T598 CH20 against T599 CH22, withholding CH19. Recheck T597 against T598 and T599 for matching end calls and row evidence. |
 | HYBRID | open | Check the T616 local timing excursion near GET 195:28:32 | Compare raw T616 CH30 phase and independent calls with T617 across GET 703705–703726. Verify the interior seconds on a separate test render before changing any shared map. |
+| TXT-COMMENTARY | open | Build the separate journal and debrief commentary transcript | Match technical debrief pages to both journals and check for repeated excerpts. |
+
+## Apollo 13
+
+[Mission register](MISSION_DATA/13/review/issues.tsv)
+
+| ID | Status | Task | Next step |
+| --- | --- | --- | --- |
+| TXT-COMMENTARY | open | Audit the separate journal and debrief commentary transcript | Resolve the blank times against source chapters and recover attribution before merging debrief excerpts. |
 
 ## Apollo 14
 
@@ -72,6 +93,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | ID | Status | Task | Next step |
 | --- | --- | --- | --- |
 | VID-JSC | open | Locate the EVA 2 closeout and equipment jettison on tape | Check 718327/1 end time against D4 T6 and T7 and compare EVA 1 reel boundaries. |
+| TXT-COMMENTARY | open | Build the separate journal and debrief commentary transcript | Compare both journals with the technical debrief and identify event times for unique excerpts. |
 
 ## Apollo 15
 
@@ -105,6 +127,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | SG-PAO-OVERLAP | open | Review remaining PAO and journal overlaps in the combined transcript | Recheck misplaced rows under GET 4–10 h on pages 20–21, 225–227, 956, 1024 and 1093–1094 against their own recordings. Compare the page 1124 headers and AFJ entries against the actual 649 programme, then check the remaining pairs by source ID and audio. |
 | CH11-RECOVERY | open | Render repaired CH11 on T510082 and recover CH11 on T510084 in the next edition | At the next approved processing pass, use the corrected fragments from O originals in a separate edition. Recheck capture offsets, common motion maps and recorded positions. Coordinate mission timing with SG-NARA-RETIME. |
 | MCC-HGX-QUALITY | blocked | Both HGX passes can agree on a wrong glossary expansion | Leave 06b dormant. If the owner reopens this experiment, compare the Hansen acronym test on a separate channel against the audio and measure elapsed time. |
+| TXT-COMMENTARY | open | Complete the Apollo 15 journal and debrief commentary transcript | Compare the crew and systems debrief pages with journal quotations and time unique excerpts. Verify the Apollo 17 rover link lead against the original animation. |
 
 ## Apollo 16
 
@@ -125,7 +148,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | TXT-SPEAKERS | open | Resolve speakers, callsigns and simultaneous conversations | Map crew, CAPCOM and PAO changes. Distinguish onboard, downlink, uplink and concurrent CSM and LM exchanges. |
 | TXT-WORDS | open | Separate spoken words from annotations and reconcile competing readings | Compare printed and journal utterances, listen to disputes and document corrections outside the dataset. |
 | TRANSCRIPT | open | Assemble the corrected dialogue with one resolved GET per utterance | Reconcile TEC and PAO with AFJ and ALSJ. Separate live, onboard and simultaneous conversations. Use only the resolved GET in working rows and document corrections outside the dataset. |
-| TXT-COMMENTARY | open | Assemble timed PAO and journal commentary separately from speech | Locate PAO announcements by their recorded openings. Merge narrative passages with attribution and links. |
+| TXT-COMMENTARY | open | Build the separate journal and debrief commentary transcript | Retain linked AFJ and ALSJ comments and compare the ALSJ debrief chapter with the original scan. Keep recorded PAO openings in dialogue. |
 | SG-IRIG | open | Decode timecode through both channels and map valid runs and breaks | Measure advancing labels, marker spacing, day and rate across the full sources. Check carrier speed and the strong 737 left tones. |
 | SG-PAO | open | Identify PAO interruptions before matching crew and CAPCOM | Match ASR words to PAO announcements. Save reel intervals, source event IDs and confidence in sg_pao.tsv. |
 | SG-ANCHORS | open | Match full word transcripts to TEC, AFJ and ALSJ utterance starts | Find distinctive phrase votes and local offsets, then refine onsets with neighboring calls. Save sg_offsets.tsv, sg_anchors.tsv, rejected candidates and coverage by reel. |
@@ -192,3 +215,4 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | MAP-PHOTO | open | Duplicate frame records and differences between LROC and AiRT | Compare EVA 3 repeated panoramas with adjacent frames and EVA 1 frames 20395 to 20399 against the corrected clock |
 | MAP-SPIKES | open | Isolated SLDEM2015 pixels can distort a distant skyline | Compare flagged elevations outside NAC coverage with LOLA shot data or independent stereo before using the screened grid for production. |
 | VID-JSC | open | Resolve the two liftoff entries and extra DVD EVA 1 time | Compare time ranges for 718271/1 and 718321/2 and cross-reference 718322 and 718319 to the field-sequential sources. |
+| TXT-COMMENTARY | open | Audit the separate journal and debrief commentary transcript | Reconcile the AFJ source and untimed rows with the published index. Verify debrief selections against the original and retain other historical sources. |

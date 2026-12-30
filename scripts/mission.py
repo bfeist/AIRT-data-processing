@@ -7,7 +7,7 @@ from math import isfinite
 from pathlib import Path
 import re
 
-from airt import Mission, mocr, photos, sg_audio, timeline, video
+from airt import Mission, commentary, mocr, photos, sg_audio, timeline, video
 from issues import read_issues
 
 
@@ -32,7 +32,8 @@ def inspect(mission, final):
         print("GET zero   no catalog/range-zero.json")
     print("Local inputs (presence only)")
     for name in ("raw_manifest.tsv", "catalog/source_inventory.tsv", "sg_reels.tsv",
-                 "indexes/sg_transcript.tsv", "catalog/sg_web/clips.json", "catalog/sg_web/manifest.json",
+                 "indexes/sg_transcript.tsv", "indexes/commentaryData.csv",
+                 "catalog/sg_web/clips.json", "catalog/sg_web/manifest.json",
                  "catalog/flight_photos.tsv", f"{mission.prefix}_photos.csv",
                  "catalog/video/clips.tsv", "flight_plan/fp_pages.tsv",
                  "catalog/samples/events.tsv", "catalog/surface/sources.json"):
@@ -96,11 +97,14 @@ def main(argv=None):
     inventory.add_argument("--final", type=Path, help="Also inspect a delivery channel key")
     audio = commands.add_parser("mocr", help="Stage or check mapped MP3 and waveform pairs")
     mocr.add_arguments(audio)
-    for name, help_text in (("photos", "Validate the photo master and select timed images"),
+    for name, help_text in (("commentary", "Export timed journal commentary with source links"),
+                            ("photos", "Validate the photo master and select timed images"),
                             ("sg", "Resolve reviewed playback clips"),
                             ("video", "Fit the film and video preview timeline")):
         sub = commands.add_parser(name, help=help_text)
         sub.add_argument("--check", action="store_true", help="Validate inputs without writing")
+        if name == "commentary":
+            sub.add_argument("--input", required=True, type=Path, help="Merged commentary TSV")
         if name == "photos":
             sub.add_argument("--flight-end", required=True, metavar="HHH:MM:SS")
             sub.add_argument("--include-estimates", action="store_true")
@@ -115,6 +119,14 @@ def main(argv=None):
         if mission.number == 15:
             from airt15.tail105 import delivery
         mocr.stage(args, mission, delivery=delivery)
+    elif args.command == "commentary":
+        text = commentary.render(args.input)
+        print(f"{len(text.splitlines())} comments")
+        if not args.check:
+            target = mission.local / "indexes/commentaryData.csv"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(text.encode("utf-8"))
+            print(target)
     elif args.command == "photos":
         text = photos.render(mission.data / f"{mission.prefix}_photos.csv",
                              mission.catalog / "flight_photos.tsv", args.include_estimates,

@@ -14,23 +14,38 @@ from __future__ import annotations
 import re
 from collections import Counter, defaultdict
 
-from bs4 import BeautifulSoup, NavigableString, Tag
+from bs4 import BeautifulSoup
 
-from md_common import AFJ_BASE, ALSJ_BASE, MISSION_DATA, SCRAPED, WORK, absolute, format_get, nfc, read_tsv, squash, \
-    write_tsv
+from md_common import AFJ_BASE, ALSJ_BASE, SCRAPED, WORK, absolute, format_get, nfc, read_tsv, write_tsv
 from md_speakers import load_map, speaker_for
 
 FIELDS = ('commentary_id', 'get', 'get_seconds', 'get_basis', 'source', 'who', 'kind', 'text', 'html', 'block_key',
-          'chapter')
+          'chapter', 'source_url')
 KEEP_TAGS = {'a', 'i', 'em', 'b', 'strong', 'sup', 'sub'}
 SOURCE_ORDER = {'AFJ': 0, 'ALSJ': 1}
 
 
-def clean_html(html: str, base: str) -> str:
+def clean_html(html: str, base: str, note: str = '') -> str:
     soup = BeautifulSoup(html or '', 'lxml')
     root = soup.body or soup
     for tag in root.find_all(['script', 'style', 'img', 'audio', 'iframe']):
         tag.decompose()
+    if note:
+        # Clip the original text nodes to the selected span. A link can
+        # surround the brackets or cover just a few words inside them.
+        body = root.get_text()
+        if body.count(note) != 1:
+            raise ValueError(f'Check editorial span in {base}: {note}')
+        content = strip_outer_brackets(note.strip('()')).strip()
+        start = body.index(note) + note.index(content)
+        end = start + len(content)
+        offset = 0
+        for node in list(root.strings):
+            node.replace_with(node[max(0, start - offset):max(0, end - offset)])
+            offset += len(node)
+        for tag in reversed(root.find_all(True)):
+            if not tag.get_text(strip=True):
+                tag.unwrap()
     for tag in root.find_all(True):
         if tag.name not in KEEP_TAGS:
             tag.unwrap()
@@ -43,7 +58,7 @@ def clean_html(html: str, base: str) -> str:
                 continue
             attrs = {'href': absolute(base, href), 'target': '_blank'}
         tag.attrs = attrs
-    out = ''.join(str(c) for c in root.children)
+    out = root.decode_contents()
     return nfc(re.sub(r'\s+', ' ', out)).strip()
 
 
@@ -69,65 +84,74 @@ def kind_of(text: str, attribution: str) -> str:
     return 'comment'
 
 
-def main(args=None) -> int:
-    mapping = load_map()
+def journal_rows(blocks, notes, base, mapping):
+    first_get = {}
+    for b in blocks:
+        if b['get_basis'] in ('anchor', 'stamp'):
+            first_get.setdefault(b['chapter'], b['get_seconds'])
+
+    anchors = {}
     rows = []
-    for source, base in (('afj', AFJ_BASE), ('alsj', ALSJ_BASE)):
-        blocks = read_tsv(SCRAPED / f'journal_{source}.tsv')
-        # Comments before a chapter's first timed block take that block's GET.
-        next_get: dict[int, tuple] = {}
-        upcoming = None
-        for i in range(len(blocks) - 1, -1, -1):
-            b = blocks[i]
-            if b['get_basis'] in ('anchor', 'stamp'):
-                upcoming = (b['get_seconds'], b['chapter'])
-            next_get[i] = upcoming
-        for i, b in enumerate(blocks):
-            if b['kind'] != 'comment':
-                continue
-            text = b['text']
-            html = clean_html(b['html'], base + b['chapter'])
-            if source == 'alsj':
-                text = strip_outer_brackets(text)
+    for b in blocks:
+        chapter = b['chapter']
+        page = base + chapter
+        if b['anchor']:
+            anchors[chapter] = '#' + b['anchor']
+        key = b['block_key']
+        text = ''
+        if b['kind'] == 'comment':
+            text = strip_outer_brackets(b['text']) if b['source'] == 'ALSJ' else b['text']
+            # Index Crater and sentences beginning "Next," are commentary.
+            if text in ('Previous', 'Next', 'Index', 'Index to events'):
+                text = ''
+        if not text and key not in notes:
+            continue
+        seconds, basis = b['get_seconds'], b['get_basis']
+        if seconds in ('', None):
+            seconds, basis = first_get.get(chapter), 'next'
+        if seconds is None:
+            raise ValueError(f'No chapter timing for {key}')
+        common = dict(get_seconds=int(seconds), get=format_get(seconds), get_basis=basis,
+                      source=b['source'], block_key=key, chapter=chapter,
+                      source_url=page + anchors.get(chapter, ''))
+        if text:
+            html = clean_html(b['html'], page)
+            if b['source'] == 'ALSJ':
                 html = strip_outer_brackets(html)
-            if not text or text.startswith(('Previous', 'Next', 'Index')):
-                continue
-            seconds, basis = b['get_seconds'], b['get_basis']
-            if seconds in ('', None):
-                upcoming = next_get.get(i)
-                if not upcoming or upcoming[1] != b['chapter']:
-                    continue
-                seconds, basis = upcoming[0], 'next'
             attribution = b['attribution']
             who = ''
             if attribution:
                 name = re.split(r'[ ,(]', attribution.strip())[0]
                 entry = speaker_for(name, mapping)
                 who = entry['who'] if entry and entry['kind'] in ('crew', 'capcom') else attribution
-            rows.append({'get_seconds': int(seconds), 'get': format_get(int(seconds)), 'get_basis': basis,
-                         'source': source.upper(), 'who': who, 'kind': kind_of(text, attribution), 'text': text,
-                         'html': html, 'block_key': b['block_key'], 'chapter': b['chapter'], '_order': (source, i)})
-    # Editorial notes moved out of utterances.
-    blocks = {}
-    for source in ('afj', 'alsj'):
-        for b in read_tsv(SCRAPED / f'journal_{source}.tsv'):
-            blocks[b['block_key']] = b
-    spans = {}
-    for source in ('afj', 'alsj'):
-        for s in read_tsv(SCRAPED / f'journal_spans_{source}.tsv'):
-            spans[s['span_key']] = s
-    for n, d in enumerate(read_tsv(WORK / 'editorial_spans.tsv')):
-        if d['action'] != 'to_commentary':
-            continue
-        b = blocks.get(d['block_key'])
-        if not b or b['get_seconds'] in ('', None):
-            continue
-        rows.append({'get_seconds': int(b['get_seconds']), 'get': b['get'], 'get_basis': b['get_basis'],
-                     'source': b['source'], 'who': '', 'kind': 'editorial_note',
-                     'text': strip_outer_brackets(spans[d['span_key']]['source_chars'].strip('()')),
-                     'html': '', 'block_key': d['block_key'], 'chapter': b['chapter'],
-                     '_order': (b['source'].lower(), int(b['seq']) + 0.5)})
-    rows.sort(key=lambda r: (r['get_seconds'], SOURCE_ORDER.get(r['source'], 2), r['_order']))
+            rows.append(dict(common, who=who, kind=kind_of(text, attribution), text=text, html=html))
+        for note in notes.get(key, ()):
+            rows.append(dict(common, who='', kind='editorial_note',
+                             text=strip_outer_brackets(note.strip('()')),
+                             html=clean_html(b['html'], page, note)))
+    return rows
+
+
+def main(args=None) -> int:
+    mapping = load_map()
+    decisions = WORK / 'editorial_spans.tsv'
+    if not decisions.is_file():
+        raise FileNotFoundError(decisions)
+    selected = {d['span_key'] for d in read_tsv(decisions) if d['action'] == 'to_commentary'}
+    rows = []
+    for source, base in (('afj', AFJ_BASE), ('alsj', ALSJ_BASE)):
+        blocks = read_tsv(SCRAPED / f'journal_{source}.tsv')
+        if not blocks:
+            raise ValueError(f'Missing or empty {source} journal')
+        notes = defaultdict(list)
+        for span in read_tsv(SCRAPED / f'journal_spans_{source}.tsv'):
+            if span['span_key'] in selected:
+                notes[span['block_key']].append(span['source_chars'])
+        rows.extend(journal_rows(blocks, notes, base, mapping))
+    if sum(r['kind'] == 'editorial_note' for r in rows) != len(selected):
+        raise ValueError('Reconcile editorial decisions with the journal spans and blocks')
+    # Stable sort retains chapter and span order within a journal.
+    rows.sort(key=lambda r: (r['get_seconds'], SOURCE_ORDER[r['source']]))
     seen = Counter()
     for r in rows:
         base = f'C{r["get"].replace(":", "")}'

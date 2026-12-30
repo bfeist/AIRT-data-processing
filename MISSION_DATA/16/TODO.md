@@ -82,7 +82,7 @@ Update `status` and `verified_by` in the register, then run `uv run python scrip
 - [ ] Separate spoken words from annotations and reconcile competing readings · `TXT-WORDS`
 - [x] Correct two Grand Prix call times · `SG-GP`
 - [ ] Assemble the corrected dialogue with one resolved GET per utterance · `TRANSCRIPT`
-- [ ] Assemble timed PAO and journal commentary separately from speech · `TXT-COMMENTARY`
+- [ ] Build the separate journal and debrief commentary transcript · `TXT-COMMENTARY`
 
 <details>
 <summary>Evidence, next steps and checks</summary>
@@ -114,9 +114,9 @@ Update `status` and `verified_by` in the register, then run `uv run python scrip
 - **Next** · Reconcile TEC and PAO with AFJ and ALSJ. Separate live, onboard and simultaneous conversations. Use only the resolved GET in working rows and document corrections outside the dataset.
 - **Check** · Check ordering, speaker attribution, duplicate passages and audio onsets on the rendered schedule, including both timer changes. Verify the two Grand Prix rows in the final export.
 
-**TXT-COMMENTARY** · [Commentary merger](../../scripts/sg-audio/02_sg-transcript/md_commentary.py) and [PAO reader](../../scripts/sg-audio/02_sg-transcript/md_pao.py).
-- **Next** · Locate PAO announcements by their recorded openings. Merge narrative passages with attribution and links.
-- **Check** · Check chronological order, duplicate narration and links. Keep replay and onboard material identifiable.
+**TXT-COMMENTARY** · [Document inventory](catalog/sg_pilot/documents.tsv) includes a16-techdebrief.pdf and a16.debrief1.html. See TXT-JOURNAL, TXT-WORDS, SG-PAO and TXT-EXPORT. [Checklist](../../docs/mission_exports.md#commentary-transcript).
+- **Next** · Retain linked AFJ and ALSJ comments and compare the ALSJ debrief chapter with the original scan. Keep recorded PAO openings in dialogue.
+- **Check** · Reconcile source coverage, GET, speakers and duplicates. Verify seeks, per-comment source links and inline links in commentaryData.csv and the panel.
 
 </details>
 

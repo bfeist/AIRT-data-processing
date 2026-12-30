@@ -1,5 +1,9 @@
 # Apollo 15 mission indexes
 
+The [commentary export](../catalog/commentary.md#airt2-journal-edition) supplies
+`commentaryData.csv` for the shared Commentary panel. The static index exporter
+copies the reviewed edition unchanged. Multiple comments can share a GET.
+
 Edit TOCData.csv here. The airt15 indexes exporter copies it to
 AiRT2/public/15/indexes/TOCData.csv. Each row holds a signed GET identifier,
 a level (1 for a main event or 2 for a detail), and a label, separated by pipes.

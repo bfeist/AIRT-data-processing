@@ -1,0 +1,2 @@
+id	areas	status	issue	evidence	next_step	closure_check	verified_by
+TXT-COMMENTARY	transcript,commentary	open	Build the separate journal and debrief commentary transcript	The additions catalog lists a10-tech-crew-debrief.pdf and the Bellcomm photo debrief alongside as10-documents.html. [Checklist](../../docs/mission_exports.md#commentary-transcript).	Match crew and photo debrief passages to AFJ events and check overlap.	Reconcile source coverage, GET, speakers and duplicates. Verify seeks, per-comment source links and inline links in commentaryData.csv and the panel.	-

@@ -84,6 +84,45 @@ Rebuild generated media and caches from the source material when needed.
 
    Inspect `.local/airt7/indexes/sgAudio.json` against the actual files. Verify the first and last calls, interrupted clips and overlaps. Keep the reviewed manifest in `catalog/sg_web/manifest.json`. Run SG stage 05 against that edition before exporting dialogue.
 
+### Commentary transcript
+
+Every mission needs a separate, time-ordered commentary transcript. Track it
+as `TXT-COMMENTARY` in `MISSION_DATA/<mission>/review/issues.tsv` with the
+`commentary` area. Check these items before marking it verified.
+
+- [ ] Inventory the Apollo Flight Journal (AFJ), the Apollo Lunar Surface
+  Journal (ALSJ) where available, and the original mission debriefs. Record
+  editions, URLs, hashes and coverage. Distinguish a source that does not
+  apply from one still missing.
+- [ ] Read the saved journal pages or their full block tables before speech
+  cleanup. Retain the commentary, review quotes and editorial notes removed
+  from dialogue. Give each entry a link back to its own journal chapter and
+  actual passage anchor, or the nearest documented location when it has no
+  anchor. Keep its block ID. Preserve inline link labels, targets, query
+  strings and fragments, resolving relative URLs against the source page.
+- [ ] Read the historical crew and systems debriefs independently. Select
+  passages that illuminate particular events, including material absent from
+  the journals. Cite the document, page or section and speaker. Link to the
+  scan where possible. Match the event discussed to GET and record the timing
+  evidence. Check quotations against the original pages and retain both
+  citations when the journal already quotes a passage. Publish it once.
+- [ ] Export `indexes/commentaryData.csv` in Apollo 17's four-column format
+  `timeId|source|speaker|text`. Keep signed GET, attribution, source links and
+  inline links. Preserve document order for ties within a source. Keep live
+  PAO calls in the spoken transcript. Record unresolved placements and gaps
+  in the register.
+- [ ] Reconcile source and output counts by chapter and document. Check for
+  dropped comments, duplicate passages, blank times and broken links. Test
+  mission-time seeks, search, source links and inline links in the rendered
+  commentary panel. Run `uv run python scripts/issues.py --require-clear 15 commentary`
+  with the mission number in question.
+
+Apollo 17 keeps [flight](../MISSION_DATA/17/commentaryAFJ.csv) and
+[surface](../MISSION_DATA/17/commentaryALSJ.csv) comments alongside the
+[crew debrief](../MISSION_DATA/17/A17%20technical%20crew%20debriefing.csv)
+and [timed selections](../MISSION_DATA/17/commentaryOtherSources.csv).
+Compare the source files as well as the published index when checking coverage.
+
 ## Photos, film and video
 
 - Inventory the scans. [flight_photos.py](../scripts/flight_photos.py) targets uncropped JPEGs and an empty destination. Review exposure adjustments on a sample first. Use [the photo guide](../MISSION_DATA/15/A15_photos.md) for the pipe-delimited master schema and `catalog/flight_photos.tsv` for the scan IDs and original filenames. Keep one row per flight scan, including open and skipped exposures. Legacy masters may need a reader.

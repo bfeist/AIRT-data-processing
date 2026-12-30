@@ -38,6 +38,7 @@ Each [mission folder](MISSION_DATA/) holds its source records, catalogs and edit
 ## Processing guides
 
 - [Start a mission](docs/mission_exports.md) with `uv run python scripts/mission.py 8 inspect`. Substitute the mission number to inspect another collection.
+- Use the [commentary checklist](docs/mission_exports.md#commentary-transcript) for each mission's separate journal and debrief transcript. Find `TXT-COMMENTARY` under each mission in [TODO.md](TODO.md).
 - [Run the 30-track pipeline and dashboard](scripts/30-track/README.md) to ingest a Hansen ZIP, resume processing or verify a delivery.
 - [Process space-to-ground audio](scripts/sg-audio/README.md) and check the timing of exported dialogue against scheduled playback.
 - [Review the transcript editor plan](docs/transcript_editor.md) for waveform editing, private hosting and importing corrections.

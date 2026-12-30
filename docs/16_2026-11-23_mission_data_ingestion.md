@@ -598,10 +598,11 @@ review:`) to the crew member, with the review as the source.
    the slot's context in the reel words. Saves go through each stage's recorder. The
    journal often recovers words the 1971 transcript marked `(garble)`. The printed transcript
    often has whole exchanges the journals omit. Both directions fill gaps.
-6. **Merge the commentary.** Sort AFJ comments, ALSJ commentary, editorial notes moved out of
-   utterances, and PAO announcements missing from the technical record by GET. Break ties by
-   source, then document order (as `merge_scraped_commentary.py` did). Keep "comm break" notes as
-   a kind, not as deleted text.
+6. **Merge the commentary.** Follow the [mission checklist](mission_exports.md#commentary-transcript).
+   Merge AFJ and ALSJ commentary, editorial notes removed from utterances and selected
+   passages from the original mission debriefs by GET. Break ties by source, then document
+   order. Retain source links and inline links. Keep "comm break" as a distinct kind.
+   Recorded PAO announcements belong in the spoken transcript.
 7. **Index the photographs.**
    - Hasselblad: inventory the Flickr folder with ID, magazine, frame, variant, size, pixel
      dimensions and SHA-256, using a cached hash file like `mission_sources.HashCache`. Join

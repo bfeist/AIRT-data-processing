@@ -3,6 +3,8 @@
 Transcript corrections, geology and photo sources, reconstruction timelines, and source branch variants.
 
 - [Mission utterances](A17%20master%20TEC%20and%20PAO%20utterances.csv)
+- [Flight Journal commentary](commentaryAFJ.csv) and [Surface Journal commentary](commentaryALSJ.csv)
+- [Technical crew debriefing](A17%20technical%20crew%20debriefing.csv) and [timed selections from the debrief and other sources](commentaryOtherSources.csv)
 - [Legacy processing scripts](../../legacy/17/)
 - [Source manifest](SOURCE-MANIFEST.tsv)
 

@@ -21,6 +21,11 @@ Start with `scripts/airt/` and the existing subject pipelines. Keep source reade
 clock evidence, handovers and editorial choices with their mission. The commands
 in `scripts/airt15/` still target the Apollo 15 edition.
 
+For every mission, include `TXT-COMMENTARY` in the issue register. Follow the
+[commentary checklist](docs/mission_exports.md#commentary-transcript) for a
+separate timed transcript from the journals and historical mission debriefs.
+Preserve a source link for each comment and all inline links.
+
 ## Outstanding work across sessions
 
 - [TODO.md](TODO.md) is the project-wide list. The command below regenerates it

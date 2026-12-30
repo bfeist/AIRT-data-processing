@@ -107,6 +107,8 @@ def recordings(final, metadata):
 
 
 def indexes(public, ranges):
+    commentary = (MISSION / "indexes/commentaryData.csv").read_text(encoding="utf-8")
+    write(public / "indexes/commentaryData.csv", commentary)
     for name in ("TOCData.csv", "missionStagesData.csv", "crewStatusData.csv",
                  "telemetryData.csv", "orbitData.csv"):
         text = (MISSION / "indexes" / name).read_text(encoding="utf-8")
