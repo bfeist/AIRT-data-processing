@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 760" width="1120" height="760" font-family="Helvetica" fill="#162b41">
+  <title>Irwin's walk to the Apollo 15 experiments, EVA 1</title>
+  <desc>North is up. Eight approximate track marks identified by Phil Stooke lie near the rover and north of LROC's line for Irwin. They do not cover either endpoint.</desc>
+  <rect width="1120" height="760" fill="#f8fafc"/>
+  <text x="54" y="47" font-size="17" font-weight="bold" fill="#426587">APOLLO 15   /   EVA 1     +     GET 124:22:50 – 124:31:23</text>
+  <text x="53" y="95" font-size="36" font-weight="bold">Irwin’s walk from Falcon to the ALSEP</text>
+  <g font-size="19">
+    <circle cx="63" cy="137" r="7" fill="#c14b21"/><text x="81" y="144">Stooke’s arrow tips</text>
+    <path d="M367 137h43" stroke="#166288" stroke-width="5"/><text x="421" y="144">Scott’s rover</text>
+    <path d="M656 137h43" stroke="#635486" stroke-width="4" stroke-dasharray="8 5"/><text x="711" y="144">LROC’s untimed walk (860)</text>
+  </g>
+  <rect x="52" y="164" width="1016" height="514" rx="6" fill="#ffffff" stroke="#d4dde6"/>
+  <g transform="translate(953 601) scale(8)">
+    <path d="M-100 -50H10 M-100 -40H10 M-100 -30H10 M-100 -20H10 M-100 -10H10 M-100 0H10 M-100 -50V0 M-90 -50V0 M-80 -50V0 M-70 -50V0 M-60 -50V0 M-50 -50V0 M-40 -50V0 M-30 -50V0 M-20 -50V0 M-10 -50V0 M0 -50V0 M10 -50V0" stroke="#e3eaf0" stroke-width=".12"/>
+    <polyline points="-94.15,-53.15 -90.48,-53.09 -86.02,-51.63 -83.71,-49.38 -69.83,-43.94 -63.60,-39.28 -49.40,-27.02 -30.51,-13.16 -20.53,-4.24 -11.77,-2.67" fill="none" stroke="#635486" stroke-width=".48" stroke-dasharray="1.1,.65"/>
+    <polyline points="4.39,-9.17 2.65,-10.54 -0.88,-15.13 -5.49,-19.43 -8.04,-22.58 -13.13,-25.87 -17.31,-28.20 -25.52,-34.09 -29.15,-36.94 -35.17,-38.34 -46.15,-38.59 -52.74,-37.91 -60.63,-38.14 -68.72,-39.18 -85.04,-41.09 -92.25,-41.40" fill="none" stroke="#166288" stroke-width=".57" stroke-linejoin="round"/>
+    <rect x="-93.25" y="-42.4" width="2" height="2" fill="#166288"/>
+    <circle cx="-47.2" cy="-34.1" r="2.4" stroke="#95a6b7" stroke-width=".22" fill="#e3eaf0"/>
+    <g fill="#c14b21" stroke="white" stroke-width=".25">
+      <circle cx="-9.66" cy="-20.81" r="1.02"/>
+      <circle cx="-16.05" cy="-24.80" r="1.02"/>
+      <circle cx="-22.02" cy="-27.82" r="1.02"/>
+      <circle cx="-28.42" cy="-30.48" r="1.02"/>
+      <circle cx="-34.81" cy="-34.59" r="1.02"/>
+      <circle cx="-41.54" cy="-37.73" r="1.02"/>
+      <circle cx="-48.80" cy="-40.27" r="1.02"/>
+      <circle cx="-57.15" cy="-43.77" r="1.02"/>
+    </g>
+    <path d="M0 -1.4L1.4 0L0 1.4L-1.4 0Z"/>
+  </g>
+  <g font-size="18">
+    <text x="107" y="202" font-weight="bold">ALSEP</text>
+    <text x="157" y="310">EVA 1 parking</text>
+    <text x="572" y="370">Crater C</text>
+    <text x="895" y="640" font-weight="bold">LM Falcon</text>
+    <text x="121" y="482" font-weight="bold" fill="#a13513">8 to 18 m from the LROC walk</text>
+    <text x="121" y="511">The marks cover only the middle of the trip.</text>
+    <text x="121" y="540">AiRT2 hides Irwin throughout this interval.</text>
+    <path d="M118 623v10h80v-10" fill="none" stroke="#162b41" stroke-width="3"/>
+    <text x="136" y="615">10 m</text>
+    <path d="M994 225l-8 26 8-5 8 5Z"/><text x="987" y="215">N</text>
+  </g>
+  <text x="54" y="724" font-size="17" fill="#425975">NASA / GSFC / ASU, LROC temporal traverse   •   Phil Stooke, July 2024   •   Arrow tips are estimates, without times.</text>
+</svg>

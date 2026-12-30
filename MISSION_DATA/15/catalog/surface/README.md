@@ -21,6 +21,8 @@ Use valley for continuous playback. Both layers use LROC Narrow Angle Camera ste
 
 ## Time and provenance
 
+[Stooke map comparison](stooke.md) covers the source of the rover lines, missing walks, EVA 2 steering stops and [short intervals with high apparent speeds](rover_pace.tsv). These are review records. The staged playback tracks are unchanged.
+
 The [LROC temporal traverse](https://lroc.im-ldi.com/featured_sites/apollo-15/temporal-traverse) gives the zero of each track, which differs from the mission report EVA start. Keep the source surface seconds. Add 430871, 512576 or 588002 seconds for EVA 1, 2 or 3. These are [reconstructed traverses](https://www.hou.usra.edu/meetings/lpsc2022/pdf/2672.pdf) with interpolated driving times. Coordinates and whole-second timestamps should not be interpreted as telemetry.
 
 The [clock audit](clocks.json) compares long normalized lines with exactly one matching AiRT transcript entry. It also checks a parking or power-down call on each EVA. The EVA 3 dialogue needs 588722 as its zero. Using this for movement would put the last stop 12 minutes late. The [photo comparison](photo_times.tsv) compares the full LROC list against the current master, with the page zero used for LROC. The [photo timing review](photo_retime.tsv) records [which timings entered the master and why](../../A15_photos.md#lroc-surface-timing-15-december-2026).

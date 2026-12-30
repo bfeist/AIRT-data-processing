@@ -2,9 +2,9 @@
 
 [Mission data checklist](MISSION_DATA/CHECKLIST.md) · Compare collection and processing across missions. Counts below cover detailed issues.
 
-**123 open · 13 blocked**
+**127 open · 13 blocked**
 
-[Apollo 7 (10)](#apollo-7) · [Apollo 8 (6)](#apollo-8) · [Apollo 9 (2)](#apollo-9) · [Apollo 10 (1)](#apollo-10) · [Apollo 11 (4)](#apollo-11) · [Apollo 12 (9)](#apollo-12) · [Apollo 13 (1)](#apollo-13) · [Apollo 14 (2)](#apollo-14) · [Apollo 15 (27)](#apollo-15) · [Apollo 16 (68)](#apollo-16) · [Apollo 17 (6)](#apollo-17)
+[Apollo 7 (10)](#apollo-7) · [Apollo 8 (6)](#apollo-8) · [Apollo 9 (2)](#apollo-9) · [Apollo 10 (1)](#apollo-10) · [Apollo 11 (4)](#apollo-11) · [Apollo 12 (9)](#apollo-12) · [Apollo 13 (1)](#apollo-13) · [Apollo 14 (2)](#apollo-14) · [Apollo 15 (31)](#apollo-15) · [Apollo 16 (68)](#apollo-16) · [Apollo 17 (6)](#apollo-17)
 
 Each mission register holds the evidence, closure checks and completed work. Edit the register and run `uv run python scripts/issues.py` to refresh this page.
 
@@ -132,6 +132,10 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | CH11-RECOVERY | open | Render repaired CH11 on T510082 and recover CH11 on T510084 in the next edition | At the next approved processing pass, use the corrected fragments from O originals in a separate edition. Recheck capture offsets, common motion maps and recorded positions. Coordinate mission timing with SG-NARA-RETIME. |
 | MCC-HGX-QUALITY | blocked | Both HGX passes can agree on a wrong glossary expansion | Leave 06b dormant. If the owner reopens this experiment, compare the Hansen acronym test on a separate channel against the audio and measure elapsed time. |
 | TXT-COMMENTARY | open | Complete the Apollo 15 journal and debrief commentary transcript | Compare the crew and systems debrief pages with journal quotations and time unique excerpts. Verify the Apollo 17 rover link lead against the original animation. |
+| MAP-ALSEP-WALK | open | Irwin disappears while carrying the ALSEP on EVA 1 | Register 11470 and 11471 to the crater and track crossings in M122184104R. Test joins to the LM and Central Station against 124:23:41, 124:26:09 and 124:26:51. |
+| MAP-ROVER-PACE | open | Rover timestamps compress parts of all three drives | Check the EVA 3 turns against the 166:32:32 to 166:34:20 calls and the Dune DAC frames against 146:47:15. Test local timing between confirmed features. |
+| MAP-ROVER-STEER | open | EVA 2 steering test and short stops are missing from playback | Compare the wheels and Solar Wind Collector in the two frames. Locate the reported doublet against the 143:14:07 heading and test both proposed stops. |
+| MAP-RETURN-WALKS | open | Two return walks on EVA 3 are marked as rides | Bound Irwin’s return with the 166:45:23 departure call and 166:46:52 navigation readings. Compare Scott’s 1725 and 1735 paths with the final TV pan and 167:52:09 call. |
 
 ## Apollo 16
 
