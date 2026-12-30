@@ -1,0 +1,380 @@
+rank	seconds	clip_no	clip	session	first_sample	stop_sample	start_get	end_get	screen	median_edge_columns	weak_flow_fraction	decision
+1	272.38409	53	d3t3c02a1-168000	Station 6	1708	2798	518809.85248	519082.23657	fragment or occlusion	52	0.135	no anchor within search cost
+2	239.956705	93	d5t2c01a1-590000	Station 8	0	960	591163.732715	591403.68942	no reliable ridge	0	0.009	no anchor within search cost
+3	166.735909	68	eva2-rover	Traverse · source uncertain	0	672	521994.738853	522161.474762	move or disputed	140	0.485	move or disputed
+4	158.286983	84	d4t2c21a1-6000	Falcon	3229	3862	536800.856691	536959.143674	no reliable ridge	0	0.013	circular glare
+5	150.018421	63	d3t3c11a1-6000	Station 6	0	601	521052.308053	521202.326474	no reliable ridge	0	0.043	no anchor within search cost
+6	140.040597	87	d4t3c02a1-372003	Falcon	688	1248	589389.966358	589530.006955	no reliable ridge	11	0.129	no anchor within search cost
+7	134.038095	64	d3t3c12a1-6000	Station 6	0	537	521213.586667	521347.624762	ambiguous contour	136	0.007	no anchor within search cost
+8	117.478737	119	d5t2c35a1-108000	Falcon	921	1391	600791.788231	600909.266968	no reliable ridge	0	0.064	tracking break, motion conflict or short fragment
+9	113.479461	119	d5t2c35a1-108000	Falcon	321	775	600641.815375	600755.294836	no reliable ridge	4	0.02	no anchor within search cost
+10	111.814233	17	d2t3c15a1-6000	Falcon	548	995	436588.268491	436700.082723	no reliable ridge	0	0.063	excess path cost
+11	109.644753	5	d2t3c06a1-6000	Camera move	0	439	432568.355247	432678	move or disputed	74	0.039	move or disputed
+12	99.189277	67	d3t3c14a1-6000	Station 6	159	556	521683.101884	521782.291161	fragment or occlusion	79	0.053	tracking break, motion conflict or short fragment
+13	89.945087	52	d3t3c02a1-46000	Station 6	0	360	518257.013392	518346.958479	no reliable ridge	0	0.25	no anchor within search cost
+14	83.84689	3	d2t3c04a1-6000	Camera move	1201	1536	432404	432487.84689	move or disputed	36	0.734	move or disputed
+15	83.714376	53	d3t3c02a1-168000	Station 6	0	335	518383.034109	518466.748485	no reliable ridge	0	0.057	no anchor within search cost
+16	79.718386	65	d3t3c12a1-148109	Station 6	0	319	521355.294345	521435.012731	ambiguous contour	144	0.122	no anchor within search cost
+17	76.463163	22	d2t3c21a1-24067	Station 1	0	306	440523.258519	440599.721682	no reliable ridge	0	0.029	excess path cost
+18	72.162454	17	d2t3c15a1-6000	Falcon	1080	1369	436721.344938	436793.507392	no reliable ridge	0	0.007	excess path cost
+19	69.302908	48	d3t2c13a1-388081	ALSEP	683	960	451844.125135	451913.428043	fragment or occlusion	42	0.018	excess path cost
+20	68.302144	48	d3t2c13a1-388081	ALSEP	74	347	451691.758814	451760.060958	ambiguous contour	144	0.07	no anchor within search cost
+21	66.610394	34	d3t2c05a1-572053	ALSEP	566	832	449233.667038	449300.277432	no reliable ridge	13	0.034	excess path cost
+22	64.485462	25	d2t3c24a1-6000	Station 2	141	399	441977.543629	442042.029091	fragment or occlusion	51	0.019	tracking break, motion conflict or short fragment
+23	59.769355	33	d3t2c05a1-6000	ALSEP	370	609	448624.405937	448684.175292	fragment or occlusion	55	0.004	excess path cost
+24	59.265815	2	d2t3c03a1-6000	Falcon ladder	171	409	432034.537889	432093.803704	ladder adjustment or signal	18	0.004	ladder adjustment or signal
+25	56.976645	19	d2t3c19a1-18000	Station 1	0	228	440112.381437	440169.358082	ambiguous contour	107	0.004	no anchor within search cost
+26	56.511922	30	d2t3c27a1-6000	Station 2	831	1057	443911.544106	443968.056028	no reliable ridge	0	0.204	no anchor within search cost
+27	56.246195	95	d5t2c02a1-432058	Station 8	887	1112	592068.107858	592124.354053	no reliable ridge	0	0.156	excess path cost
+28	54.078345	4	d2t3c05a1-6000	Camera move	0	217	432503.333322	432557.411667	move or disputed	1	0.327	move or disputed
+29	53.268476	82	d4t2c19a1-108000	Falcon	605	818	535581.983146	535635.251621	fragment or occlusion	43	0.005	tracking break, motion conflict or short fragment
+30	51.99059	119	d5t2c35a1-108000	Falcon	4032	4240	601569.397488	601621.388078	no reliable ridge	0	0.0	excess path cost
+31	50.350518	73	d4t2c09a1-6000	Station 7	639	841	526042.765475	526093.115993	fragment or occlusion	45	0.0	excess path cost
+32	50.223843	78	d4t2c15a1-6000	Station 8	1149	1350	532621.068868	532671.292712	ambiguous contour	144	0.025	no anchor within search cost
+33	49.985491	101	d5t2c11a1-8000	Station 9	0	200	594917.268656	594967.254147	no reliable ridge	0	0.1	no anchor within search cost
+34	48.282057	118	d5t2c25a1-211000	Station 10	0	193	599063.709701	599111.991758	ambiguous contour	144	0.15	excess path cost
+35	47.996753	95	d5t2c02a1-432058	Station 8	0	192	591846.37286	591894.369613	no reliable ridge	0	0.005	no anchor within search cost
+36	46.832275	62	d3t3c10a1-6000	Station 6	429	617	520995.185316	521042.017591	no reliable ridge	24	0.069	raster motion unreliable outside measured ridge
+37	44.976254	62	d3t3c10a1-6000	Station 6	132	312	520920.974497	520965.950751	ambiguous contour	144	0.467	raster motion unreliable outside measured ridge
+38	44.760458	84	d4t2c21a1-6000	Falcon	1769	1948	536435.771391	536480.531849	no reliable ridge	0	0.162	circular glare
+39	37.25494	89	d4t3c04a1-6000	Falcon	992	1141	590006.596522	590043.851463	no reliable ridge	28	0.007	tracking break, motion conflict or short fragment
+40	35.734461	121	d5t2c37a1-6000	Falcon	1393	1536	602848.236558	602883.971019	no reliable ridge	22	0.014	no anchor within search cost
+41	34.236827	23	d2t3c23a1-50000	Station 2	0	137	441567.22867	441601.465497	no reliable ridge	0	0.029	no anchor within search cost
+42	33.493938	119	d5t2c35a1-108000	Falcon	3232	3366	601369.43368	601402.927618	no reliable ridge	12	0.022	tracking break, motion conflict or short fragment
+43	33.260771	33	d3t2c05a1-6000	ALSEP	1842	1975	448992.525145	449025.785916	no reliable ridge	21	0.03	excess path cost
+44	32.584874	30	d2t3c27a1-6000	Station 2	2118	2249	444233.361999	444265.946873	fragment or occlusion	48	0.061	no anchor within search cost
+45	31.015399	32	d3t2c04a1-28055	ALSEP	0	124	448329.548558	448360.563957	ambiguous contour	125	0.016	no anchor within search cost
+46	28.750736	94	d5t2c02a1-6000	Station 8	898	1013	591644.840775	591673.591512	no reliable ridge	0	0.043	excess path cost
+47	27.233469	3	d2t3c04a1-6000	Falcon ladder	792	901	432301.959724	432329.193193	ladder adjustment or signal	14	0.706	ladder adjustment or signal
+48	24.982158	115	d5t2c20a1-180101	Station 9A	158	258	598297.978648	598322.960806	no reliable ridge	0	0.21	no anchor within search cost
+49	24.755222	30	d2t3c27a1-6000	Station 2	1286	1385	444025.318109	444050.073331	ambiguous contour	122	0.455	excess path cost
+50	24.74649	97	d5t2c08a1-95000	Station 9	0	99	594210.258798	594235.005288	no reliable ridge	9	0.071	raster motion unreliable outside measured ridge
+51	24.515959	18	d2t3c16a1-6000	Falcon	535	633	436941.363451	436965.879411	no reliable ridge	0	0.102	tracking break, motion conflict or short fragment
+52	24.038427	69	eva2-genesis	Station 7	0	96	523903.641833	523927.68026	ambiguous contour	120	0.031	excess path cost
+53	23.995657	119	d5t2c35a1-108000	Falcon	3091	3187	601334.190059	601358.185716	no reliable ridge	13	0.083	tracking break, motion conflict or short fragment
+54	22.007633	82	d4t2c19a1-108000	Falcon	1081	1169	535701.024434	535723.032067	no reliable ridge	5	0.125	excess path cost
+55	20.841653	92	d4t3c06a1-6000	Falcon	1093	1177	590561.089811	590581.931464	fragment or occlusion	47	0.06	no anchor within search cost
+56	19.273776	108	d5t2c16a1-344082	Station 9A	137	214	595790.573456	595809.847232	ambiguous contour	131	0.312	no anchor within search cost
+57	19.25567	88	d4t3c03a1-44000	Falcon	0	77	589652.091989	589671.347659	fragment or occlusion	34	0.026	no anchor within search cost
+58	19.030421	69	eva2-genesis	Station 7	2237	2313	524463.787265	524482.817687	fragment or occlusion	71	0.0	prototype glare
+59	18.057	105	d5t2c15a1-6000	Station 9A	0	73	595388.868	595406.925	no reliable ridge	10	0.247	no anchor within search cost
+60	17.498513	106	d5t2c16a1-6000	Station 9A	539	609	595552.663348	595570.161862	no reliable ridge	0	0.086	tracking break, motion conflict or short fragment
+61	17.089909	114	d5t2c20a1-6000	Station 9A	596	665	598237.678926	598254.768835	no reliable ridge	27	0.188	no anchor within search cost
+62	17.015178	107	d5t2c16a1-300082	Station 9A	0	68	595712.261905	595729.277083	no reliable ridge	26	0.059	no anchor within search cost
+63	16.996924	119	d5t2c35a1-108000	Falcon	1904	1972	601037.493759	601054.490683	fragment or occlusion	39	0.0	excess path cost
+64	16.748867	95	d5t2c02a1-432058	Station 8	1480	1547	592216.347829	592233.096696	no reliable ridge	11	0.0	no anchor within search cost
+65	16.742875	53	d3t3c02a1-168000	Station 6	1285	1352	518704.147462	518720.890337	weak tracks	144	1.0	no anchor within search cost
+66	16.498598	106	d5t2c16a1-6000	Station 9A	0	66	595417.924797	595434.423395	no reliable ridge	1	0.121	tracking break, motion conflict or short fragment
+67	16.0	31	d3t2c04a1-8055	ALSEP	0	64	448305.3	448321.3	fragment or occlusion	39	0.328	no anchor within search cost
+68	15.843286	29	d2t3c26a1-6000	Station 2	1673	1737	443675.559183	443691.402469	fragment or occlusion	64	0.125	excess path cost
+69	15.330697	106	d5t2c16a1-6000	Station 9A	1083	1145	595688.651794	595703.982491	no reliable ridge	0	0.194	no anchor within search cost
+70	15.259934	18	d2t3c16a1-6000	Falcon	661	722	436972.88397	436988.143904	no reliable ridge	0	0.016	tracking break, motion conflict or short fragment
+71	14.998726	106	d5t2c16a1-6000	Station 9A	960	1020	595657.904406	595672.903132	fragment or occlusion	51	0.017	no anchor within search cost
+72	13.518276	36	d3t2c07a1-6000	ALSEP	0	54	449615.864528	449629.382804	no reliable ridge	9	0.019	excess path cost
+73	13.49181	3	d2t3c04a1-6000	Falcon ladder	685	739	432275.225951	432288.717762	ladder adjustment or signal	29	0.796	ladder adjustment or signal
+74	13.251687	92	d4t3c06a1-6000	Falcon	425	478	590394.068551	590407.320237	weak tracks	11	0.906	tracking break, motion conflict or short fragment
+75	12.743932	96	d5t2c03a1-6000	Station 8	62	113	592562.268562	592575.012493	no reliable ridge	0	0.157	no anchor within search cost
+76	12.255812	86	d4t3c02a1-100000	Falcon	0	49	588945.786498	588958.04231	fragment or occlusion	80	0.02	tracking break, motion conflict or short fragment
+77	12.15	50	d3t2c13a1-876081	ALSEP	0	48	452166.1	452178.25	ambiguous contour	144	0.062	no anchor within search cost
+78	11.000282	94	d5t2c02a1-6000	Station 8	68	112	591437.335462	591448.335744	weak tracks	0	0.977	no anchor within search cost
+79	10.752268	30	d2t3c27a1-6000	Station 2	0	43	443703.750269	443714.502537	no reliable ridge	5	0.023	excess path cost
+80	10.708	102	d5t2c12a1-25000	Station 9	0	43	594999.292	595010	no reliable ridge	15	0.047	no anchor within search cost
+81	10.267016	34	d3t2c05a1-572053	ALSEP	15	56	449095.688366	449105.955382	fragment or occlusion	64	0.0	tracking break, motion conflict or short fragment
+82	10.256677	18	d2t3c16a1-6000	Falcon	117	158	436836.79538	436847.052056	no reliable ridge	0	0.049	excess path cost
+83	10.252395	84	d4t2c21a1-6000	Falcon	1465	1506	536359.753629	536370.006025	weak tracks	0	0.561	circular glare
+84	9.498884	28	d2t3c25a1-6000	Station 2	923	961	442954.245896	442963.74478	ambiguous contour	113	0.0	excess path cost
+85	9.006557	109	d5t2c16a1-564082	Station 9A	0	36	595976.493515	595985.500072	fragment or occlusion	68	0.028	no anchor within search cost
+86	8.76401	69	eva2-genesis	Station 7	1824	1859	524360.371949	524369.135958	ambiguous contour	144	0.286	no anchor within search cost
+87	8.751114	92	d4t3c06a1-6000	Falcon	723	758	590468.578035	590477.329149	weak tracks	144	0.971	no anchor within search cost
+88	8.504032	86	d4t3c02a1-100000	Falcon	702	736	589121.369757	589129.873789	fragment or occlusion	73	0.029	tracking break, motion conflict or short fragment
+89	8.499278	106	d5t2c16a1-6000	Station 9A	295	329	595491.668531	595500.167809	no reliable ridge	0	0.029	no anchor within search cost
+90	8.499278	106	d5t2c16a1-6000	Station 9A	700	734	595592.909929	595601.409207	ambiguous contour	96	0.294	no anchor within search cost
+91	8.498462	119	d5t2c35a1-108000	Falcon	820	854	600766.5428	600775.041262	no reliable ridge	0	0.0	tracking break, motion conflict or short fragment
+92	8.493934	115	d5t2c20a1-180101	Station 9A	0	34	598258.506838	598267.000772	no reliable ridge	22	0.176	no anchor within search cost
+93	8.253914	86	d4t3c02a1-100000	Falcon	68	101	588962.794563	588971.048477	fragment or occlusion	76	0.0	tracking break, motion conflict or short fragment
+94	8.252862	82	d4t2c19a1-108000	Falcon	0	33	535430.680668	535438.93353	fragment or occlusion	40	0.03	excess path cost
+95	8.246414	121	d5t2c37a1-6000	Falcon	736	769	602684.057951	602692.304365	ambiguous contour	96	0.03	tracking break, motion conflict or short fragment
+96	8	9	d2t3c10a1-6000	Camera move	1121	1153	434418	434426	move or disputed	0	0.094	move or disputed
+97	7.999462	100	d5t2c10a1-6000	Station 9	1161	1193	594860.677174	594868.676636	ambiguous contour	144	0.0	no anchor within search cost
+98	7.996192	96	d5t2c03a1-6000	Station 8	200	232	592596.752141	592604.748333	no reliable ridge	4	0.0	no anchor within search cost
+99	7.748598	119	d5t2c35a1-108000	Falcon	2906	2937	601287.948429	601295.697026	no reliable ridge	4	0.129	tracking break, motion conflict or short fragment
+100	7.502602	82	d4t2c19a1-108000	Falcon	1591	1621	535828.568672	535836.071274	no reliable ridge	0	0.033	no anchor within search cost
+101	7.26	39	d3t2c08a1-6000	ALSEP	241	270	450012.850052	450020.110052	fragment or occlusion	38	0.0	tracking break, motion conflict or short fragment
+102	7.259883	37	d3t2c07a1-92113	ALSEP	208	237	449753.907772	449761.167655	fragment or occlusion	47	0.069	excess path cost
+103	6.752102	87	d4t3c02a1-372003	Falcon	54	81	589231.416998	589238.1691	ambiguous contour	103	0.0	tracking break, motion conflict or short fragment
+104	6.749543	95	d5t2c02a1-432058	Station 8	212	239	591899.369274	591906.118818	fragment or occlusion	62	0.037	no anchor within search cost
+105	6.510407	69	eva2-genesis	Station 7	561	587	524044.116392	524050.626799	ambiguous contour	143	0.462	no anchor within search cost
+106	6.496906	96	d5t2c03a1-6000	Station 8	257	283	592610.995359	592617.492265	no reliable ridge	7	0.038	tracking break, motion conflict or short fragment
+107	6.252965	86	d4t3c02a1-100000	Falcon	773	798	589139.128178	589145.381143	ambiguous contour	122	0.0	tracking break, motion conflict or short fragment
+108	6.121733	66	d3t3c13a1-6000	Station 6	352	377	521623.371498	521629.493231	ambiguous contour	144	0.24	no anchor within search cost
+109	5.747231	22	d2t3c21a1-24067	Station 1	619	642	440677.934003	440683.681234	no reliable ridge	18	0.261	no anchor within search cost
+110	5.499005	119	d5t2c35a1-108000	Falcon	2855	2877	601275.200736	601280.699741	no reliable ridge	0	0.0	tracking break, motion conflict or short fragment
+111	5.497137	78	d4t2c15a1-6000	Station 8	866	888	532550.355696	532555.852833	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+112	5.25342	18	d2t3c16a1-6000	Falcon	741	762	436992.896998	436998.150418	no reliable ridge	0	0.0	excess path cost
+113	5.007304	35	d3t2c06a1-6000	ALSEP	791	811	449508.963398	449513.970703	no reliable ridge	3	0.4	excess path cost
+114	4.999095	119	d5t2c35a1-108000	Falcon	2585	2605	601207.712951	601212.712046	ambiguous contour	109	0.05	tracking break, motion conflict or short fragment
+115	4.756939	35	d3t2c06a1-6000	ALSEP	1053	1072	449574.559086	449579.316025	no reliable ridge	13	0.0	tracking break, motion conflict or short fragment
+116	4.682821	57	d3t3c05a1-756065	Station 6	465	484	520504.227894	520508.910715	no reliable ridge	0	0.0	excess path cost
+117	4.506134	37	d3t2c07a1-92113	ALSEP	252	270	449764.922767	449769.428901	ambiguous contour	110	0.0	no anchor within search cost
+118	4.501401	87	d4t3c02a1-372003	Falcon	0	18	589217.912794	589222.414195	ambiguous contour	100	0.056	tracking break, motion conflict or short fragment
+119	4.500573	92	d4t3c06a1-6000	Falcon	555	573	590426.572688	590431.073261	weak tracks	0	1.0	no anchor within search cost
+120	4.292	102	d5t2c12a1-25000	Departure	43	60	595010	595014.292	move or disputed	20	0.0	no anchor within search cost
+121	3.849878	3	d2t3c04a1-6000	Falcon ladder	1185	1201	432400.150122	432404	ladder adjustment or signal	83	0.375	ladder adjustment or signal
+122	3.754632	108	d5t2c16a1-344082	Station 9A	849	864	595968.793306	595972.547938	ambiguous contour	101	0.067	tracking break, motion conflict or short fragment
+123	3.749321	119	d5t2c35a1-108000	Falcon	3516	3531	601440.420832	601444.170153	ambiguous contour	90	0.333	no anchor within search cost
+124	3.748215	96	d5t2c03a1-6000	Station 8	0	15	592546.775939	592550.524154	fragment or occlusion	45	0.067	tracking break, motion conflict or short fragment
+125	3.501134	33	d3t2c05a1-6000	ALSEP	187	201	448578.641117	448582.142251	fragment or occlusion	84	0.0	tracking break, motion conflict or short fragment
+126	3.500284	29	d2t3c26a1-6000	Station 2	599	613	443407.037387	443410.537671	no reliable ridge	18	0.0	tracking break, motion conflict or short fragment
+127	3.251012	87	d4t3c02a1-372003	Falcon	119	132	589247.672059	589250.923071	ambiguous contour	98	0.0	tracking break, motion conflict or short fragment
+128	3.250957	88	d4t3c03a1-44000	Falcon	276	289	589721.112314	589724.363272	no reliable ridge	19	0.154	tracking break, motion conflict or short fragment
+129	3.250686	30	d2t3c27a1-6000	Station 2	370	383	443796.269787	443799.520473	fragment or occlusion	45	0.0	no anchor within search cost
+130	3.248984	76	d4t2c14a1-6000	Station 8	1353	1366	531695.171362	531698.420346	ambiguous contour	144	0.077	tracking break, motion conflict or short fragment
+131	3.248712	65	d3t3c12a1-148109	Station 6	492	505	521478.245586	521481.494298	ambiguous contour	107	0.0	tracking break, motion conflict or short fragment
+132	3.001724	17	d2t3c15a1-6000	Falcon	380	392	436546.24435	436549.246074	no reliable ridge	0	0.333	no anchor within search cost
+133	3.000701	84	d4t2c21a1-6000	Falcon	0	12	535993.418037	535996.418738	no reliable ridge	0	0.083	circular glare
+134	3.000398	89	d4t3c04a1-6000	Falcon	193	205	589806.82003	589809.820428	fragment or occlusion	36	0.5	tracking break, motion conflict or short fragment
+135	3.0	103	d5t2c13a1-34000	Station 9A	172	184	595307.608	595310.608	ambiguous contour	133	0.167	tracking break, motion conflict or short fragment
+136	2.999509	26	d2t3c24a1-172077	Station 2	453	465	442221.134141	442224.13365	ambiguous contour	144	0.5	tracking break, motion conflict or short fragment
+137	2.998438	78	d4t2c15a1-6000	Station 8	1492	1504	532706.774233	532709.772671	ambiguous contour	87	0.083	tracking break, motion conflict or short fragment
+138	2.998167	80	d4t2c17a1-6000	Station 8	3711	3723	533780.948431	533783.946598	no reliable ridge	23	0.0	tracking break, motion conflict or short fragment
+139	2.74961	97	d5t2c08a1-95000	Station 9	159	170	594250.003161	594252.752771	ambiguous contour	143	0.0	raster motion unreliable outside measured ridge
+140	2.749115	120	d5t2c36a1-6000	Falcon	164	175	602362.041855	602364.79097	no reliable ridge	12	0.0	tracking break, motion conflict or short fragment
+141	2.748262	56	d3t3c05a1-6000	Station 6	1984	1995	520134.120889	520136.869152	no reliable ridge	0	0.0	no anchor within search cost
+142	2.504187	86	d4t3c02a1-100000	Falcon	982	992	589191.402966	589193.907153	fragment or occlusion	68	0.0	tracking break, motion conflict or short fragment
+143	2.503652	35	d3t2c06a1-6000	ALSEP	0	10	449310.92451	449313.428162	ambiguous contour	89	0.5	tracking break, motion conflict or short fragment
+144	2.502865	43	d3t2c10a1-604075	ALSEP	40	50	450937.770902	450940.273767	ambiguous contour	112	0.2	no anchor within search cost
+145	2.501821	109	d5t2c16a1-564082	Station 9A	251	261	596039.289234	596041.791056	weak tracks	3	1.0	no anchor within search cost
+146	2.499075	66	d3t3c13a1-6000	Station 6	44	54	521546.400003	521548.899077	ambiguous contour	105	0.0	tracking break, motion conflict or short fragment
+147	2.498913	121	d5t2c37a1-6000	Falcon	928	938	602732.037087	602734.536	ambiguous contour	137	0.0	tracking break, motion conflict or short fragment
+148	2.498913	121	d5t2c37a1-6000	Falcon	1245	1255	602811.25264	602813.751554	fragment or occlusion	37	0.0	tracking break, motion conflict or short fragment
+149	2.251655	71	d4t2c07a1-6000	Station 7	1125	1134	525327.139287	525329.390942	ambiguous contour	107	0.0	tracking break, motion conflict or short fragment
+150	2.250058	94	d5t2c02a1-6000	Station 8	691	700	591593.08945	591595.339508	no reliable ridge	0	0.0	tracking break, motion conflict or short fragment
+151	2.000767	13	d2t3c13a1-8133	Falcon	271	279	436007.266561	436009.267328	weak tracks	0	1.0	signal loss or isolated field in Falcon sweep
+152	2.000696	98	d5t2c08a1-228005	Station 9	136	144	594377.537493	594379.538189	no reliable ridge	0	0.5	tracking break, motion conflict or short fragment
+153	2.000694	82	d4t2c19a1-108000	Falcon	576	584	535574.73063	535576.731324	fragment or occlusion	78	0.0	tracking break, motion conflict or short fragment
+154	2.000589	88	d4t3c03a1-44000	Falcon	223	231	589707.858411	589709.859	no reliable ridge	0	0.25	tracking break, motion conflict or short fragment
+155	2.000051	94	d5t2c02a1-6000	Station 8	1406	1414	591771.844027	591773.844078	weak tracks	68	0.625	no anchor within search cost
+156	1.99983	106	d5t2c16a1-6000	Station 9A	265	273	595484.169168	595486.168998	no reliable ridge	0	0.125	tracking break, motion conflict or short fragment
+157	1.999638	119	d5t2c35a1-108000	Falcon	2970	2978	601303.945533	601305.945171	no reliable ridge	4	0.5	tracking break, motion conflict or short fragment
+158	1.999131	121	d5t2c37a1-6000	Falcon	1035	1043	602758.77546	602760.774591	no reliable ridge	18	0.0	tracking break, motion conflict or short fragment
+159	1.998736	56	d3t3c05a1-6000	Station 6	1775	1783	520081.903904	520083.90264	weak tracks	0	1.0	no anchor within search cost
+160	1.997521	81	d4t2c17a1-1776069	Station 8	344	352	534704.273393	534706.270914	ambiguous contour	88	0.375	no anchor within search cost
+161	1.817889	80	d4t2c17a1-6000	Station 8	7041	7049	534612.93976	534614.757649	ambiguous contour	89	0.125	tracking break, motion conflict or short fragment
+162	1.75083	86	d4t3c02a1-100000	Falcon	901	908	589171.143359	589172.894189	fragment or occlusion	81	0.0	no anchor within search cost
+163	1.749683	119	d5t2c35a1-108000	Falcon	2797	2804	601260.70336	601262.453043	fragment or occlusion	40	0.0	no anchor within search cost
+164	1.749404	24	d2t3c23a1-172008	Station 2	188	195	441739.859167	441741.608571	no reliable ridge	14	0.0	tracking break, motion conflict or short fragment
+165	1.749239	121	d5t2c37a1-6000	Falcon	713	720	602678.31045	602680.059689	fragment or occlusion	80	0.0	tracking break, motion conflict or short fragment
+166	1.748894	56	d3t3c05a1-6000	Station 6	1264	1271	519954.234622	519955.983517	weak tracks	4	1.0	no anchor within search cost
+167	1.500712	86	d4t3c02a1-100000	Falcon	920	926	589175.895612	589177.396324	fragment or occlusion	78	0.0	tracking break, motion conflict or short fragment
+168	1.500712	86	d4t3c02a1-100000	Falcon	965	971	589187.150949	589188.651661	fragment or occlusion	73	0.0	tracking break, motion conflict or short fragment
+169	1.500575	13	d2t3c13a1-8133	Falcon	299	305	436014.269245	436015.76982	weak tracks	0	1.0	signal loss or isolated field in Falcon sweep
+170	1.500467	87	d4t3c02a1-372003	Falcon	458	464	589332.448451	589333.948918	ambiguous contour	116	0.0	tracking break, motion conflict or short fragment
+171	1.500351	84	d4t2c21a1-6000	Falcon	1185	1191	536289.73727	536291.237621	no reliable ridge	0	0.5	circular glare
+172	1.500038	94	d5t2c02a1-6000	Station 8	1445	1451	591781.594277	591783.094315	weak tracks	77	0.667	no anchor within search cost
+173	1.499458	77	d4t2c14a1-524087	Station 8	1588	1594	532271.806199	532273.305657	weak tracks	5	1.0	no anchor within search cost
+174	1.25155	42	d3t2c10a1-6000	ALSEP	1362	1367	450669.882802	450671.134352	ambiguous contour	144	0.2	no anchor within search cost
+175	1.249894	106	d5t2c16a1-6000	Station 9A	128	133	595449.922078	595451.171972	no reliable ridge	0	0.2	tracking break, motion conflict or short fragment
+176	1.001601	69	eva2-genesis	Station 7	402	406	524004.302747	524005.304348	weak tracks	144	1.0	no anchor within search cost
+177	1.001601	69	eva2-genesis	Station 7	413	417	524007.05715	524008.058751	weak tracks	144	0.75	no anchor within search cost
+178	1.000848	46	d3t2c13a1-6000	ALSEP	45	49	451302.09733	451303.098178	weak tracks	122	0.75	no anchor within search cost
+179	1.000848	46	d3t2c13a1-6000	ALSEP	947	951	451527.788474	451528.789322	ambiguous contour	144	0.25	tracking break, motion conflict or short fragment
+180	1.000651	18	d2t3c16a1-6000	Falcon	964	968	437048.683314	437049.683966	weak tracks	0	1.0	no anchor within search cost
+181	1.000127	92	d4t3c06a1-6000	Falcon	901	905	590513.0837	590514.083828	ambiguous contour	103	0.0	tracking break, motion conflict or short fragment
+182	0.999932	95	d5t2c02a1-432058	Station 8	2303	2307	592422.08391	592423.083842	fragment or occlusion	35	0.0	tracking break, motion conflict or short fragment
+183	0.999819	119	d5t2c35a1-108000	Falcon	3684	3688	601482.413232	601483.413051	fragment or occlusion	66	0.25	tracking break, motion conflict or short fragment
+184	0.999699	21	d2t3c20a1-56124	Station 1	284	288	440349.613418	440350.613117	weak tracks	72	1.0	no anchor within search cost
+185	0.999582	54	d3t3c03a1-6000	Station 6	237	241	519200.384896	519201.384477	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+186	0.999565	121	d5t2c37a1-6000	Falcon	530	534	602632.580336	602633.579901	ambiguous contour	136	0.0	tracking break, motion conflict or short fragment
+187	0.999286	115	d5t2c20a1-180101	Station 9A	276	280	598327.457594	598328.45688	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+188	0.99876	81	d4t2c17a1-1776069	Station 8	44	48	534629.36637	534630.36513	weak tracks	85	0.75	no anchor within search cost
+189	0.754893	97	d5t2c08a1-95000	Station 9	497	500	594334.491178	594335.246071	fragment or occlusion	65	0.333	raster motion unreliable outside measured ridge
+190	0.751201	69	eva2-genesis	Station 7	3637	3640	524814.347661	524815.098862	weak tracks	144	1.0	no anchor within search cost
+191	0.750552	71	d4t2c07a1-6000	Station 7	1525	1528	525427.212826	525427.963378	weak tracks	144	1.0	no anchor within search cost
+192	0.750288	13	d2t3c13a1-8133	Falcon	328	331	436021.522024	436022.272312	weak tracks	0	1.0	signal loss or isolated field in Falcon sweep
+193	0.75026	82	d4t2c19a1-108000	Falcon	442	445	535541.219007	535541.969267	weak tracks	47	1.0	no anchor within search cost
+194	0.750061	29	d2t3c26a1-6000	Station 2	1567	1570	443649.057032	443649.807093	ambiguous contour	96	0.333	no anchor within search cost
+195	0.749864	119	d5t2c35a1-108000	Falcon	904	907	600787.539	600788.288864	fragment or occlusion	51	0.0	tracking break, motion conflict or short fragment
+196	0.749864	119	d5t2c35a1-108000	Falcon	2818	2821	601265.95241	601266.702274	no reliable ridge	22	0.0	no anchor within search cost
+197	0.749686	54	d3t3c03a1-6000	Station 6	876	879	519360.068069	519360.817755	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+198	0.74961	78	d4t2c15a1-6000	Station 8	353	356	532422.172453	532422.922063	ambiguous contour	101	0.0	no anchor within search cost
+199	0.74961	78	d4t2c15a1-6000	Station 8	1442	1445	532694.280739	532695.030349	ambiguous contour	95	0.0	tracking break, motion conflict or short fragment
+200	0.749542	80	d4t2c17a1-6000	Station 8	932	935	533086.622933	533087.372475	weak tracks	81	0.667	no anchor within search cost
+201	0.749526	56	d3t3c05a1-6000	Station 6	1672	1675	520056.170174	520056.9197	fragment or occlusion	59	0.0	no anchor within search cost
+202	0.749526	56	d3t3c05a1-6000	Station 6	1730	1733	520070.661012	520071.410538	weak tracks	0	1.0	no anchor within search cost
+203	0.74907	81	d4t2c17a1-1776069	Station 8	65	68	534634.609861	534635.358931	ambiguous contour	101	0.0	no anchor within search cost
+204	0.500801	69	eva2-genesis	Station 7	338	340	523988.277129	523988.777929	weak tracks	134	1.0	no anchor within search cost
+205	0.500801	69	eva2-genesis	Station 7	382	384	523999.294741	523999.795542	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+206	0.500801	69	eva2-genesis	Station 7	435	437	524012.565956	524013.066757	fragment or occlusion	65	0.0	no anchor within search cost
+207	0.500682	37	d3t2c07a1-92113	ALSEP	639	641	449861.804652	449862.305334	no reliable ridge	27	0.0	no anchor within search cost
+208	0.50045	70	d4t2c06a1-10000	Station 7	345	347	524968.419525	524968.919976	ambiguous contour	144	0.0	no anchor within search cost
+209	0.500364	109	d5t2c16a1-564082	Station 9A	217	219	596030.783041	596031.283406	weak tracks	72	1.0	no anchor within search cost
+210	0.500174	98	d5t2c08a1-228005	Station 9	92	94	594366.533667	594367.033841	no reliable ridge	0	0.5	no anchor within search cost
+211	0.500174	98	d5t2c08a1-228005	Station 9	161	163	594383.789667	594384.289841	no reliable ridge	0	0.0	tracking break, motion conflict or short fragment
+212	0.500106	30	d2t3c27a1-6000	Station 2	581	583	443849.030918	443849.531024	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+213	0.500106	30	d2t3c27a1-6000	Station 2	1858	1860	444168.348283	444168.848389	no reliable ridge	6	0.5	no anchor within search cost
+214	0.499966	95	d5t2c02a1-432058	Station 8	1159	1161	592136.103258	592136.603224	fragment or occlusion	37	0.0	tracking break, motion conflict or short fragment
+215	0.499958	106	d5t2c16a1-6000	Station 9A	73	75	595436.173246	595436.673204	no reliable ridge	0	0.0	tracking break, motion conflict or short fragment
+216	0.499849	21	d2t3c20a1-56124	Station 1	147	149	440315.373735	440315.873584	weak tracks	73	1.0	no anchor within search cost
+217	0.499839	120	d5t2c36a1-6000	Falcon	505	507	602447.264412	602447.764251	no reliable ridge	29	0.0	tracking break, motion conflict or short fragment
+218	0.499819	77	d4t2c14a1-524087	Station 8	1224	1226	532180.839096	532181.338915	ambiguous contour	143	0.0	tracking break, motion conflict or short fragment
+219	0.499791	54	d3t3c03a1-6000	Station 6	387	389	519237.869209	519238.368999	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+220	0.499787	53	d3t3c02a1-168000	Station 6	404	406	518483.991148	518484.490935	weak tracks	0	1.0	no anchor within search cost
+221	0.499783	121	d5t2c37a1-6000	Falcon	508	510	602627.082726	602627.582509	ambiguous contour	138	0.0	tracking break, motion conflict or short fragment
+222	0.49974	78	d4t2c15a1-6000	Station 8	1095	1097	532607.575895	532608.075635	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+223	0.499694	80	d4t2c17a1-6000	Station 8	6744	6746	534538.735128	534539.234823	no reliable ridge	0	0.0	tracking break, motion conflict or short fragment
+224	0.499684	56	d3t3c05a1-6000	Station 6	2026	2028	520144.614255	520145.113939	weak tracks	0	1.0	no anchor within search cost
+225	0.2504	69	eva2-genesis	Station 7	238	239	523963.2371	523963.487501	ambiguous contour	114	0.0	tracking break, motion conflict or short fragment
+226	0.2504	69	eva2-genesis	Station 7	392	393	524001.798744	524002.049144	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+227	0.2504	69	eva2-genesis	Station 7	1278	1279	524223.653394	524223.903794	fragment or occlusion	78	0.0	tracking break, motion conflict or short fragment
+228	0.2504	69	eva2-genesis	Station 7	3255	3256	524718.694753	524718.945153	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+229	0.250365	35	d3t2c06a1-6000	ALSEP	1032	1033	449569.301416	449569.551781	ambiguous contour	117	0.0	tracking break, motion conflict or short fragment
+230	0.250365	35	d3t2c06a1-6000	ALSEP	1106	1107	449587.828442	449588.078808	no reliable ridge	3	0.0	tracking break, motion conflict or short fragment
+231	0.250341	37	d3t2c07a1-92113	ALSEP	667	668	449868.814194	449869.064535	weak tracks	31	1.0	no anchor within search cost
+232	0.25031	42	d3t2c10a1-6000	ALSEP	1475	1476	450698.167829	450698.418139	weak tracks	131	1.0	tracking break, motion conflict or short fragment
+233	0.250309	108	d5t2c16a1-344082	Station 9A	428	429	595863.41331	595863.663619	ambiguous contour	97	0.0	tracking break, motion conflict or short fragment
+234	0.250286	43	d3t2c10a1-604075	ALSEP	76	77	450946.781215	450947.031501	ambiguous contour	92	0.0	no anchor within search cost
+235	0.250231	44	d3t2c11a1-6000	ALSEP	225	226	451026.709235	451026.959466	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+236	0.250212	46	d3t2c13a1-6000	ALSEP	841	842	451501.266012	451501.516224	ambiguous contour	129	0.0	tracking break, motion conflict or short fragment
+237	0.250212	46	d3t2c13a1-6000	ALSEP	902	903	451516.528938	451516.77915	ambiguous contour	113	0.0	tracking break, motion conflict or short fragment
+238	0.250184	71	d4t2c07a1-6000	Station 7	1157	1158	525335.14517	525335.395354	weak tracks	144	1.0	no anchor within search cost
+239	0.250184	71	d4t2c07a1-6000	Station 7	1342	1343	525381.429182	525381.679366	weak tracks	121	1.0	no anchor within search cost
+240	0.250184	71	d4t2c07a1-6000	Station 7	1597	1598	525445.226063	525445.476247	weak tracks	144	1.0	no anchor within search cost
+241	0.250184	71	d4t2c07a1-6000	Station 7	1693	1694	525469.243713	525469.493897	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+242	0.250182	109	d5t2c16a1-564082	Station 9A	198	199	596026.02958	596026.279763	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+243	0.250182	109	d5t2c16a1-564082	Station 9A	753	754	596164.880673	596165.130855	no reliable ridge	26	0.0	tracking break, motion conflict or short fragment
+244	0.250166	118	d5t2c25a1-211000	Station 10	309	310	599141.011025	599141.261192	no reliable ridge	0	0.0	tracking break, motion conflict or short fragment
+245	0.250144	17	d2t3c15a1-6000	Falcon	19	20	436455.942475	436456.192619	ambiguous contour	143	0.0	tracking break, motion conflict or short fragment
+246	0.250119	86	d4t3c02a1-100000	Falcon	157	158	588985.055119	588985.305237	fragment or occlusion	76	0.0	tracking break, motion conflict or short fragment
+247	0.250119	86	d4t3c02a1-100000	Falcon	284	285	589016.820181	589017.0703	ambiguous contour	93	0.0	tracking break, motion conflict or short fragment
+248	0.250119	86	d4t3c02a1-100000	Falcon	515	516	589074.597578	589074.847697	ambiguous contour	86	0.0	tracking break, motion conflict or short fragment
+249	0.250119	86	d4t3c02a1-100000	Falcon	534	535	589079.349832	589079.59995	fragment or occlusion	51	0.0	tracking break, motion conflict or short fragment
+250	0.250119	86	d4t3c02a1-100000	Falcon	556	557	589084.852441	589085.10256	ambiguous contour	106	0.0	tracking break, motion conflict or short fragment
+251	0.250119	86	d4t3c02a1-100000	Falcon	597	598	589095.107304	589095.357422	ambiguous contour	95	0.0	tracking break, motion conflict or short fragment
+252	0.250119	86	d4t3c02a1-100000	Falcon	613	614	589099.109201	589099.35932	fragment or occlusion	81	0.0	tracking break, motion conflict or short fragment
+253	0.250119	86	d4t3c02a1-100000	Falcon	658	659	589110.364538	589110.614657	ambiguous contour	89	0.0	tracking break, motion conflict or short fragment
+254	0.250119	86	d4t3c02a1-100000	Falcon	749	750	589133.125331	589133.37545	fragment or occlusion	72	0.0	tracking break, motion conflict or short fragment
+255	0.250116	72	d4t2c08a1-6000	Station 7	759	760	525715.620682	525715.870798	weak tracks	86	1.0	no anchor within search cost
+256	0.250087	82	d4t2c19a1-108000	Falcon	874	875	535649.256479	535649.506566	ambiguous contour	124	0.0	tracking break, motion conflict or short fragment
+257	0.250087	98	d5t2c08a1-228005	Station 9	211	212	594396.294015	594396.544102	no reliable ridge	8	0.0	tracking break, motion conflict or short fragment
+258	0.250087	98	d5t2c08a1-228005	Station 9	237	238	594402.796276	594403.046363	no reliable ridge	21	0.0	tracking break, motion conflict or short fragment
+259	0.250081	33	d3t2c05a1-6000	ALSEP	328	329	448613.902536	448614.152617	no reliable ridge	24	0.0	tracking break, motion conflict or short fragment
+260	0.250078	87	d4t3c02a1-372003	Falcon	144	145	589253.924005	589254.174083	ambiguous contour	110	0.0	tracking break, motion conflict or short fragment
+261	0.250074	88	d4t3c03a1-44000	Falcon	203	204	589702.856938	589703.107012	no reliable ridge	0	0.0	tracking break, motion conflict or short fragment
+262	0.250074	88	d4t3c03a1-44000	Falcon	244	245	589713.109958	589713.360031	weak tracks	0	1.0	tracking break, motion conflict or short fragment
+263	0.250074	88	d4t3c03a1-44000	Falcon	329	330	589734.366217	589734.616291	fragment or occlusion	42	0.0	tracking break, motion conflict or short fragment
+264	0.250053	30	d2t3c27a1-6000	Station 2	278	279	443773.264934	443773.514987	weak tracks	32	1.0	tracking break, motion conflict or short fragment
+265	0.250053	30	d2t3c27a1-6000	Station 2	1248	1249	444015.816104	444016.066157	weak tracks	92	1.0	tracking break, motion conflict or short fragment
+266	0.250053	30	d2t3c27a1-6000	Station 2	1438	1439	444063.326127	444063.57618	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+267	0.250053	30	d2t3c27a1-6000	Station 2	1690	1691	444126.339421	444126.589473	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+268	0.250053	30	d2t3c27a1-6000	Station 2	1722	1723	444134.341109	444134.591161	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+269	0.250051	85	d4t2c22a1-6000	Falcon	693	694	537157.203926	537157.453976	no reliable ridge	0	0.0	tracking break, motion conflict or short fragment
+270	0.250033	89	d4t3c04a1-6000	Falcon	151	152	589796.318638	589796.568671	weak tracks	8	1.0	tracking break, motion conflict or short fragment
+271	0.250032	92	d4t3c06a1-6000	Falcon	60	61	590302.806934	590303.056965	fragment or occlusion	65	0.0	tracking break, motion conflict or short fragment
+272	0.250032	92	d4t3c06a1-6000	Falcon	678	679	590457.326603	590457.576635	weak tracks	141	1.0	tracking break, motion conflict or short fragment
+273	0.25002	29	d2t3c26a1-6000	Station 2	347	348	443344.032273	443344.282293	no reliable ridge	8	0.0	tracking break, motion conflict or short fragment
+274	0.25002	29	d2t3c26a1-6000	Station 2	361	362	443347.532557	443347.782577	weak tracks	140	1.0	tracking break, motion conflict or short fragment
+275	0.25002	29	d2t3c26a1-6000	Station 2	497	498	443381.535317	443381.785337	ambiguous contour	122	0.0	tracking break, motion conflict or short fragment
+276	0.25002	29	d2t3c26a1-6000	Station 2	649	650	443419.538402	443419.788422	no reliable ridge	0	0.0	tracking break, motion conflict or short fragment
+277	0.25002	29	d2t3c26a1-6000	Station 2	745	746	443443.54035	443443.79037	weak tracks	4	1.0	tracking break, motion conflict or short fragment
+278	0.25002	29	d2t3c26a1-6000	Station 2	874	875	443475.792968	443476.042988	weak tracks	5	1.0	tracking break, motion conflict or short fragment
+279	0.250006	94	d5t2c02a1-6000	Station 8	48	49	591432.335334	591432.585341	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+280	0.250006	94	d5t2c02a1-6000	Station 8	477	478	591539.58808	591539.838087	no reliable ridge	0	0.0	no anchor within search cost
+281	0.250006	94	d5t2c02a1-6000	Station 8	660	661	591585.339252	591585.589258	no reliable ridge	8	0.0	tracking break, motion conflict or short fragment
+282	0.250006	94	d5t2c02a1-6000	Station 8	724	725	591601.339662	591601.589668	no reliable ridge	0	0.0	tracking break, motion conflict or short fragment
+283	0.250006	94	d5t2c02a1-6000	Station 8	818	819	591624.840263	591625.09027	no reliable ridge	0	0.0	tracking break, motion conflict or short fragment
+284	0.250006	94	d5t2c02a1-6000	Station 8	875	876	591639.090628	591639.340635	no reliable ridge	3	0.0	tracking break, motion conflict or short fragment
+285	0.250006	94	d5t2c02a1-6000	Station 8	1483	1484	591791.09452	591791.344527	ambiguous contour	140	0.0	tracking break, motion conflict or short fragment
+286	0.250006	94	d5t2c02a1-6000	Station 8	1531	1532	591803.094827	591803.344834	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+287	0.25	99	d5t2c09a1-6000	Station 9	172	173	594493.291	594493.541	ambiguous contour	142	0.0	tracking break, motion conflict or short fragment
+288	0.25	99	d5t2c09a1-6000	Station 9	297	298	594524.541	594524.791	weak tracks	0	1.0	tracking break, motion conflict or short fragment
+289	0.249983	95	d5t2c02a1-432058	Station 8	1358	1359	592185.849892	592186.099876	fragment or occlusion	36	0.0	tracking break, motion conflict or short fragment
+290	0.249983	100	d5t2c10a1-6000	Station 9	26	27	594576.946271	594577.196254	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+291	0.249983	100	d5t2c10a1-6000	Station 9	218	219	594624.94304	594625.193023	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+292	0.249983	100	d5t2c10a1-6000	Station 9	1067	1068	594837.178756	594837.428739	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+293	0.249983	100	d5t2c10a1-6000	Station 9	1235	1236	594879.175929	594879.425912	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+294	0.249983	100	d5t2c10a1-6000	Station 9	1255	1256	594884.175592	594884.425576	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+295	0.249983	100	d5t2c10a1-6000	Station 9	1281	1282	594890.675155	594890.925138	no reliable ridge	29	0.0	tracking break, motion conflict or short fragment
+296	0.249979	106	d5t2c16a1-6000	Station 9A	116	117	595446.922333	595447.172312	no reliable ridge	0	0.0	tracking break, motion conflict or short fragment
+297	0.249971	28	d2t3c25a1-6000	Station 2	515	516	442852.257877	442852.507847	no reliable ridge	25	0.0	tracking break, motion conflict or short fragment
+298	0.249971	28	d2t3c25a1-6000	Station 2	584	585	442869.505851	442869.755821	fragment or occlusion	61	0.0	tracking break, motion conflict or short fragment
+299	0.249971	28	d2t3c25a1-6000	Station 2	990	991	442970.993928	442971.243899	weak tracks	71	1.0	tracking break, motion conflict or short fragment
+300	0.249971	28	d2t3c25a1-6000	Station 2	1986	1987	443219.96468	443220.214651	no reliable ridge	19	0.0	tracking break, motion conflict or short fragment
+301	0.249965	97	d5t2c08a1-95000	Station 9	130	131	594242.754189	594243.004154	ambiguous contour	144	0.0	raster motion unreliable outside measured ridge
+302	0.249965	97	d5t2c08a1-95000	Station 9	433	434	594318.493447	594318.743412	ambiguous contour	143	0.0	raster motion unreliable outside measured ridge
+303	0.249962	27	d2t3c24a1-392077	Station 2	306	307	442404.696043	442404.946005	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+304	0.249962	27	d2t3c24a1-392077	Station 2	634	635	442486.683597	442486.93356	ambiguous contour	117	0.0	tracking break, motion conflict or short fragment
+305	0.249962	27	d2t3c24a1-392077	Station 2	820	821	442533.17654	442533.426502	no reliable ridge	0	0.0	tracking break, motion conflict or short fragment
+306	0.249959	26	d2t3c24a1-172077	Station 2	289	290	442180.140852	442180.390811	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+307	0.249959	26	d2t3c24a1-172077	Station 2	694	695	442281.374278	442281.624237	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+308	0.249955	119	d5t2c35a1-108000	Falcon	147	148	600598.323247	600598.573201	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+309	0.249955	119	d5t2c35a1-108000	Falcon	168	169	600603.572297	600603.822251	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+310	0.249955	119	d5t2c35a1-108000	Falcon	1583	1584	600957.258282	600957.508236	no reliable ridge	0	0.0	tracking break, motion conflict or short fragment
+311	0.249955	119	d5t2c35a1-108000	Falcon	1811	1812	601014.247967	601014.497922	fragment or occlusion	80	0.0	tracking break, motion conflict or short fragment
+312	0.249955	119	d5t2c35a1-108000	Falcon	1836	1837	601020.496836	601020.746791	no reliable ridge	17	0.0	tracking break, motion conflict or short fragment
+313	0.249955	119	d5t2c35a1-108000	Falcon	2757	2758	601250.705169	601250.955124	no reliable ridge	11	0.0	no anchor within search cost
+314	0.249955	119	d5t2c35a1-108000	Falcon	2893	2894	601284.699017	601284.948971	no reliable ridge	7	0.0	tracking break, motion conflict or short fragment
+315	0.249955	119	d5t2c35a1-108000	Falcon	3040	3041	601321.442366	601321.692321	no reliable ridge	5	0.0	tracking break, motion conflict or short fragment
+316	0.249949	74	d4t2c12a1-110000	Station 8	375	376	530837.431805	530837.681754	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+317	0.249949	74	d4t2c12a1-110000	Station 8	653	654	530906.917724	530907.167673	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+318	0.249949	74	d4t2c12a1-110000	Station 8	678	679	530913.166457	530913.416407	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+319	0.249925	21	d2t3c20a1-56124	Station 1	250	251	440341.115978	440341.365903	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+320	0.249922	76	d4t2c14a1-6000	Station 8	148	149	531394.015541	531394.265463	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+321	0.249922	76	d4t2c14a1-6000	Station 8	180	181	531402.01304	531402.262962	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+322	0.249922	76	d4t2c14a1-6000	Station 8	199	200	531406.761555	531407.011477	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+323	0.249922	76	d4t2c14a1-6000	Station 8	642	643	531517.476931	531517.726853	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+324	0.249922	76	d4t2c14a1-6000	Station 8	706	707	531533.471929	531533.721851	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+325	0.249922	76	d4t2c14a1-6000	Station 8	736	737	531540.969585	531541.219506	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+326	0.249922	76	d4t2c14a1-6000	Station 8	854	855	531570.460362	531570.710284	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+327	0.249915	24	d2t3c23a1-172008	Station 2	207	208	441744.60755	441744.857465	no reliable ridge	6	0.0	tracking break, motion conflict or short fragment
+328	0.249915	24	d2t3c23a1-172008	Station 2	490	491	441815.333469	441815.583383	no reliable ridge	3	0.0	tracking break, motion conflict or short fragment
+329	0.249915	24	d2t3c23a1-172008	Station 2	685	686	441864.066875	441864.31679	ambiguous contour	125	0.0	tracking break, motion conflict or short fragment
+330	0.249915	24	d2t3c23a1-172008	Station 2	716	717	441871.814238	441872.064152	fragment or occlusion	30	0.0	tracking break, motion conflict or short fragment
+331	0.249915	24	d2t3c23a1-172008	Station 2	849	850	441905.05292	441905.302835	weak tracks	8	1.0	tracking break, motion conflict or short fragment
+332	0.249911	75	d4t2c13a1-6000	Station 8	66	67	531121.543464	531121.793375	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+333	0.249911	75	d4t2c13a1-6000	Station 8	123	124	531135.788405	531136.038316	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+334	0.249911	75	d4t2c13a1-6000	Station 8	602	603	531255.495896	531255.745807	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+335	0.249911	75	d4t2c13a1-6000	Station 8	678	679	531274.489151	531274.739062	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+336	0.249911	75	d4t2c13a1-6000	Station 8	741	742	531290.23356	531290.483471	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+337	0.249911	75	d4t2c13a1-6000	Station 8	924	925	531335.967319	531336.21723	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+338	0.24991	77	d4t2c14a1-524087	Station 8	1342	1343	532210.328431	532210.578341	ambiguous contour	142	0.0	tracking break, motion conflict or short fragment
+339	0.24991	77	d4t2c14a1-524087	Station 8	1418	1419	532229.321563	532229.571473	ambiguous contour	141	0.0	tracking break, motion conflict or short fragment
+340	0.249907	66	d3t3c13a1-6000	Station 6	313	314	521613.625107	521613.875015	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+341	0.249907	66	d3t3c13a1-6000	Station 6	336	337	521619.372979	521619.622886	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+342	0.249904	23	d2t3c23a1-50000	Station 2	189	190	441614.460497	441614.710401	fragment or occlusion	84	0.0	tracking break, motion conflict or short fragment
+343	0.249904	23	d2t3c23a1-50000	Station 2	324	325	441648.197516	441648.44742	no reliable ridge	0	0.0	tracking break, motion conflict or short fragment
+344	0.249895	54	d3t3c03a1-6000	Station 6	902	903	519366.56535	519366.815245	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+345	0.249894	53	d3t3c02a1-168000	Station 6	809	810	518585.19808	518585.447974	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+346	0.249894	53	d3t3c02a1-168000	Station 6	849	850	518595.193826	518595.44372	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+347	0.249894	53	d3t3c02a1-168000	Station 6	1011	1012	518635.676599	518635.926493	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+348	0.249894	53	d3t3c02a1-168000	Station 6	1199	1200	518682.656607	518682.906501	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+349	0.249891	121	d5t2c37a1-6000	Falcon	883	884	602720.791977	602721.041868	fragment or occlusion	84	0.0	tracking break, motion conflict or short fragment
+350	0.249891	121	d5t2c37a1-6000	Falcon	896	897	602724.040564	602724.290456	ambiguous contour	123	0.0	tracking break, motion conflict or short fragment
+351	0.249884	113	d5t2c19a1-6000	Station 9A	320	321	597750.805716	597751.0556	fragment or occlusion	36	0.0	tracking break, motion conflict or short fragment
+352	0.249883	110	d5t2c17a1-6000	Station 9A	944	945	596446.444921	596446.694804	no reliable ridge	0	0.0	tracking break, motion conflict or short fragment
+353	0.249883	110	d5t2c17a1-6000	Station 9A	974	975	596453.941406	596454.191289	no reliable ridge	0	0.0	tracking break, motion conflict or short fragment
+354	0.249883	110	d5t2c17a1-6000	Station 9A	1308	1309	596537.402273	596537.652156	no reliable ridge	0	0.0	tracking break, motion conflict or short fragment
+355	0.249881	96	d5t2c03a1-6000	Station 8	146	147	592583.258566	592583.508447	fragment or occlusion	55	0.0	tracking break, motion conflict or short fragment
+356	0.24987	78	d4t2c15a1-6000	Station 8	83	84	532354.707589	532354.957459	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+357	0.24987	78	d4t2c15a1-6000	Station 8	107	108	532360.704466	532360.954336	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+358	0.24987	78	d4t2c15a1-6000	Station 8	129	130	532366.201603	532366.451473	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+359	0.24987	78	d4t2c15a1-6000	Station 8	260	261	532398.934556	532399.184426	weak tracks	107	1.0	no anchor within search cost
+360	0.24987	78	d4t2c15a1-6000	Station 8	808	809	532535.863243	532536.113113	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+361	0.24987	78	d4t2c15a1-6000	Station 8	926	927	532565.347888	532565.597757	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+362	0.249847	67	d3t3c14a1-6000	Station 6	51	52	521656.118403	521656.36825	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+363	0.249847	80	d4t2c17a1-6000	Station 8	2975	2976	533597.060857	533597.310705	no reliable ridge	16	0.0	tracking break, motion conflict or short fragment
+364	0.249847	80	d4t2c17a1-6000	Station 8	3014	3015	533606.8049	533607.054747	no reliable ridge	2	0.0	tracking break, motion conflict or short fragment
+365	0.249847	80	d4t2c17a1-6000	Station 8	3120	3121	533633.288708	533633.538555	fragment or occlusion	71	0.0	tracking break, motion conflict or short fragment
+366	0.249847	80	d4t2c17a1-6000	Station 8	3572	3573	533746.219663	533746.469511	fragment or occlusion	48	0.0	tracking break, motion conflict or short fragment
+367	0.249847	80	d4t2c17a1-6000	Station 8	3645	3646	533764.458512	533764.70836	no reliable ridge	26	0.0	tracking break, motion conflict or short fragment
+368	0.249847	80	d4t2c17a1-6000	Station 8	5966	5967	534344.353971	534344.603818	no reliable ridge	25	0.0	tracking break, motion conflict or short fragment
+369	0.249847	80	d4t2c17a1-6000	Station 8	6038	6039	534362.342973	534362.59282	no reliable ridge	22	0.0	tracking break, motion conflict or short fragment
+370	0.249847	80	d4t2c17a1-6000	Station 8	6725	6726	534533.988031	534534.237878	no reliable ridge	0	0.0	tracking break, motion conflict or short fragment
+371	0.249845	55	d3t3c04a1-6000	Station 6	140	141	519568.09186	519568.341705	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+372	0.249845	55	d3t3c04a1-6000	Station 6	163	164	519573.838294	519574.088139	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+373	0.249842	56	d3t3c05a1-6000	Station 6	1411	1412	519990.961402	519991.211244	weak tracks	68	1.0	no anchor within search cost
+374	0.249842	56	d3t3c05a1-6000	Station 6	1504	1505	520014.196711	520014.446554	no reliable ridge	5	0.0	tracking break, motion conflict or short fragment
+375	0.249842	56	d3t3c05a1-6000	Station 6	1814	1815	520091.647743	520091.897585	weak tracks	0	1.0	tracking break, motion conflict or short fragment
+376	0.249842	56	d3t3c05a1-6000	Station 6	1927	1928	520119.879893	520120.129735	weak tracks	38	1.0	tracking break, motion conflict or short fragment
+377	0.249828	20	d2t3c20a1-12000	Station 1	134	135	440263.873682	440264.12351	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment
+378	0.24969	81	d4t2c17a1-1776069	Station 8	29	30	534625.621018	534625.870708	ambiguous contour	95	0.0	tracking break, motion conflict or short fragment
+379	0.24969	81	d4t2c17a1-1776069	Station 8	84	85	534639.353973	534639.603663	ambiguous contour	144	0.0	tracking break, motion conflict or short fragment

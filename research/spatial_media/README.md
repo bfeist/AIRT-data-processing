@@ -1,10 +1,12 @@
 # Apollo spatial media
 
+[Gaussian splatting research](../gaussian_splatting/README.md) reconstructs the ground around the Genesis Rock from Scott’s stereo pair and tests camera movement against later photographs.
+
 [Research tracker](TRACKER.md) · [Station 7 experiment](../../MISSION_DATA/15/catalog/spatial_media/README.md) · [Reproduce the measurements](station7.py)
 
 **[Individual photo indicators in AiRT2](../../MISSION_DATA/15/catalog/spatial_media/placements.md)** · Camera points appear in the Lunar Surface scene at the catalog GET. A field of view adds direction and angular extent when supported. The [Apollo 15 survey](survey.md) covers 1,153 surface frames, with 1,148 estimated photo positions and 798 fields of view. At GET 145:28:41 select **Camera view** to descend to Irwin’s estimated position and compare an individual scan with the 3D terrain. [Generate the index](surface_photos.py).
 
-**[Standalone Station 7 TV prototype](prototype/README.md)** · A parked camera pans across a fixed lunar landscape, leaving a selectable trail from a 4 min 45 s excerpt. [Return-sweep measurements](../../MISSION_DATA/15/catalog/spatial_media/README.md#long-tv-excerpt) show where the picture still slips. Precise camera locations and a convincing view from several metres away need additional evidence. AiRT2 integration remains separate.
+**[Standalone Station 7 TV prototype](prototype/README.md)** · A parked camera pans across a fixed lunar landscape, leaving a selectable trail from a 4 min 45 s excerpt. [Return-sweep measurements](../../MISSION_DATA/15/catalog/spatial_media/README.md#long-tv-excerpt) show where the picture still slips. Precise camera locations and a convincing view from several metres away need additional evidence. The current [AiRT2 spatial TV edition](../../MISSION_DATA/15/catalog/spatial_media/tv.md) covers 108 of 122 staged cuts in part or in full. It includes the [vehicle and flag measurements](../../MISSION_DATA/15/catalog/spatial_media/object_controls.md), [ranked gaps](../../MISSION_DATA/15/catalog/spatial_media/tv_gaps_current.tsv), [return sweep](../../MISSION_DATA/15/catalog/spatial_media/tv_return.md) and [held DVD tests](../../MISSION_DATA/15/catalog/spatial_media/tv_dvd.md). Run [the session solver](tv_solve.py) only after preparing the inputs listed in the edition guide.
 
 **[Station 7 panorama measurements](../../MISSION_DATA/15/catalog/spatial_media/panorama.md)** · We measured the calibration marks on all 22 scans and recovered six candidate directions. Using separate camera centres reduced median prediction error from 4.13° to 0.067° on 32 ground matches. The camera separations still lack absolute scale. [Reproduce the photo trial](panorama.py)
 

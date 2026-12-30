@@ -1,0 +1,7 @@
+location	feature	evidence	bearing	elevation	x	y_local	z	range_m	hits_of_27	min_m	max_m
+Station 6	gnomon foot	tv_gnomon.json	341.4072	-14.0896	1283.213	-3.423	4722.956	18.075	27	10.6	37.1
+Station 6	dark rock	tv_gnomon.json	338.6631	-15.0549	1284.064	-2.517	4727.513	13.5	27	8.275	21.6
+Station 7	shadow tip	tv_spur.json	280.9178	0.7913	903.911	1.761	4524.998	11.475	27	8.65	14.55
+Station 7	boulder knob	tv_spur.json	284.223	1.7016	903.061	1.974	4524.1	12.5	27	9.425	16.7
+Station 7	bright chip	tv_spur.json	291.0431	-5.7816	908.995	0.936	4524.792	6.625	27	5.05	8.25
+Station 7	shoulder rock	tv_spur.json	286.4281	-3.3151	907.648	1.146	4524.951	7.85	27	6.075	9.925

@@ -1,0 +1,28 @@
+{
+  "sha256": "062a586750a197cedc522e81255b3b9a34571cc09fb8d733c47ce3bc58661be9",
+  "clips_with_runs": 110,
+  "runs": 428,
+  "gaps": 379,
+  "one_sample_gaps": 155,
+  "seconds": 30432.51380200009,
+  "projected_seconds": 25675.725223842644,
+  "gap_seconds": 4756.718974,
+  "percent": 84.36938660701497,
+  "baseline_by_current_original_direct_estimate": [
+    [
+      19032,
+      1061,
+      39896
+    ],
+    [
+      0,
+      9876,
+      1061
+    ],
+    [
+      10,
+      212,
+      50619
+    ]
+  ]
+}
