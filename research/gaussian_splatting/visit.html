@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Genesis Rock • Apollo 15, Station 7</title>
+<style>
+*{box-sizing:border-box}body{background:#0b1118;color:#e9eff5;margin:0;font:15px/1.45 system-ui,sans-serif}main{max-width:1400px;margin:auto;padding:22px 3vw}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}small,.tag{letter-spacing:.12em;font:bold 12px monospace;color:#ffc680}h1{margin:4px 0 12px;font-size:clamp(23px,3vw,35px);font-weight:550}
+section{display:grid;grid-template-columns:1fr 272px;gap:22px}
+.stage{min-width:0}figure{margin:0;position:relative;background:#101f2b;border-radius:10px;overflow:hidden}canvas{display:block;width:100%;height:clamp(360px,67vh,840px);touch-action:none;cursor:grab}canvas:active{cursor:grabbing}figure img{position:absolute;inset:0;object-fit:contain;width:100%;height:100%;background:#0a1016}
+button{border:1px solid #384758;color:inherit;background:#15202c;border-radius:6px;padding:9px 12px;font:inherit;cursor:pointer}button:hover{border-color:#dbeefa}button[aria-pressed=true]{background:#ffcb8e;color:#14202b;border-color:transparent}
+nav{justify-content:start;gap:5px}nav button{font-size:14px;padding:7px 10px}
+aside{padding:4px 0}p{color:#abbecd;margin:7px 0 15px;font-size:14px}label{display:block;color:#e3ecf4}input{width:100%;accent-color:#ffbe72;margin:12px 0}output{font:14px monospace;color:#ffd5a1}
+aside .row button{flex:1}hr{border:0;border-top:1px solid #293747;margin:18px 0}#hint{margin-top:12px}#badge{position:absolute;left:12px;top:12px;background:#09131de6;padding:6px 11px;border-radius:6px;color:#ffcf94;font:13px monospace;pointer-events:none}#key{color:#d2e9f4}
+@media(max-width:850px){section{grid-template-columns:1fr;gap:5px}canvas{height:52vh}header{margin-bottom:12px}main{padding:14px}}
+</style>
+<main>
+<header><div><small>APOLLO 15   /   EVA 2   /   STATION 7</small><h1>Genesis Rock sampling site</h1></div>
+<nav aria-label="Scene display"><button id="scene">3D view</button><button id="depth">Depth</button><button id="evidence">Evidence</button><button id="reset">Reset</button></nav></header>
+<section>
+<div class="stage"><figure><canvas aria-label="Movable 3D stereo reconstruction" tabindex="0"></canvas><img id="scan" hidden alt="Original Apollo photograph"><div id="badge"></div></figure>
+<p id="hint">Drag to change viewpoint · Scroll to approach · Shift-drag to aim · Double-click to reset</p></div>
+<aside>
+<small>VIRTUAL CAMERA</small>
+<div class="row" style="margin-top:14px"><label for="slide">Sideways</label><output id="pos"></output></div>
+<input id="slide" type="range" min="-68" max="68" value="0" aria-label="Camera offset in estimated centimetres">
+<div class="row"><button id="left">11671</button><button id="mid">Middle</button><button id="right">11670</button></div>
+<p>Camera centres, aimed at the same ground. Distances are estimates from the tripod.</p>
+<label for="zoom">Move closer</label><input id="zoom" type="range" min="-35" max="105" value="0">
+<div class="row"><button id="strict" aria-pressed="false">Stereo only</button></div>
+<p id="key"></p>
+<hr><small>SCOTT’S PHOTOGRAPHS</small>
+<p>Estimated GET · Select a scan to compare</p>
+<nav id="photos" aria-label="Historic photographs"></nav>
+<p id="context">Only 11670 and 11671 contribute to the 3D view. The later photographs show the changed site.</p>
+<hr><p>NASA · AS15-86 · Local research model<br>Dark blue marks missing coverage.</p>
+</aside></section></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d',{alpha:false});
+const bytes=Uint8Array.from(atob('CLOUD_DATA'),c=>c.charCodeAt(0)), data=new DataView(bytes.buffer);
+const count=bytes.length/10, X=new Float32Array(count),Y=new Float32Array(count),Z=new Float32Array(count);
+for(let i=0;i<count;i++){
+ X[i]=data.getInt16(i*10,true)/10000; Y[i]=data.getInt16(i*10+2,true)/10000; Z[i]=data.getUint16(i*10+4,true)/10000;
+}
+const half=BASELINE/2, slide=$('slide'),zoom=$('zoom'),photos=PHOTO_LIST;
+let mode='scene',offset=0,up=0,aimX=0,aimY=0,strict=false,last=null,request=0;
+const palette=[[0,0,0],[164,205,221],[246,179,75],[246,179,75],[202,134,231]];
+const U=new Float32Array(count),V=new Float32Array(count),R=new Float32Array(count);
+const heads=new Int32Array(8192),next=new Int32Array(count);
+const weights=Float32Array.from({length:1025},(_,i)=>0.96*Math.exp(-i*4.5/1024));
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+const unit=a=>{const n=Math.hypot(...a);return a.map(x=>x/n)};
+function paint(){
+ request=0;
+ if(!$('scan').hidden)return;
+ const factor=Math.min(devicePixelRatio,(last?650:1240)/canvas.clientWidth,1050/canvas.clientHeight);
+ const w=Math.round(canvas.clientWidth*factor),h=Math.round(canvas.clientHeight*factor);
+ if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h}
+ const f=Math.min(h*1.43,w*1.09),cx=half+offset,cy=up,cz=zoom.value/100;
+ const forward=unit([.12+aimX-cx,-.125+aimY-cy,2.22-cz]),right=unit([forward[2],0,-forward[0]]);
+ const down=[forward[1]*right[2],forward[2]*right[0]-forward[0]*right[2],-forward[1]*right[0]];
+ const frame=ctx.createImageData(w,h), pixels=frame.data;
+ new Uint32Array(pixels.buffer).fill(0xff2b1f10);
+ heads.fill(-1);
+ for(let i=0;i<count;i++){
+   if(strict&&bytes[10*i+9]!==1)continue;
+   const x=X[i]-cx,y=Y[i]-cy,z=Z[i]-cz,d=x*forward[0]+y*forward[1]+z*forward[2];
+   if(d<.1)continue;
+   const m=f/d,u=w/2+(x*right[0]+z*right[2])*m,v=h/2+(x*down[0]+y*down[1]+z*down[2])*m;
+   if(u< -10||u>w+10||v< -10||v>h+10)continue;
+   U[i]=u;V[i]=v;R[i]=Math.min(6,Math.sqrt(.16+Math.pow(1.65*Z[i]*m/FOCAL_PX,2)));
+   const bin=Math.min(8191,d*1500|0);next[i]=heads[bin];heads[bin]=i;
+ }
+ for(let k=heads.length-1;k>=0;k--)for(let i=heads[k];i>=0;i=next[i]){
+   const u=U[i],v=V[i],s=R[i],radius=3*s,inv=1024/(radius*radius),b=10*i;
+   let red=bytes[b+6],green=bytes[b+7],blue=bytes[b+8];
+   if(mode==='evidence')[red,green,blue]=palette[bytes[b+9]];
+   if(mode==='depth'){const t=clamp((Z[i]-1.33)/2.9,0,1);red=255-217*t;green=198-95*t;blue=91+93*t}
+   const endX=Math.min(w-1,u+radius),endY=Math.min(h-1,v+radius);
+   for(let j=Math.max(0,Math.ceil(v-radius));j<=endY;j++){
+    const dy=(j-v)**2;
+    for(let a=Math.max(0,Math.ceil(u-radius));a<=endX;a++){
+     const p=4*(j*w+a),q=((a-u)**2+dy)*inv;if(q>1024)continue;
+     const alpha=weights[q|0];pixels[p]+=alpha*(red-pixels[p]);pixels[p+1]+=alpha*(green-pixels[p+1]);pixels[p+2]+=alpha*(blue-pixels[p+2]);
+    }
+   }
+ }
+ ctx.putImageData(frame,0,0);
+}
+function refresh(){
+ $('scan').hidden=true;
+ $('slide').value=offset*100;
+ $('pos').textContent=(offset>0?'+':'')+Math.round(offset*100)+' cm';
+ $('badge').textContent='Before sampling  /  '+(Math.abs(offset)>half+.001||Math.abs(up)>.005||+zoom.value!==0?'Outside stereo baseline':'Between camera centres');
+ for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(b.id===mode));
+ $('key').textContent=mode==='depth'?'Depth from 11671 • warm is near, blue is far.':mode==='evidence'?'Pale blue = stereo. Gold = local depth estimate. Purple = tripod outline.':strict?'Only depths supported by both scans.':'Gaps remain where the second camera could not see the surface.';
+ if(!request)request=requestAnimationFrame(paint);
+}
+function home(x=0){offset=x;up=aimX=aimY=0;zoom.value=0;refresh()}
+for(const name of ['scene','evidence','depth'])$(name).onclick=()=>{mode=name;refresh()};
+$('left').onclick=()=>home(-half);$('right').onclick=()=>home(half);$('mid').onclick=()=>home();
+$('strict').onclick=()=>{strict=!strict;$('strict').setAttribute('aria-pressed',String(strict));refresh()};
+$('reset').onclick=()=>{mode='scene';strict=false;$('strict').setAttribute('aria-pressed','false');home()};
+slide.oninput=()=>{offset=slide.value/100;refresh()};zoom.oninput=refresh;
+canvas.onpointerdown=e=>{last=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{
+ if(!last)return;
+ const dx=(e.clientX-last[0])*1.45/canvas.clientWidth,dy=(e.clientY-last[1])/canvas.clientHeight;
+ if(e.shiftKey){aimX=clamp(aimX-dx,-.68,.68);aimY=clamp(aimY-dy,-.5,.45)}
+ else{offset=clamp(offset+dx,-.68,.68);up=clamp(up+dy,-.52,.3)}
+ last=[e.clientX,e.clientY];refresh()
+};
+canvas.onlostpointercapture=()=>{last=null;refresh()};canvas.ondblclick=()=>home();
+canvas.onwheel=e=>{e.preventDefault();zoom.value=Number(zoom.value)-Math.sign(e.deltaY)*6;refresh()};
+for(const [i,photo] of photos.entries()){
+ const btn=document.createElement('button');btn.textContent=photo.number+'   ·   '+photo.get;
+ btn.onclick=()=>{
+  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(b===btn));
+  $('scan').src='data:image/jpeg;base64,'+photo.image;$('scan').hidden=false;
+  $('badge').textContent='AS15-86-'+photo.number+'  /  '+(i<2?'Before sampling':'After sampling')
+ };
+ $('photos').append(btn);
+}
+window.addEventListener('resize',()=>{if($('scan').hidden)refresh()});
+refresh();
+</script></html>
