@@ -126,3 +126,38 @@ has the uncertainty given above.
 | T202 | 2,597,916 | 460 | 0.0801 |
 | T204 | 2,632,834 | 16,384 | 0.0500 |
 | T209 | 1,687,759 | 1,614,989 | 0.0592 |
+
+## Additional reels
+
+30 December 2026. T207 passed the final placement check on all 30 archived
+channels. The single CH30 interval covers 87.604–59,334.60322 s. The check
+found 3,369,274 placed endpoints, 2,550 blank and a maximum difference of
+0.0544 ms. See [the reviewed map](timing/A8_T207/intervals.json).
+
+T213 candidate `4cf014a5eef29f197061` has 22,407 accepted CH30 readings.
+The verified interval covers 71.26156–23,237.26154 s, from GET 142:31:24 to
+148:57:30 rounded to seconds. Trial boundary renders confirmed 74 and 163
+strict frames respectively within 0.891 ms. Isolated labels 60 days off
+the clock chain cannot extend it. All 30 shifted maps passed the monotonicity
+check. Preserve the audio before and after this interval through 39,419.3105 s
+at unity rate with blank GET. T212 remains unavailable.
+
+The [Apollo 8 journal check](../../../scripts/30-track/journal_edges.py)
+uses the [same reader and 30 chapters](timing/journal.json) as the speech
+review. The automatic path requires one verified native interval covering at
+least half the recording. At least 20 first-word matches must agree within
+three seconds, represent at least 95% of comparable calls within 25 seconds,
+and span half the verified interval or more. A journal match outside the
+interval requires review. More than 30 seconds beyond either boundary, any
+multiword segment or more than three isolated segments on one channel also
+requires review. These conservative criteria only allow a native placement.
+They cannot extend the clock into either end.
+
+T213 had 420 distinct matched journal timestamps. Of 77 comparable calls,
+76 agreed within three seconds. Median absolute difference was 0.44 s.
+None of the matched timestamps fell in the unsupported ends. Speech is
+present close to both boundaries. Later isolated ASR segments say “you”.
+The journal check reproduced the reviewed map in scratch. Verify the
+delivered channels with `uv run python research/apollo8_check_placement.py A8_T213`.
+See `Processing records/2026-12-30 Apollo 8 T213 timing review.zip` on N
+for the matched calls, chapter hashes, trial plan and boundary evidence.

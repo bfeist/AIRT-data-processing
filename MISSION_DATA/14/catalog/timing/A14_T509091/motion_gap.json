@@ -1,0 +1,9 @@
+{
+  "tape": "A14_T509091",
+  "channel": 30,
+  "survey_sha256": "682ced4254b33476b1c1bd61f53317aac22194b355b458cc4f7322be4cff4b50",
+  "wav_sha256": "383a03a80b43e2063d858061a40c6e9b5b6685063728dda97b9d4678bc97ac73",
+  "left_clock": 2676527,
+  "right_clock": 2676573,
+  "source": "MCC-091. Original CH30 at 55776.354637 to 55823.754480 seconds. Carrier elapsed time exceeds the 46 labeled seconds by 7.390 ms. Keep independent IRIG islands and return the intervening region to the qualified tone selector. This does not establish a clock discontinuity or a GET offset."
+}

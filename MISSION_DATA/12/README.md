@@ -182,7 +182,7 @@ its playback speed.
 | T596 | HR2U | 930 | The note records pending work. The label places it between T594 and T598. |
 | T601 | HR1U | 970 | A 7 May 2021 setup note and an 8 May digitization annotation. Search for the transfer following T599. |
 | T602 | HR2L | 0 | A pending May note and later October photographs. |
-| T603 | HR1L | 0 | A pending note. The label date remains uncertain. |
+| T603 | HR1L | 0 | A pending note. The label reads 18 November, consistent with the T601 and T606 handovers. |
 | T604 | HR2U | 0 | A scheduled finish near 2 November 2021. |
 | T606 | HR1U | 1,014 | The scheduled finish and label put it alongside T605. |
 | T609 | HR2L | 0 | A scheduled finish near 4 November 2021. The label starts near the end of T608. |

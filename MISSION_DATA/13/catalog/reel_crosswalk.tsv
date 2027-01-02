@@ -1,0 +1,23 @@
+tape	head	get_start	get_stop	nasa_reel_read	archive_candidate	nara_record	basis	label_search_only
+A13_T920	HR1U	-035:17:09	-018:38:30		255-PAOa-920-AAB	https://catalog.archives.gov/id/157685065	Legacy ID only	
+A13_T919	HR2U	-035:17:05	-018:17:54		255-PAOa-919-AAB	https://catalog.archives.gov/id/157685064	Legacy ID only	
+A13_T918	HR1L	-018:44:05	-001:59:29		255-PAOa-918-AAB	https://catalog.archives.gov/id/157685063	Legacy ID only	
+A13_T917	HR2L	-018:19:08	-001:32:11		255-PAOa-917-AAB	https://catalog.archives.gov/id/157685062	Legacy ID only	
+A13_T916	HR1U	-002:04:18	014:34:02		255-PAOa-916-AAB	https://catalog.archives.gov/id/157685061	Legacy ID only	
+A13_T915	HR2U	-001:39:01	015:03:30		255-PAOa-915-AAB	https://catalog.archives.gov/id/157685060	Legacy ID only	
+A13_T914	HR1L	014:27:18	031:13:45		255-PAOa-914-AAB	https://catalog.archives.gov/id/157685059	Legacy ID only	
+A13_T913	HR2L	014:59:03	031:48:46		255-PAOa-913-AAB	https://catalog.archives.gov/id/157685058	Legacy ID only	
+A13_T912	HR1U	031:07:50	047:45:51		255-PAOa-912-AAB	https://catalog.archives.gov/id/157685057	Legacy ID only	
+A13_T911	HR2U	031:41:56	048:21:41		255-PAOa-911-AAB	https://catalog.archives.gov/id/157685056	Legacy ID only	
+A13_T708	HR1L	047:44:12	064:30:27	708	255-PAOa-929-AAB	https://catalog.archives.gov/id/157685074	A13_708_HR1L_temoc.jpg	
+A13_T709	HR2L	048:20:00	064:29:00	709	255-PAOa-930-AAB	https://catalog.archives.gov/id/157685075	A13_709_HR2L_note.JPG	
+A13_T926	HR1U	064:24:14	081:07:59		255-PAOa-926-AAB	https://catalog.archives.gov/id/157685071	Legacy ID only	710
+A13_T925	HR2U	064:24:16	081:07:35		255-PAOa-925-AAB	https://catalog.archives.gov/id/157685070	Legacy ID only	711
+A13_T924	HR1L	081:01:15	097:46:01		255-PAOa-924-AAB	https://catalog.archives.gov/id/157685069	Legacy ID only	712
+A13_T923	HR2L	081:03:30	097:52:07		255-PAOa-923-AAB	https://catalog.archives.gov/id/157685068	Legacy ID only	713
+A13_T921	HR1U	097:40:52	114:17:55		255-PAOa-921-AAB	https://catalog.archives.gov/id/157685066	Legacy ID only	714
+A13_T922	HR2U	097:47:36	114:28:56		255-PAOa-922-AAB	https://catalog.archives.gov/id/157685067	Legacy ID only	715
+A13_T716	HR1L	114:17:00	130:59:00	716	255-PAOa-932-AAB	https://catalog.archives.gov/id/157685077	A13_716_HR1L_temoc.jpg	
+A13_T717	HR2L	114:27:00	131:12:00	717	255-PAOa-931-AAB	https://catalog.archives.gov/id/157685076	A13_717_HR2L_note.JPG	
+A13_T927	HR1U	130:53:00	143:59:49		255-PAOa-927-AAB	https://catalog.archives.gov/id/157685072	Legacy ID only	718
+A13_T719	HR2U	131:05:00	143:59:00	719	255-PAOa-928-AAB	https://catalog.archives.gov/id/157685073	A13_719_HR2U_note.JPG	

@@ -12,7 +12,7 @@ These start times come from the reel photographs. Please use them as search clue
 | A12_T596 | HR2U | 1969-11-15 10:22 | 930 |
 | A12_T601 | HR1U | 1969-11-17 08:04 | 970 |
 | A12_T602 | HR2L | 1969-11-17 11:53 | 0 |
-| A12_T603 | HR1L | 1969-11-17 00:37 (date uncertain) | 0 |
+| A12_T603 | HR1L | 1969-11-18 00:37 | 0 |
 | A12_T604 | HR2U | 1969-11-18 04:34 | 0 |
 | A12_T606 | HR1U | 1969-11-18 17:14 | 1,014 |
 | A12_T609 | HR2L | 1969-11-20 01:50 | 0 |
