@@ -1327,6 +1327,7 @@ archive records are authoritative.
 | Topic                       | Guide |
 | --------------------------- | ----- |
 | Overview and data           | [pipeline overview](../../docs/00_pipeline_overview.md), [data locations](../../docs/21_2026-11-26_data_locations.md) |
+| Trajectory and orbital photos | [Restore the files excluded from Git or download the original inputs](catalog/trajectory.md#restore-the-ignored-files) |
 | Denoise v2                  | [cluster console](../../docs/07_2026-11-15_denoise_cluster.md) |
 | Crosstalk                   | [stage 04](../../docs/06_2026-11-13_crosstalk_stage.md) |
 | Shared map and capture alignment | [shared de-flutter](../../docs/08_2026-11-15_shared_deflutter.md) |

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Apollo 15 · Orbital photography</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box} body{background:#070b0f;color:#f1f2ee;margin:0;font:14px system-ui;display:grid;grid-template-columns:305px 1fr;height:100dvh;overflow:hidden}
+aside{background:#10171d;padding:24px 20px;overflow:auto;z-index:2;border-right:1px solid #24323c}
+h1{font-size:23px;font-weight:500;letter-spacing:-.7px;margin:5px 0 22px}
+small,.tag,dt{font:11px ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:1.3px;color:#94aab9}
+.tag{color:#ffc174;letter-spacing:2.2px}p{color:#aebcc6;line-height:1.45;font-size:12px}
+.row{display:flex;align-items:center;gap:7px;margin:9px 0}.row>*{min-width:0;flex:1}
+select,input,button{color:inherit;background:#1c2832;border:1px solid #34424f;border-radius:5px;padding:8px;font:inherit;width:100%;accent-color:#f8b562}
+button,select{cursor:pointer}button:hover,button.on{border-color:#efb874;color:#ffc174}button:disabled{opacity:.4}
+#picture{width:100%;height:116px;object-fit:contain;background:#070b0f;display:block;margin:15px 0}
+#name{font:21px Consolas,monospace;margin:10px 0 4px}dl{display:grid;grid-template-columns:auto 1fr;gap:5px;margin:12px 0}dd{margin:0;text-align:right;font:13px Consolas,monospace}
+#status{color:#ffca86;font-size:12px}a{color:#add6e6;font-size:12px}
+main{position:relative;min-width:0;overflow:hidden}
+canvas{width:100%;height:100%;display:block;position:absolute;touch-action:none;cursor:grab}
+#hud{pointer-events:none}nav{position:absolute;top:18px;right:18px;display:flex;gap:6px}nav button{background:#10181eea;white-space:nowrap;width:auto;padding:8px 13px}
+footer{position:absolute;bottom:18px;left:16px;right:16px;display:flex;justify-content:space-between;gap:12px;align-items:center;pointer-events:none;color:#eee;text-shadow:0 1px 3px black;font:12px Consolas,monospace}
+#hint{position:absolute;top:50%;width:100%;text-align:center;pointer-events:none;color:#ffc174;text-shadow:0 1px 4px black}
+#legend{border-top:1px solid #263640;padding-top:10px}#opacity{padding:0;margin:8px 0}#notice{min-height:35px}
+@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:57% 43%}main{grid-row:1}aside{padding:12px}h1,#picture,#tag{display:none}footer{font-size:10px}nav{top:6px;right:6px}nav button{padding:6px}}
+</style></head>
+<body>
+<aside><div class="tag" id="tag">Apollo 15 &nbsp; / &nbsp; 1971</div><h1>Orbital photography</h1>
+<div class="row"><select id="rev" aria-label="Revolution"></select><select id="cam" aria-label="Camera"><option value="">Both cameras</option><option value="M">Mapping</option><option value="P">Panoramic</option></select></div>
+<div class="row"><input id="query" placeholder="Frame ID, e.g. M-1000" aria-label="Find frame"><button style="flex:0 0 55px" id="find">Find</button></div>
+<select id="frame" aria-label="Exposure"></select>
+<div class="row"><button id="prev">← Prev</button><button id="next">Next →</button></div>
+<div id="name"></div><small id="counter"></small><img alt="Original scan preview" id="picture">
+<dl><dt>GET</dt><dd id="time"></dd><dt>Revolution</dt><dd id="orbit"></dd><dt>Altitude</dt><dd id="alt"></dd><dt>Image centre</dt><dd id="point"></dd></dl>
+<div id="status"></div><p id="notice"></p>
+<label for="opacity">Photo opacity <span style="float:right" id="percent"></span></label>
+<input type="range" min="0" max="100" value="86" id="opacity">
+<div class="row"><button id="toggle" class="on">Photo</button><button id="marks" class="on">Track</button><button id="fit">Align</button></div>
+<p>Drag to rotate and scroll to zoom. Hold Space to see the terrain. Use ← and → to step through frames.</p>
+<a id="source" target="_blank" rel="noopener">Open archive image ↗</a>
+<p id="legend">NASA / ASU / LROC · LOLA elevation<br>Research preview · Image placement is approximate. The line follows sampled spacecraft positions during the selected pass.</p></aside>
+<main><canvas id="globe"></canvas><canvas id="hud"></canvas><div id="hint">Loading lunar terrain…</div>
+<nav><button id="focus">Frame</button><button id="wide">Region</button><button id="globeView">Moon</button><button id="original">Scan</button></nav>
+<footer><span id="scale"></span><span id="coords"></span></footer></main>
+<script>const catalog=__FRAMES__</script>
+<script>const colorSource='data:image/jpeg;base64,__MOON__',heightSource='data:image/png;base64,__DEM__'</script>
+<script>__SCRIPT__</script></body></html>

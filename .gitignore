@@ -49,6 +49,22 @@ Thumbs.db
 # Local working assets: regenerable extractions, caches, queues and diagnostics
 /.local/
 
+# Apollo 15 orbital data and viewer builds. Keep the manifests and review tables.
+# Restore with uv run python scripts/restore_trajectory15.py (MISSION_DATA/15/catalog/trajectory.md).
+/MISSION_DATA/15/catalog/trajectory/*.bsp
+/MISSION_DATA/15/catalog/trajectory/*.bc
+/MISSION_DATA/15/catalog/trajectory/AS15_*_SV.csv
+/MISSION_DATA/15/catalog/trajectory/lunar.tsv
+/MISSION_DATA/15/catalog/trajectory/coasts.tsv
+/MISSION_DATA/15/catalog/trajectory/overlays.json
+/MISSION_DATA/15/catalog/trajectory/*.tar
+/MISSION_DATA/15/catalog/trajectory/*.tif
+/MISSION_DATA/15/catalog/trajectory/*.pdf
+/MISSION_DATA/15/catalog/trajectory/previews/
+/research/orbital_media/Orbital photos/
+/research/orbital_media/Apollo 15.html
+/research/orbital_media/images/
+
 # Apollo 15 video diagnostics belong under .local/video/
 /MISSION_DATA/15/catalog/video/breaks.tsv
 /MISSION_DATA/15/catalog/video/dvd_audio.tsv

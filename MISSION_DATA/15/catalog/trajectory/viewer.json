@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "mission": "15",
+  "credit": "NASA / ASU",
+  "phases": [
+    [
+      "000:00:00",
+      "Earth departure"
+    ],
+    [
+      "002:56:03.610",
+      "To the Moon"
+    ],
+    [
+      "078:31:46.700",
+      "Lunar orbit"
+    ],
+    [
+      "223:48:46",
+      "To Earth"
+    ],
+    [
+      "294:58:54.700",
+      "Entry"
+    ],
+    [
+      "295:11:53",
+      "Recovery"
+    ]
+  ],
+  "jumps": [
+    [
+      "000:00:00",
+      "Launch"
+    ],
+    [
+      "001:30:56",
+      "Earth orbit"
+    ],
+    [
+      "004:40:49",
+      "Outbound"
+    ],
+    [
+      "055:48:22",
+      "Lunar approach"
+    ],
+    [
+      "078:31:47",
+      "Orbit insertion"
+    ],
+    [
+      "130:21:34.922",
+      "Mapping pass"
+    ],
+    [
+      "224:45:26",
+      "Leaving the Moon"
+    ],
+    [
+      "290:00:28",
+      "Earth approach"
+    ],
+    [
+      "295:11:53",
+      "Splashdown"
+    ]
+  ],
+  "orbit": {
+    "start": "078:31:46.700",
+    "end": "223:48:46",
+    "revs": 74
+  },
+  "returnStart": "223:48:46",
+  "chart": {
+    "horizontal": [
+      -0.38,
+      -0.832,
+      -0.404
+    ],
+    "vertical": [
+      0.925,
+      -0.35,
+      -0.149
+    ],
+    "tilt": 0.45
+  },
+  "media": {
+    "color": "moon.jpg",
+    "height": "height.png",
+    "overlay": "images/{id}.jpg",
+    "crew": {
+      "thumb": "images/flight/100/{id}.jpg",
+      "full": "images/flight/1024/{id}.jpg",
+      "highRes": "images/flight/4175/{id}.jpg"
+    }
+  },
+  "cameras": {
+    "M": {
+      "scale": [
+        1.5,
+        1.5
+      ],
+      "grid": [
+        220,
+        220
+      ],
+      "crop": [
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    "P": {
+      "scale": [
+        1.88496,
+        0.188
+      ],
+      "grid": [
+        480,
+        56
+      ],
+      "crop": [
+        0.0058823529411764705,
+        0.06683168316831684,
+        0.9550802139037433,
+        0.8836633663366337
+      ]
+    }
+  }
+}
