@@ -334,7 +334,7 @@ class Evidence:
         if review:
             self.reviews[key] = (peers, review)
 
-    def refresh(self, k):
+    def refresh(self, k, *, retry_alignment=False):
         affected = [key for key, (peers, _) in self.reviews.items() if k in peers]
         for key in (k, *affected):
             self.reviews.pop(key, None)
@@ -359,7 +359,7 @@ class Evidence:
             if parking_marker(tape).exists():
                 record = read(parking_marker(tape))
                 phase = record["state"]
-                info.update(started=True, parking=phase, parked_bytes=sum(
+                info.update(started=True, parking=phase, parking_token=record.get("token"), parked_bytes=sum(
                     item[0] for item in record["files"].values()))
                 if phase == "restore":
                     info["restore_bytes"] = restore_bytes(tape, self.work, record)
@@ -375,7 +375,7 @@ class Evidence:
             if self.number == 15:
                 self._history(tape, info, summary)
             else:
-                self._read(tape, info, state)
+                self._read(tape, info, state, retry_alignment=retry_alignment)
         except (OSError, ValueError, KeyError, IndexError, TypeError, RuntimeError, zipfile.BadZipFile) as exc:
             info["hold"] = f"Check {k} evidence ({type(exc).__name__}) {exc}"
             summary["review"] = info["hold"]
@@ -405,7 +405,7 @@ class Evidence:
         info["delivered"] = True
         info["done"].append("archive")
 
-    def _read(self, local, info, state):
+    def _read(self, local, info, state, *, retry_alignment=False):
         import mission_queue
         from flutter_planning import inventory
 
@@ -508,7 +508,8 @@ class Evidence:
                 capture = read(alignment)
                 shifts = [capture["channels"][str(ch)]["delayed_frames"] for ch in info["channels"]]
                 if (capture["tape"] == k and capture["action"] == "review" and not flutter
-                        and capture.get("unresolved") and capture.get("recovery_method") in (None, "boundary-audio-v1")):
+                        and capture.get("unresolved") and (retry_alignment or
+                            capture.get("recovery_method") in (None, "boundary-audio-v1", "boundary-audio-v2"))):
                     # Only the alignment worker may measure and publish the new evidence.
                     return
                 if (capture["tape"] != k or capture["action"] not in ("reuse", "retrace")

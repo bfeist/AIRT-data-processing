@@ -1624,9 +1624,17 @@ def finish(args, status, tape, work):
             import reviewed_intervals
 
             if (args.stage == "timing" and not args.sg_reference and not args.head_rows
-                    and reviewed_intervals.record(tape).is_file()
                     and (interval_timing.folder(tape) / "clock.json").is_file()):
-                return reviewed_intervals.replay(tape, work, args.workers, status)
+                if reviewed_intervals.record(tape).is_file():
+                    return reviewed_intervals.replay(tape, work, args.workers, status)
+                if tape.base.name == "Apollo_08":
+                    import journal_edges
+
+                    clock = interval_timing.reference(tape)
+                    heads = read(interval_timing.folder(tape) / "head_rows.json")
+                    duration = max(c["knots"][-1][0] for c in heads["channels"].values())
+                    if journal_edges.eligible(tape, clock, duration):
+                        return journal_edges.review(tape, work, args.workers, status, clock)
             if args.stage == "run":
                 status.stage("06 ASR")
                 transcribe(tape, work, status)
@@ -1837,6 +1845,8 @@ def main():
     mission_queue.add_options(p)
     p.add_argument("--select-companion",action="store_true",help="allow validated companion selections after qualification")
     args = p.parse_args()
+    if args.resume_tapes and (args.stage != "mission" or args.execute or args.batch or args.retry_parked):
+        p.error("Use mission NUMBER --resume-tapes TAPE ... on its own to contact the running scheduler")
     if args.watch_hgx and args.stage != "correct":
         p.error("--watch-hgx is only for the standalone correct experiment")
     if (args.batch or args.plain) and args.stage != "mission":

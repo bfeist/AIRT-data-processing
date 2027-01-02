@@ -87,6 +87,11 @@ def transfer(tape, work, store, action, reason="", reserve=64 * GIB, *, status=N
         if record["state"] == "parked" and action == "park":
             return
     elif action == "park" and not cold.exists():
+        # Review messages may include a full path to the mission's evidence.
+        # Keep the edition and filename portable in the parking journal.
+        reason = reason.replace("\\", "/")
+        for root in (tape.processing, tape.base):
+            reason = reason.replace(root.as_posix() + "/", "")
         record = dict(tape=tape.name, state=action, reason=reason, files=inventory(tape, work),
                       token=uuid4().hex)
     else:

@@ -28,6 +28,32 @@ uv run python scripts/30-track/one_tape.py mission 7 --execute --backend numba -
 
 Repeat the execution command after a restart. The worker limits may change. A completed run exits zero. Remaining failures, dependencies and review holds produce a nonzero exit and a list of reasons. If only unavailable resources remain, restore capacity or connectivity and repeat the command. Use the [single-tape recovery commands](../scripts/30-track/README.md) after the mission releases its lock. The historical Apollo 15 release is available only for planning.
 
+## Resuming a tape during a rolling run
+
+While the scheduler is running, it rechecks held or failed work when it sees
+new or changed contents in a started tape's `capture-offsets.json`,
+`timing/plan.json` or mission catalog `timing/<tape>/` records
+(`intervals.json`, `reference.json`, `markers.json`, `motion_gap.json`). Publish a complete review
+atomically. Keep single-tape workers out of the live mission's working directories.
+Unchanged files and deletions do not trigger retries.
+
+After a worker fix or another change outside those files, use a second shell
+to request one recheck of specific held or failed tapes. For example, run
+
+```powershell
+uv run python scripts/30-track/one_tape.py mission 14 --resume-tapes A14_T509091 A14_T509098
+```
+
+The command sends a request to the current rolling scheduler. Check its events
+for receipt checks and dispatch. The scheduler restores parked WAVs through
+the usual transfer queue, checks available receipts and schedules eligible work
+as slots become available. An explicit request allows one new stage 02
+measurement on unresolved capture evidence. All verification gates still apply.
+An unresolved tape can return to hold. Unread requests expire with the run.
+Once the rolling scheduler publishes a queued restore, the next rolling run
+recovers it if the same parking journal is still in effect.
+Batch runs use the existing startup options.
+
 ## Parking held tapes
 
 The rolling queue keeps active processing and metadata on F. When a registered tape
@@ -37,7 +63,7 @@ leaves deliveries, active references, unregistered audio, checkpoints and
 unrecognized files in place. Missing inputs, ordinary resource waits and
 failed workers do not trigger parking. An unresolved alignment eligible for
 another recovery attempt gets that attempt first. Use `--no-parking` to
-disable new transfers for a run. Existing parked tapes stay held.
+disable new parking transfers for a run.
 
 One parking job consumes one bulk I/O slot. Parking and restore share an
 exclusive lock across missions. Keep unrelated D workloads separate. The
@@ -48,10 +74,10 @@ The striped array is temporary storage. Retain the incoming ZIPs and archive.
 
 The local transfer record lives under
 `F:/30-track-processing-metadata/_processing/<mission>/parking/<tape>.json`.
-Keep it with the working metadata. A parked tape stays out of ingest and
-processing until explicitly restored. When ready to address the hold, wait
-for the mission to release its lock, then restore the tape and repeat the
-normal mission command. For example, for a parked A7_T100 run
+Keep it with the working metadata. During a rolling run, use the live
+resume procedure above. For a standalone restore, wait for the mission to
+release its lock, then restore the tape and repeat the normal mission command.
+For example, for a parked A7_T100 run
 
 ```powershell
 uv run python scripts/30-track/tape_parking.py restore A7_T100
@@ -72,7 +98,8 @@ Each restore checks SHA-256 on copy and readback, then rechecks stage
 receipts before resuming work. The batch scheduler restores its named tapes
 before starting the batch.
 A rolling restart resumes a restore already in progress and reserves only
-the missing copies. Repeat the command to include names still waiting on D.
+the missing copies. Check the queue for pending restores recovered from the
+previous snapshot. Repeat the request for any missing names.
 Already restored tapes are skipped.
 Other parked tapes stay on D. Omit the option on subsequent normal runs.
 

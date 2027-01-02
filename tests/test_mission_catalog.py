@@ -185,6 +185,16 @@ def test_master_reel_identities_and_companions(tmp_path, monkeypatch):
     path = tmp_path / master.BOOK
     path.write_bytes(master.workbook(tables))
     a8 = master.companions.catalog_rows(path, 8)
+    assert len(a8) == 14 and not a8["A8_T203"]["GET start (s)"]
+    assert not a8["A8_T203"]["UTC start"]
+    assert not any(key.startswith("Gap ") for key in a8)
+    display = {r[1]: r for r in tables[0] if r[0] == "Apollo 10"}
+    assert display["A10_T414"][8:11] == ["-003:59:00", "012:42:00", "Label estimate"]
+    assert display["A10_T414"][23:25] == [-14340, 45720]
+    assert display["A10_T414"][18] == catalog.excel_date("1969-05-19T05:31:00Z")
+    assert all(r[2:5] == [None, None, None] and not r[19] and not r[20]
+               for k, r in display.items() if k.startswith("Gap "))
+    assert len(master.companions.catalog_rows(path, 10)) == 15
     rejected = a8["A8_T208"]
     assert rejected["Audio evidence"] == rejected["Timing source"] == "Quarantined"
     assert rejected["Companion review"] == "Wrong mission"
@@ -208,6 +218,29 @@ def test_master_reel_identities_and_companions(tmp_path, monkeypatch):
     assert len(a13) == 22
     assert a13["A13_T716"]["Archive ID"] == "932 AAB"
     assert a13["A13_T717"]["Archive ID"] == "931 AAB"
+
+
+def test_recorder_gaps_use_physical_reels_and_ignore_short_handoffs():
+    import recorder_coverage as coverage
+
+    def reel(name, head, start, stop):
+        row = [None] * 41
+        row[:2] = ["Apollo 7", name]
+        row[7] = head
+        row[14:17] = [40000 + start // 24, start % 24 / 24, stop % 24 / 24]
+        return row
+
+    a = reel("A7_T1", "HR1U", 0, 16)
+    a[23:25] = [0, 3 * 3600]
+    b = reel("A7_T2", "HR1L", 17, 33)
+    c = reel("A7_T3", "HR2L", 0, 16)
+    d = reel("A7_T4", "HR2L", 32, 33)
+    rows = coverage.complete([b, c, a, d], 40000)
+    gap, = [r for r in rows if r[10] == "Inferred gap"]
+    assert len(rows) == 5 and gap[7:10] == ["HR2", "016:00:00", "032:00:00"]
+    assert a[23:25] == [0, 10800]
+    assert coverage.estimated_count(104 * 3600, 60000, "HR1U", "HR1U") == 7
+    assert coverage.estimated_count(88 * 3600, 60000, "HR2U", "HR2L") == 6
 
 
 def test_master_workbook_and_local_only(tmp_path, monkeypatch):

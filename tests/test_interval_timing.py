@@ -137,6 +137,31 @@ def test_join_keeps_exact_marker_instead_of_nearly_coincident_grid_tick():
     assert np.max(abs(np.diff(seed[:, 1])/np.diff(seed[:, 0])-1)) <= .05
 
 
+def test_reviewed_motion_gap_preserves_anchors_and_requires_exact_survey(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, "MISSIONS", tmp_path)
+    tape = "A7_T106"
+    survey = tmp_path / "CH30.json"
+    rec = dict(channel=30, sha256="original")
+    motion.put(survey, motion.encoded(rec))
+    times = np.arange(10, dtype=float)
+    clocks = np.arange(100, 110)
+    spans = [(times, clocks)]
+    assert motion.reviewed_split(tape, survey, rec, spans) == (spans, None)
+    path = tmp_path / "7/catalog/timing" / tape / "motion_gap.json"
+    gap = dict(tape=tape, channel=30, source="test", wav_sha256="original",
+               survey_sha256=motion.digest(survey), left_clock=104, right_clock=105)
+    motion.put(path, motion.encoded(gap))
+    parts, review = motion.reviewed_split(tape, survey, rec, spans)
+    assert review == gap
+    assert [(g[0], g[-1]) for t, g in parts] == [(100, 104), (105, 109)]
+    assert np.array_equal(np.concatenate([t for t, g in parts]), times)
+    with pytest.raises(ValueError, match="adjacent"):
+        motion.reviewed_split(tape, survey, rec, [(times, clocks+20)])
+    motion.put(survey, b"changed", replace=True)
+    with pytest.raises(ValueError, match="survey"):
+        motion.reviewed_split(tape, survey, rec, spans)
+
+
 def test_slow_interval_needs_carrier_and_interior_labels(monkeypatch):
     times = np.r_[np.arange(6), 39.9, 40.9]
     labels = np.r_[np.arange(6), 39, 40]

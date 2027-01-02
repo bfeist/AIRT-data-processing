@@ -42,9 +42,12 @@ def requests(data, rows, events, gap):
                 continue
             if abs(delta) < 0.012 and (not words or abs(p - c) == 1):
                 continue
-            advance = (gap if peer["row"] == "L" else 0) - delta
-            if min(abs(advance), abs(advance - gap)) <= 0.012:
-                groups[at].append([c, p, k, "L" if advance > gap / 2 else "E", delta, bool(words)])
+            center = peer.get("family_gap_s", gap)
+            if center is None:
+                continue
+            advance = (center if peer["row"] == "L" else 0) - delta
+            if min(abs(advance), abs(advance - center)) <= 0.012:
+                groups[at].append([c, p, k, "L" if advance > center / 2 else "E", delta, bool(words)])
     return groups
 
 
@@ -204,11 +207,22 @@ def assess(rows, gap, audit, warnings):
     if len(complete) * 2 <= len(rows):
         issues["tape"] = ["insufficient resolved channels"]
     checks = defaultdict(list)
+    parts = next(iter(rows.values()))
+    variable = "family_gap_s" in parts[0]
     for at, a, b, lag, residual, *_ in audit:
-        if residual is not None and gap and abs(abs(lag) - gap) < 0.012:
+        center = parts[int((at + WINDOW / 2) / parts[0]["stop"])]["family_gap_s"] if variable else gap
+        if residual is not None and center and abs(abs(lag) - center) < 0.012:
             checks[at].append(abs(residual))
     if len(checks) < 2 or np.median([np.median(v) for v in checks.values()]) > 0.025:
         issues["validation"] = ["insufficient or inconsistent independent stagger verification"]
+    if variable:
+        passing = 0
+        for part in parts:
+            values = [np.median(v) for at, v in checks.items() if part["start"] <= at + WINDOW / 2 < part["stop"]]
+            if len(values) >= 2 and np.median(values) <= .025:
+                passing += 1
+        if passing < .8 * len(parts):
+            issues["validation"] = ["insufficient independent interval verification"]
     for ch, parts in rows.items():
         for i, p in enumerate(parts):
             if p["basis"] not in ("measured", "timecode"):

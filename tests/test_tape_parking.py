@@ -36,6 +36,21 @@ def test_roundtrip(sample):
     assert not p.marker(tape).exists() and not (store / tape.name).exists()
 
 
+def test_park_review_path(sample):
+    tape, work, store, *_ = sample
+    evidence = tape.processing / "irig_rows" / tape.name / "edition"
+    reason = f"Review rows in {evidence}/decisions.json"
+    p.transfer(tape, work, store, "park", reason, reserve=0)
+    assert p.read(p.marker(tape))["reason"] == "Review rows in irig_rows/A7_T100/edition/decisions.json"
+
+
+def test_park_capture_review(sample):
+    tape, work, store, *_ = sample
+    reason = f"Capture alignment needs review at {tape.path / 'capture-offsets.json'}"
+    p.transfer(tape, work, store, "park", reason, reserve=0)
+    assert p.read(p.marker(tape))["reason"] == "Capture alignment needs review at tapes/A7_T100/capture-offsets.json"
+
+
 def test_retry_named_parked(sample, monkeypatch):
     from types import SimpleNamespace
     import mission_queue

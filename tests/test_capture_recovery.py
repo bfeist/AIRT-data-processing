@@ -51,6 +51,37 @@ def test_no_boundary_only_or_duplicate_votes():
     assert cr.resolve(rows, parent, windows, {})["unresolved"] == [6]
 
 
+def test_small_residual_needs_independent_native_and_broadband_support(tmp_path, monkeypatch):
+    inv, parent, _, windows, stacks = example(-4.60025)
+    inv["input"] = "."
+    inv["channels"][4]["end_seconds"] -= 4.60025
+    parent["source_key"] = cr.audit.source_key(inv)
+    parent["channels"]["5"].update(state="offset", delayed_frames=-36787, end_delta_seconds=-4.60025)
+    parent["channels"]["6"]["epoch_lags_seconds"] = [None]*6
+    parent["epochs"] = [dict(start_seconds=t, hits={"6": [[i, -36787/8000, 30] for i in range(1, 5)]})
+                        for t in (720, 1920, 3120, 4320, 5460)]
+    for w in windows:
+        w["edges"] = [[i, 6, .004, 20] for i in range(1, 5)]
+    for hit in stacks["6"]:
+        hit["lag_samples"] = 15
+    rows = cr.proposed(inv, parent)
+    old = dict(cr.resolve(rows, parent, windows, stacks, extended={}), prior=parent, tape=inv["tape"],
+               source_key=parent["source_key"], recovery_method=cr.V2, recovery_windows=windows,
+               stacks=stacks, extended_stacks={})
+    assert old["action"] == "review"
+    monkeypatch.setattr(cr.audit, "inventory", lambda _: inv)
+    result = cr.recover(inv, parent, tmp_path, previous=old)
+    cr.verify(inv, old)
+    cr.verify(inv, result)
+    assert result["channels"]["6"]["delayed_frames"] == -36787
+    assert result["action"] == "retrace"
+    stacks["6"][0]["lag_samples"] = 14
+    assert cr.resolve(rows, parent, windows, stacks, extended={}, measured=True)["action"] == "review"
+    stacks["6"][0]["lag_samples"] = 15
+    parent["epochs"][0]["hits"]["6"] = [[1, -36787/8000, 30]]*4
+    assert cr.resolve(rows, parent, windows, stacks, extended={}, measured=True)["action"] == "review"
+
+
 def test_repeatable_weak_energy_requires_all_epochs_and_no_competing_lags():
     _, parent, rows, windows, stacks = example()
     for w in windows:

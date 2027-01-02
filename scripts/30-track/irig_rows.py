@@ -335,7 +335,34 @@ def decision(events, gap):
     }
 
 
-def intervals(data, events, gap):
+def local_gaps(data, events):
+    """Look for a slowly changing stagger only when the global family failed."""
+    from head_rows import INTERVAL_S
+
+    count = max(1, round(data["duration"] / INTERVAL_S))
+    step = data["duration"] / count
+    bins = [[] for _ in range(count)]
+    for e in events:
+        if not withheld(e[0]) and 0.5 < abs(e[3]) < 1.95:
+            bins[int((e[0] + WINDOW / 2) / step)].append(e)
+    gaps = []
+    for group in bins:
+        center = cluster(group)
+        near = [e for e in group if center and abs(abs(e[3]) - center) <= .012]
+        if len({e[0] for e in near}) < 5 or len({tuple(e[1:3]) for e in near}) < 2:
+            center = None
+        gaps.append(center)
+    # A lone mode separated by unsupported intervals cannot establish continuity.
+    gaps = [g if any(neighbor is not None for neighbor in (left, right)) else None
+            for left, g, right in zip([None] + gaps, gaps, gaps[1:] + [None])]
+    measured = [g for g in gaps if g is not None]
+    if (len(measured) < max(3, .8 * count)
+            or any(abs(a-b) > .025 for a, b in itertools.pairwise(measured))):
+        return None
+    return gaps
+
+
+def intervals(data, events, gap, *, gaps=None):
     from head_rows import INTERVAL_S
 
     # Equal bins avoid a very short final sliver.
@@ -352,7 +379,9 @@ def intervals(data, events, gap):
     for ch in data["channels"]:
         parts = []
         for k in range(count):
-            item = decision(votes[int(ch), k], gap)
+            item = decision(votes[int(ch), k], gaps[k] if gaps else gap)
+            if gaps:
+                item["family_gap_s"] = gaps[k]
             if int(ch) == data["clock"]:
                 item.update(row="E", reason="verified IRIG", confidence="clock")
             item.update(start=k * step, stop=(k + 1) * step)
@@ -538,7 +567,10 @@ def measure(tape, channels, workers, status=None, *, relative=False):
     power = levels(root, channels, data, workers)
     events = classify(raw, index, power)
     gap = cluster(events)
-    rows = intervals(data, events, gap)
+    gaps = local_gaps(data, events) if gap is None else None
+    if gaps:
+        gap = float(np.median([v for v in gaps if v is not None]))
+    rows = intervals(data, events, gap, gaps=gaps)
     groups = dominance.requests(data, rows, events, gap) if gap else {}
     records = dominance.projections(root, data, channels, groups, workers, status) if groups else []
     dominance.resolve(rows, records)

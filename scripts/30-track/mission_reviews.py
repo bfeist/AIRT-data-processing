@@ -76,6 +76,14 @@ def pending(tapes, info, work, key, peers, solver):
                     or interval_timing.short_edges(clock, data["inputs"]["duration"])):
                 continue
             matches = data["companions"]
+            if not matches and not peers and tape.base.name == "Apollo_08":
+                import journal_edges
+
+                if journal_edges.eligible(tape, clock, data["inputs"]["duration"]):
+                    # A negative native search predating journal checks is stale.
+                    report, _ = journal_edges.report_path(tape, path.parent)
+                    if not report.is_file() or read(report)["result"]["passed"]:
+                        continue
             previous = [m["binding"]["clock"]["tape"] for m in matches]
             if [p for p in previous if p in peers] != peers:
                 continue

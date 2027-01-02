@@ -70,6 +70,14 @@ def catalog_rows(path, mission):
         if item["Mission"] != f"Apollo {mission}":
             continue
         key = item["Tape"]
+        # Display estimates must never schedule a transfer or promote a label to clock evidence.
+        if item.get("Timing source") in ("Inferred gap", "Inferred edge") and key.startswith("Gap "):
+            continue
+        if item.get("Timing source") in ("Label estimate", "Quarantined", "IRIG frame span"):
+            for field in ("GET start", "GET stop", "GET start (s)", "GET stop (s)", "UTC start", "UTC stop"):
+                item[field] = None
+        elif (item.get("Timing source") or "").startswith("Earlier IRIG GET"):
+            item["UTC start"] = item["UTC stop"] = None
         if not re.fullmatch(rf"A{mission}_T[0-9]+", key) or key in result:
             raise ValueError(f"Invalid or duplicate tape {key}")
         result[key] = item
@@ -81,7 +89,8 @@ def catalog_rows(path, mission):
             rf"\bA{mission}_T[0-9]+\b", row.get("Possible companion") or ""
         ):
             result.setdefault(peer, {"Tape": peer, "Mission": f"Apollo {mission}"})
-    return result
+    # Preserve numeric processing order independently of the chronological workbook layout.
+    return dict(sorted(result.items(), key=lambda pair: int(pair[0].split("_T")[1])))
 
 
 def intervals(row):

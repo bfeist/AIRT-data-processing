@@ -12,6 +12,36 @@ from tape_metadata import ROOT, put, read
 KEYS = {"[": "local-down", "]": "local-up", "-": "remote-down", "+": "remote-up", "s": "drain"}
 
 
+def request_resume(processing, names):
+    """Send a one-shot request to the current rolling owner, never a future run."""
+    state = read(processing / "mission.json")
+    session = state.get("resume_session")
+    if (state["mission"] != processing.name or not session or not re.fullmatch("[a-f0-9]{32}", session)
+            or time.time() - state["updated"] > 45):
+        raise ValueError("No live rolling scheduler accepting resume requests. Check the runner version and status.")
+    names = list(dict.fromkeys(names))
+    for name in names:
+        if state["tapes"].get(name, {}).get("state") not in ("held", "failed"):
+            raise ValueError(f"Expected a held or failed tape in {processing.name}: {name}")
+    folder = processing / "controls" / session
+    put(folder / f"{time.time_ns()}-{uuid4().hex}.resume", "\n".join(names).encode())
+    print("Requested receipt check for", ", ".join(names))
+
+
+def resume_requests(processing, session):
+    for path in sorted((processing / "controls" / session).glob("*.resume")):
+        try:
+            if not re.fullmatch(r"\d+-[a-f0-9]{32}\.resume", path.name) or path.resolve() != path.absolute():
+                continue
+            names = path.read_bytes().splitlines()
+            path.unlink()
+        except OSError:
+            continue
+        for name in names:
+            if name.isascii():
+                yield name.decode()
+
+
 def request(root, state, key):
     session = state.get("control_session")
     if key == "=":

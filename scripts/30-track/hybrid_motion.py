@@ -48,6 +48,27 @@ def islands(rec, origin):
         yield t[keep], g[keep]
 
 
+def reviewed_split(tape, survey, rec, spans):
+    """Exclude a documented bridge without changing either bounding label."""
+    import one_tape
+
+    number = str(int(tape.split("_")[0][1:]))
+    path = one_tape.MISSIONS / number / "catalog/timing" / tape / "motion_gap.json"
+    if not path.is_file():
+        return spans, None
+    gap = read(path)
+    if (gap["tape"] != tape or gap["channel"] != rec["channel"] or not gap["source"]
+            or gap["survey_sha256"] != digest(survey) or gap["wav_sha256"] != rec["sha256"]):
+        raise ValueError("Motion gap review does not match this IRIG survey")
+    for i, (times, labels) in enumerate(spans):
+        stop = int(np.searchsorted(labels, gap["right_clock"]))
+        if (2 <= stop <= len(labels)-2 and labels[stop-1] == gap["left_clock"]
+                and labels[stop] == gap["right_clock"]):
+            parts = [(times[:stop], labels[:stop]), (times[stop:], labels[stop:])]
+            return spans[:i] + parts + spans[i+1:], gap
+    raise ValueError("Motion gap needs adjacent labels and independent spans on both sides")
+
+
 def confirm_interval(channel, checks, lo, hi, first, last):
     """Check slow passages against raw carrier cycles and interior IRIG labels."""
     import interval_timing
@@ -199,7 +220,7 @@ def build(inv, survey, qualification, output, workers):
     if rec["sha256"] != digest(source) or row["sample_rate"] != wave.SR:
         raise ValueError("Changed IRIG source")
     origin, duration = row["start_seconds"], inv["duration_seconds"]
-    spans = list(islands(rec, origin))
+    spans, gap = reviewed_split(inv["tape"], survey, rec, list(islands(rec, origin)))
     if not spans:
         raise ValueError("No supported IRIG intervals")
     candidate, exclusions, bindings, census = shared.qualified_candidates(qualification, inv)
@@ -245,6 +266,7 @@ def build(inv, survey, qualification, output, workers):
                   bypass_seconds=duration-supported, coverage=supported/duration)
     put(output / "selection.json", encoded(selection))
     put(output / "evidence.json", encoded(dict(method=METHOD, channel=rec["channel"], intervals=records,
+                                              **({"reviewed_gap": gap} if gap else {}),
                                               tone=candidate, tone_stats=stats)))
 
     def spec(name):

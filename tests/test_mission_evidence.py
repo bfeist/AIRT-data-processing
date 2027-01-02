@@ -187,6 +187,13 @@ def test_inconclusive_capture_retries_once_on_restart(build):
     assert not e.info[A]["hold"]
     put(dest, encoded(dict(record, recovery_method="boundary-audio-v2")), replace=True)
     e.refresh(A)
+    assert step(A, e.decisions({}))["stage"] == "align"
+    put(dest, encoded(dict(record, recovery_method="boundary-audio-v3")), replace=True)
+    e.refresh(A)
+    assert e.info[A]["hold"]
+    e.refresh(A, retry_alignment=True)
+    assert step(A, e.decisions({}))["stage"] == "align"
+    e.refresh(A)
     assert e.info[A]["hold"]
 
 

@@ -39,6 +39,28 @@ def test_sparse_and_mixed():
     assert r.decision(votes[:1] * 10, 1.31)["row"] == "?"
 
 
+def test_changing_stagger_needs_independent_local_support():
+    import irig_dominance as dom
+    from head_rows import INTERVAL_S
+
+    step = int(INTERVAL_S)
+    data = dict(channels={"2": {}, "3": {}, "4": {}}, clock=4, duration=step * 5)
+    expected = [1.391, 1.391, 1.410, 1.412, 1.414]
+    events = [[i*step + j*8, 2, 3+j%2, gap, .7, 0, .1, 0, "phrase"]
+              for i, gap in enumerate(expected) for j in range(20) if not r.withheld(i*step+j*8)]
+    assert r.cluster(events) is None
+    assert r.local_gaps(data, events) == expected
+    assert r.local_gaps(data, [e for e in events if e[2] == 3]) is None
+    assert r.local_gaps(data, [e[:3] + [e[3] + (.1 if e[0] >= 2*step else 0)] + e[4:]
+                               for e in events]) is None
+    rows = r.intervals(data, events, 1.41, gaps=expected)
+    assert [p["dominant_gap_s"] for p in rows["2"]] == expected
+    dom.resolve(rows, [])
+    checks = [[i*step + offset, 2, 3, gap, .003] for i, gap in enumerate(expected) for offset in (16, 56)]
+    assert not dom.assess(rows, 1.41, checks, {})
+    assert "validation" in dom.assess(rows, 1.41, checks[:6], {})
+
+
 def test_transition_and_changing_gap():
     parts = [
         {

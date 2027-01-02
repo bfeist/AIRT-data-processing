@@ -11,6 +11,7 @@ import zipfile
 from lxml import etree
 
 import mission_catalog as catalog
+import recorder_coverage
 import companions
 from tape_metadata import ROOT, put, read, rows, shared_write_lock
 
@@ -19,10 +20,13 @@ BOOK = "Apollo_all_tape_channel_key.xlsx"
 IDENTITY_FIELDS = ("NASA reel", "Archive ID", "Digitized tape ID")
 SOURCE_FIELDS = ("Transcript ZIP", "Audio evidence")
 SOURCES = [
-    ("Scope", "Apollo 7 through 15. One row per mission and tape ID. Different reel IDs can cover the same event."),
+    ("Scope", "Apollo 7 through 15, ordered by mission and GET. Filter Head by HR1 or HR2 prefix. Amber Gap rows are estimates. Exclude them when counting identified tapes. Blue GET cells use reel labels."),
     ("Transcript ZIP", "Tape folder in Hansen-Transcripts-A*.zip. A transcript reference alone does not establish audio availability."),
     ("Audio evidence", "Snapshot of M: Hansen audio ZIPs and O: archive filenames, plus current delivery records. No audio located applies only to these sources. Files may be incomplete."),
-    ("Timing", "A completed delivery supplies GET and UTC bounds. Earlier IRIG GET ranges appear when delivery timing is unavailable. Blank times are unknown."),
+    ("Timing", "Prefer delivery timing, then earlier IRIG GET. UTC follows GET plus the NASA range zero. Label estimates use written UTC to the minute. A8_T208 shows only the expected reel window. Its audio is Apollo 12."),
+    ("Inferred gap", "Each recorder is checked independently. A gap of at least eight hours outside known reel spans suggests missing tapes. Overlapping label and transfer spans count together. Missing or silent audio on an identified reel does not create another row."),
+    ("Inferred edge", "Lower confidence. The other recorder sets the start or end of the search window. Shorter differences and periods outside both recorders are left open."),
+    ("Reel counts", "Divide by the mission median of 14–18 hour labels, or 16 h 40 min if absent. Prefer alternating decks when implied lengths are 12–18 hours. Split equally to the nearest minute. Counts and boundaries are search estimates."),
     ("IRIG frames", "First and last accepted frames in the current timing evidence. Coverage may have gaps. Raw historical GMT appears under Earlier processing."),
     ("Split recordings", "T868, T871 and T884 show outer GET bounds. See Earlier processing for the individual parts, edits and overlaps."),
     ("Reel labels", "Handwritten readings from Tape images. A stop before the start suggests midnight rollover. Possible companions are provisional overlap matches."),
@@ -111,6 +115,7 @@ def reconcile(items, evidence, identities, earlier):
 
 def collect(root=ROOT):
     tapes, dates, history = [], [], []
+    sources_used = list(SOURCES)
     for number in range(7, 16):
         directory = catalog.MISSIONS / str(number) / "catalog"
         base = root / f"Apollo_{number:02}"
@@ -158,6 +163,7 @@ def collect(root=ROOT):
         excluded = catalog.quarantine(number)
         graph = companions.discover({row[1]: {field:row[i] for i,field in fields.items()}
                                      for row in mission_rows if row[1] not in excluded})
+        physical = []
         for row in mission_rows:
             reason = excluded.get(row[1])
             if reason or row[8] in excluded:
@@ -177,7 +183,16 @@ def collect(root=ROOT):
             if reason:
                 audio = "Quarantined"
             availability = [src.get("transcript", "No") or "No", audio or "No audio located"]
-            tapes.append(row[:2] + ids + availability + row[2:] + [state.get(k) for k in companions.FIELDS])
+            physical.append(row[:2] + ids + availability + row[2:] + [state.get(k) for k in companions.FIELDS])
+        reference = read(directory / "range-zero.json")
+        if reference["mission"] != base.name:
+            raise ValueError(f"Wrong catalog range zero for {base.name}")
+        origin = catalog.excel_date(reference["utc"])
+        completed = recorder_coverage.complete(physical, origin)
+        tapes.extend(completed)
+        sources_used.append((f"Apollo {number} GET zero",
+                             f"{reference['utc']} · {len(physical)} identified, "
+                             f"{len(completed) - len(physical)} inferred. {reference['source']}"))
         for d in evidence:
             dates.append([d["tape"], d["source_tape"], d["window"], d["basis"], catalog.excel_date(d["label_day"]),
                           d["exif"], int(d["images"]), d["caveat"], d["evidence"], d["files"]])
@@ -188,12 +203,29 @@ def collect(root=ROOT):
                             float(r["duration_s"]) if r["duration_s"] else None,
                             float(r["ref_seconds"]) if r["ref_seconds"] else None,
                             catalog.excel_date(r["ref_gmt"]), tape_note(r["status"])])
-    return tapes, dates, history, SOURCES
+    return tapes, dates, history, sources_used
 
 
 def tape_note(value):
     """Leave channel-specific notes in the original historical records."""
     return None if re.search(r"\b(?:channels?|ch\s*\d+)", value, re.I) else value
+
+
+ESTIMATE_RULES = (
+    ("A{0}:Y{1}", 'LEFT($K2,8)="Inferred"', "FFFFE6B8"),
+    ("I{0}:K{1}", 'OR($K2="Label estimate",$K2="Quarantined")', "FFD9EDFC"),
+)
+
+
+def estimate_styles(data):
+    ns = catalog.NS
+    styles = etree.fromstring(data)
+    formats = etree.SubElement(styles, ns + "dxfs", count=str(len(ESTIMATE_RULES)))
+    for _, _, color in ESTIMATE_RULES:
+        fill = etree.SubElement(etree.SubElement(formats, ns + "dxf"), ns + "fill")
+        pattern = etree.SubElement(fill, ns + "patternFill")
+        etree.SubElement(pattern, ns + "bgColor", rgb=color)
+    return etree.tostring(styles, encoding="UTF-8", xml_declaration=True)
 
 
 def render_sheet(data, records, index):
@@ -234,6 +266,12 @@ def render_sheet(data, records, index):
         pane.set("topLeftCell", "C2" if index == 1 else "B2")
         pane.set("activePane", "bottomRight")
         sheet.insert(sheet.index(body) + 1, etree.Element(ns + "autoFilter", ref=f"A1:{body[0][-1].get('r').rstrip('0123456789')}{len(body)}"))
+        if index == 1 and records and len(records[0]) > 20:
+            for i, (region, formula, _) in enumerate(ESTIMATE_RULES):
+                block = etree.Element(ns + "conditionalFormatting", sqref=region.format(2, len(body)))
+                rule = etree.SubElement(block, ns + "cfRule", type="expression", dxfId=str(i), priority=str(i+1))
+                etree.SubElement(rule, ns + "formula").text = formula
+                sheet.insert(sheet.index(body) + 2 + i, block)
     return etree.tostring(sheet, encoding="UTF-8", xml_declaration=True)
 
 
@@ -246,6 +284,8 @@ def workbook(tables):
             if part.filename in parts:
                 index, records = parts[part.filename]
                 data = render_sheet(data, records, index)
+            elif part.filename == "xl/styles.xml":
+                data = estimate_styles(data)
             out.writestr(part, data)
     return output.getvalue()
 

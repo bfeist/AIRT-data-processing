@@ -167,6 +167,8 @@ def add_options(parser):
     group.add_argument("--genus-stage-limit", type=genus_stage_limit, action="append", default=[],
                        metavar="STAGE=N", help="mission-wide Genus stage cap, repeat for multiple stages")
     group.add_argument("--no-parking", action="store_true", help="leave held working WAVs on F")
+    group.add_argument("--resume-tapes", nargs="+", metavar="TAPE",
+                       help="ask the running rolling mission to recheck held or failed tapes without restarting")
     group.add_argument("--retry-parked", nargs="+", default=[], metavar="TAPE",
                        help="restore named parked tapes and retry from verified receipts (mission --execute only)")
     for option, default, help_text in (
@@ -442,6 +444,7 @@ class Dispatcher:
         self.holds = {}
         self.parking_attempts = set()
         self.restores = {}
+        self.watched = {}
         if not self.batch and args.execute and evidence is not None:
             # Resume an explicitly started transfer after a drain or restart.
             # A completed park still needs an operator-selected retry.
@@ -467,8 +470,36 @@ class Dispatcher:
                 self.events = old["events"][-2000:]
                 self.history = old["history"][-2000:]
                 self.previous = old["tapes"]
+                if not self.batch and evidence is not None and old.get("mission") == processing.name:
+                    self.recover_restore_requests(old)
             except (ValueError, KeyError, OSError):
                 self.event("", "Previous telemetry unreadable, recovering from receipts")
+
+    def recover_restore_requests(self, old):
+        """Recover queue intent only. The parking journal still controls every transfer."""
+        if old.get("batch"):
+            return
+        for job in old.get("queue", []):
+            if job.get("stage") != "restore" or job.get("state") not in ("ready", "waiting"):
+                continue
+            k = job["tape"]
+            current = self.evidence.info.get(k, {})
+            prior = self.previous.get(k, {})
+            if current.get("parking") != "parked" or prior.get("parking") != "parked":
+                continue
+            if "parking_token" in prior:
+                if not prior["parking_token"] or prior["parking_token"] != current.get("parking_token"):
+                    continue
+            else:
+                # Older schedulers published the pending row without a token.
+                # Never replay it against a later parking of the same tape.
+                marker = self.processing / "parking" / (k + ".json")
+                if (not marker.is_file() or marker.stat().st_mtime > old["updated"]
+                        or prior.get("parked_bytes") != current.get("parked_bytes")
+                        or prior.get("hold") != current.get("hold")):
+                    continue
+            self.restores[k] = job.get("retry_alignment", False)
+            self.event(k, "Recovered queued restore from previous run")
 
     def interrupt(self, *_):
         self.interrupts += 1
@@ -553,6 +584,52 @@ class Dispatcher:
                         job["resources"][host] = count
                 except OSError as error:
                     self.event(job["tape"], f"Retrying worker limit change: {error}")
+
+    def resume_tapes(self):
+        """Only the live owner can remove transient holds or admit a restore."""
+        if self.interrupts or self.batch:
+            return
+        from mission_controls import resume_requests
+
+        manual = dict.fromkeys(resume_requests(self.processing, self.session))
+        requested = dict.fromkeys(manual, "Resume requested")
+        for k, previous in list(self.watched.items()):
+            current = self.review_inputs(k)
+            if current is None:
+                continue
+            self.watched[k] = current
+            if any(value != previous.get(path) for path, value in current.items()):
+                requested.setdefault(k, "Review evidence changed")
+        e = self.evidence
+        for k, cause in requested.items():
+            if (k not in e.info or self.previous.get(k, {}).get("state") not in ("held", "failed")
+                    or any(job["tape"] == k for job, _ in self.active.values())):
+                self.event(k, "Resume skipped · no longer held or failed")
+                continue
+            e.states[k].pop("companion_attempted", None)
+            e.refresh(k, retry_alignment=k in manual)
+            self.saved.pop(k, None)
+            self.holds.pop(k, None)
+            self.failures.pop(k, None)
+            self.shortages.pop(k, None)
+            self.parking_attempts.discard(k)
+            if e.info[k].get("parking") in ("parked", "restore"):
+                # The original evidence is readable only after the copy back.
+                self.restores[k] = k in manual
+            self.event(k, cause + " · rechecked receipts · " + (e.info[k].get("hold") or "replanning"))
+
+    def review_inputs(self, k):
+        import reviewed_intervals
+
+        tape = self.evidence.tapes[k]
+        folder = reviewed_intervals.record(tape).parent
+        paths = (tape.path / "capture-offsets.json", tape.path / "timing/plan.json",
+                 folder / "intervals.json", folder / "reference.json", folder / "markers.json",
+                 folder / "motion_gap.json")
+        try:
+            return {p: digest(p) for p in paths if p.is_file()}
+        except OSError:
+            return None  # Retry a concurrent publication on the next heartbeat.
 
     def check_storage(self, pool, now):
         import one_tape
@@ -689,6 +766,8 @@ class Dispatcher:
                 row.update(stage="restore", state="ready", priority=1, reason="Restore and verify parked WAVs")
             elif k in self.restores and k not in blocked and evidence.info[k].get("parking") in ("parked", "restore"):
                 row.update(stage="restore", state="waiting", priority=1, reason=f"Waiting to restore after {restore}")
+            if row["stage"] == "restore" and self.restores.get(k):
+                row["retry_alignment"] = True
             if row["tape"] in self.retry_at:
                 stage, when = self.retry_at[row["tape"]]
                 row.update(state="waiting", resource_wait=True,
@@ -760,7 +839,9 @@ class Dispatcher:
             if not code and not job.get("stopped") and stage in ("companion", "cross-check"):
                 problem = apply_match(e, job)
                 hold = bool(problem)
-            if stage != "cross-check" and (stage != "companion" or self.args.select_companion):
+            if stage == "restore" and not code and self.restores.get(k):
+                e.refresh(k, retry_alignment=True)
+            elif stage != "cross-check" and (stage != "companion" or self.args.select_companion):
                 e.refresh(k)
             after = e.info[k]
             if stage in TRANSFERS and not code:
@@ -908,6 +989,13 @@ class Dispatcher:
             if state == "complete" and summary.get("review"):
                 state, reason = "held", summary["review"]
             records[k] = dict(info, state=state, reason=reason, summary=summary)
+            if not self.batch and state in ("held", "failed") and info["started"] and not info["delivered"]:
+                if k not in self.watched:
+                    baseline = self.review_inputs(k)
+                    if baseline is not None:
+                        self.watched[k] = baseline
+            else:
+                self.watched.pop(k, None)
             previous = self.previous.get(k, {})
             if state != previous.get("state"):
                 if state in ("held", "failed") and k not in self.holds | self.failures:
@@ -928,6 +1016,7 @@ class Dispatcher:
             else:
                 status = "completed"
         return dict(mission=self.processing.name, started=self.started, updated=now, pid=os.getpid(),
+                    resume_session=self.session if not self.batch and (active or self.retry_at) and not self.interrupts else None,
                     batch=self.batch, phase=self.phase, control_session=self.session if self.batch and (active or self.retry_at) and not self.interrupts else None,
                     state=status, active=active, tapes=records, order=list(e.records), queue=queue,
                     disk_stages=sorted(BULK_IO),
@@ -996,6 +1085,7 @@ class Dispatcher:
         last_interrupt = 0
         while True:
             self.controls()
+            self.resume_tapes()
             now = time.time()
             for job, _ in self.active.values():
                 for host in ("local", "genus", "gpu"):
@@ -1134,6 +1224,9 @@ def run(args):
                                     args.ingest_lookahead) < 1:
         raise ValueError("Use positive resource limits and a nonnegative disk reserve")
     processing = Tape(ROOT, f"A{number}_T0").processing
+    if getattr(args, "resume_tapes", None):
+        from mission_controls import request_resume
+        return request_resume(processing, args.resume_tapes)
     if not args.execute:
         return preview(Dispatcher(args, Evidence(args), processing))
     with owner(processing, ()):

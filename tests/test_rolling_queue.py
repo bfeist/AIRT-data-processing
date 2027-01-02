@@ -318,6 +318,32 @@ def test_rolling_restart_resumes_interrupted_restore_only(tmp_path, worker):
     assert second not in runner.restores
 
 
+def test_waiting_restore_survives_restart_only_for_same_park(tmp_path, worker):
+    first, second = "A7_T1", "A7_T2"
+    e = FixtureMission(tmp_path, {first: ["align"], second: ["align"]})
+    for k in e.records:
+        e.info[k].update(parking="parked", parking_token="a"*32, parked_bytes=20*GIB, hold="Parked on D")
+    e.decisions = lambda blocked: [dict(offer(k, "ingest"), state="held") for k in e.records]
+    runner = q.Dispatcher(options(), e, tmp_path / "Apollo_07")
+    runner.restores[first] = True
+    _, queue, storage = runner.plan(time.time())
+    runner.interrupt()
+    frame = runner.publish(queue, storage, time.time())
+    assert q.Dispatcher(options(), e, runner.processing).restores == {first: True}
+    e.info[first]["parking_token"] = "b"*32
+    assert not q.Dispatcher(options(), e, runner.processing).restores
+    # Migrate a queue written before snapshots included the journal token.
+    del frame["tapes"][first]["parking_token"]
+    q.put(runner.path, q.local_json(frame), replace=True)
+    marker = runner.processing / "parking" / (first + ".json")
+    q.put(marker, b"{}")
+    stamp = frame["updated"] - 60
+    os.utime(marker, (stamp, stamp))
+    assert q.Dispatcher(options(), e, runner.processing).restores == {first: True}
+    os.utime(marker, (stamp + 120, stamp + 120))
+    assert not q.Dispatcher(options(), e, runner.processing).restores
+
+
 def test_named_restore_rechecks_interruption_then_releases_next_tape(tmp_path, worker, monkeypatch):
     first, second = "A7_T1", "A7_T2"
     evidence = FixtureMission(tmp_path, {first: ["align"], second: ["align"]})
@@ -368,13 +394,14 @@ class FixtureMission:
         self.archive = self.dest = root / "archive"
         self.paths = paths
         self.records = list(paths)
+        self.tapes = {k: q.Tape(root / "meta", k) for k in paths}
         self.states = {k: dict(summary=dict(survey="missing", authority="tape-relative")) for k in paths}
         self.info = {k: info() for k in paths}
 
     def decisions(self, failures):
         return [offer(k, path[0]) for k, path in self.paths.items() if path and k not in failures]
 
-    def refresh(self, k):
+    def refresh(self, k, *, retry_alignment=False):
         stage = self.paths[k][0]
         if (self.work / f"{k}-{stage}.done").is_file():
             self.info[k]["done"].append(self.paths[k].pop(0))
@@ -414,6 +441,72 @@ mark("done")
 
     monkeypatch.setattr(q, "launch", launch)
     return launch
+
+
+def test_live_resume_during_another_stage(tmp_path, worker, monkeypatch):
+    import mission_controls
+
+    held, other = "A7_T2", "A7_T1"
+    evidence = FixtureMission(tmp_path, {held: ["crosstalk"], other: ["denoise"]})
+    evidence.info[other]["channel_done"] = {"denoise": list(range(2, 29))}
+    processing = q.Tape(q.ROOT, held).processing
+    runner = q.Dispatcher(options(), evidence, processing)
+    runner.holds[held] = "crosstalk held"
+    publish = runner.publish
+    sent = []
+
+    def request_while_running(*args):
+        frame = publish(*args)
+        if not sent:
+            assert frame["tapes"][other]["state"] == "active"
+            with pytest.raises(ValueError, match="held or failed"):
+                mission_controls.request_resume(processing, [held, other])
+            assert not list(processing.rglob("*.resume"))
+            q.run(options(execute=False, resume_tapes=[held, held]))
+            sent.append(True)
+        return frame
+
+    monkeypatch.setattr(runner, "publish", request_while_running)
+    runner.run()
+    assert sent and not runner.holds
+    assert Counter(j["tape"] for j in runner.history) == {held: 1, other: 1}
+    assert not q.read(runner.path)["resume_session"]
+    with pytest.raises(ValueError, match="No live"):
+        mission_controls.request_resume(processing, [held])
+
+
+def test_live_parked_resume_and_changed_review(tmp_path, worker, monkeypatch):
+    import mission_controls
+
+    monkeypatch.setattr(one_tape, "MISSIONS", tmp_path / "catalog")
+    first, second = "A7_T1", "A7_T2"
+    e = FixtureMission(tmp_path, {first: ["align"], second: ["timing"]})
+    e.info[first].update(parking="parked", parked_bytes=20*GIB, hold="Parked on D")
+    runner = q.Dispatcher(options(), e, tmp_path / "Apollo_07")
+    runner.holds[first] = "Parked on D"
+    runner.failures[second] = "timing failed"
+    runner.parking_attempts.add(first)
+    runner.retry_at["other"] = ("ingest", time.time()+30)
+    _, queue, storage = runner.plan(time.time())
+    runner.publish(queue, storage, time.time())
+    mission_controls.request_resume(runner.processing, [first])
+    runner.resume_tapes()
+    assert first not in runner.parking_attempts and second in runner.failures
+    selected = runner.plan(time.time())[0]
+    assert [(j["tape"], j["stage"]) for j in selected] == [(first, "restore")]
+    review = one_tape.MISSIONS / "7/catalog/timing" / second / "intervals.json"
+    q.put(review, b"{}")
+    runner.resume_tapes()
+    assert second not in runner.failures
+    runner.holds[second] = "timing held"
+    review.touch()
+    runner.resume_tapes()
+    assert second in runner.holds
+    mission_controls.request_resume(runner.processing, [second])
+    runner.interrupt()
+    runner.resume_tapes()
+    assert second in runner.holds
+    assert not list(mission_controls.resume_requests(runner.processing, "0"*32))
 
 
 def test_real_process_overlap_failure_isolation_and_event_recovery(tmp_path, worker):
