@@ -26,6 +26,7 @@ aside .row button{flex:1}hr{border:0;border-top:1px solid #293747;margin:18px 0}
 <div class="row"><button id="left">11671</button><button id="mid">Middle</button><button id="right">11670</button></div>
 <p>Camera centres, aimed at the same ground. Distances are estimates from the tripod.</p>
 <label for="zoom">Move closer</label><input id="zoom" type="range" min="-35" max="105" value="0">
+<div id="compare" class="row" style="display:none"><button id="original" aria-pressed="false">Original</button><button id="trained" aria-pressed="true">FastGS</button></div>
 <div class="row"><button id="strict" aria-pressed="false">Stereo only</button></div>
 <p id="key"></p>
 <hr><small>SCOTT’S PHOTOGRAPHS</small>
@@ -43,8 +44,20 @@ for(let i=0;i<count;i++){
  X[i]=data.getInt16(i*10,true)/10000; Y[i]=data.getInt16(i*10+2,true)/10000; Z[i]=data.getUint16(i*10+4,true)/10000;
 }
 const half=BASELINE/2, slide=$('slide'),zoom=$('zoom'),photos=PHOTO_LIST;
+const originalRGB=null;
+let trained=!!originalRGB;
+if(trained){
+ $('compare').style.display='flex';
+ $('context').textContent='FastGS uses all five photographs with activity masks. Original shows the site before sampling. Switch views to compare from the same position.';
+ for(const name of ['original','trained'])$(name).onclick=()=>{
+   trained=name==='trained';
+   $('original').setAttribute('aria-pressed',String(!trained));
+   $('trained').setAttribute('aria-pressed',String(trained));
+   refresh();
+ };
+}
 let mode='scene',offset=0,up=0,aimX=0,aimY=0,strict=false,last=null,request=0;
-const palette=[[0,0,0],[164,205,221],[246,179,75],[246,179,75],[202,134,231]];
+const palette=[[0,0,0],[164,205,221],[246,179,75],[246,179,75],[202,134,231],[62,248,162]];
 const U=new Float32Array(count),V=new Float32Array(count),R=new Float32Array(count);
 const heads=new Int32Array(8192),next=new Int32Array(count);
 const weights=Float32Array.from({length:1025},(_,i)=>0.96*Math.exp(-i*4.5/1024));
@@ -63,7 +76,9 @@ function paint(){
  new Uint32Array(pixels.buffer).fill(0xff2b1f10);
  heads.fill(-1);
  for(let i=0;i<count;i++){
-   if(strict&&bytes[10*i+9]!==1)continue;
+   const source=bytes[10*i+9];
+   if(!trained&&source===5)continue;
+   if(strict&&source!==1&&source!==5)continue;
    const x=X[i]-cx,y=Y[i]-cy,z=Z[i]-cz,d=x*forward[0]+y*forward[1]+z*forward[2];
    if(d<.1)continue;
    const m=f/d,u=w/2+(x*right[0]+z*right[2])*m,v=h/2+(x*down[0]+y*down[1]+z*down[2])*m;
@@ -74,6 +89,7 @@ function paint(){
  for(let k=heads.length-1;k>=0;k--)for(let i=heads[k];i>=0;i=next[i]){
    const u=U[i],v=V[i],s=R[i],radius=3*s,inv=1024/(radius*radius),b=10*i;
    let red=bytes[b+6],green=bytes[b+7],blue=bytes[b+8];
+   if(originalRGB&&!trained){red=originalRGB[i*3];green=originalRGB[i*3+1];blue=originalRGB[i*3+2]}
    if(mode==='evidence')[red,green,blue]=palette[bytes[b+9]];
    if(mode==='depth'){const t=clamp((Z[i]-1.33)/2.9,0,1);red=255-217*t;green=198-95*t;blue=91+93*t}
    const endX=Math.min(w-1,u+radius),endY=Math.min(h-1,v+radius);
@@ -91,9 +107,11 @@ function refresh(){
  $('scan').hidden=true;
  $('slide').value=offset*100;
  $('pos').textContent=(offset>0?'+':'')+Math.round(offset*100)+' cm';
- $('badge').textContent='Before sampling  /  '+(Math.abs(offset)>half+.001||Math.abs(up)>.005||+zoom.value!==0?'Outside stereo baseline':'Between camera centres');
+ $('badge').textContent=(trained?'Five views · mixed times':'Before sampling')+'  /  '+(Math.abs(offset)>half+.001||Math.abs(up)>.005||+zoom.value!==0?'Outside stereo baseline':'Between camera centres');
  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(b.id===mode));
  $('key').textContent=mode==='depth'?'Depth from 11671 • warm is near, blue is far.':mode==='evidence'?'Pale blue = stereo. Gold = local depth estimate. Purple = tripod outline.':strict?'Only depths supported by both scans.':'Gaps remain where the second camera could not see the surface.';
+ if(trained&&mode==='evidence')$('key').textContent+=' Green = extra paired matches.';
+ if(trained&&mode==='scene')$('key').textContent=strict?'Only paired depth measurements.':'Use Evidence to find the new green points. Gaps remain where coverage is missing.';
  if(!request)request=requestAnimationFrame(paint);
 }
 function home(x=0){offset=x;up=aimX=aimY=0;zoom.value=0;refresh()}

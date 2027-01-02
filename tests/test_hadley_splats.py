@@ -41,7 +41,7 @@ def test_azimuth_wrap_and_gap():
 
 
 def test_report_sources_and_edge_statistics():
-    catalog = ROOT / "MISSION_DATA/15/catalog/gaussian_splatting"
+    catalog = ROOT / "research/gaussian_splatting/apollo15"
     data = json.loads((catalog / "result.json").read_bytes())
     for i, snapshot in enumerate(data["snapshots"]):
         assert sum(snapshot["counts"]) == data["count"]

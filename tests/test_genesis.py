@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-CAT = Path(__file__).resolve().parents[1]/"MISSION_DATA/15/catalog/gaussian_splatting"
+CAT = Path(__file__).resolve().parents[1]/"research/gaussian_splatting/apollo15"
 
 
 def test_spatial_holdouts():

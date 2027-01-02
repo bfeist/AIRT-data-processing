@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spur Crater · 3D rover study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b121c;color:#edf3f8;font:15px/1.45 system-ui,sans-serif}
+main{max-width:1760px;margin:auto;padding:19px 2.5vw 14px}header,nav,.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+header,.spread{justify-content:space-between}header{margin-bottom:15px}small,output,.tag{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.06em;color:#ffcb89}
+h1{font-size:clamp(22px,2.3vw,34px);font-weight:550;margin:0;letter-spacing:-.03em}
+button,select{border:1px solid #405163;border-radius:7px;color:inherit;background:#142130;padding:8px 13px;cursor:pointer;font:inherit}
+button[aria-pressed=true]{background:#ffce92;color:#122030;border-color:transparent}button:hover,select:hover{border-color:#ffce92}
+figure{position:relative;margin:0;background:#121f2b;border-radius:12px;overflow:hidden;border:1px solid #28394a}
+canvas{display:block;width:100%;height:clamp(380px,68vh,1000px);touch-action:none;cursor:grab;outline-offset:-4px}canvas:active{cursor:grabbing}
+.tag{padding:7px 11px;background:#0b131de6;border-radius:5px;position:absolute;left:13px;top:13px;pointer-events:none}
+#key{top:auto;bottom:12px;color:#dce5ef;font-weight:400;letter-spacing:0;max-width:92%}
+#bar{padding:14px 0 8px}p{color:#a9bbcf;font-size:14px;margin:5px 0}b{font-weight:550;color:#e4edf9}
+#read{color:#cbd9e8}#reset{border-color:#dfb87b}
+@media(max-width:780px){main{padding:12px}canvas{height:54vh}button,select{font-size:13px;padding:7px}header{gap:12px}}
+</style>
+<main>
+<header><div><small>APOLLO 15 &nbsp; / &nbsp; EVA 2 &nbsp; / &nbsp; STATION 7</small>
+<h1>Rover at Spur Crater</h1></div>
+<nav><button id="film">Film colour</button><button id="support">Evidence</button><button id="depth">Depth</button><button id="strict" aria-pressed="false">Stereo only</button></nav></header>
+<figure><canvas tabindex="0" aria-label="Orbit and move through the rover point cloud"></canvas>
+<div class="tag" id="status">Decoding 3D splats…</div><div class="tag" id="key">Drag to orbit · Scroll to approach · Shift-drag to move sideways</div></figure>
+<div class="row spread" id="bar"><div class="row"><button id="play">Camera pass</button><button id="reset">Home</button>
+<button id="above">Above</button><button id="wheel">Front wheel</button><button id="wide">Whole cloud</button>
+<select id="origin" aria-label="Visit camera positions"><option value="">Film camera centres</option></select></div>
+<output id="read"></output></div>
+<p><b>Move</b> with W A S D, rise with E and descend with Q. Drag to orbit, right-drag to pan and double-click to reset. Distances are approximate.</p>
+<p>Irwin · AS15-90-12212–12222 · Eleven exposures taken over 37 seconds. The astronaut moved during the sequence. Blue gaps mark missing views. The far side was unseen.</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas');
+const centres=CAMERA_CENTRES;
+const raw=atob('PACKED_SPLATS'),bytes=new Uint8Array(raw.length);
+for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+const N=raw.length/12,xyz=new Int16Array(bytes.buffer),wide=new Uint16Array(bytes.buffer);
+const order=new Uint32Array(N),bins=new Uint16Array(N),counts=new Uint32Array(16384);
+const norm=p=>Math.hypot(...p),plus=(p,q,t=1)=>p.map((v,i)=>v+q[i]*t),scale=(p,s)=>p.map(x=>x*s);
+const cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a],unit=p=>scale(p,1/norm(p));
+const dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2],clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+const HOME=[.05,.72,.24],FOCUS=[-.84,-3.14,-.18];
+let eye=HOME.slice(),aim=FOCUS.slice(),mode=0,strict=false,drag=null,playing=false,started=0,queued=false;
+let gl=canvas.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true}),ctx,program,buffer,drawCount=0;
+function setup(){
+ if(!gl){ctx=canvas.getContext('2d',{alpha:false});return}
+ program=gl.createProgram();
+ function attach(type,source){
+  const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(program,s)
+ }
+ attach(gl.VERTEX_SHADER,`#version 300 es
+ precision highp float;
+ layout(location=0) in vec3 p;
+ layout(location=1) in float size;
+ layout(location=2) in vec4 col;
+ uniform mat3 basis;
+ uniform vec3 origin;
+ uniform vec2 screen;
+ uniform float focal;
+ uniform int displayMode;
+ out vec3 colour;
+ void main(){
+  vec3 q=basis*(p*.0005-origin);
+  gl_Position=vec4(2.*q.xy*focal/screen,0.,q.z);
+  float s=size*.00001*focal/max(.05,q.z);
+  gl_PointSize=clamp(5.6*sqrt(.20+s*s),1.,54.);
+  colour=col.rgb/255.;
+  if(displayMode==1)colour=col.a<1.5?vec3(.39,.81,.94):vec3(1.,.63,.23);
+  if(displayMode==2)colour=mix(vec3(1.,.73,.37),vec3(.17,.44,.81),clamp((q.z-1.4)/5.8,0.,1.));
+ }`);
+ attach(gl.FRAGMENT_SHADER,`#version 300 es
+ precision highp float;
+ in vec3 colour;
+ out vec4 outputColor;
+ void main(){
+  vec2 d=gl_PointCoord*2.-1.;
+  float r=dot(d,d);
+  if(r>1.)discard;
+  outputColor=vec4(colour,.96*exp(-3.92*r));
+ }`);
+ gl.linkProgram(program);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ gl.useProgram(program);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,bytes,gl.STATIC_DRAW);
+ for(const [i,n,t,offset] of [[0,3,gl.SHORT,0],[1,1,gl.UNSIGNED_SHORT,6],[2,4,gl.UNSIGNED_BYTE,8]]){
+  gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,t,false,12,offset)
+ }
+ buffer=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buffer);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,order.byteLength,gl.DYNAMIC_DRAW);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(18/255,31/255,43/255,1);
+}
+function sort(F){
+ counts.fill(0);
+ const base=dot(eye,F)*2000,X=F[0],Y=F[1],Z=F[2];
+ for(let i=0;i<N;i++){
+  const j=i*6,d=xyz[j]*X+xyz[j+1]*Y+xyz[j+2]*Z-base;
+  const k=d>160&&(!strict||bytes[i*12+11]===1)?Math.min(16383,d*.5|0):0;
+  bins[i]=k;counts[k]++;
+ }
+ let total=0;
+ for(let k=16383;k>=1;k--){const n=counts[k];counts[k]=total;total+=n}
+ for(let i=0;i<N;i++)if(bins[i])order[counts[bins[i]]++]=i;
+ return total;
+}
+function cpu(w,h,f,R,U,F){
+ const fr=ctx.createImageData(w,h),pix=fr.data;new Uint32Array(pix.buffer).fill(0xff2b1f12);
+ const stride=drag||playing?5:1;
+ for(let ix=0;ix<drawCount;ix+=stride){
+  const i=order[ix],j=i*6,b=i*12,p=[xyz[j]/2000-eye[0],xyz[j+1]/2000-eye[1],xyz[j+2]/2000-eye[2]];
+  const z=dot(p,F),m=f/z,x=w/2+m*dot(p,R),y=h/2-m*dot(p,U);
+  if(x< -20||y< -20||x>w+20||y>h+20)continue;
+  const s=Math.min(7,Math.sqrt(.2+(wide[j+3]*.00001*m)**2*stride)),t=clamp((z-1.4)/5.8,0,1);
+  const col=mode===2?[255-212*t,186-74*t,94+113*t]:mode===1?(bytes[b+11]===1?[99,207,240]:[255,161,59]):[bytes[b+8],bytes[b+9],bytes[b+10]];
+  for(let v=Math.max(0,Math.ceil(y-s*2.8));v<=Math.min(h-1,y+s*2.8);v++)
+   for(let u=Math.max(0,Math.ceil(x-s*2.8));u<=Math.min(w-1,x+s*2.8);u++){
+    const a=.96*Math.exp(-.5*((u-x)**2+(v-y)**2)/(s*s)),off=4*(v*w+u);
+    for(let k=0;k<3;k++)pix[off+k]+=a*(col[k]-pix[off+k]);
+   }
+ }
+ ctx.putImageData(fr,0,0);
+}
+function basis(){
+ const F=unit(plus(aim,eye,-1)),R=unit(cross(F,[0,0,1]));
+ return [R,cross(R,F),F];
+}
+function render(now){
+ queued=false;
+ if(playing){
+  if(!started)started=now;
+  const t=2*Math.PI*clamp((now-started)/10000,0,1);
+  eye=plus(HOME,[.72*Math.sin(t),.18*(Math.cos(t)-1),.27*(1-Math.cos(t))]);
+  if(t>=2*Math.PI)stopPass();
+ }
+ const dpr=Math.min(devicePixelRatio,(gl?1760:850)/canvas.clientWidth,1100/canvas.clientHeight);
+ const w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ const f=Math.min(w*.62,h*1.04),[R,U,F]=basis();
+ drawCount=sort(F);
+ if(gl){
+  gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT);
+  const loc=k=>gl.getUniformLocation(program,k);
+  gl.uniformMatrix3fv(loc('basis'),false,[R[0],U[0],F[0],R[1],U[1],F[1],R[2],U[2],F[2]]);
+  gl.uniform3fv(loc('origin'),eye);gl.uniform2f(loc('screen'),w,h);
+  gl.uniform1f(loc('focal'),f);gl.uniform1i(loc('displayMode'),mode);
+  gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER,0,order,0,drawCount);
+  gl.drawElements(gl.POINTS,drawCount,gl.UNSIGNED_INT,0);
+ }else cpu(w,h,f,R,U,F);
+ $('read').textContent='Camera to target ≈ '+norm(plus(aim,eye,-1)).toFixed(2)+' m';
+ $('status').textContent=(playing?'CAMERA PASS':'FREE CAMERA')+'   /   '+drawCount.toLocaleString()+' SPLATS IN FRONT';
+ if(playing)request();
+}
+function request(){if(!queued){queued=true;requestAnimationFrame(render)}}
+function stopPass(){playing=false;started=0;$('play').textContent='Camera pass';$('play').setAttribute('aria-pressed','false')}
+function setPose(p,t=FOCUS){stopPass();eye=p.slice();aim=t.slice();$('origin').value='';request()}
+function display(n){
+ mode=n;['film','support','depth'].forEach((id,i)=>$(id).setAttribute('aria-pressed',String(i===mode)));
+ $('key').textContent=['Drag to orbit · Scroll to approach · Shift-drag to move sideways','Cyan · paired depth    /    Amber · estimated depth','Gold · closer    /    Blue · farther'][mode];request()
+}
+function startPass(){
+ if(playing){stopPass();request();return}
+ setPose(HOME);playing=true;$('play').textContent='Pause';$('play').setAttribute('aria-pressed','true');request()
+}
+function slide(dx,dy,dz){
+ const [R,U,F]=basis(),v=plus(plus(scale(R,dx),U,dy),F,dz);
+ eye=plus(eye,v);aim=plus(aim,v)
+}
+function approach(r){
+ const dir=plus(eye,aim,-1);
+ eye=plus(aim,unit(dir),clamp(norm(dir)*r,.36,14))
+}
+function orbit(dx,dy){
+ const p=plus(eye,aim,-1),r=norm(p),a=Math.atan2(p[0],p[1])+dx,b=clamp(Math.asin(p[2]/r)+dy,-1.5,1.5);
+ eye=plus(aim,[Math.cos(b)*Math.sin(a),Math.cos(b)*Math.cos(a),Math.sin(b)],r)
+}
+for(const k of Object.keys(centres))$('origin').add(new Option('AS15-90-'+k,k));
+$('origin').onchange=e=>{
+ const k=e.target.value;if(!k)return;setPose(centres[k]);$('origin').value=k
+};
+$('play').onclick=startPass;
+$('reset').onclick=()=>{strict=false;$('strict').setAttribute('aria-pressed','false');display(0);setPose(HOME)};
+$('above').onclick=()=>setPose([-.2,-1.1,4.6],[-.4,-3.3,-.7]);
+$('wide').onclick=()=>setPose([.6,4.8,5.3],[.6,-2.1,-.6]);
+$('wheel').onclick=()=>setPose([-.68,-.9,.08],[-1.6,-2.7,-.45]);
+$('strict').onclick=()=>{strict=!strict;$('strict').setAttribute('aria-pressed',String(strict));request()};
+['film','support','depth'].forEach((id,i)=>$(id).onclick=()=>display(i));
+canvas.oncontextmenu=e=>e.preventDefault();
+canvas.onpointerdown=e=>{stopPass();drag=[e.clientX,e.clientY,e.shiftKey||e.button===2];canvas.setPointerCapture(e.pointerId);request()};
+canvas.onpointermove=e=>{
+ if(!drag)return;
+ const dx=(e.clientX-drag[0])/canvas.clientWidth,dy=(e.clientY-drag[1])/canvas.clientWidth;
+ drag[0]=e.clientX;drag[1]=e.clientY;
+ if(drag[2]){const s=norm(plus(eye,aim,-1))*1.6;slide(-dx*s,dy*s,0)}else orbit(dx*2.5,dy*2.5);
+ request()
+};
+canvas.onlostpointercapture=()=>{drag=null;request()};
+canvas.onwheel=e=>{e.preventDefault();stopPass();approach(Math.exp(clamp(e.deltaY*.001,-.23,.23)));request()};
+canvas.ondblclick=$('reset').onclick;
+window.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='SELECT')return;
+ const k=e.key.toLowerCase();if(!['w','a','s','d','q','e','r'].includes(k))return;
+ e.preventDefault();stopPass();const s=e.shiftKey?.24:.085;
+ if(k==='r')setPose(HOME);
+ else if(k==='w'||k==='s')approach(k==='w'?1-s:1+s);
+ else slide((Number(k==='d')-Number(k==='a'))*s,0,0);
+ if(k==='e'||k==='q'){const dz=k==='e'?s:-s;eye[2]+=dz;aim[2]+=dz}
+ request()
+});
+window.addEventListener('resize',request);
+try{setup();display(0);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)startPass()}
+catch(err){$('status').textContent='Renderer error · '+err.message;throw err}
+</script></html>

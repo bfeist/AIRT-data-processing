@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Station 7 · Apollo 15</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1118;color:#ebeff3;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1620px;padding:22px 3vw;margin:auto}header,nav,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.spread{justify-content:space-between}header{margin-bottom:18px}h1,h2{margin:3px 0 8px;line-height:1.15;font-weight:550;letter-spacing:-.025em}h1{font-size:clamp(25px,2.3vw,38px)}h2{font-size:22px}
+small,output,#badge{font:600 12px/1.4 ui-monospace,monospace;color:#ffca85;letter-spacing:.08em}
+button,select{border-radius:7px;border:1px solid #364554;color:inherit;background:#141f2a;font:inherit;padding:8px 12px;cursor:pointer}
+button:hover,select:hover{border-color:#cbd7e0}button[aria-pressed=true]{background:#ffd095;border-color:transparent;color:#0c1821}
+select{width:100%;margin:5px 0 14px}input{width:100%;accent-color:#ffc578;cursor:pointer;margin:12px 0}
+section{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:23px}figure{margin:0;position:relative;overflow:hidden;background:#131c27;border-radius:9px}
+canvas{width:100%;height:clamp(360px,65vh,870px);display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+#badge{position:absolute;top:14px;left:14px;padding:7px 10px;border-radius:5px;background:#09111de6;pointer-events:none;letter-spacing:.03em}
+p{color:#acbdce;font-size:14px;margin:7px 0 13px}aside{padding:4px 0}hr{border:0;border-top:1px solid #283542;margin:16px 0}
+#hint{margin:12px 0}#film{display:flex;gap:7px;overflow-x:auto;padding-bottom:10px;scrollbar-color:#415365 #141e29}
+#film button{padding:3px;width:75px;flex:none;font:12px monospace}#film img{display:block;width:67px;border-radius:4px;margin-bottom:4px}
+#source{margin-bottom:7px}#stamp{color:#cfdae3;font:13px monospace;margin:9px 0}.row button{flex:1}#tag{color:#d6e0e8}
+[hidden]{display:none!important}@media(max-width:920px){section{grid-template-columns:1fr;gap:4px}canvas{height:50vh}main{padding:14px}button{padding:7px 9px}aside{max-width:700px}}
+</style>
+<main><header><div><small>APOLLO 15 &nbsp; / &nbsp; EVA 2 &nbsp; / &nbsp; HADLEY–APENNINE</small><h1>Station 7 · Spur Crater</h1></div>
+<nav id="tabs"><button id="spur">Rover in 3D</button><button id="pan">360° panorama</button><button id="local">3D sites</button><button id="tv">Rover TV</button><button id="still">Photos</button><button id="ridge">LRO ridge</button></nav></header>
+<div id="p-spur" hidden><iframe id="explore" title="Rover at Spur Crater in 3D" style="width:100%;height:max(740px,88vh);border:0"></iframe></div>
+<section><div><figure><canvas tabindex="0" aria-label="Interactive Station 7 view"></canvas><div id="badge">Loading the station…</div></figure>
+<p id="hint"></p></div>
+<aside>
+<div id="p-pan"><small>IRWIN &nbsp; / &nbsp; 22 EXPOSURES</small><h2>Across the station</h2>
+<p>GET 145:28:12 – 145:29:29</p>
+<label for="bearing">Bearing from north</label><input id="bearing" type="range" min="0" max="360" step=".1">
+<div class="row"><button id="mountain">Ridge</button><button id="rover">Rover</button><button id="west">West</button></div>
+<hr><div class="row"><button id="near">Nearest photo</button><button id="nearTV">TV here</button></div>
+<p>Drag through the full circle. Dark blue marks missing film coverage. Irwin moved between exposures, so nearby objects can split at seams.</p>
+<small>WITHIN THE PANORAMA</small><div id="jumps"></div></div>
+<div id="p-local" hidden><small>LOCAL STEREO &nbsp; / &nbsp; 12 GROUPS</small><h2 id="site"></h2>
+<select id="groups" aria-label="Local reconstruction"></select>
+<div class="row"><button id="prev">Previous</button><button id="next">Next</button></div>
+<p id="counts"></p><label for="slide">Sideways motion</label><input id="slide" type="range" min="-100" max="100">
+<div class="row"><button id="home">Reset</button><button id="depth">Depth</button></div>
+<hr><small>RESERVED PHOTO CHECK</small><p id="quality"></p><p id="caveat"></p>
+<div class="row" id="links"></div></div>
+<div id="p-tv" hidden><small>ROVER CAMERA &nbsp; / &nbsp; 5 EDITS</small><h2>TV over the panorama</h2>
+<select id="moments" aria-label="TV selection"><option value="">Jump to a view…</option><option value="97">Crew together</option><option value="247">Ridge overlap</option><option value="457">Beside the gnomon</option><option value="555">Sampling activity</option><option value="685">Walking back</option><option value="850">At the rover</option><option value="1000">Final pan</option></select>
+<div id="stamp"></div><input id="time" type="range" min="0" max="1012" aria-label="Indexed frame number">
+<div class="row"><button id="back">−1</button><button id="play">Play</button><button id="forward">+1</button></div>
+<p id="tvInfo"></p><label for="opacity">TV opacity</label><input id="opacity" type="range" min="0" max="100" value="100">
+<button id="tvPhoto">Nearest photo in time</button>
+<p>Matched directions from different positions. The film backdrop predates the TV. Nearby ground and people can shift. Playback steps through samples and skips gaps.</p></div>
+<div id="p-still" hidden><small>HASSELBLAD &nbsp; / &nbsp; 69 PHOTOS</small><h2 id="photoName"></h2><p id="photoTime"></p>
+<div class="row"><button id="earlier">Earlier</button><button id="later">Later</button></div><hr><div class="row"><button id="related">3D site</button><button id="look">Panorama</button></div><p id="photoInfo"></p>
+<button id="photoTV">Nearest TV in time</button>
+<p>Normalized film scan. Photo times are estimates. The nearest TV may face elsewhere. Scans with poor registration, film damage or changing subjects remain in the sequence.</p></div>
+<div id="p-ridge" hidden><small>MONS HADLEY &nbsp; / &nbsp; 22°–48°</small><h2>Where TV adds colour</h2>
+<div class="row"><button id="texture">Combined</button><button id="map">Sources</button></div>
+<p>Two photographs supply 408,092 visible terrain centres. Twelve TV frames add 1,295, mainly under a film calibration mark near the left summit.</p>
+<p>In Sources, amber marks TV, pale grey marks film and blue marks the remaining modern terrain. TV brightness is matched to film for display.</p>
+<button id="ridgeTV">See the TV sweep</button></div>
+</aside></section>
+<div class="row spread" id="source"><small>EXPOSURES &nbsp; / &nbsp; IN MISSION ORDER</small><output id="tag"></output></div>
+<div id="film"></div><p>NASA · Apollo 15 &nbsp; / &nbsp; Research reconstruction · Separate local coordinate systems · Distances and poses are provisional.</p></main>
+<script>
+'use strict';
+const D=STATION_DATA;
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false});
+const keys=Object.keys(D.models),order=Object.keys(D.photos).sort((a,b)=>D.photos[a].time.localeCompare(D.photos[b].time));
+const clamp=(a,l,h)=>Math.max(l,Math.min(h,a)),rad=Math.PI/180,wrap=a=>(a%360+360)%360;
+let mode='pan',group='11670',photo='11670',yaw=190,pitch=-5,field=57,offset=0,lift=0,zoom=0,depth=false;
+let step=97,play=0,drag=null,pending=0,layer='ridge',scene,atlas,tvImage,current;
+const url=s=>'data:image/jpeg;base64,'+s;
+const get=t=>[Math.floor(t/3600),Math.floor(t/60)%60,Math.floor(t)%60].map(x=>(''+x).padStart(2,'0')).join(':');
+const seconds=k=>D.photos[k].time.split(':').reduce((s,v)=>s*60+Number(v),0);
+const delta=t=>(t>=0?'+':'')+t.toFixed(1)+' s';
+function load(encoded,done){
+ const im=new Image();im.onload=()=>done(im);im.src=url(encoded);
+}
+function request(){if(!pending)pending=requestAnimationFrame(draw)}
+function nearest(){
+ return order.filter(k=>D.photos[k].pose).sort((a,b)=>distance(D.photos[a].pose[0])-distance(D.photos[b].pose[0]))[0];
+}
+function distance(a){return Math.abs(wrap(a-yaw+180)-180)}
+function view(matrix){
+ const [a,b,c]=matrix.map(d=>d*rad),sa=Math.sin(a),ca=Math.cos(a),sb=Math.sin(b),cb=Math.cos(b),sr=Math.sin(c),cr=Math.cos(c);
+ return [[ca*cr-sa*sb*sr,-sa*cr-ca*sb*sr,cb*sr],[ca*sr+sa*sb*cr,-sa*sr+ca*sb*cr,-cb*cr],[sa*cb,ca*cb,sb]];
+}
+function panorama(w,h){
+ const fr=ctx.createImageData(w,h), buf=new Uint32Array(fr.data.buffer),[R,B,F]=view([yaw,pitch,0]);
+ const f=w/2/Math.tan(field*rad/2), tv=mode==='tv'?tvImage:null;
+ const A=atlas.pixels,aw=atlas.w,ah=atlas.h, opacity=+$('opacity').value/100;
+ const M=tv?view(tv.pose):null;
+ for(let j=0,i=0;j<h;j++){
+  const v=(j+.5-h/2)/f,ex=F[0]+v*B[0],ny=F[1]+v*B[1],z=F[2]+v*B[2];
+  for(let a=0;a<w;a++,i++){
+   const u=(a+.5-w/2)/f,x=ex+u*R[0],y=ny+u*R[1];
+   const col=(Math.atan2(x,y)/(2*Math.PI)+1)*aw%aw|0;
+   const row=(30-Math.atan2(z,Math.sqrt(x*x+y*y))/rad)*ah/75;
+   let px=row>=0&&row<ah?A[(row|0)*aw+col]:0xff271c13;
+   if(tv){
+    const d=M[2][0]*x+M[2][1]*y+M[2][2]*z;
+    if(d>0){
+     const m=tv.pose[3]*tv.w/640/d;
+     const tx=tv.w/2+(M[0][0]*x+M[0][1]*y+M[0][2]*z)*m,ty=tv.h/2+(M[1][0]*x+M[1][1]*y+M[1][2]*z)*m;
+     if(tx>=0&&tx<tv.w&&ty>=0&&ty<tv.h){
+      const q=tv.pixels[(ty|0)*tv.w+(tx|0)];
+      if(Math.min(tx,ty,tv.w-tx,tv.h-ty)<1.2)px=0xff83c6ff;
+      else if(opacity===1)px=q;
+      else for(let k=0;k<24;k+=8){const c=((q>>k)&255)*opacity+((px>>k)&255)*(1-opacity);px=(px&~(255<<k))|((c|0)<<k)}
+     }
+    }
+   }
+   buf[i]=px;
+  }
+ }
+ ctx.putImageData(fr,0,0);
+}
+function cloud(m){
+ const bytes=Uint8Array.from(atob(m.data),s=>s.charCodeAt(0)),dv=new DataView(bytes.buffer),n=m.points;
+ const [x,y,z,r,u,v,s]=Array.from({length:7},()=>new Float32Array(n));
+ for(let i=0;i<n;i++){const j=i*10;x[i]=dv.getInt16(j,true)*m.step;y[i]=dv.getInt16(j+2,true)*m.step;z[i]=dv.getInt16(j+4,true)*m.step;r[i]=bytes[j+9]*m.width}
+ return {bytes,n,x,y,z,r,u,v,s,next:new Int32Array(n),head:new Int32Array(8192),target:m.target};
+}
+const alpha=Float32Array.from({length:1025},(_,i)=>.96*Math.exp(-4.5*i/1024));
+function splat(w,h){
+ const {bytes,n,x,y,z,r,u,v,s,next,head,target}=scene,fr=ctx.createImageData(w,h),pixels=fr.data;
+ new Uint32Array(pixels.buffer).fill(0xff271c13);
+ const X=offset,Y=lift,Z=zoom,[tx,ty,tz]=target;
+ const fx=tx-X,fy=ty-Y,fz=tz-Z,L=Math.hypot(fx,fy,fz),H=Math.hypot(fx,fz);
+ const ax=fx/L,ay=fy/L,az=fz/L,bx=fz/H,bz=-fx/H;
+ const f=Math.min(w*1.07,h*1.22);
+ head.fill(-1);
+ for(let i=0;i<n;i++){
+  const a=x[i]-X,b=y[i]-Y,c=z[i]-Z,d=a*ax+b*ay+c*az;
+  if(d<.06)continue;
+  const m=f/d,p=w*.5+(a*bx+c*bz)*m,q=h*.5+(a*ay*bz+b*(az*bx-ax*bz)-c*ay*bx)*m;
+  if(p< -18||q< -18||p>w+18||q>h+18)continue;
+  u[i]=p;v[i]=q;s[i]=Math.min(7,Math.sqrt(.22+(r[i]*m)**2));
+  const bin=Math.min(8191,d*2150|0);next[i]=head[bin];head[bin]=i;
+ }
+ for(let k=8191;k>=0;k--)for(let i=head[k];i!==-1;i=next[i]){
+  const p=u[i],q=v[i],d=s[i]*2.8,inv=1024/(d*d),j=10*i;
+  let red=bytes[j+6],green=bytes[j+7],blue=bytes[j+8];
+  if(depth){const t=clamp((z[i]-.55)/1.2,0,1);red=255-214*t;green=193-96*t;blue=77+135*t}
+  const endX=Math.min(w-1,p+d|0),endY=Math.min(h-1,q+d|0);
+  for(let b=Math.max(0,Math.ceil(q-d));b<=endY;b++){
+   const dy=(b-q)**2;
+   for(let a=Math.max(0,Math.ceil(p-d));a<=endX;a++){
+    const l=4*(b*w+a),t=inv*((a-p)**2+dy);if(t>1024)continue;
+    const weight=alpha[t|0];pixels[l]+=weight*(red-pixels[l]);pixels[l+1]+=weight*(green-pixels[l+1]);pixels[l+2]+=weight*(blue-pixels[l+2]);
+   }
+  }
+ }
+ ctx.putImageData(fr,0,0);
+}
+function draw(){
+ pending=0;
+ if(mode==='spur')return;
+ const scale=Math.min(devicePixelRatio,(drag||play?670:1300)/canvas.clientWidth,960/canvas.clientHeight);
+ const w=Math.round(canvas.clientWidth*scale),h=Math.round(canvas.clientHeight*scale);
+ if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h}
+ if(mode==='pan'||mode==='tv'){
+  if(!atlas)return;
+  panorama(w,h);
+  $('bearing').value=yaw;
+  $('badge').textContent=(mode==='tv'?'ROVER TV   /   '+get(D.tv[step].get):'IRWIN   /   360°')+'   ·   '+yaw.toFixed(1)+'°';
+  $('tag').textContent='Nearest film centre · '+nearest();
+ }else if(mode==='local'){
+  splat(w,h);$('slide').value=offset*500;
+  $('badge').textContent=(depth?'RELATIVE DEPTH':'3D   /   '+D.models[group].name)+'   ·   TRIAL';
+ }else if(current){
+  const m=Math.min(w/current.width,h/current.height),a=m*current.width,b=m*current.height;
+  ctx.fillStyle='#111a23';ctx.fillRect(0,0,w,h);ctx.drawImage(current,(w-a)/2,(h-b)/2,a,b);
+  $('badge').textContent=mode==='still'?D.photos[photo].name:'LRO   /   '+(layer==='ridge'?'FILM + TV':'SOURCE MAP');
+ }
+}
+function raster(im){
+ const c=document.createElement('canvas');c.width=im.width;c.height=im.height;
+ const t=c.getContext('2d');t.drawImage(im,0,0);const pixels=new Uint32Array(t.getImageData(0,0,c.width,c.height).data.buffer);
+ return {pixels,w:c.width,h:c.height};
+}
+function button(id,title,click){
+ const b=document.createElement('button');b.textContent=title;b.onclick=click;$(id).append(b);return b;
+}
+function choose(k){
+ group=String(k);const m=D.models[group];scene=cloud(m);
+ $('groups').value=group;$('site').textContent=m.name;
+ $('counts').textContent=m.points.toLocaleString()+' splats · '+m.frames.length+' exposures. Positions and scale are local to this group.';
+ const [total,n,error]=m.after;
+ $('quality').textContent=m.held+' · '+(n?Math.round(100*n/total)+'% of usable pixels compared. Average error '+m.before[2].toFixed(1)+' → '+error.toFixed(1)+' out of 255.':'No comparable pixels at the coverage threshold.');
+ $('caveat').textContent=({11686:'Mixed results across reserved views.',11690:'Film discolouration remains in this model.',12233:'Sparse and unstable. Ground and depth may be wrong.',12218:'Very limited overlap near the crew.',12212:'Parallax and the rover complicate this fit.'})[group]||'Several exposures share this scene. Shadows and sampling activity can change.';
+ $('links').replaceChildren();
+ for(const n of m.frames)button('links',n,()=>showPhoto(String(n)));
+ $('tag').textContent=m.frames[0]+' – '+m.frames.at(-1);reset();
+}
+function reset(){offset=lift=zoom=0;depth=false;$('depth').setAttribute('aria-pressed','false');request()}
+function showPhoto(k){photo=String(k);select('still')}
+function showSite(k){group=String(k);select('local')}
+function turn(a,b,f){yaw=a;pitch=b;field=f;request()}
+function stop(){clearInterval(play);play=0;$('play').textContent='Play'}
+function showTV(i){
+ step=clamp(i,0,D.tv.length-1);const t=D.tv[step],p=t.pose;
+ $('time').value=step;
+ $('stamp').textContent='GET '+get(t.get)+'  ·  '+(step+1)+' / '+D.tv.length;
+ const k=order.reduce((a,b)=>Math.abs(seconds(a)-t.get)<Math.abs(seconds(b)-t.get)?a:b);
+ $('tvPhoto').textContent='Photo '+k+' · '+delta(seconds(k)-t.get);
+ $('tvPhoto').onclick=()=>showPhoto(k);
+ const prev=D.tv[step-1],jump=prev&&(prev.run!==t.run||prev.clip!==t.clip);
+ $('tvInfo').textContent=t.clip+' · '+(t.flags.every(a=>a===1)?'Ridge anchored':'Estimated pose')+(jump?' · New camera run':'');
+ const aspect=canvas.clientWidth/canvas.clientHeight;
+ const f=2*Math.atan(Math.max(355,275*aspect)/p[3])/rad;
+ tvImage=null;
+ load(t.image,im=>{if(t===D.tv[step]&&mode==='tv'){tvImage={...raster(im),pose:p};request()}});
+ turn(p[0],p[1],clamp(f,9,90));
+}
+function select(m){
+ stop();mode=m;current=null;$('tag').textContent='';
+ for(const b of $('tabs').children){b.setAttribute('aria-pressed',String(b.id===m));$('p-'+b.id).hidden=b.id!==m}
+ document.querySelector('section').hidden=m==='spur';
+ if(m==='spur'){
+  if(!$('explore').hasAttribute('srcdoc'))$('explore').srcdoc=D.spur;
+  return;
+ }
+ $('hint').textContent=m==='local'?'Drag to move the camera · Scroll to approach · Double-click to reset · Blue marks gaps':m==='pan'||m==='tv'?'Drag to look around · Scroll to zoom · Double-click to centre':m==='still'?'Choose any photo from the strip below.':'Fixed view of the distant ridge · 12–27 km from the trial camera';
+ if(m==='local')choose(group);
+ if(m==='still'){
+  const p=D.photos[photo];$('photoName').textContent=p.name;$('photoTime').textContent='GET '+p.time+' · '+(+photo<12000?'Scott':'Irwin');
+  const t=seconds(photo),near=D.tv.reduce((a,b)=>Math.abs(a.get-t)<Math.abs(b.get-t)?a:b);
+  $('photoTV').textContent='Nearest TV · '+delta(near.get-t);
+  $('photoTV').onclick=()=>{step=near.id;select('tv')};
+  $('related').hidden=!p.group;$('look').hidden=!p.pose;
+  $('photoInfo').textContent=p.group?'Local model · '+D.models[p.group].name:p.pose?'Panorama exposure. No separate dense model.':'Photo only. No reliable group for 3D.';
+  $('tag').textContent=photo;
+  const b=$('film-'+photo);$('film').scrollLeft=b.offsetLeft-$('film').offsetLeft-$('film').clientWidth/2+38;
+  load(p.image,im=>{if(mode==='still'&&p===D.photos[photo]){current=im;request()}});
+ }
+ for(const k of order)$('film-'+k).setAttribute('aria-pressed',String(m==='still'?k===photo:m==='local'&&D.models[group].frames.includes(+k)));
+ if(m==='tv')showTV(step);
+ if(m==='pan')turn(190,-5,57);
+ if(m==='ridge'){
+  const l=layer;load(D[l],im=>{if(layer===l&&mode==='ridge'){current=im;request()}});
+  $('texture').setAttribute('aria-pressed',String(l==='ridge'));$('map').setAttribute('aria-pressed',String(l==='sources'));
+ }
+ request();
+}
+for(const b of $('tabs').children)b.onclick=()=>select(b.id);
+for(const k of order){
+ const p=D.photos[k],b=button('film',k,()=>showPhoto(k));b.id='film-'+k;b.title=p.name+' · '+p.time;
+ const im=new Image();im.loading='lazy';im.alt='';im.src=url(p.image);b.prepend(im);
+}
+for(const k of keys){const m=D.models[k];$('groups').add(new Option(k+' · '+m.name,k));
+ if(+k>=12206&&+k<=12218){const b=button('jumps',m.frames[0]+'–'+m.frames.at(-1)+' · '+m.name,()=>showSite(k));b.style.cssText='margin-top:6px;width:100%;text-align:left'}}
+$('bearing').oninput=e=>{yaw=+e.target.value;request()};
+$('mountain').onclick=()=>turn(35,2,56);$('rover').onclick=()=>turn(190,-5,57);$('west').onclick=()=>turn(286,-5,62);
+$('near').onclick=()=>showPhoto(nearest());
+$('nearTV').onclick=()=>{let min=Infinity;D.tv.forEach((t,i)=>{const d=distance(t.pose[0])+.25*Math.abs(pitch-t.pose[1]);if(d<min){min=d;step=i}});select('tv')};
+$('look').onclick=()=>{select('pan');const p=D.photos[photo].pose;turn(p[0],p[1],55)};
+$('related').onclick=()=>showSite(D.photos[photo].group);
+$('earlier').onclick=()=>showPhoto(order[(order.indexOf(photo)+order.length-1)%order.length]);
+$('later').onclick=()=>showPhoto(order[(order.indexOf(photo)+1)%order.length]);
+$('groups').onchange=e=>showSite(e.target.value);
+$('prev').onclick=()=>showSite(keys[(keys.indexOf(group)+keys.length-1)%keys.length]);
+$('next').onclick=()=>showSite(keys[(keys.indexOf(group)+1)%keys.length]);
+$('home').onclick=reset;$('slide').oninput=e=>{offset=e.target.value/500;request()};
+$('depth').onclick=()=>{depth=!depth;$('depth').setAttribute('aria-pressed',String(depth));request()};
+$('time').oninput=e=>{stop();showTV(+e.target.value)};$('opacity').oninput=request;
+$('moments').onchange=e=>{if(e.target.value){stop();showTV(+e.target.value);e.target.value=''}};
+$('forward').onclick=()=>{stop();showTV(step+1)};$('back').onclick=()=>{stop();showTV(step-1)};
+$('play').onclick=()=>{if(play){stop();request();return}
+ if(step===D.tv.length-1)step=0;
+ $('play').textContent='Pause';play=setInterval(()=>{if(step>=D.tv.length-1){stop();request()}else showTV(step+1)},380)};
+$('texture').onclick=()=>{layer='ridge';select('ridge')};$('map').onclick=()=>{layer='sources';select('ridge')};
+$('ridgeTV').onclick=()=>{step=247;select('tv')};
+canvas.onpointerdown=e=>{stop();drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};
+canvas.onlostpointercapture=()=>{drag=null;request()};
+canvas.onpointermove=e=>{
+ if(!drag)return;const dx=(e.clientX-drag[0])/canvas.clientWidth,dy=(e.clientY-drag[1])/canvas.clientWidth;
+ drag=[e.clientX,e.clientY];
+ if(mode==='local'){offset=clamp(offset+dx*.55,-.2,.2);lift=clamp(lift+dy*.55,-.18,.18)}
+ if(mode==='pan'||mode==='tv'){yaw=wrap(yaw-dx*field);pitch=clamp(pitch+dy*field,-45,30)}
+ request();
+};
+canvas.onwheel=e=>{
+ if(!['local','pan','tv'].includes(mode))return;e.preventDefault();const d=Math.sign(e.deltaY);
+ if(mode==='local')zoom=clamp(zoom-d*.035,-.5,.4);else field=clamp(field*(1+d*.09),6,100);
+ request();
+};
+canvas.ondblclick=()=>{if(mode==='local')reset();else if(mode==='tv')showTV(step);else if(mode==='pan')turn(190,-5,57)};
+window.addEventListener('resize',request);
+load(D.pan,im=>{atlas=raster(im);request()});select('spur');
+</script></html>
