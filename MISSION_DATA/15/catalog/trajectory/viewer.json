@@ -86,6 +86,8 @@
     "tilt": 0.45
   },
   "media": {
+    "earth": "earth.jpg",
+    "weather": {"path": "weather/{hour}.bin", "start": -48840, "hours": 312},
     "color": "moon.jpg",
     "height": "height.png",
     "overlay": "images/{id}.jpg",

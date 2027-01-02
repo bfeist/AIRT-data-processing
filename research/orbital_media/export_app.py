@@ -8,6 +8,7 @@ source previews. Decode them byte for byte without recompressing them.
 import argparse
 import base64
 import csv
+import hashlib
 import io
 import json
 import os
@@ -31,6 +32,8 @@ ARCHIVE = Path(
     )
 )
 DEST = Path("N:/Projects/Apollo/media.apolloinrealtime.org/A15/spacePhotos")
+EARTH_PCK = ARCHIVE / "earth_620120_260806.bpc"
+EARTH_MAP = ARCHIVE / "world.200407.3x5400x2700.jpg"
 
 
 def stage(path, data):
@@ -43,6 +46,20 @@ def stage(path, data):
         raise OSError(f"Readback differs from source at {temp}")
     temp.replace(path)
     return len(data)
+
+
+def stage_weather(dest):
+    rows = read_tsv(CATALOG / "earth_weather.tsv")
+    if [int(row["utc_hour"]) for row in rows] != list(range(627312, 627624)):
+        raise ValueError("Incomplete ERA5 coverage")
+    folder = dest / "weather"
+    folder.mkdir(exist_ok=True)
+    for i, row in enumerate(rows):
+        name = f"{i}.bin"
+        field = (ARCHIVE / "era5" / name).read_bytes()
+        if len(field) != 720 * 360 or hashlib.sha256(field).hexdigest() != row["grid_sha256"]:
+            raise ValueError(f"Check ERA5 hour {i}")
+        stage(folder / name, field)
 
 
 def stage_images(dest, frames):
@@ -77,6 +94,15 @@ def read_frames():
     frames = json.loads((CATALOG / "overlays.json").read_text(encoding="utf-8"))
     if len(frames) != 3429 or len({row["id"] for row in frames}) != len(frames):
         raise ValueError("Expected 3,429 unique orbital photographs")
+    # Keep the archived viewer and vector tables intact. The two corrected
+    # projections and their terrain measurements are documented in trajectory.md.
+    display = json.loads((CATALOG / "camera_display.json").read_bytes())
+    for row in frames:
+        if patch := display.get(row["id"]):
+            x, y, z = row["pos"]
+            if patch["pos"] != [x, -y, z] or y >= 0:
+                raise ValueError(f"Review selenographic correction for {row['id']}")
+            row.update(patch)
     return frames
 
 
@@ -105,16 +131,36 @@ def coasts():
     return result
 
 
-def moon_track():
-    """Use the same geometric DE440 ephemeris and GET zero as trajectory15.py."""
+def ephemeris():
+    """Geometric DE440 positions and the Moon frame used by build.py."""
     import spiceypy as sp
 
     epoch = json.loads((MISSION / "catalog/range-zero.json").read_bytes())["utc"]
-    with sp.KernelPool([str(CATALOG / "naif0012.tls"), str(ARCHIVE / "de440s.bsp")]):
+    kernels = [
+        CATALOG / "naif0012.tls", CATALOG / "pck00011.tpc",
+        ARCHIVE / "de440s.bsp", EARTH_PCK,
+    ]
+    with sp.KernelPool([str(path) for path in kernels]):
         start = sp.str2et(epoch.rstrip("Z"))
-        times = np.arange(0, 296 * 3600 + 1, 900)
+        times = np.arange(-13 * 3600, 297 * 3600 + 1, 900)
         xyz, _ = sp.spkpos("MOON", times + start, "J2000", "NONE", "EARTH")
-        return [[t, *p] for t, p in zip(times.tolist(), xyz.round(3).tolist())]
+        moon = [[t, *p] for t, p in zip(times.tolist(), xyz.round(3).tolist())]
+
+        # Bracket countdown through recovery (catalog/historical_delivery.tsv).
+        # SPICE returns wxyz. Emit continuous xyzw for browser interpolation.
+        sky = []
+        earth = []
+        for t in range(-13 * 3600, 297 * 3600 + 1, 3600):
+            sun, _ = sp.spkpos("SUN", start + t, "J2000", "NONE", "MOON")
+            q = np.roll(sp.m2q(sp.pxform("J2000", "IAU_MOON", start + t)), -1)
+            if sky and np.dot(q, sky[-1][4:]) < 0:
+                q = -q
+            sky.append([t, *sun.round(3).tolist(), *q.round(12).tolist()])
+            terrestrial = np.roll(sp.m2q(sp.pxform("J2000", "ITRF93", start + t)), -1)
+            if earth and np.dot(terrestrial, earth[-1]) < 0:
+                terrestrial = -terrestrial
+            earth.append(terrestrial.round(12).tolist())
+        return {"moon": moon, "sky": sky, "earthRotation": earth}
 
 
 def selected_spans(arcs):
@@ -276,7 +322,7 @@ def main():
         "frames": frames,
         "coasts": coasts(),
         "lunar": lunar(),
-        "moon": moon_track(),
+        **ephemeris(),
         **crew_photos(),
         "unreviewed": unreviewed(frames),
     }
@@ -286,6 +332,8 @@ def main():
     args.dest.mkdir(parents=True, exist_ok=True)
     if not args.index_only:
         stage_images(args.dest, frames)
+    stage(args.dest / payload["media"]["earth"], EARTH_MAP.read_bytes())
+    stage_weather(args.dest)
     size = stage(args.dest / "flight.json", data)
     print(
         f"Verified flight.json ({size:,} bytes)",

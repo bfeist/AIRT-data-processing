@@ -2,9 +2,9 @@
 
 [Mission data checklist](MISSION_DATA/CHECKLIST.md) · Compare collection and processing across missions. Counts below cover detailed issues.
 
-**152 open · 14 blocked**
+**153 open · 14 blocked**
 
-[Apollo 7 (11)](#apollo-7) · [Apollo 8 (6)](#apollo-8) · [Apollo 9 (3)](#apollo-9) · [Apollo 10 (2)](#apollo-10) · [Apollo 11 (4)](#apollo-11) · [Apollo 12 (9)](#apollo-12) · [Apollo 13 (2)](#apollo-13) · [Apollo 14 (6)](#apollo-14) · [Apollo 15 (45)](#apollo-15) · [Apollo 16 (71)](#apollo-16) · [Apollo 17 (7)](#apollo-17)
+[Apollo 7 (11)](#apollo-7) · [Apollo 8 (6)](#apollo-8) · [Apollo 9 (3)](#apollo-9) · [Apollo 10 (2)](#apollo-10) · [Apollo 11 (4)](#apollo-11) · [Apollo 12 (9)](#apollo-12) · [Apollo 13 (2)](#apollo-13) · [Apollo 14 (6)](#apollo-14) · [Apollo 15 (46)](#apollo-15) · [Apollo 16 (71)](#apollo-16) · [Apollo 17 (7)](#apollo-17)
 
 Each mission register holds the evidence, closure checks and completed work. Edit the register and run `uv run python scripts/issues.py` to refresh this page.
 
@@ -152,12 +152,13 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | SPACE-FLAG-TIME | open | Resolve the four early flag portraits of Scott and the crew swap | Match the first pair's film viewpoints and arm positions to the setting calls and test repeated exposures per salute. Reconcile the Irwin paths and the two source credits before changing any times. |
 | SPACE-REVERSE | open | Check absolute scale and motion in the reverse TV trials | Measure a second translated camera baseline and a local surface at Spur. Check against reserved objects and an independent picture clock. Check the Station 8 pause against separate start and completion cues before revising movement timing. |
 | SPACE-ALSEP | open | Reconcile the Central Station and seismic bearings | Check the blanket centre and both instrument centres on independent orbital images. Refit cut 48 yaw and scale from a separate ridge. |
-| TRAJ-CAMERA | open | Resolve suspect camera state vectors and clock differences | Compare the anomalous CTE fields with source scans, starting with P-9561. Recheck M-0476, M-1429 and M-2538. Record supported corrections separately, compare against GRS and rebuild the arc list. |
+| TRAJ-CAMERA | open | Resolve suspect camera state vectors and clock differences | Verify the two display sign corrections on the original scans and compare M-2744 against adjacent positions. Compare the anomalous CTE fields with source scans, starting with P-9561. Recheck M-0476, M-1429 and M-2538. Record supported corrections separately, compare against GRS and rebuild the arc list. |
 | TRAJ-GRS | open | Check Apollo 15 spectrometer trajectory records against independent data | Obtain the IBM merge layout and check the two clock transitions against the archived X-ray records, especially near GET 200:38 and 202:33. Check gaps on revolutions 13, 45 and 47. |
 | TRAJ-COAST | open | Reconstruct and test both Earth–Moon coasts | Check 003:33:49.5 against the AS-510 flight evaluation and tracking. Test TLI and entry velocity residuals. Verify return frame against the archived X-ray records. |
-| TRAJ-OVERLAY | open | Project Apollo 15 orbital photographs on the 3D Moon | Check held-out landmarks, 89 recovered poses and sweep timing. Classify outside_tables.tsv before adding any more projections. Test deployed CORS and WebGL when published. |
+| TRAJ-OVERLAY | open | Project Apollo 15 orbital photographs on the 3D Moon | Check held-out landmarks, 91 recovered poses and sweep timing. Classify outside_tables.tsv before adding any more projections. Test deployed CORS and WebGL when published. |
 | TRAJ-DISK | open | Check crew photo times inferred from the Earth disk | Recheck lens changes and crop using film borders, independent cloud orientation and the flight plan. Verify the presumed 13136 time and orientation before transferring its scale. Compare alternate 80 mm fits. |
-| TRAJ-CRATERS | open | Match craters in each spacecraft photo to refine exposure time and location | Deferred by owner. Review each timed and untimed spacecraft frame from lunar approach through orbit and return, including CSM and LM. Start with the 215:00:39 group. Match crater patterns to lunar coordinates and test candidate passes against vehicle trajectory, lens, lighting and film order. Check mapping and panoramic projections independently. |
+| TRAJ-CRATERS | open | Match craters in each spacecraft photo to refine exposure time and location | Deferred by owner. Review each timed and untimed spacecraft frame from lunar approach through orbit and return, including CSM and LM. Test AS15-91-12353 (Newcomb) and 12357 (Kirchhoff) with the 250 mm lens on revolution 1, allowing for track clock uncertainty. Also test the 215:00:39 group. Match crater patterns to lunar coordinates and test candidate passes against vehicle trajectory, lens, lighting and film order. Check mapping and panoramic projections independently. |
+| TRAJ-HIRES | open | Link high-resolution panoramic and mapping photos and rename the “Space Photos” tab to “Panoramic and Mapping Photos” | Match each camera ID to its archive page and verify the largest available whole-frame link. Check additional archive entries separately. Offer the link alongside the preview and update the tab label while keeping crew photography and the full flight path accessible. |
 
 ## Apollo 16
 

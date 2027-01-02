@@ -88,6 +88,11 @@ Science Data Center scanned the microfilm records. ASU converted them into
 [per-exposure state vectors](https://apollo.im-ldi.com/EPHEMERIS/) using
 optical character recognition and manual review.
 
+**Draft · Display corrections.** Apollo in Real Time corrected the sign of
+one coordinate for AS15-M-0079 and AS15-M-0459 in the viewer. See the
+[comparison with the archive positions and terrain](trajectory.md#display-position-checks)
+and the [original mapping camera table](https://apollo.im-ldi.com/data/metric/AS15/state_vectors/AS15_Metric_SV.csv).
+
 > **File evidence** · Both [position kernels](https://apollo.im-ldi.com/EPHEMERIS/kernels/AS15/spk/)
 > (`AS15-M_v01.bsp` and `AS15-P_v01.bsp`) name Robinson in `PRODUCER_ID`
 > and date the run to 25 May 2012. Both [pointing kernels](https://apollo.im-ldi.com/EPHEMERIS/kernels/AS15/ck/)
@@ -99,8 +104,28 @@ optical character recognition and manual review.
 **Research · Independent orbit solution.** Alex Konopliv of NASA JPL computed
 the command module orbits. Chuck Acton of JPL’s Navigation and Ancillary
 Information Facility documented the [1996 SPICE file](https://naif.jpl.nasa.gov/pub/naif/APOLLO/kernels/spk/apollo15-1.cmt)
-prepared for Mert Davies of RAND. JPL also supplies SPICE time and orientation
-data and the DE440s planetary ephemeris. See the [coverage intervals](trajectory/intervals.tsv).
+prepared for Mert Davies of RAND. See the [coverage intervals](trajectory/intervals.tsv).
+
+**Draft · Sunlight and lunar motion.** The Space Photos viewer uses JPL’s
+[DE440s ephemeris](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de440s.bsp)
+for the positions of the Sun, Earth and Moon. R. S. Park, W. M. Folkner,
+J. G. Williams and D. H. Boggs describe the [DE440 solution](https://doi.org/10.3847/1538-3881/abd414).
+Nat Bachman of JPL’s Navigation and Ancillary Information Facility prepared
+the [SPICE orientation file](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc)
+used to turn the Moon with mission time. See the [clock and orientation files](trajectory/sources.tsv)
+and [Apollo 15 range zero](range-zero.json).
+
+**Earth in Space Photos.** JPL’s NAIF team supplied the
+[Earth orientation kernel](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/earth_620120_260806.cmt).
+Reto Stöckli of NASA Earth Observatory, Goddard Space Flight Center, produced
+[Blue Marble Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/).
+The [July 2004 base map](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/)
+provides the geography. Modified Copernicus Climate Change Service information
+from Hans Hersbach and colleagues at ECMWF, [ERA5 hourly data on single levels](https://doi.org/10.24381/cds.adbb2d47),
+provides estimated 1971 cloud cover via [Google Research’s ARCO-ERA5](https://github.com/google-research/arco-era5).
+AiRT averaged the grid, quantized the fractions and interpolates between hours.
+See [weather inputs and processing](trajectory.md#earth-and-weather).
+Neither the European Commission nor ECMWF is responsible for use of this information.
 
 **Research · Science tapes and coast calculations.** NASA Goddard’s
 [Space Physics Data Facility](https://spdf.gsfc.nasa.gov/pub/data/apollo/apollo15_csm/)
