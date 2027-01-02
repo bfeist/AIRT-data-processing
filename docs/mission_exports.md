@@ -10,6 +10,28 @@ uv run python scripts/mission.py 7 --help
 
 Read the mission README, source manifests and relevant register rows. The inspection lists recognized files and outstanding issues. A minus sign means the named file is absent. Check for other formats and decide whether that subject applies. The [Apollo 7 inventory](../MISSION_DATA/7/README.md), for example, already has journal matches, speech transcripts and document pages. The two Prime GOSS excerpts have limited coverage. The provisional matches cannot establish a continuous playback clock. Apollo 7 has no lunar traverses or returned lunar samples.
 
+## Website credits
+
+Keep one editable `catalog/credits.md` per mission. Start with the
+[Apollo 15 credits](../MISSION_DATA/15/catalog/credits.md) as a format example.
+Group entries by what visitors see or hear. For each contribution, record
+the person's published name, team at the time, specific work, public source
+link where available and the mission record showing how we used it.
+Check bylines, file headers and embedded credits as well as the hosting site.
+Give corrections their own link and say whether they reached playback.
+
+Use **Draft** for sources represented in the edition, **Research** for work
+under evaluation and **Lead** for unconfirmed attribution or use. Change
+the entry when its use changes. Keep editorial evidence and private leads
+out of public copy. Preserve exact image tags, scan credits, transcript
+links and other item-level acknowledgments alongside their material.
+Record usage terms separately from authorship.
+
+Track gaps in the mission register under `credits` and update its `CREDITS`
+checklist tag. Before building the page, compare the draft with the actual
+indexes, media selection, source manifests and existing AiRT2 About credits.
+Check names, roles, links and any required wording in context for that edition.
+
 ## Phil Stooke’s research and data
 
 For every mission, start with [Stooke’s Moon Chronicle](https://publish.uwo.ca/~pjstooke/moon-chronicle.htm).
@@ -139,6 +161,39 @@ Apollo 17 keeps [flight](../MISSION_DATA/17/commentaryAFJ.csv) and
 [crew debrief](../MISSION_DATA/17/A17%20technical%20crew%20debriefing.csv)
 and [timed selections](../MISSION_DATA/17/commentaryOtherSources.csv).
 Compare the source files as well as the published index when checking coverage.
+
+## Orbital data and space photography
+
+Use `DATA-EPHEMERIS` for trajectory inputs and `DATA-PATH` for the reconstructed flight.
+Start with the mission column in [SP-4029, Earth Orbit Data](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_18-21_Earth_Orbit_Data.htm).
+Check insertion GET, position, velocity, heading and inclination against the postflight report.
+Keep geocentric and geodetic latitude distinct. Use the mission timeline's range zero for GET.
+Record each vehicle separately after separation, including the lunar module where flown.
+
+1. Inventory postflight state vectors, tracking solutions and orbital elements by vehicle and phase.
+   For each [NAIF SPK](https://naif.jpl.nasa.gov/pub/naif/APOLLO/kernels/spk/) or other SPICE
+   trajectory file, check the target, center, frame, time scale, units and segment intervals.
+   Preserve source epochs alongside converted GET. Mark gaps, burns and overlaps before interpolation.
+2. For Apollo 15–17, match [mapping and panoramic scans](https://data.lroc.im-ldi.com/apollo/browse)
+   to the [archival vectors, scans and kernels](https://apollo.im-ldi.com/EPHEMERIS/) by full camera
+   and frame ID. Check questionable CSV values against the scanned pages. Camera kernels and tables
+   derived from the same records count as one source. The image center locates terrain.
+   It does not give the spacecraft position.
+3. Where SPICE lacks coverage, check the frame vectors first. For timed images without usable
+   vectors, fit camera position and pointing from calibrated geometry and known lunar landmarks.
+   Account for motion during panoramic scans. Check unused landmarks and adjacent timed frames,
+   record residuals and time uncertainty, and label inferred positions. Leave ambiguous gaps open.
+   See the [Apollo 15](../MISSION_DATA/15/catalog/trajectory.md),
+   [16](../MISSION_DATA/16/catalog/trajectory.md) and [17](../MISSION_DATA/17/catalog/trajectory.md)
+   source notes for test frames.
+
+Use `DATA-SPACEPHOTO` for crew photographs taken in space. Match magazine and full exposure ID
+to the scan inventory and photo master. Record vehicle, flight phase, lens, subject, source,
+credits and exposure time or bounds. A single magazine can span surface work, orbit and return.
+Check the [Apollo 15 Flight Journal index](https://apollojournals.org/afj/ap15fj/a15-photoindex.html)
+frame by frame. Retain unknowns and suffixes. A journal mention alone gives no exact shutter time.
+Keep automatic camera frames under `DATA-CAMERA`. Use `DATA-ORBITPHOTO` to locate lunar views
+on the Moon, including flyby photographs. Avoid validating a trajectory with the same images used to fit it.
 
 ## Photos, film and video
 

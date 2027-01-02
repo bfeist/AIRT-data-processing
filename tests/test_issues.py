@@ -33,8 +33,10 @@ def test_mission_data_checklist_is_complete_and_reproducible(tmp_path):
     items = collect(rows)
     assert all("COMMENTS" in mission for mission in items.values())
     assert all("STOOKE" in mission for mission in items.values())
+    assert all("CREDITS" in mission for mission in items.values())
     assert "LROC" not in items[13] and "ALSJ" in items[13] and "ORBITPHOTO" in items[13]
-    assert "CAMERA" not in items[14] and "CAMERA" in items[15]
+    assert all({"EPHEMERIS", "PATH", "SPACEPHOTO"} <= mission.keys() for mission in items.values())
+    assert {n for n, mission in items.items() if "CAMERA" in mission} == {15, 16, 17}
     assert "LROC" in items[11] and "ORBITPHOTO" not in items[7]
     assert len(items[15]) == sum(len(section) for section in SECTIONS.values())
     assert render(items) == original

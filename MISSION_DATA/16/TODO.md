@@ -2,7 +2,7 @@
 
 # Apollo 16 data processing
 
-**18 verified** · **66 open** · **2 blocked**
+**18 verified** · **69 open** · **2 blocked**
 
 [Mission assessment](README.md) · [Evidence and decisions](review/issues.tsv) · [Project TODO](../../TODO.md)
 
@@ -10,13 +10,14 @@ Checked items have recorded verification. A completed pilot covers only the name
 
 Update `status` and `verified_by` in the register, then run `uv run python scripts/issues.py`. Direct edits to this page are overwritten.
 
-## 01 · Sources and clocks · 2/5 verified
+## 01 · Sources and clocks · 2/6 verified
 
 - [x] Verify range zero against Apollo by the Numbers · `SRC-ZERO`
 - [x] Inventory the 65 WAVs, two MP3s and supporting documents · `SRC-INVENTORY`
 - [ ] Hash the original recordings and freeze the source manifest · `SRC-MANIFEST`
 - [ ] Build sg_reels.tsv with recorder, channel and programme identities · `SRC-REELS`
 - [ ] Establish the flight clock changes and compare recorder time with actual GET · `SG-CLOCK`
+- [ ] Check modeled recorder windows from terminal countdown through recovery · `RECORDER-GAPS`
 
 <details>
 <summary>Evidence, next steps and checks</summary>
@@ -38,6 +39,10 @@ Update `status` and `verified_by` in the register, then run `uv run python scrip
 **SG-CLOCK** · catalog/sg_pilot/irig_checks.tsv. 658 agrees with 12 AFJ openings. 659 and 686 have conflicting dates. SP-4029 and PAO 523/1 disagree on when the first advance took effect. TEC page images 573 and 578 bracket a CSM update. See README.md.
 - **Next** · Decode both channels through the reels. Check coherent days and advancing seconds. Locate the first change in the 682 audio and verify which clocks changed when against PAO, TEC and GMT.
 - **Check** · Verify independent calls across each reset, recorder break and speed change. Use only resolved GET in the dataset.
+
+**RECORDER-GAPS** · catalog/recorder_windows.tsv and catalog/recorder_windows.md. 18 estimated intervals per recorder. No local photos.
+- **Next** · Compare both recorders with shelf lists and operating logs. Check downtime before assigning IDs.
+- **Check** · Verify each interval against labels, timecode or downtime. Keep model estimates out of audio processing.
 
 </details>
 
@@ -328,9 +333,11 @@ Update `status` and `verified_by` in the register, then run `uv run python scrip
 
 </details>
 
-## 08 · Flight photographs · 1/7 verified
+## 08 · Flight photographs · 1/9 verified
 
 - [x] Inventory the existing flight photo versions · `PHOTO-AUDIT`
+- [ ] Reconcile five AFJ film groups absent from the flight scan inventory · `PHOTO-SPACE-GAPS`
+- [ ] Resolve the missing Apollo 16 mapping browse image · `PHOTO-METRIC-1372`
 - [ ] Select the best scan and orientation for each exposure · `PHOTO-SELECT`
 - [ ] Generate the native 4175, 1024 and 100 flight image sets on Britannia · `PHOTO-WEB`
 - [ ] Resolve the 69 repeated LROC photo IDs with conflicting times · `MAP-PHOTO`
@@ -344,6 +351,14 @@ Update `status` and `verified_by` in the register, then run `uv run python scrip
 **PHOTO-AUDIT** · [Audit and source locations](catalog/flight_photos.md) cover 2,560 source JPEGs and three legacy sizes.
 - **Verified** · All 10,240 JPEG headers opened. All 7,680 staged names matched and full dimensions agreed. This verifies inventory only.
 
+**PHOTO-SPACE-GAPS** · [Space photography sources](catalog/trajectory.md) document magazines 124 and 131, films 125, 127 and 129, and the conflicting film 125 heading.
+- **Next** · Compare each AFJ exposure and chart with the NASA index and locate matching 70 mm, UV and 35 mm scans.
+- **Check** · Record each ID, credit, scan or documented gap and reconcile the revised inventory with PHOTO-MASTER.
+
+**PHOTO-METRIC-1372** · [Camera inventory](catalog/trajectory.md) shows AS16-M-1372 only in thumb. The archive has scans. Frames 3453–3480 are marked blank.
+- **Next** · Compare the archive scan for AS16-M-1372 with the staged thumbnail and adjacent frames. Check the two zero corner pairs against landmarks.
+- **Check** · Verify matching browse and thumbnail IDs and image content, and document invalid geometry and blank frames before fitting.
+
 **PHOTO-SELECT** · [Source audit](catalog/flight_photos.md) and [Apollo 15 master](../15/A15_photos.md).
 - **Next** · Review magazines, alternate scans, borders, rotations and dark or bright scenes. Identify six charts separately.
 - **Check** · Reconcile every source to a retained scan, chart or documented alternative. Preserve the originals.
@@ -356,7 +371,7 @@ Update `status` and `verified_by` in the register, then run `uv run python scrip
 - **Next** · Compare ALSJ camera activity and TV with both candidate times for each repeated ID.
 - **Check** · Verify a single exposure time or document the ambiguity per frame before retiming.
 
-**PHOTO-MASTER** · [Inventory](catalog/flight_photos.tsv) has 2,554 flight scans and six charts. No A16_photos.csv or approved photoData.csv. MAP-PHOTO covers 69 disputed IDs.
+**PHOTO-MASTER** · [Inventory](catalog/flight_photos.tsv) has 2,554 flight scans and six charts. No A16_photos.csv or approved photoData.csv. MAP-PHOTO covers 69 disputed IDs. See PHOTO-SPACE-GAPS for additional AFJ film groups.
 - **Next** · Cross-reference the photographic index, magazines and timed TV. Keep one master row per flight scan with unresolved times blank. Exclude charts and identify duplicates.
 - **Check** · Run the shared photo check with flight end 265:51:05. Reconcile the master and exported ready rows, sample URLs and corrected exposure times.
 

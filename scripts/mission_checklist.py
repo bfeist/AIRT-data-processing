@@ -10,6 +10,7 @@ LUNAR = LANDINGS | {8, 10, 13}
 SECTIONS = {
     "Sources and historical record": {
         "SOURCES": ("Source inventory and preservation", ALL),
+        "CREDITS": ("Website credits for people and sources", ALL),
         "ZERO": ("GET zero and UTC reference", ALL),
         "DOCS": ("Mission reports, logs and manuals", ALL),
         "STOOKE": ("Read Phil Stooke’s research and check his data", ALL),
@@ -35,16 +36,18 @@ SECTIONS = {
     "Flight and navigation": {
         "EVENTS": ("Milestones, mission stages and crew status", ALL),
         "SPEED": ("Speed and distance from commentary", ALL),
+        "EPHEMERIS": ("Orbital data, state vectors and ephemerides", ALL),
         "PATH": ("Full-flight 3D trajectory", ALL),
         "ORBIT": ("Lunar revolutions and AOS/LOS times", LUNAR - {13}),
         "BIO": ("Heart rate and metabolic data", ALL),
     },
     "Photography": {
         "SCANS": ("Flight scan inventory and frame IDs", ALL),
+        "SPACEPHOTO": ("Crew photography from space", ALL),
         "PHOTOS": ("Photo timing, captions and gallery", ALL),
         "SUPPORT": ("Crew, launch and recovery photos", ALL),
         "ORBITPHOTO": ("Locate lunar photos on the 3D Moon", LUNAR),
-        "CAMERA": ("Mapping and panoramic camera data", {15, 16, 17}),
+        "CAMERA": ("Mapping and panoramic images and orbit data", {15, 16, 17}),
     },
     "Lunar surface and science": {
         "LROC": ("LROC temporal traverse extraction", LANDINGS),
@@ -52,7 +55,6 @@ SECTIONS = {
         "TERRAIN": ("3D terrain, imagery and horizons", LANDINGS),
         "PIN": ("Match surface photos and refine GET", LANDINGS),
         "FRAME": ("Place TV and film frames on horizons", LANDINGS),
-        "SPLAT": ("Apollo 15 research on time-tagged Gaussian splats", {15}),
         "ROCK": ("Sample inventory and documents", LANDINGS),
         "BAGS": ("Sample bags, stations and GET", LANDINGS),
         "PAPERS": ("Geology references and publications", LANDINGS),
@@ -130,9 +132,10 @@ def render(missions):
         "Control loops. AFJ and ALSJ are the Flight and Lunar Surface Journals. "
         "AOS and LOS mark signal acquisition and loss. A verified 30-track edition covers the reels "
         "available for that delivery. The next row tracks outstanding transfers and timing work.", "",
-        "A trajectory source can cover just one phase. A full 3D path requires time-tagged positions "
-        "for each vehicle. Use *Apollo by the Numbers* to check event times and mission reports "
-        "to look for state vectors. Speed and distance readings alone leave direction unknown.", "",
+        "The [orbital data and space photography guide](../docs/mission_exports.md#orbital-data-and-space-photography) "
+        "explains how to check SPICE coverage and use timed images where it runs out. "
+        "An orbit at insertion or a camera position at one exposure covers a single instant. "
+        "A full 3D path needs time-tagged positions for each vehicle.", "",
         "Paths start in the mission folder. The external collection on N is under "
         "`Projects/Apollo/Mission Data`. O holds tape and film masters. V holds the DVDs. "
         "AiRT2 indexes are in `public/<mission>/indexes` in the app repository.", "",

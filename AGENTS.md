@@ -37,6 +37,11 @@ Preserve a source link for each comment and all inline links.
   update the corresponding checklist row and any related detailed issues in
   the same task. Include a short plain-language result, the next action and
   where to find the evidence. The owner does not edit the registers.
+- When adding, correcting or using a source, update the mission's
+  [website credits](docs/mission_exports.md#website-credits) in
+  `MISSION_DATA/<mission>/catalog/credits.md` in the same task. Name the people
+  behind the data, including later corrections, and link the original evidence.
+  Keep research leads separate from credits for the edition in use.
 - In the register's `checklist` column keep one row per applicable subject in
   `scripts/mission_checklist.py`. For example, use `SG` for work still to check,
   `SG/source` for recordings located and `SG/partial` for processing underway

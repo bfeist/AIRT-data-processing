@@ -2,9 +2,9 @@
 
 [Mission data checklist](MISSION_DATA/CHECKLIST.md) · Compare collection and processing across missions. Counts below cover detailed issues.
 
-**135 open · 13 blocked**
+**152 open · 14 blocked**
 
-[Apollo 7 (10)](#apollo-7) · [Apollo 8 (6)](#apollo-8) · [Apollo 9 (2)](#apollo-9) · [Apollo 10 (1)](#apollo-10) · [Apollo 11 (4)](#apollo-11) · [Apollo 12 (9)](#apollo-12) · [Apollo 13 (1)](#apollo-13) · [Apollo 14 (2)](#apollo-14) · [Apollo 15 (39)](#apollo-15) · [Apollo 16 (68)](#apollo-16) · [Apollo 17 (6)](#apollo-17)
+[Apollo 7 (11)](#apollo-7) · [Apollo 8 (6)](#apollo-8) · [Apollo 9 (3)](#apollo-9) · [Apollo 10 (2)](#apollo-10) · [Apollo 11 (4)](#apollo-11) · [Apollo 12 (9)](#apollo-12) · [Apollo 13 (2)](#apollo-13) · [Apollo 14 (6)](#apollo-14) · [Apollo 15 (45)](#apollo-15) · [Apollo 16 (71)](#apollo-16) · [Apollo 17 (7)](#apollo-17)
 
 Each mission register holds the evidence, closure checks and completed work. Edit the register and run `uv run python scripts/issues.py` to refresh this page.
 
@@ -24,6 +24,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | T119-PART | blocked | T119 delivered CH23 lacks fragment 30 | Request A7_T119_HR2L_CH23_FD_296-08-10-00_296-08-40-00-30.wav from Hansen and ingest it in a separate edition. |
 | HEADS | open | 25 archived channels lack a measured head row | Review independent common speech on the flagged channels, starting with T106. Compare signed delays and strength against measured early and late references. |
 | TXT-COMMENTARY | open | Build the separate journal and debrief commentary transcript | Trace AFJ matches to full chapters and check the document index for crew debriefs. |
+| RECORDER-GAPS | open | Check inferred recorder windows against reel lists and recorder logs | Match window dates and HR numbers to original shelf and transfer logs. Check recorder downtime and label errors before assigning any tape ID. |
 
 ## Apollo 8
 
@@ -33,10 +34,10 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | --- | --- | --- | --- |
 | ZIP | blocked | Obtain missing T203 and T212 recordings | Seek T203 and T212 per catalog/transfer_request.md. Verify any replacement against reel identities and fragment counts. |
 | T208 | blocked | Hansen A8_T208 contains Apollo 12 T593 launch audio. Locate the actual Apollo 8 HR2U transfer. | Obtain an independent A8_T208 capture from Hansen. Keep this delivery out of Apollo 8 GET, companion timing and publication. Check any replacement as a separate edition. |
-| GAPS | open | Seek additional timing evidence for unplaced audio on eight tapes, nonblocking | Compare new verified peer audio with the selected unsupported ranges, especially a genuine T208 with T209. Try independently timed SG audio and verify held-out calls. Leave approved editions unchanged. |
+| GAPS | open | Seek additional timing evidence for unplaced audio on ten tapes, nonblocking | Compare new verified peer audio with the selected unsupported ranges, especially a genuine T208 with T209. Try independently timed SG audio and verify held-out calls. Leave approved editions unchanged. |
 | TXT-COMMENTARY | open | Build the separate journal and debrief commentary transcript | Check the AFJ document index for crew accounts and compare the medical debrief with timed events. |
-| T207 | open | Check the T207 native clock and preserve unsupported ends | Resume the mission, then verify the selected map, all 30 renders and timed TSVs with research/apollo8_check_placement.py A8_T207. |
-| T213 | open | Recheck T213 flutter validation against parked originals | Resume with --retry-parked A8_T213, compare the production burst record and all 30 stage 05b receipts, then review corrected timecode coverage. |
+| T213 | open | Verify T213 production timing, delivery and unsupported ends | Resume the mission and run uv run python research/apollo8_check_placement.py A8_T213 after delivery. |
+| RECORDER-GAPS | open | Check inferred recorder windows against reel lists and recorder logs | Match window dates and HR numbers to original shelf and transfer logs. Check recorder downtime and label errors before assigning any tape ID. |
 
 ## Apollo 9
 
@@ -46,6 +47,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | --- | --- | --- | --- |
 | ZIP | blocked | T309 and T336 have no independent Hansen delivery | Locate independent transfers for T309 HR2U and T336 HR1U using catalog/digitization.tsv and compare against the retained originals |
 | TXT-COMMENTARY | open | Build the separate journal and debrief commentary transcript | Follow AFJ references to locate debriefs and inventory the full chapter sequence. |
+| RECORDER-GAPS | open | Check inferred recorder windows against reel lists and recorder logs | Match window dates and HR numbers to original shelf and transfer logs. Check recorder downtime and label errors before assigning any tape ID. |
 
 ## Apollo 10
 
@@ -54,6 +56,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | ID | Status | Task | Next step |
 | --- | --- | --- | --- |
 | TXT-COMMENTARY | open | Build the separate journal and debrief commentary transcript | Match crew and photo debrief passages to AFJ events and check overlap. |
+| RECORDER-GAPS | open | Check inferred recorder windows against reel lists and recorder logs | Match window dates and HR numbers to original shelf and transfer logs. Check recorder downtime and label errors before assigning any tape ID. |
 
 ## Apollo 11
 
@@ -89,6 +92,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | ID | Status | Task | Next step |
 | --- | --- | --- | --- |
 | TXT-COMMENTARY | open | Audit the separate journal and debrief commentary transcript | Resolve the blank times against source chapters and recover attribution before merging debrief excerpts. |
+| REEL-IDS | open | Identify NASA reel numbers for T911 through T927 and resolve the T716 and T717 box discrepancy | Obtain reel and sticker images or a NASA-to-NARA transfer log for 911 through 927 AAB and check the original pull records for 931 and 932 AAB. |
 
 ## Apollo 14
 
@@ -98,6 +102,10 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | --- | --- | --- | --- |
 | VID-JSC | open | Locate the EVA 2 closeout and equipment jettison on tape | Check 718327/1 end time against D4 T6 and T7 and compare EVA 1 reel boundaries. |
 | TXT-COMMENTARY | open | Build the separate journal and debrief commentary transcript | Compare both journals with the technical debrief and identify event times for unique excerpts. |
+| MCC-090 | blocked | T509090 has unsupported recording ends | Compare the tail with T509094 and T509091 when verified overlap is available. Check SG calls and review the native-only candidate without extrapolation. |
+| MCC-091 | open | Verify T509091 shared rendering after the IRIG split | Check the production hybrid_maps/A14_T509091/selection.json and evidence.json, then all 29 stage 05b render receipts and the independent timing review. |
+| MCC-095 | open | Verify T509095 interval head rows and review the tail | Compare production decisions and head_rows.json with the replay after restore. Check CH10 and the last four intervals from 54031.879 s against T509094 and independent speech. Verify GET outside the native span separately. |
+| MCC-098 | open | Verify T509098 capture recovery on restored originals | Verify the production offset report and check that stages 04 and 05 used the same measured origins. |
 
 ## Apollo 15
 
@@ -132,6 +140,9 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | CH11-RECOVERY | open | Render repaired CH11 on T510082 and recover CH11 on T510084 in the next edition | At the next approved processing pass, use the corrected fragments from O originals in a separate edition. Recheck capture offsets, common motion maps and recorded positions. Coordinate mission timing with SG-NARA-RETIME. |
 | MCC-HGX-QUALITY | blocked | Both HGX passes can agree on a wrong glossary expansion | Leave 06b dormant. If the owner reopens this experiment, compare the Hansen acronym test on a separate channel against the audio and measure elapsed time. |
 | TXT-COMMENTARY | open | Complete the Apollo 15 journal and debrief commentary transcript | Compare the crew and systems debrief pages with journal quotations and time unique excerpts. Verify the Apollo 17 rover link lead against the original animation. |
+| CREDITS-PAGE | open | Reconcile Apollo 15 source credits and build the website credits page | Match the [credits draft](MISSION_DATA/15/catalog/credits.md) to the selected AiRT2 edition. Check use of Javier Anderson's tables and confirm film transfer credits. Build the page and retain photo and journal credits in context. |
+| CREDITS-LROC | open | Reconcile the Hadley map display credit with current LROC guidance | Check the selected map, preview and credits page against the [LROC policy](https://lroc.im-ldi.com/about/terms). Use the current image tag in new displays and keep the original research byline. |
+| CREDITS-UTD | open | Credit the UT Dallas tape recovery students and staff by name | Match the UT Dallas operator and processing roster to the tape sessions. Confirm names, roles and approved visuals with Hansen and Slater for the digitization feature. |
 | MAP-ALSEP-WALK | open | Irwin disappears while carrying the ALSEP on EVA 1 | Register 11470 and 11471 to the crater and track crossings in M122184104R. Test joins to the LM and Central Station against 124:23:41, 124:26:09 and 124:26:51. |
 | MAP-ROVER-PACE | open | Rover timestamps compress parts of all three drives | Check the EVA 3 turns against the 166:32:32 to 166:34:20 calls and the Dune DAC frames against 146:47:15. Test local timing between confirmed features. |
 | MAP-ROVER-STEER | open | EVA 2 steering test and short stops are missing from playback | Compare the wheels and Solar Wind Collector in the two frames. Locate the reported doublet against the 143:14:07 heading and test both proposed stops. |
@@ -141,9 +152,12 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | SPACE-FLAG-TIME | open | Resolve the four early flag portraits of Scott and the crew swap | Match the first pair's film viewpoints and arm positions to the setting calls and test repeated exposures per salute. Reconcile the Irwin paths and the two source credits before changing any times. |
 | SPACE-REVERSE | open | Check absolute scale and motion in the reverse TV trials | Measure a second translated camera baseline and a local surface at Spur. Check against reserved objects and an independent picture clock. Check the Station 8 pause against separate start and completion cues before revising movement timing. |
 | SPACE-ALSEP | open | Reconcile the Central Station and seismic bearings | Check the blanket centre and both instrument centres on independent orbital images. Refit cut 48 yaw and scale from a separate ridge. |
-| SPLAT-HADLEY | open | Test time-tagged Gaussian splats against Apollo 15 terrain and historical views | Reserve a translated Station 6 view and gnomon controls before fitting. Compare splats, a textured mesh and rotation on the same landmarks. Check source masks and visibility across a gap and rewind. |
-| SPLAT-GROUND | open | Establish metric depth before moving around the Station 7 sampling area | Identify the matched rock or soil in 12206 to 12208 and measure disjoint controls at a second depth. Scale the camera motion with independent hardware dimensions and check terrain against the boot rays. |
-| SPLAT-GENESIS | open | Move a camera around the Genesis Rock sampling site using close-range stereo | Check the camera controls, measure the tripod joints in Irwin’s 12227 and 12228 and test a second camera direction against reserved ground. Bound the scale and separate the changed pedestal after sampling. |
+| TRAJ-CAMERA | open | Resolve suspect camera state vectors and clock differences | Compare the anomalous CTE fields with source scans, starting with P-9561. Recheck M-0476, M-1429 and M-2538. Record supported corrections separately, compare against GRS and rebuild the arc list. |
+| TRAJ-GRS | open | Check Apollo 15 spectrometer trajectory records against independent data | Obtain the IBM merge layout and check the two clock transitions against the archived X-ray records, especially near GET 200:38 and 202:33. Check gaps on revolutions 13, 45 and 47. |
+| TRAJ-COAST | open | Reconstruct and test both Earth–Moon coasts | Check 003:33:49.5 against the AS-510 flight evaluation and tracking. Test TLI and entry velocity residuals. Verify return frame against the archived X-ray records. |
+| TRAJ-OVERLAY | open | Project Apollo 15 orbital photographs on the 3D Moon | Check held-out landmarks, 89 recovered poses and sweep timing. Classify outside_tables.tsv before adding any more projections. Test deployed CORS and WebGL when published. |
+| TRAJ-DISK | open | Check crew photo times inferred from the Earth disk | Recheck lens changes and crop using film borders, independent cloud orientation and the flight plan. Verify the presumed 13136 time and orientation before transferring its scale. Compare alternate 80 mm fits. |
+| TRAJ-CRATERS | open | Match craters in each spacecraft photo to refine exposure time and location | Deferred by owner. Review each timed and untimed spacecraft frame from lunar approach through orbit and return, including CSM and LM. Start with the 215:00:39 group. Match crater patterns to lunar coordinates and test candidate passes against vehicle trajectory, lens, lighting and film order. Check mapping and panoramic projections independently. |
 
 ## Apollo 16
 
@@ -192,6 +206,8 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | VID-REVIEW | open | Render and review the cut list and local playlist | Build catalog/video/clips.tsv and generate review copies from the original sources with cue sheets and separate records for held shots. |
 | VID-ENCODE | open | Encode clean, silent web clips from approved originals | Bind source hashes, trim decisions, camera IDs, selected cadence, audio policy and playback offsets to each output. |
 | VIDEO-WEB | open | Stage verified video and check videoClips.json against the rendered files | After picture review, encode individual silent cuts, bind trims, clock fits, offsets and paths to hashes and stage approved indexes under A16. |
+| PHOTO-SPACE-GAPS | open | Reconcile five AFJ film groups absent from the flight scan inventory | Compare each AFJ exposure and chart with the NASA index and locate matching 70 mm, UV and 35 mm scans. |
+| PHOTO-METRIC-1372 | open | Resolve the missing Apollo 16 mapping browse image | Compare the archive scan for AS16-M-1372 with the staged thumbnail and adjacent frames. Check the two zero corner pairs against landmarks. |
 | PHOTO-SELECT | open | Select the best scan and orientation for each exposure | Review magazines, alternate scans, borders, rotations and dark or bright scenes. Identify six charts separately. |
 | PHOTO-WEB | open | Generate the native 4175, 1024 and 100 flight image sets on Britannia | Compare originals with existing versions across dark sky, bright terrain, Earth and cabin frames. In a separate tree, stage native scans from the preferred sources in `4175/` in place of `full/` and regenerate `1024/` and `100/` at the correct sizes. |
 | MAP-PHOTO | open | Resolve the 69 repeated LROC photo IDs with conflicting times | Compare ALSJ camera activity and TV with both candidate times for each repeated ID. |
@@ -219,6 +235,7 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | WEB-APP | open | Release and verify the AiRT2 mission configuration and indexes | After authorization deploy the reviewed Apollo 16 configuration and indexes with their matching media edition. |
 | VID-MOCR | blocked | If 30-track recordings arrive, check the seven films with added room audio | Once Apollo 16 30-track arrives, identify the timed CAPCOM and relevant MOCR channels. Match distinctive room speech to them shot by shot and record source positions, tape, channel, GET and any edits or drift. |
 | VID-JSC | open | Account for the longer DVD EVA 2 and shorter trans-Earth program | Request the EVA 2 part boundaries and 718323/1 log, then check the separate LRV sun-angle source. |
+| RECORDER-GAPS | open | Check modeled recorder windows from terminal countdown through recovery | Compare both recorders with shelf lists and operating logs. Check downtime before assigning IDs. |
 
 ## Apollo 17
 
@@ -232,3 +249,4 @@ Each mission register holds the evidence, closure checks and completed work. Edi
 | MAP-SPIKES | open | Isolated SLDEM2015 pixels can distort a distant skyline | Compare flagged elevations outside NAC coverage with LOLA shot data or independent stereo before using the screened grid for production. |
 | VID-JSC | open | Resolve the two liftoff entries and extra DVD EVA 1 time | Compare time ranges for 718271/1 and 718321/2 and cross-reference 718322 and 718319 to the field-sequential sources. |
 | TXT-COMMENTARY | open | Audit the separate journal and debrief commentary transcript | Reconcile the AFJ source and untimed rows with the published index. Verify debrief selections against the original and retain other historical sources. |
+| RECORDER-GAPS | open | Check modeled recorder windows from terminal countdown through recovery | Obtain the list for the 43 NARA tapes. Check 512-114, the final 14 minutes and actual handovers. |

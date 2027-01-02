@@ -131,7 +131,6 @@ def refresh_todo(root=ROOT):
         if not path.exists() or path.read_bytes() != data:
             path.write_bytes(data)
     refresh_research_tracker(root, registers, "spatial_media")
-    refresh_research_tracker(root, registers, "gaussian_splatting")
     for mission, rows in registers.items():
         refresh_tracker(root / "MISSION_DATA" / mission / "TODO.md", mission, rows)
     order = sorted(missions, key=lambda m: (len(m), m))

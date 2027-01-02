@@ -43,4 +43,6 @@ uv run python scripts/issues.py --require-clear 15 surface
 
 The downloader fills missing files and checks hashes. Use `--offline` to check only the local cache. The audit reads the sibling AiRT2 transcript or `--dialogue PATH`. The optional plot uses Windows Arial Bold. Without `--out` the builder, verifier and plot use the N: stage. The verifier reads every JPEG and compares all height posts with source samples, including shared edges. Compare [media.sha256](media.sha256) on the stage after copying. Use `--record` only to register a reviewed new build. Media publication is separate.
 
-Credit NASA/GSFC/Arizona State University, LROC. See the [LROC use and citation policy](https://lroc.im-ldi.com/about/terms).
+The archived map records NASA/GSFC/Arizona State University, LROC. For website
+image credits see [the mission credits](../credits.md#hadley-terrain-and-imagery)
+and the [current LROC citation policy](https://lroc.im-ldi.com/about/terms).
